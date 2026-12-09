@@ -5,7 +5,7 @@ Regras do método (`modo_trabalho/`) mantêm a numeração do RuneSling e são c
 | Nº | Tema | Estado | Decisão | Origem |
 |---|---|---|---|---|
 | 1 | Bíblia do projeto | Decidido | `docs/roteiro.md` (rev. 2) e `docs/gdd.md` (1.0) são o documento principal. | Dono, 2026-12-08 |
-| 2 | Produção de arte | Decidido | O AG08 (Arte) gera sprites e tiles em pixel art por script; o dono aprova pelas capturas e pode retocar. | Dono, 2026-12-09 |
+| 2 | Produção de arte | Substituída pela 16 | O AG08 (Arte) gera sprites e tiles em pixel art por script; o dono aprova pelas capturas e pode retocar. | Dono, 2026-12-09 |
 | 3 | Teste das versões | Decidido | Build web da Godot publicado automaticamente a cada push na `dev`; o dono testa pelo link no PC e no celular. | Dono, 2026-12-09 |
 | 4 | Linguagem | Decidido | GDScript na Godot 4. | Dono, 2026-12-09 |
 | 5 | Time inicial | Decidido | Ativos: AG00, AG01 Gameplay, AG02 UI, AG03 QA, AG04 Sistemas, AG06 Narrativa, AG07 Arquiteto, AG08 Arte, AG11 Áudio. Reservados: AG05, AG09, AG10, AG12, AG13. | Dono, 2026-12-09 |
@@ -19,3 +19,4 @@ Regras do método (`modo_trabalho/`) mantêm a numeração do RuneSling e são c
 | 13 | Chance de acerto | Decidido | Mostrada em 3 cores na mira (firme, incerto, difícil), sem número. | Dono, 2026-12-09 |
 | 14 | Infectado derrubado | Decidido | O corpo some (substitui a recomendação do AG04 de deixar o corpo com detalhe pessoal). | Dono, 2026-12-09 |
 | 15 | Protótipo HTML/JS do dono | Decidido | O protótipo em HTML/JS enviado pelo dono é adaptado ao combate por turnos só para testar a mecânica. É descartável: não entra no projeto Godot nem no repositório. | Dono, 2026-12-09 |
+| 16 | Produção de arte | Decidido | Substitui a 2. O AG08 escreve scripts Lua para o Aseprite; o dono roda no Aseprite compilado na máquina dele, retoca e envia os arquivos (PNG/JSON ou .aseprite) no chat. Motivo: amostra por Python/Pillow reprovada (personagens, animação e estilo geral). | Dono, 2026-12-09 |

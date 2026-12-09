@@ -1,0 +1,13 @@
+# Godot 4: cache e importados ficam em .godot/ (os *.import e *.uid ao lado dos
+# arquivos-fonte SÃO versionados, conforme a convenção da Godot 4).
+.godot/
+/android/
+export_credentials.cfg
+
+# Builds
+build/
+
+# Sistema / editores
+.DS_Store
+Thumbs.db
+*.tmp

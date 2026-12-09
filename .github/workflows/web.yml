@@ -1,0 +1,51 @@
+name: Web (testes, build e Netlify)
+
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+concurrency:
+  group: web-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: "4.7.2"
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+      NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache da Godot e templates
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates/${{ env.GODOT_VERSION }}.stable
+          key: godot-${{ env.GODOT_VERSION }}-linux-web
+
+      - name: Instalar Godot
+        run: |
+          GODOT_INSTALL_DIR="$HOME/godot" GODOT_BIN_LINK="" \
+          GODOT_CACHE_DIR="$RUNNER_TEMP/godot-setup" ./scripts/setup_godot.sh
+          echo "GODOT=$HOME/godot/godot" >> "$GITHUB_ENV"
+
+      - name: Testes
+        run: ./scripts/test.sh
+
+      - name: Build web
+        run: ./scripts/build_web.sh
+
+      - name: Publicar no Netlify
+        if: env.NETLIFY_AUTH_TOKEN != '' && env.NETLIFY_SITE_ID != ''
+        run: npx --yes netlify-cli@latest deploy --prod --dir=build/web --message "dev ${GITHUB_SHA::7}"
+
+      - name: Aviso (sem secrets do Netlify)
+        if: env.NETLIFY_AUTH_TOKEN == '' || env.NETLIFY_SITE_ID == ''
+        run: echo "::notice::Secrets NETLIFY_AUTH_TOKEN/NETLIFY_SITE_ID ausentes; publicação pulada."
