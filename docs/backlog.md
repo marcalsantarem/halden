@@ -12,6 +12,7 @@
 | T-006 | Validação do protótipo e roteiro de teste para o dono (tam. P; última, depois da T-012) | M1 | AG03 | em andamento |
 
 ## Fora de marco
+| T-013 | Prompts de IA das vistas de costas e lado do protagonista e do infectado (tam. P) | Fora de marco | AG08 | em andamento |
 | T-010 | Script Lua do infectado comum para o Aseprite a partir da referência do dono (tam. P; depois da T-009) | Fora de marco | AG08 | feita |
 | T-009 | Script Lua do protagonista para o Aseprite a partir da referência do dono (tam. M) | Fora de marco | AG08 | feita |
 | T-008 | Amostra de sprites e tiles gerados por script para o dono avaliar o formato (tam. P) | Fora de marco | AG08 | feita |
