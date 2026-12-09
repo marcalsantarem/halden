@@ -24,3 +24,7 @@ Regras do método (`modo_trabalho/`) mantêm a numeração do RuneSling e são c
 | 18 | Tamanho dos personagens | Decidido | Personagens em 32×48 px (substitui os 24×32 do GDD 8.2, já atualizado). Scripts de arte seguintes geram só esse tamanho (decisão 17). | Dono, 2026-12-09 |
 | 19 | Publicação por branch | Decidido | Substitui a 3 e a 6. Push na `dev` publica em https://dev--halden-game.netlify.app (teste); merge na `main` publica em https://halden-game.netlify.app (produção), como no método (Deploy.md). | Dono, 2026-12-09 |
 | 20 | Tela cheia no celular deitado | Decidido | Largura interna acompanha a tela (mín. 320 px, sem máximo), escala fracionária com filtro nearest; telas mais estreitas que 320:216 ficam com faixas em cima e embaixo. | Dono, 2026-12-09 |
+| 21 | Cura no M2 | Decidido | Só por itens, como no GDD 4.6: curativo +35 e kit médico +75. | Dono, 2026-12-09 |
+| 22 | Morte no M2 | Decidido | Checkpoint automático (GDD 5): ao morrer, volta ao último checkpoint, antes de eventos importantes ou ao trocar de região. | Dono, 2026-12-09 |
+| 23 | Corpo a corpo | Decidido | Faca desde o início; pé de cabra vira também arma, mais forte, sem deixar de ser ferramenta. Muda o GDD 4.7 no M2. | Dono, 2026-12-09 |
+| 24 | Escopo do M2 | Decidido | Ajustes do protótipo (após o teste do dono), simulador de equilíbrio, cura, morte e checkpoint, infectados contornam paredes, corpo a corpo, GDD atualizado. | Dono, 2026-12-09 |
