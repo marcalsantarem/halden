@@ -1,0 +1,8 @@
+# BRF-029 — AG07 — T-037 Tela deslocada no iPhone (app instalado / PWA)
+**Leia:** `docs/agentes/AG07_arquiteto.md`; `export_presets.cfg` (PWA, `html/head_include`), `scripts/build_web.sh`, `src/core/display.gd`, `project.godot`; `docs/tecnico.md`. Captura do dono (iPhone, app instalado, deitado, 2000×924): `/tmp/claude-0/s/096661945774/scratchpad/dono_iphone_deslocado.png` (abra). **Regra:** respostas curtas; sem commit/push/branches.
+**Problema:** no app instalado no iPhone, a tela do jogo fica deslocada: faixa preta em cima (~108 px de 924) e a parte de baixo cortada (botões de toque cortados).
+**Causas prováveis:** `apple-mobile-web-app-status-bar-style` (black-translucent desloca o conteúdo), `viewport` sem `viewport-fit=cover`, `100vh` vs altura real no standalone do iOS, canvas posicionado sem respeitar `env(safe-area-inset-*)`, ou o tamanho da janela lido antes da rotação.
+**Fazer:** corrigir para o canvas ocupar exatamente a área visível (tela cheia; HUD e botões dentro da área segura, sem corte), no iPhone deitado e em pé (aviso de girar). Não quebrar Android nem desktop. Documentar em `docs/tecnico.md`.
+**Permitido:** `export_presets.cfg`, `scripts/build_web.sh`, `src/core/`, `project.godot`, `docs/tecnico.md`, `tests/`. **Proibido:** o resto.
+**Pronto quando:** `./scripts/test.sh` passa; build web; no Playwright com emulação de iPhone (ex.: `devices['iPhone 14 Pro landscape']`, e simulando standalone/safe-area se possível) o canvas cobre a área visível e os botões aparecem inteiros; capturas em `/tmp/claude-0/s/096661945774/scratchpad/t037/`. Diga claramente o que não dá para verificar sem iPhone real.
+**Entrega:** até 5 linhas.
