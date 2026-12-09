@@ -10,6 +10,6 @@
 | T-006 | Validação do protótipo e roteiro de teste para o dono (tam. P; última) | M1 | AG03 | a fazer |
 
 ## Fora de marco
-| T-008 | Amostra de sprites e tiles gerados por script para o dono avaliar o formato (tam. P) | Fora de marco | AG08 | em andamento |
+| T-008 | Amostra de sprites e tiles gerados por script para o dono avaliar o formato (tam. P) | Fora de marco | AG08 | feita |
 | T-007 | Adaptar o protótipo HTML/JS do dono ao combate por turnos, só para testar a mecânica; descartável, fora do repositório (tam. M) | Fora de marco | AG01 | em andamento |
 - Perguntas 4 (Sarah com vida zerada) e 5 (como o protagonista aprende) da proposta de combate: decidir antes do Ato II.
