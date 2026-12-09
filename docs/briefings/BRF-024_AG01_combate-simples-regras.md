@@ -1,0 +1,6 @@
+# BRF-024 — AG01 — T-033 (parte partida) Combate simplificado com alternância
+**Leia:** `docs/agentes/AG01_gameplay.md`; `docs/design/combate-simplificado.md` (todo, em especial o item 8 e o contrato); decisão 25 em `docs/decisoes.md`. **Regra:** respostas curtas; sem commit/push/branches. Outro agente trabalha em paralelo (veja o contrato); não toque fora do permitido.
+**Fazer:** a parte **AG01** do plano da T-033 no item 8: `TurnController.mode` (`classic`/`simple`, começa no simples), filtro de ações (shoot/push/item/flee, reload no lugar de shoot com tambor vazio), fase inimiga sequencial (~0,35 s cada) com `turn_order()` e `signal actor_started(actor)`, lanterna e falar automáticos, `info` de `action_resolved` completo (`target`, `hit`, `damage`, `text_key`), F3 e `room.set_combat_mode(mode)` fora da luta, `turn_overlay.gd` sem anéis/fantasma no simples. Exponha também o motivo de ação indisponível (ex.: `unavailable_reason(action) -> StringName`: `far`, `no_stamina`, `nobody_near`…) para a UI. O modo clássico continua funcionando igual.
+**Permitido:** `src/match/`, `tests/match/`. **Proibido:** `src/ui/`, `src/systems/`, `data/`.
+**Pronto quando:** `./scripts/test.sh` passa com testes dos dois modos.
+**Entrega:** até 5 linhas, com a lista final do contrato (nomes exatos).

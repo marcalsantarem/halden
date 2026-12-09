@@ -28,3 +28,4 @@ Regras do método (`modo_trabalho/`) mantêm a numeração do RuneSling e são c
 | 22 | Morte no M2 | Decidido | Checkpoint automático (GDD 5): ao morrer, volta ao último checkpoint, antes de eventos importantes ou ao trocar de região. | Dono, 2026-12-09 |
 | 23 | Corpo a corpo | Decidido | Faca desde o início; pé de cabra vira também arma, mais forte, sem deixar de ser ferramenta. Muda o GDD 4.7 no M2. | Dono, 2026-12-09 |
 | 24 | Escopo do M2 | Decidido | Ajustes do protótipo (após o teste do dono), simulador de equilíbrio, cura, morte e checkpoint, infectados contornam paredes, corpo a corpo, GDD atualizado. | Dono, 2026-12-09 |
+| 25 | Combate simplificado (T-032) | Decidido | Para o protótipo T-033: ações indisponíveis apagadas com o motivo; Atacar usa a arma em mãos (troca fora da vez); HP do infectado visível também no escuro; acerto a Longe sem Mirar fica ~40%. Aprovação final só depois de o dono comparar os dois modos. | Dono, 2026-12-09 |
