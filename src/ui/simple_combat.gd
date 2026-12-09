@@ -144,6 +144,8 @@ static func result_line(info: Dictionary, remaining := -1) -> Dictionary:
 				return {text = UiText.t("res.downed"), color = GREEN}
 			return {text = UiText.t("res.hit", {n = remaining}), color = WHITE}
 		&"reload":
+			if info.get("auto_reload", false):
+				return {text = UiText.t("msg.auto_reload"), color = WHITE}
 			return {text = UiText.t("msg.reload", {n = int(info.get("loaded", 0))}), color = WHITE}
 		&"push":
 			return {text = UiText.t("res.push"), color = WHITE}

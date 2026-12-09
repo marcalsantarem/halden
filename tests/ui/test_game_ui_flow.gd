@@ -109,6 +109,26 @@ func test_shoot_button_uses_selected_target() -> void:
 	_teardown()
 
 
+func test_auto_reload_shows_reloading() -> void:
+	_setup()
+	var e := _enemy(&"common", Vector2(80, 0))
+	room.turn.start(&"contact", [e])
+	ui.select(e)
+	room.player.mag = 0
+	room.player.reserve = 6
+	ui.act(&"shoot")
+	assert_true(room.player.mag > 0, "recarregou")
+	assert_true(ui.messages.visible_text().contains(UiText.t("msg.auto_reload")), ui.messages.visible_text())
+	_teardown()
+
+
+func test_explore_reload_shows_reloading() -> void:
+	_setup()
+	ui._explore_shot_message(&"reload")
+	assert_true(ui.messages.visible_text().contains(UiText.t("msg.auto_reload")))
+	_teardown()
+
+
 func test_unavailable_action_does_nothing() -> void:
 	_setup()
 	var e := _enemy(&"common", Vector2(80, 0))

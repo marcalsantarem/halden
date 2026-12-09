@@ -76,6 +76,9 @@ func test_player_messages() -> void:
 	assert_true(grab.text.contains("-10"), grab.text)
 	var heal := CombatUiLogic.player_message({action = &"item", ok = true, item = &"medkit", heal = 75})
 	assert_true(heal.text.contains("75"), heal.text)
+	var auto := CombatUiLogic.player_message({action = &"reload", ok = true, loaded = 6, auto_reload = true})
+	assert_true(auto.text.begins_with(UiText.t("msg.auto_reload")), auto.text)
+	assert_true(auto.text.contains("+6"), auto.text)
 
 
 func test_enemy_message() -> void:

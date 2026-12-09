@@ -548,6 +548,8 @@ func _explore_input(event: InputEvent) -> void:
 func _explore_shot_message(r: StringName) -> void:
 	if r == &"dry":
 		messages.push(UiText.t("msg.dry"), CombatUiLogic.BAD_COLOR)
+	elif r == &"reload":
+		messages.push(UiText.t("msg.auto_reload"))
 	elif r == &"shot":
 		messages.push(UiText.t("msg.explore_shot"))
 

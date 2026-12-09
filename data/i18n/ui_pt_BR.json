@@ -49,6 +49,7 @@
   "msg.downed": "CAIU",
   "msg.aim": "RESPIRA E FIRMA A MÃO",
   "msg.reload": "+{n} NO TAMBOR",
+  "msg.auto_reload": "RECARREGANDO",
   "msg.push": "EMPURROU",
   "msg.retreat": "RECUOU",
   "msg.retreat_blocked": "PRESO: NÃO SAIU DO LUGAR",

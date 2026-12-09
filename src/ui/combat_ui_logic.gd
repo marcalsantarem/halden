@@ -117,6 +117,8 @@ static func player_message(info: Dictionary) -> Dictionary:
 			text = UiText.t("msg.aim")
 		&"reload":
 			text = UiText.t("msg.reload", {n = int(info.get("loaded", 0))})
+			if info.get("auto_reload", false):
+				text = UiText.t("msg.auto_reload") + " · " + text
 		&"push":
 			text = UiText.t("msg.push")
 		&"retreat":

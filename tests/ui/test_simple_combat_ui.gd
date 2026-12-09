@@ -160,6 +160,14 @@ func test_popups_and_result_line() -> void:
 	assert_eq(SimpleCombat.result_line({actor = &"player", action = &"item", ok = true, item = &"bandage", heal = 35}).text, "CURATIVO: +35.")
 
 
+func test_auto_reload_result_line() -> void:
+	var info := {actor = &"player", action = &"reload", ok = true, loaded = 6, auto_reload = true}
+	assert_eq(SimpleCombat.result_line(info).text, UiText.t("msg.auto_reload"))
+	assert_eq(UiText.t("msg.auto_reload"), "RECARREGANDO")
+	info.erase("auto_reload")
+	assert_eq(SimpleCombat.result_line(info).text, UiText.t("msg.reload", {n = 6}), "recarga manual segue igual")
+
+
 # --- Com a partida ---
 
 func test_starts_simple_with_banner_and_queue() -> void:
