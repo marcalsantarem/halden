@@ -296,3 +296,119 @@ func test_actions_unavailable_outside_player_turn() -> void:
 	var info := tc.do_action(&"shoot")
 	assert_false(info.ok)
 	_teardown()
+
+
+# --- T-011: intenção, item e mira externa ---
+
+func test_intent_planned_once_per_round_and_used_to_act() -> void:
+	_setup(7)
+	var e := _enemy(&"common", Vector2(80, 0))
+	var acted: Array = []
+	tc.action_resolved.connect(func(i): if i.actor is Node: acted.append(i.action))
+	tc.start(&"contact", [e])
+	var shown := tc.intent_for(e)
+	assert_eq(shown.get("action"), &"advance")
+	var state := tc.rng.state
+	assert_eq(tc.intent_for(e), shown, "mesma intenção a cada consulta")
+	assert_eq(tc.rng.state, state, "consultar não gasta sorteio")
+	tc.do_action(&"aim")
+	assert_eq(acted, [&"advance"], "age como mostrou")
+	_teardown()
+
+
+func test_random_intent_shown_equals_done() -> void:
+	# Colapsado sorteia o passo: o mostrado tem de ser o feito em várias rodadas.
+	for s in range(1, 9):
+		_setup(s)
+		var e := _enemy(&"common", Vector2(150, 0))
+		e.stats = data["enemies"]["common"].duplicate()
+		e.stats.pattern = "collapsed"
+		e.stats.step_options = [0, 40, 90]
+		e.hp = 999
+		var acted: Array = []
+		tc.action_resolved.connect(func(i): if i.actor is Node: acted.append(i.action))
+		tc.start(&"contact", [e])
+		player.hp = 10000
+		player.max_hp = 10000
+		for r in 3:
+			if not tc.active:
+				break
+			var shown: StringName = tc.intent_for(e).get("action", &"")
+			acted.clear()
+			tc.do_action(&"aim" if not player.aimed else &"flashlight")
+			assert_eq(acted, [shown], "semente %d rodada %d" % [s, r])
+		_teardown()
+
+
+func test_intent_redone_when_player_changes_situation() -> void:
+	_setup()
+	var e := _enemy(&"common", Vector2(30, 0))
+	tc.start(&"contact", [e])
+	assert_eq(tc.intent_for(e).get("action"), &"grab", "a Perto agarra")
+	var acted: Array = []
+	tc.action_resolved.connect(func(i): if i.actor is Node: acted.append(i.action))
+	player.stamina = 4.0
+	tc.do_action(&"push", e)
+	assert_eq(acted, [&"idle"], "empurrado e atordoado: não agarra")
+	_teardown()
+
+
+func test_intent_empty_outside_encounter() -> void:
+	_setup()
+	var e := _enemy(&"common", Vector2(80, 0))
+	assert_true(tc.intent_for(e).is_empty())
+	tc.start(&"contact", [e])
+	player.stamina = 4.0
+	tc.do_action(&"flee")
+	assert_true(tc.intent_for(e).is_empty(), "acabou: sem plano")
+	_teardown()
+
+
+func test_item_by_id_and_default_bandage_first() -> void:
+	_setup()
+	var e := _enemy(&"common", Vector2(190, 0))
+	tc.start(&"contact", [e])
+	player.hp = 10
+	assert_eq(tc.available_items(), [&"bandage", &"medkit"] as Array[StringName])
+	var b0 := player.bandages
+	var info := tc.do_action(&"item")
+	assert_eq(info.item, &"bandage", "padrão: curativo antes de kit")
+	assert_eq(player.bandages, b0 - 1)
+	assert_eq(player.hp, 45)
+	player.hp = 10
+	info = tc.do_action(&"item", null, Vector2.ZERO, &"medkit")
+	assert_eq(info.item, &"medkit", "escolhido por id")
+	assert_eq(player.medkits, 0)
+	assert_eq(player.hp, 85)
+	info = tc.do_action(&"item", null, Vector2.ZERO, &"medkit")
+	assert_false(info.ok, "sem kit: indisponível")
+	assert_eq(info.reason, &"unavailable")
+	_teardown()
+
+
+func test_item_unknown_or_full_hp_unavailable() -> void:
+	_setup()
+	var e := _enemy(&"common", Vector2(190, 0))
+	tc.start(&"contact", [e])
+	assert_true(tc.available_items().is_empty(), "vida cheia")
+	player.hp = 50
+	var info := tc.do_action(&"item", null, Vector2.ZERO, &"flare")
+	assert_false(info.ok, "sinalizador ainda não existe")
+	assert_eq(player.hp, 50)
+	_teardown()
+
+
+func test_player_external_aim_overrides_mouse() -> void:
+	_setup()
+	player.position = Vector2(10, 10)
+	player.aim_external(Vector2(10, 50))
+	assert_true(player.external_aim)
+	assert_true(is_equal_approx(player.aim_angle, PI / 2.0), "mira no ponto")
+	assert_eq(player._aim_point(), Vector2(10, 50))
+	player.aim_external_dir(Vector2(-3, 0))
+	assert_true(is_equal_approx(absf(player.aim_angle), PI), "mira na direção")
+	player.position = Vector2(100, 100)
+	assert_eq(player._aim_point(), Vector2(99, 100), "direção vale mesmo andando")
+	player.release_external_aim()
+	assert_false(player.external_aim)
+	_teardown()

@@ -1,6 +1,7 @@
 extends Control
 ## Controles de toque (decisão 8; combate-turnos 10). Exploração: joystick esquerdo flutuante
-## (andar; borda = correr), direito (mirar/lanterna), botões LUZ e USAR. Turno: tocar no
+## (andar; borda = correr), direito (mirar; além da metade = atirar, GDD 3), botões LUZ e USAR
+## (acende com algo por perto); tocar num infectado mira nele (abre o encontro). Turno: tocar no
 ## infectado escolhe o alvo; botões grandes que somem quando indisponíveis; o joystick
 ## esquerdo arrasta o fantasma do recuar e soltar confirma.
 ## Toques tratados direto (multitoque), sem depender do mouse sintético.
@@ -9,6 +10,7 @@ const STICK_R := 20.0
 const KNOB_R := 7.0
 const RUN_AT := 0.9  # joystick esquerdo além disso: correr
 const RETREAT_MIN := 0.3  # soltar abaixo disso cancela o recuar
+const SHOOT_AT := 0.5  # joystick direito além disso (exploração): atira uma vez
 const MOVE_ACTIONS := [&"move_left", &"move_right", &"move_up", &"move_down"]
 
 const BTN_BG := Color(0.05, 0.05, 0.07, 0.62)
@@ -18,8 +20,9 @@ const BTN_DIM := Color(0.6, 0.6, 0.6, 0.45)
 
 var ui: GameUi
 ## turn: o toque começou na vez do jogador (só esse arrasta o fantasma; quem vinha andando não recua sem querer).
-var left := {active = false, index = -1, origin = Vector2.ZERO, vec = Vector2.ZERO, turn = false}
-var right := {active = false, index = -1, origin = Vector2.ZERO, vec = Vector2.ZERO, turn = false}
+var left := {active = false, index = -1, origin = Vector2.ZERO, vec = Vector2.ZERO, turn = false, fired = false}
+## fired: já atirou neste empurrão (rearma ao voltar abaixo de SHOOT_AT).
+var right := {active = false, index = -1, origin = Vector2.ZERO, vec = Vector2.ZERO, turn = false, fired = false}
 var pressed := {}  # índice do toque -> id do botão
 var _driving := false  # este nó está apertando as ações de andar
 
@@ -86,6 +89,8 @@ func _on_touch(ev: InputEventScreenTouch) -> void:
 			if e and ui.turn.is_participant(e):
 				ui.select(e)
 				return
+		elif ui.tap_explore(pos):
+			return
 		var half := get_viewport_rect().size.x / 2.0
 		var stick := left if pos.x < half else right
 		if not stick.active:
@@ -94,6 +99,7 @@ func _on_touch(ev: InputEventScreenTouch) -> void:
 			stick.origin = pos
 			stick.vec = Vector2.ZERO
 			stick.turn = ui.players_turn()
+			stick.fired = false
 		return
 	# Soltou.
 	if pressed.has(ev.index):
@@ -126,6 +132,12 @@ func _on_drag(ev: InputEventScreenDrag) -> void:
 			stick.vec = d / STICK_R
 	if right.active and right.vec.length() > 0.2:
 		ui.aim_dir = right.vec.normalized()
+	if right.active and not ui.in_turn():
+		if right.vec.length() >= SHOOT_AT and not right.fired:
+			right.fired = true
+			ui.shoot_explore_dir(right.vec)
+		elif right.vec.length() < SHOOT_AT * 0.8:
+			right.fired = false
 
 
 func _press(id: StringName) -> void:
@@ -133,6 +145,8 @@ func _press(id: StringName) -> void:
 		ui.act(id)
 	elif id == &"flashlight":
 		ui.toggle_flashlight_explore()
+	elif id == &"use":
+		ui.interact_explore()
 
 
 func _process(_delta: float) -> void:
@@ -197,7 +211,7 @@ func _draw() -> void:
 
 func _draw_button(id: StringName, r: Rect2, acts: Array) -> void:
 	var down := pressed.values().has(id)
-	var usable := ui.in_turn() or id == &"flashlight"  # USAR na exploração: nada por perto ainda
+	var usable := ui.in_turn() or id == &"flashlight" or (id == &"use" and ui.can_interact())
 	var edge := BTN_EDGE if usable else BTN_DIM
 	if id == &"shoot":
 		var t := ui.valid_target()

@@ -2,8 +2,9 @@ class_name GameUi
 extends CanvasLayer
 ## Camada de interface da partida (T-005): HUD de exploração e do turno, mira, anéis,
 ## mensagens, controles de PC e de toque. Só lê estado e chama APIs públicas:
-## TurnController (available_actions, do_action, hit_tier_for, sinais) e a sala
-## (explore_shoot, explore_aim, restart, infected_at, is_lit, move_actor).
+## TurnController (available_actions, available_items, do_action, intent_for, hit_tier_for, sinais),
+## a sala (explore_shoot, explore_shoot_dir, explore_aim, interactable_near, interact, restart,
+## infected_at, is_lit, move_actor) e o Player (aim_external, aim_external_dir).
 
 const PICK_MOUSE_PX := 12.0
 const PICK_TOUCH_PX := 18.0
@@ -12,6 +13,8 @@ const START_SHOW_S := 1.8
 const REINFORCE_SHOW_S := 2.5
 const HINT_SHOW_S := 12.0
 const TOUCH_TO_PC_S := 0.8  # evita voltar ao modo PC por mouse sintético logo após um toque
+## Teclas 1–3 -> item (3: sinalizador, Ato II).
+const ITEM_KEYS := {&"item_1": &"bandage", &"item_2": &"medkit", &"item_3": &"flare"}
 
 @export var room_path: NodePath
 
@@ -161,12 +164,14 @@ func _check_reinforcements() -> void:
 
 # --- Ações (PC e toque chamam daqui) ---
 
-## Faz a ação do turno (button pode ser &"use"). point: destino do recuar.
-func act(button: StringName, point := Vector2.ZERO) -> void:
+## Faz a ação do turno (button pode ser &"use"). point: destino do recuar; item: id do item (vazio = padrão).
+func act(button: StringName, point := Vector2.ZERO, item: StringName = &"") -> void:
 	if not players_turn():
 		return
 	var avail := actions()
 	var action := CombatUiLogic.button_action(button, avail)
+	if action == &"item" and item != &"" and not turn.available_items().has(item):
+		action = &""
 	if action == &"":
 		var label := CombatUiLogic.button_label(button)
 		messages.push(UiText.t("turn.unavailable", {a = label}), CombatUiLogic.BAD_COLOR)
@@ -180,7 +185,7 @@ func act(button: StringName, point := Vector2.ZERO) -> void:
 				t = null  # apaga; acesa a partir do alvo
 		&"retreat":
 			t = null
-	turn.do_action(action, t, point)
+	turn.do_action(action, t, point, item)
 	_reset_ghost()
 
 
@@ -210,6 +215,34 @@ func restart() -> void:
 		room.restart()
 
 
+## Há algo para interagir por perto (acende o USAR na exploração).
+func can_interact() -> bool:
+	return is_bound() and not in_turn() and room.has_method(&"interactable_near") and room.interactable_near() != null
+
+
+## USAR/E na exploração.
+func interact_explore() -> bool:
+	return can_interact() and room.interact()
+
+
+## Tiro na exploração pelo joystick direito (direção do joystick).
+func shoot_explore_dir(dir: Vector2) -> void:
+	if is_bound() and not in_turn() and player.hp > 0:
+		_explore_shot_message(room.explore_shoot_dir(dir))
+
+
+## Toque num infectado na exploração: mira nele (abre o encontro; surpresa se não alerta).
+func tap_explore(screen_pos: Vector2) -> bool:
+	if not is_bound() or in_turn() or player.hp <= 0:
+		return false
+	var p := screen_to_world(screen_pos)
+	var e: Node2D = room.infected_at(p, PICK_TOUCH_PX)
+	if e == null or not room.explore_aim(p, PICK_TOUCH_PX):
+		return false
+	select(e)
+	return true
+
+
 ## Toque/LUZ na exploração.
 func toggle_flashlight_explore() -> void:
 	if is_bound() and not in_turn() and player.hp > 0:
@@ -230,16 +263,7 @@ func intent_of(e: Node2D) -> StringName:
 		return &""
 	if not room.is_lit(e.global_position):
 		return &""
-	if turn.has_method(&"intent_for"):
-		return turn.call(&"intent_for", e)
-	# Provisório até o TurnController expor intent_for(e): prévia com as mesmas regras.
-	var ctx := {
-		round = int(e.turn_round) + 1, ambush = false, stunned = int(e.stunned),
-		last_action = e.last_action, agitation = int(e.get_meta(&"agitation", 2)),
-	}
-	var rng := RandomNumberGenerator.new()
-	rng.seed = e.get_instance_id()
-	return CombatRules.enemy_intent(e.stats, _dist(e), ctx, rng).get("action", &"")
+	return turn.intent_for(e).get("action", &"")
 
 
 # --- Quadro a quadro ---
@@ -269,13 +293,19 @@ func _process(delta: float) -> void:
 
 func _physics_process(_delta: float) -> void:
 	# No toque não há mouse: a mira vai para o alvo (turno) ou segue o joystick direito.
-	if not touch_mode or not is_bound() or player.hp <= 0:
+	if not is_bound():
+		return
+	if not touch_mode:
+		if player.external_aim:
+			player.release_external_aim()
+		return
+	if player.hp <= 0:
 		return
 	var t := valid_target()
 	if t:
-		player.aim_at(t.global_position)
+		player.aim_external(t.global_position)
 	else:
-		player.aim_at(player.global_position + aim_dir * 48.0)
+		player.aim_external_dir(aim_dir)
 
 
 func _update_pc_ghost(delta: float) -> void:
@@ -331,15 +361,23 @@ func _unhandled_input(event: InputEvent) -> void:
 func _explore_input(event: InputEvent) -> void:
 	var mouse: Vector2 = room.get_global_mouse_position()
 	if event.is_action_pressed(&"shoot"):
-		var r: StringName = room.explore_shoot(mouse)
-		if r == &"dry":
-			messages.push(UiText.t("msg.dry"), CombatUiLogic.BAD_COLOR)
-		elif r == &"shot":
-			messages.push(UiText.t("msg.explore_shot"))
+		_explore_shot_message(room.explore_shoot(mouse))
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"aim"):
-		room.explore_aim(mouse)
+		var e: Node2D = room.infected_at(mouse, PICK_MOUSE_PX)
+		if room.explore_aim(mouse):
+			select(e)
 		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed(&"interact"):
+		if interact_explore():
+			get_viewport().set_input_as_handled()
+
+
+func _explore_shot_message(r: StringName) -> void:
+	if r == &"dry":
+		messages.push(UiText.t("msg.dry"), CombatUiLogic.BAD_COLOR)
+	elif r == &"shot":
+		messages.push(UiText.t("msg.explore_shot"))
 
 
 func _turn_input(event: InputEvent) -> void:
@@ -377,15 +415,23 @@ func _turn_input(event: InputEvent) -> void:
 		act(&"use")
 	elif event.is_action_pressed(&"reload"):
 		act(&"reload")
-	elif event.is_action_pressed(&"heal") or event.is_action_pressed(&"item_1") \
-			or event.is_action_pressed(&"item_2") or event.is_action_pressed(&"item_3"):
+	elif event.is_action_pressed(&"heal"):
 		act(&"item")
+	elif _item_key(event) != &"":
+		act(&"item", Vector2.ZERO, _item_key(event))
 	elif event.is_action_pressed(&"flashlight"):
 		act(&"flashlight")
 	elif event.is_action_pressed(&"quiet"):
 		act(&"quiet")
 	elif event.is_action_pressed(&"run"):
 		act(&"flee")
+
+
+func _item_key(event: InputEvent) -> StringName:
+	for k in ITEM_KEYS:
+		if event.is_action_pressed(k):
+			return ITEM_KEYS[k]
+	return &""
 
 
 # --- Tela ---

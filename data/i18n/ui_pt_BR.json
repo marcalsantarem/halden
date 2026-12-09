@@ -7,7 +7,7 @@
   "hud.rotate": "GIRE O APARELHO",
   "hud.rotate_sub": "ASHFORD SE JOGA DEITADO",
   "hud.hint_pc": "WASD ANDA · SHIFT CORRE · F LUZ · CLIQUE ATIRA · BOTÃO DIR. MIRA",
-  "hud.hint_touch": "ESQUERDA ANDA (BORDA CORRE) · DIREITA MIRA",
+  "hud.hint_touch": "ESQUERDA ANDA (BORDA CORRE) · DIREITA MIRA (EMPURRE MAIS PARA ATIRAR)",
   "turn.round": "RODADA {n}",
   "turn.yours": "SUA VEZ",
   "turn.theirs": "ELES AGEM",

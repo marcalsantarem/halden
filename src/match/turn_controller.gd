@@ -2,8 +2,11 @@ class_name TurnController
 extends Node
 ## Encontro por turnos no próprio cenário (combate-turnos.md 1, 2, 4, 5; decisões 12–14).
 ## Guarda participantes, rodada e vez; aplica as ações do jogador e as intenções dos
-## infectados no mundo usando CombatRules. A UI (T-005) usa available_actions, do_action,
-## hit_tier_for e os sinais.
+## infectados no mundo usando CombatRules. A UI (T-005) usa available_actions, available_items,
+## do_action, intent_for, hit_tier_for e os sinais.
+## Intenção: planejada uma vez no começo da vez do jogador (um sorteio por infectado por rodada);
+## a mesma serve para mostrar (intent_for) e para agir. Só muda se a ação do jogador mudar a
+## situação do infectado (distância, atordoado, agitação); aí é refeita com o mesmo sorteio.
 ##
 ## world: objeto com has_los(a, b), is_lit(pos), player_lit(), emit_noise(origin, radius, source),
 ## move_actor(actor, to) -> Vector2 (ponto alcançável), infected_list() e set_frozen(bool).
@@ -15,6 +18,8 @@ signal encounter_ended(result: StringName)
 
 const ACTIONS: Array[StringName] = [&"shoot", &"aim", &"reload", &"push", &"retreat",
 	&"item", &"flashlight", &"quiet", &"talk", &"flee"]
+## Itens de cura, na ordem do padrão (curativo antes de kit).
+const ITEMS: Array[StringName] = [&"bandage", &"medkit"]
 const ENEMY_PHASE_S := 0.6  # infectados agem juntos em até 0,6 s
 const MOVE_ANIM_S := 0.22
 
@@ -33,6 +38,7 @@ var last_noise := Vector2.ZERO
 var _spent_stamina := false
 var _last_noise_by_player := false
 var _phase_id := 0
+var _plans := {}  # infectado -> {intent, seed, dist, ctx}
 
 
 func _init() -> void:
@@ -89,7 +95,7 @@ func available_actions() -> Array[StringName]:
 		out.append(&"push")
 	if stamina >= 1:
 		out.append(&"retreat")
-	if (player.bandages > 0 or player.medkits > 0) and player.hp < player.max_hp:
+	if not _usable_items().is_empty():
 		out.append(&"item")
 	out.append(&"flashlight")
 	if near == 0 and not _player_lit():
@@ -103,12 +109,32 @@ func available_actions() -> Array[StringName]:
 	return out
 
 
-## Faz a ação do jogador. target: infectado (atirar, empurrar, lanterna); point: destino de recuar.
+## Itens que dá para usar agora (&"bandage", &"medkit"), na ordem do padrão. Vazio fora da vez.
+func available_items() -> Array[StringName]:
+	if not active or whose != &"player":
+		return [] as Array[StringName]
+	return _usable_items()
+
+
+## Próxima ação planejada do infectado nesta rodada ({action, move_px, target, damage});
+## vazio se ele não está na luta. É a mesma que ele fará se o jogador não mudar a situação dele.
+func intent_for(e: Node) -> Dictionary:
+	if not active or not participants.has(e) or not _plans.has(e):
+		return {}
+	return (_plans[e].intent as Dictionary).duplicate()
+
+
+## Faz a ação do jogador. target: infectado (atirar, empurrar, lanterna); point: destino de recuar;
+## item: &"bandage" ou &"medkit" (vazio = padrão, curativo antes de kit).
 ## Retorna o info também emitido em action_resolved.
-func do_action(action: StringName, target: Node = null, point := Vector2.ZERO) -> Dictionary:
+func do_action(action: StringName, target: Node = null, point := Vector2.ZERO, item: StringName = &"") -> Dictionary:
 	var info := {actor = &"player", action = action, ok = false}
 	if not available_actions().has(action):
 		info.reason = &"unavailable"
+		return info
+	if action == &"item" and item != &"" and not available_items().has(item):
+		info.reason = &"unavailable"
+		info.item = item
 		return info
 	info.ok = true
 	_spent_stamina = false
@@ -129,7 +155,7 @@ func do_action(action: StringName, target: Node = null, point := Vector2.ZERO) -
 		&"retreat":
 			_do_retreat(point, grabber, info)
 		&"item":
-			_do_item(info)
+			_do_item(item if item != &"" else available_items()[0], info)
 		&"flashlight":
 			if target is Node2D:
 				player.aim_at((target as Node2D).global_position)
@@ -244,19 +270,16 @@ func _do_retreat(point: Vector2, grabber: Node2D, info: Dictionary) -> void:
 	_move(player, dest)
 
 
-func _do_item(info: Dictionary) -> void:
+func _do_item(item: StringName, info: Dictionary) -> void:
 	var items: Dictionary = data.get("items", {})
-	var missing: int = player.max_hp - player.hp
-	var use_kit: bool = player.medkits > 0 and (player.bandages <= 0 or missing >= 75)
 	var heal := 0
-	if use_kit:
+	if item == &"medkit":
 		player.medkits -= 1
 		heal = int(items.get("medkit", {}).get("heal", 75))
-		info.item = &"medkit"
 	else:
 		player.bandages -= 1
 		heal = int(items.get("bandage", {}).get("heal", 35))
-		info.item = &"bandage"
+	info.item = item
 	player.hp = mini(player.max_hp, player.hp + heal)
 	info.heal = heal
 
@@ -292,18 +315,15 @@ func _enemy_phase(ambush: bool) -> void:
 	for e in order:
 		if not is_instance_valid(e) or not participants.has(e):
 			continue
+		var intent := _intent_now(e, ambush)
 		e.turn_round += 1
-		var ctx := {
-			round = e.turn_round, ambush = ambush, stunned = e.stunned,
-			last_action = e.last_action, agitation = int(e.get_meta(&"agitation", 2)),
-		}
-		var intent := CombatRules.enemy_intent(e.stats, _dist(e), ctx, rng)
 		if e.stunned > 0:
 			e.stunned -= 1
 		_apply_intent(e, intent, moves)
 		e.last_action = intent.action
 		if player.hp <= 0:
 			break
+	_plans.clear()
 	_advance_reinforcements(moves)
 	_animate_moves(moves)
 	if player.hp <= 0:
@@ -370,6 +390,42 @@ func _finish_phase(end_result: StringName) -> void:
 		_set_turn(&"player")
 
 
+# --- Intenção (uma por rodada) ---
+
+func _intent_ctx(e: Node2D, ambush: bool) -> Dictionary:
+	return {
+		round = e.turn_round + 1, ambush = ambush, stunned = e.stunned,
+		last_action = e.last_action, agitation = int(e.get_meta(&"agitation", 2)),
+	}
+
+
+## Planeja a intenção de cada participante para a rodada (um sorteio por infectado).
+func _plan_intents() -> void:
+	_plans.clear()
+	for e in participants:
+		if is_instance_valid(e):
+			_plans[e] = _make_plan(e, false, rng.randi())
+
+
+func _make_plan(e: Node2D, ambush: bool, seed_value: int) -> Dictionary:
+	var ctx := _intent_ctx(e, ambush)
+	var r := RandomNumberGenerator.new()
+	r.seed = seed_value
+	var d := _dist(e)
+	return {intent = CombatRules.enemy_intent(e.stats, d, ctx, r), seed = seed_value, dist = d, ctx = ctx}
+
+
+## Intenção que o infectado executa agora: a planejada, ou refeita (mesmo sorteio) se a
+## ação do jogador mudou a situação dele.
+func _intent_now(e: Node2D, ambush: bool) -> Dictionary:
+	var plan: Dictionary = _plans.get(e, {})
+	if plan.is_empty():
+		return _make_plan(e, ambush, rng.randi()).intent
+	if is_equal_approx(plan.dist, _dist(e)) and plan.ctx == _intent_ctx(e, ambush):
+		return plan.intent
+	return _make_plan(e, ambush, plan.seed).intent
+
+
 # --- Utilidades ---
 
 func _join(e: Node2D) -> void:
@@ -415,6 +471,7 @@ func _end(result: StringName) -> void:
 		if is_instance_valid(e):
 			e.in_encounter = false
 	participants.clear()
+	_plans.clear()
 	player.in_turn = false
 	player.grabbed_by = null
 	player.aimed = false
@@ -426,6 +483,8 @@ func _end(result: StringName) -> void:
 
 func _set_turn(w: StringName) -> void:
 	whose = w
+	if w == &"player":
+		_plan_intents()
 	turn_changed.emit(w)
 
 
@@ -519,6 +578,16 @@ func _near_count() -> int:
 
 func _dist(e: Node2D) -> float:
 	return player.global_position.distance_to(e.global_position)
+
+
+func _usable_items() -> Array[StringName]:
+	var out: Array[StringName] = []
+	if player.hp >= player.max_hp:
+		return out
+	for it in ITEMS:
+		if int(player.bandages if it == &"bandage" else player.medkits) > 0:
+			out.append(it)
+	return out
 
 
 func _player_lit() -> bool:

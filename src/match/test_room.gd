@@ -4,6 +4,8 @@ extends Node2D
 
 const WALL_MASK := 1
 const START_GRACE_S := 1.5  # depois de fugir, tempo sem novo gatilho
+const INTERACT_PX := 24.0  # USAR acende com algo do grupo "interactable" até aqui
+const AIM_ASSIST_DEG := 15.0  # ajuda de mira do joystick direito (GDD 3)
 
 @export var night := true
 @export var world_rect := Rect2(0, 0, 960, 480)
@@ -81,7 +83,8 @@ func begin_encounter(trigger: Infected, by: StringName = &"") -> void:
 			others.append(e)
 	var kind := CombatRules.encounter_start(player_lit(), player.running, not seen_by_player(trigger), trigger.is_alert())
 	turn.start(kind, [trigger] + others)
-	hud.select(trigger)
+	if hud:
+		hud.select(trigger)
 	if by == &"shoot" and turn.whose == &"player":
 		turn.do_action(&"shoot", trigger)
 
@@ -90,9 +93,19 @@ func begin_encounter(trigger: Infected, by: StringName = &"") -> void:
 ## encontro e atira (se agir primeiro); no vazio, é um tiro no mundo (barulho de 200 px chama
 ## a luta). Retorna &"encounter", &"dry" (clique seco) ou &"shot".
 func explore_shoot(point: Vector2) -> StringName:
+	return _explore_shoot(infected_at(point))
+
+
+## Tiro na exploração pelo joystick direito: vai no infectado da ajuda de mira, ou no vazio.
+func explore_shoot_dir(dir: Vector2) -> StringName:
+	if dir == Vector2.ZERO:
+		return &""
+	return _explore_shoot(aim_assist(dir))
+
+
+func _explore_shoot(t: Infected) -> StringName:
 	if turn.active or player.hp <= 0:
 		return &""
-	var t := infected_at(point)
 	if t and player.global_position.distance_to(t.global_position) <= Perception.JOIN_PX:
 		begin_encounter(t, &"shoot")
 		return &"encounter"
@@ -112,15 +125,56 @@ func explore_shoot(point: Vector2) -> StringName:
 	return &"shot"
 
 
-## Mirar um infectado na exploração (botão direito): abre o encontro (ataque surpresa se não alerta).
-func explore_aim(point: Vector2) -> bool:
+## Mirar um infectado na exploração (botão direito; toque no infectado): abre o encontro
+## (ataque surpresa se não alerta). Só dentro das faixas (até 200 px).
+func explore_aim(point: Vector2, pick_px := 12.0) -> bool:
 	if turn.active or player.hp <= 0:
 		return false
-	var t := infected_at(point)
-	if t:
+	var t := infected_at(point, pick_px)
+	if t and player.global_position.distance_to(t.global_position) <= Perception.JOIN_PX:
 		begin_encounter(t, &"aim")
 		return true
 	return false
+
+
+## Infectado mais perto da direção dada (cone de AIM_ASSIST_DEG, até 200 px, com linha de visão).
+func aim_assist(dir: Vector2) -> Infected:
+	var best: Infected = null
+	var best_d := INF
+	for e in infected_list():
+		var v: Vector2 = e.global_position - player.global_position
+		var d := v.length()
+		if d > Perception.JOIN_PX or d < 0.5 or absf(rad_to_deg(dir.angle_to(v))) > AIM_ASSIST_DEG:
+			continue
+		if d < best_d and has_los(player.global_position, e.global_position):
+			best = e
+			best_d = d
+	return best
+
+
+## Algo para interagir por perto (nó do grupo "interactable" com interact(player)); nulo se não há.
+func interactable_near() -> Node2D:
+	var best: Node2D = null
+	if turn.active or player.hp <= 0:
+		return best
+	for n in interactables():
+		if not (n is Node2D) or not n.has_method(&"interact"):
+			continue
+		if n.has_method(&"can_interact") and not n.can_interact():
+			continue
+		var d := player.global_position.distance_to(n.global_position)
+		if d <= INTERACT_PX and (best == null or d < player.global_position.distance_to(best.global_position)):
+			best = n
+	return best
+
+
+## USAR na exploração: interage com o que estiver por perto. Retorna se havia algo.
+func interact() -> bool:
+	var n := interactable_near()
+	if n == null:
+		return false
+	n.interact(player)
+	return true
 
 
 func _on_encounter_ended(result: StringName) -> void:
@@ -133,6 +187,10 @@ func _on_encounter_ended(result: StringName) -> void:
 
 func infected_list() -> Array:
 	return get_tree().get_nodes_in_group(&"infected")
+
+
+func interactables() -> Array:
+	return get_tree().get_nodes_in_group(&"interactable")
 
 
 func infected_at(point: Vector2, pick_px := 12.0) -> Infected:

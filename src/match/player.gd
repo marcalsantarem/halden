@@ -1,6 +1,7 @@
 class_name Player
 extends CharacterBody2D
-## Protagonista na exploração: andar/correr com fôlego (GDD 4.1), mira pelo mouse,
+## Protagonista na exploração: andar/correr com fôlego (GDD 4.1), mira pelo mouse ou de fora
+## (aim_external/aim_external_dir: joystick, alvo do toque),
 ## lanterna em cone (GDD 4.2) e passos de corrida que fazem barulho (GDD 4.3).
 ## No modo turno (in_turn) fica parado; o TurnController mexe nos números.
 
@@ -32,6 +33,10 @@ var aim_angle := 0.0
 var in_turn := false
 var aimed := false  # bônus de Mirar guardado para o próximo tiro
 var grabbed_by: Node2D = null
+## Mira vinda de fora (toque): enquanto ligada, o mouse não mexe na mira.
+var external_aim := false
+var _ext_point := Vector2.ZERO
+var _ext_dir := Vector2.ZERO  # se não zero, mira nesta direção (vale mesmo andando)
 var room: Node = null  # mundo (has_los etc.); pode ser nulo em teste
 
 var flashlight: PointLight2D
@@ -86,7 +91,7 @@ func setup(data: Dictionary) -> void:
 
 func _physics_process(delta: float) -> void:
 	if hp > 0:
-		aim_at(get_global_mouse_position())
+		aim_at(_aim_point())
 	if in_turn or hp <= 0:
 		velocity = Vector2.ZERO
 		running = false
@@ -121,6 +126,35 @@ func update_stamina(delta: float, is_running: bool) -> void:
 		stamina = minf(STAMINA_MAX, stamina + STAMINA_REGEN_PER_S * delta)
 		if tired and stamina >= TIRED_RECOVER:
 			tired = false
+
+
+## Mira num ponto do mundo até release_external_aim().
+func aim_external(point: Vector2) -> void:
+	external_aim = true
+	_ext_point = point
+	_ext_dir = Vector2.ZERO
+	aim_at(point)
+
+
+## Mira numa direção (ex.: joystick direito) até release_external_aim().
+func aim_external_dir(dir: Vector2) -> void:
+	if dir == Vector2.ZERO:
+		return
+	external_aim = true
+	_ext_dir = dir.normalized()
+	aim_at(global_position + _ext_dir)
+
+
+## Volta a mirar pelo mouse.
+func release_external_aim() -> void:
+	external_aim = false
+	_ext_dir = Vector2.ZERO
+
+
+func _aim_point() -> Vector2:
+	if not external_aim:
+		return get_global_mouse_position()
+	return global_position + _ext_dir if _ext_dir != Vector2.ZERO else _ext_point
 
 
 func aim_at(point: Vector2) -> void:

@@ -185,3 +185,48 @@ func test_end_clears_target_and_shows_result() -> void:
 	ui.messages.tick(5.0)
 	assert_eq(ui.messages.visible_text(), CombatUiLogic.end_text(&"fled"))
 	_teardown()
+
+
+func test_item_keys_choose_item() -> void:
+	_setup()
+	var e := _enemy(&"common", Vector2(190, 0))
+	room.turn.start(&"contact", [e])
+	room.player.hp = 10
+	ui.act(&"item", Vector2.ZERO, &"medkit")
+	assert_eq(room.player.medkits, 0, "2: kit médico")
+	assert_eq(room.player.hp, 85)
+	var b := room.player.bandages
+	ui.act(&"item", Vector2.ZERO, &"flare")
+	assert_eq(room.player.bandages, b, "3: sem sinalizador, nada")
+	ui.act(&"item")
+	assert_eq(room.player.bandages, b - 1, "Q: curativo")
+	_teardown()
+
+
+func test_intent_comes_from_turn_controller() -> void:
+	_setup()
+	var e := _enemy(&"common", Vector2(30, 0))
+	room.turn.start(&"contact", [e])
+	assert_eq(ui.intent_of(e), room.turn.intent_for(e).action)
+	assert_eq(ui.intent_of(e), &"grab")
+	_teardown()
+
+
+func test_touch_aims_player_from_outside() -> void:
+	_setup()
+	ui.touch_mode = true
+	ui.aim_dir = Vector2.DOWN
+	ui._physics_process(0.016)
+	assert_true(room.player.external_aim)
+	assert_true(is_equal_approx(room.player.aim_angle, PI / 2.0), "segue o joystick")
+	ui.touch_mode = false
+	ui._physics_process(0.016)
+	assert_false(room.player.external_aim, "PC: volta ao mouse")
+	_teardown()
+
+
+func test_use_lights_only_with_something_near() -> void:
+	_setup()
+	assert_false(ui.can_interact(), "sala sem interação")
+	assert_false(ui.interact_explore())
+	_teardown()
