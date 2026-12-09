@@ -41,6 +41,7 @@ var _enemy_phase := 0
 var _since_touch := 99.0
 var _paused_by_rotation := false
 var _last_win := Vector2.ZERO
+var focus_guard := OS.has_feature("web")  # navegador: o 1º clique só dá foco à página, não atira
 var _ghost_armed := false  # WASD apertado na vez do jogador (quem vinha andando não recua sem querer)
 
 @onready var marks: Node2D = $Marks
@@ -340,12 +341,34 @@ func note_input(event: InputEvent) -> void:
 			touch.release_all()
 
 
+## Página sem foco (navegador): engole o 1º clique, que só serve para dar foco.
+## Tecla ou botão de controle antes disso mostra que a página já tem foco.
+func consume_focus_click(event: InputEvent) -> bool:
+	if not focus_guard or not event.is_pressed():
+		return false
+	if event is InputEventKey or event is InputEventJoypadButton:
+		focus_guard = false
+		return false
+	if event is InputEventMouseButton:
+		focus_guard = false
+		return true
+	return false
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and OS.has_feature("web"):
+		focus_guard = true
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_bound() or rotate_overlay.visible:
 		return
 	if event is InputEventMouse and event.device == InputEvent.DEVICE_ID_EMULATION:
 		return  # clique sintético de um toque: o toque é tratado em Touch
 	if event is InputEventScreenTouch or event is InputEventScreenDrag:
+		return
+	if consume_focus_click(event):
+		get_viewport().set_input_as_handled()
 		return
 	if player.hp <= 0:
 		if event.is_action_pressed(&"restart"):

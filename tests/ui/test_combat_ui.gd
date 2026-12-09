@@ -190,3 +190,31 @@ func test_ui_scene_loads_without_room() -> void:
 	assert_true(ui is GameUi)
 	assert_false(ui.is_bound(), "sem sala: só não faz nada")
 	ui.free()
+
+
+func test_m_n_w_h_distinct() -> void:
+	var seen := {}
+	for ch in ["M", "N", "W", "H"]:
+		var g := String(PixelFont.GLYPHS[ch])
+		assert_false(seen.has(g), "glifo repetido: " + ch)
+		seen[g] = true
+	assert_eq(String(PixelFont.GLYPHS["M"]).left(3), "###", "M com topo cheio")
+
+
+func test_focus_click_does_not_shoot() -> void:
+	var ui := GameUi.new()
+	ui.focus_guard = true
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	var move := InputEventMouseMotion.new()
+	assert_false(ui.consume_focus_click(move), "movimento não conta")
+	assert_true(ui.consume_focus_click(click), "1º clique só dá foco")
+	assert_false(ui.consume_focus_click(click), "2º clique vale")
+	ui.focus_guard = true
+	var key := InputEventKey.new()
+	key.keycode = KEY_W
+	key.pressed = true
+	assert_false(ui.consume_focus_click(key))
+	assert_false(ui.consume_focus_click(click), "tecla antes: a página já tinha foco")
+	ui.free()
