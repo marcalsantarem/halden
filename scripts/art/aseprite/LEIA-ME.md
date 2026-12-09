@@ -19,3 +19,12 @@ Edite a linha do topo do script: `local SIZE = "32x48"` (padrão), `"24x32"` ou 
 ### Arquivos de apoio (Python + Pillow, fora do Aseprite)
 - `protagonista_previa.py <protagonista.lua> <pasta> [referência]`: lê os dados do próprio Lua e gera folhas ampliadas (×6), GIFs das tags e uma comparação com a referência.
 - `protagonista_rascunho.py <referência> <saída.lua>`: gera o rascunho dos pixels a partir da referência. Os dados em `protagonista.lua` já foram limpos à mão: não cole um rascunho novo sobre eles sem pedido.
+
+## infectado_comum.lua
+Gera o infectado comum visto de frente (`down`) só em 32×48 (decisões 17 e 18), num sprite novo, com paleta própria de 30 cores + transparente (modo indexado; 8 cores iguais às do protagonista, marcadas no script), 3 camadas (`sombra`, `corpo`, `bracos`) e 2 tags: `idle_down` (4 quadros, balanço lento) e `walk_down` (4 quadros, passo arrastado com tempos desiguais e cabeça pendendo). Vermelho só em sangue e olhos.
+
+- **Como rodar:** igual ao protagonista (copiar para a pasta de scripts e rodar **Arquivo → Scripts → infectado_comum**). O sprite abre como `infectado_comum_32x48.aseprite` (ainda não salvo).
+- **Exportar:** igual ao protagonista, trocando os nomes dos arquivos.
+- **Tempo por quadro:** cada quadro pode ter `ms` próprio em `ANIMS`; sem ele, vale o `ms` da animação.
+- `infectado_previa.py <infectado_comum.lua> <pasta> [referência] [protagonista.lua]`: folha ampliada (×6), GIFs das tags, comparação com a referência e prévia lado a lado com o protagonista (×1 e ×6, PNG e GIFs).
+- `infectado_rascunho.py <referência> <protagonista.lua> <saída.lua>`: rascunho dos pixels e da paleta a partir da referência. Os dados em `infectado_comum.lua` foram redesenhados e limpos à mão sobre ele: não cole um rascunho novo sobre eles sem pedido.
