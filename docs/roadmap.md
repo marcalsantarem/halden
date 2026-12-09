@@ -1,4 +1,4 @@
-# Roadmap (proposta, aguarda aprovação do dono)
+# Roadmap (aprovado pelo dono, decisão 9)
 
 | Marco | Versão | Nome | Objetivo |
 |---|---|---|---|
