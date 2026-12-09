@@ -24,7 +24,7 @@ var _no_ambush := 0.0  # depois de fugir: encontro reabre como contato, sem embo
 
 func _ready() -> void:
 	data = CombatData.load_default()
-	$CanvasModulate.color = Color(0.07, 0.07, 0.1) if night else Color(0.32, 0.32, 0.36)
+	$CanvasModulate.color = LightConfig.ambient(LightConfig.get_default(), night)
 	player.room = self
 	player.setup(data)
 	for lamp in get_tree().get_nodes_in_group(&"scene_lights"):

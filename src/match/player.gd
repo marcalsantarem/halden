@@ -13,7 +13,6 @@ const STAMINA_REGEN_PER_S := 0.4
 const TIRED_RECOVER := STAMINA_MAX * 0.35  # cansado só corre de novo com 35%
 const STEP_INTERVAL_S := 0.32
 const RADIUS := 5.0
-const FLASHLIGHT_COLOR := Color(1.0, 0.92, 0.72)
 const FALL_S := 0.45  # queda na morte (QA A5)
 const FALL_ANGLE := PI / 2.0
 const FALL_TINT := Color(0.45, 0.4, 0.4)
@@ -32,6 +31,7 @@ var medkits := 1
 var tired := false
 var running := false
 var flashlight_on := true
+var flashlight_range := Perception.FLASHLIGHT_RANGE_PX  # alcance do facho (data/luz.json)
 var aim_angle := 0.0
 var in_turn := false
 var aimed := false  # bônus de Mirar guardado para o próximo tiro
@@ -69,20 +69,25 @@ func _ready() -> void:
 	sprite.show_behind_parent = true  # a mira (_draw) fica por cima
 	add_child(sprite)
 	_last_pos = position
+	var cfg := LightConfig.get_default()
+	var lan: Dictionary = cfg["lanterna"]
+	var pen: Dictionary = cfg["penumbra"]
+	var shadows := LightConfig.shadows(cfg)
+	flashlight_range = float(lan["alcance_px"])
 	flashlight = PointLight2D.new()
-	flashlight.texture = LightTextures.cone(Perception.FLASHLIGHT_HALF_ANGLE)
-	flashlight.texture_scale = Perception.FLASHLIGHT_RANGE_PX * 2.0 / LightTextures.SIZE
-	flashlight.color = FLASHLIGHT_COLOR
-	flashlight.energy = 1.15
-	flashlight.shadow_enabled = true
+	flashlight.texture = LightTextures.cone(Perception.FLASHLIGHT_HALF_ANGLE, float(lan["queda"]))
+	flashlight.texture_scale = flashlight_range * 2.0 / LightTextures.SIZE
+	flashlight.color = LightConfig.color(lan["cor"])
+	flashlight.energy = float(lan["energia"])
+	flashlight.shadow_enabled = shadows
 	flashlight.range_item_cull_mask = 3  # 2: paredes, iluminadas sem sombra
 	add_child(flashlight)
-	glow = PointLight2D.new()  # penumbra em volta do jogador
+	glow = PointLight2D.new()  # penumbra em volta do jogador: ele sempre visível
 	glow.texture = LightTextures.radial()
-	glow.texture_scale = 70.0 * 2.0 / 128.0
-	glow.color = Color(0.55, 0.6, 0.75)
-	glow.energy = 0.5
-	glow.shadow_enabled = true
+	glow.texture_scale = float(pen["raio_px"]) * 2.0 / 128.0
+	glow.color = LightConfig.color(pen["cor"])
+	glow.energy = float(pen["energia"])
+	glow.shadow_enabled = shadows
 	glow.range_item_cull_mask = 3
 	add_child(glow)
 	_apply_flashlight()
@@ -255,7 +260,7 @@ func set_flashlight(on: bool) -> void:
 func flashlight_lights(point: Vector2) -> bool:
 	if not flashlight_on:
 		return false
-	if not Perception.in_cone(global_position, aim_angle, point):
+	if not Perception.in_cone(global_position, aim_angle, point, flashlight_range):
 		return false
 	return room == null or room.has_los(global_position, point)
 

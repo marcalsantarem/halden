@@ -15,7 +15,7 @@
 script = ExtResource("1_room")
 
 [node name="CanvasModulate" type="CanvasModulate" parent="."]
-color = Color(0.07, 0.07, 0.1, 1)
+color = Color(0.2, 0.2, 0.26, 1)
 
 [node name="Floor" type="Node2D" parent="."]
 z_index = -10

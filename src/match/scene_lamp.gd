@@ -17,7 +17,7 @@ func _ready() -> void:
 	texture = LightTextures.radial()
 	texture_scale = radius * 2.0 / 128.0
 	energy = base_energy
-	shadow_enabled = true
+	shadow_enabled = LightConfig.shadows(LightConfig.get_default())
 	range_item_cull_mask = 3  # 2: paredes, iluminadas sem sombra
 	_rng.randomize()
 	var fixture := _Fixture.new()

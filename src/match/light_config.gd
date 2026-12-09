@@ -1,0 +1,73 @@
+class_name LightConfig
+## Valores de luz em data/luz.json (T-020): ambiente, lanterna, penumbra do jogador e sombras.
+## Chave que faltar no JSON usa o padrão daqui.
+
+const DEFAULT_PATH := "res://data/luz.json"
+const DEFAULTS := {
+	"ambiente": {"noite": [0.2, 0.2, 0.26], "dia": [0.45, 0.45, 0.5]},
+	"lanterna": {"alcance_px": 270.0, "energia": 1.5, "cor": [1.0, 0.92, 0.72], "queda": 0.45},
+	"penumbra": {"raio_px": 96.0, "energia": 0.85, "cor": [0.6, 0.65, 0.8]},
+	"sombras": {"ativas": true, "web_movel": false},
+}
+
+static var _cached: Dictionary = {}
+
+
+## Valores do arquivo padrão (lidos uma vez).
+static func get_default() -> Dictionary:
+	if _cached.is_empty():
+		_cached = load_file(DEFAULT_PATH)
+	return _cached
+
+
+## Lê o JSON e completa com DEFAULTS; arquivo ausente ou inválido: só os padrões.
+static func load_file(path: String) -> Dictionary:
+	var parsed: Variant = null
+	if FileAccess.file_exists(path):
+		parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if typeof(parsed) != TYPE_DICTIONARY:
+		parsed = {}
+	return merge(parsed)
+
+
+## DEFAULTS com as seções de data por cima (um nível dentro de cada seção).
+static func merge(data: Dictionary) -> Dictionary:
+	var out := {}
+	for section in DEFAULTS:
+		var d: Dictionary = DEFAULTS[section].duplicate(true)
+		var src: Variant = data.get(section, {})
+		if typeof(src) == TYPE_DICTIONARY:
+			for k in src:
+				if not d.has(k):
+					continue
+				if typeof(src[k]) == typeof(d[k]) or (_is_num(src[k]) and _is_num(d[k])):
+					d[k] = src[k]
+		out[section] = d
+	return out
+
+
+static func color(arr: Variant, fallback := Color.WHITE) -> Color:
+	if typeof(arr) != TYPE_ARRAY or arr.size() < 3:
+		return fallback
+	return Color(float(arr[0]), float(arr[1]), float(arr[2]))
+
+
+static func ambient(cfg: Dictionary, night: bool) -> Color:
+	return color(cfg["ambiente"]["noite" if night else "dia"], Color(0.2, 0.2, 0.26))
+
+
+## Sombras ligadas? No navegador de celular podem vir desligadas: lá as sombras 2D
+## falham e apagam o chão inteiro dentro da luz (captura do dono, T-020).
+static func shadows(cfg: Dictionary, web_mobile := is_web_mobile()) -> bool:
+	var s: Dictionary = cfg["sombras"]
+	if not bool(s["ativas"]):
+		return false
+	return bool(s["web_movel"]) or not web_mobile
+
+
+static func is_web_mobile() -> bool:
+	return OS.has_feature("web_android") or OS.has_feature("web_ios")
+
+
+static func _is_num(v: Variant) -> bool:
+	return typeof(v) == TYPE_INT or typeof(v) == TYPE_FLOAT
