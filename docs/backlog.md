@@ -5,8 +5,8 @@
 | T-001 | Proposta do sistema de combate por turnos (decisão 10) (tam. P) | Pré-produção | AG04 | feita |
 | T-002 | Projeto Godot base: instalação, estrutura, testes sem tela, export web, CI + Netlify (tam. M) | M1 | AG07 | feita |
 | T-003 | Regras do combate por turnos em GDScript puro, dados do Ato I e testes (tam. M; depois da T-002) | M1 | AG04 | feita |
-| T-004 | Sala de teste: movimento, fôlego, lanterna e luz, ondas de som, infectados (comum e corredor), gatilho do modo turno (tam. M; depois da T-002) | M1 | AG01 | em andamento |
-| T-005 | Interface do combate e controles PC + toque: botões contextuais, anéis de distância, mira em 3 cores, HUD (tam. M; depois da T-003 e T-004) | M1 | AG02 | a fazer |
+| T-004 | Sala de teste: movimento, fôlego, lanterna e luz, ondas de som, infectados (comum e corredor), gatilho do modo turno (tam. M; depois da T-002) | M1 | AG01 | feita |
+| T-005 | Interface do combate e controles PC + toque: botões contextuais, anéis de distância, mira em 3 cores, HUD (tam. M; depois da T-003 e T-004) | M1 | AG02 | em andamento |
 | T-006 | Validação do protótipo e roteiro de teste para o dono (tam. P; última) | M1 | AG03 | a fazer |
 
 ## Fora de marco

@@ -1,0 +1,176 @@
+extends Node2D
+## Sala de teste do M1 (decisão 7): exploração com luz e som e entrada no modo turno.
+## É também o "mundo" do TurnController (has_los, is_lit, emit_noise, move_actor...).
+
+const WALL_MASK := 1
+const START_GRACE_S := 1.5  # depois de fugir, tempo sem novo gatilho
+
+@export var night := true
+@export var world_rect := Rect2(0, 0, 960, 480)
+
+@onready var player: Player = $Actors/Player
+@onready var turn: TurnController = $TurnController
+@onready var hud = $DebugHud
+@onready var overlay = $TurnOverlay
+
+var data: Dictionary = {}
+var _grace := 0.0
+
+
+func _ready() -> void:
+	data = CombatData.load_default()
+	$CanvasModulate.color = Color(0.07, 0.07, 0.1) if night else Color(0.32, 0.32, 0.36)
+	player.room = self
+	player.setup(data)
+	for lamp in get_tree().get_nodes_in_group(&"scene_lights"):
+		lamp.room = self
+	var enemies: Dictionary = data.get("enemies", {})
+	for e in infected_list():
+		e.room = self
+		e.setup(enemies.get(String(e.kind), {}))
+	var cam: Camera2D = $Actors/Player/Camera2D
+	cam.limit_left = int(world_rect.position.x)
+	cam.limit_top = int(world_rect.position.y)
+	cam.limit_right = int(world_rect.end.x)
+	cam.limit_bottom = int(world_rect.end.y)
+	turn.setup(self, player, data)
+	turn.encounter_ended.connect(_on_encounter_ended)
+	hud.setup(self)
+	overlay.setup(self)
+
+
+func _physics_process(delta: float) -> void:
+	_grace = maxf(0.0, _grace - delta)
+	if turn.active or player.hp <= 0 or _grace > 0.0:
+		return
+	# Gatilho: infectado perseguindo, com linha de visão, a até 110 px.
+	for e in infected_list():
+		var d := player.global_position.distance_to(e.global_position)
+		if e.is_chasing() and d <= Perception.TRIGGER_PX and Perception.triggers_turn(true, d, has_los(e.global_position, player.global_position)):
+			begin_encounter(e)
+			return
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if player.hp <= 0:
+		if event.is_action_pressed(&"restart"):
+			get_tree().reload_current_scene()
+		return
+	if turn.active:
+		return
+	if event.is_action_pressed(&"shoot"):
+		_explore_shoot()
+	elif event.is_action_pressed(&"aim"):
+		var t := infected_at(get_global_mouse_position())
+		if t:
+			begin_encounter(t, &"aim")
+
+
+## Começa o encontro a partir do infectado e (opcional) da ação do jogador que o provocou.
+func begin_encounter(trigger: Infected, by: StringName = &"") -> void:
+	var others: Array = []
+	for e in infected_list():
+		if e != trigger and Perception.joins_encounter(e.is_alert() and not e.lost_track, player.global_position.distance_to(e.global_position)):
+			others.append(e)
+	var kind := CombatRules.encounter_start(player_lit(), player.running, not seen_by_player(trigger), trigger.is_alert())
+	turn.start(kind, [trigger] + others)
+	hud.select(trigger)
+	if by == &"shoot" and turn.whose == &"player":
+		turn.do_action(&"shoot", trigger)
+
+
+## Clique na exploração: em um infectado, abre o encontro e atira (se agir primeiro);
+## no vazio, é um tiro no mundo (barulho de 200 px chama a luta).
+func _explore_shoot() -> void:
+	var t := infected_at(get_global_mouse_position())
+	if t and player.global_position.distance_to(t.global_position) <= Perception.JOIN_PX:
+		begin_encounter(t, &"shoot")
+		return
+	if player.mag <= 0:
+		hud.flash("clique seco")
+		return
+	player.mag -= 1
+	emit_noise(player.global_position, NoiseEmitter.SHOT_PX, player)
+	hud.flash("tiro")
+	# Atirar chama a luta: o alerta mais próximo a até 200 px abre o encontro.
+	var near: Infected = null
+	for e in infected_list():
+		var d := player.global_position.distance_to(e.global_position)
+		if e.is_alert() and d <= Perception.JOIN_PX and (near == null or d < player.global_position.distance_to(near.global_position)):
+			near = e
+	if near:
+		begin_encounter(near)
+
+
+func _on_encounter_ended(result: StringName) -> void:
+	if result == &"fled":
+		_grace = START_GRACE_S
+		player.running = true
+
+
+# --- Mundo (usado por TurnController e infectados) ---
+
+func infected_list() -> Array:
+	return get_tree().get_nodes_in_group(&"infected")
+
+
+func infected_at(point: Vector2, pick_px := 12.0) -> Infected:
+	var best: Infected = null
+	for e in infected_list():
+		var d: float = e.global_position.distance_to(point)
+		if d <= pick_px and (best == null or d < best.global_position.distance_to(point)):
+			best = e
+	return best
+
+
+func has_los(a: Vector2, b: Vector2) -> bool:
+	var q := PhysicsRayQueryParameters2D.create(a, b, WALL_MASK)
+	return get_world_2d().direct_space_state.intersect_ray(q).is_empty()
+
+
+## Ponto iluminado pela lanterna ou por luz de cenário.
+func is_lit(point: Vector2) -> bool:
+	if player.flashlight_lights(point):
+		return true
+	for lamp in get_tree().get_nodes_in_group(&"scene_lights"):
+		if lamp.lights(point):
+			return true
+	return false
+
+
+## Jogador com luz: lanterna ligada ou sob luz de cenário.
+func player_lit() -> bool:
+	if player.flashlight_on:
+		return true
+	for lamp in get_tree().get_nodes_in_group(&"scene_lights"):
+		if lamp.lights(player.global_position):
+			return true
+	return false
+
+
+## O jogador vê o infectado: linha de visão e (luz nele ou penumbra bem perto).
+func seen_by_player(e: Node2D) -> bool:
+	if not has_los(player.global_position, e.global_position):
+		return false
+	return is_lit(e.global_position) or player.global_position.distance_to(e.global_position) <= 40.0
+
+
+func emit_noise(origin: Vector2, radius: float, source: Node) -> void:
+	NoiseEmitter.broadcast(self, origin, radius, source)
+
+
+## Até onde o ator chega em linha reta antes de bater numa parede.
+func move_actor(actor: Node2D, to: Vector2) -> Vector2:
+	var from := actor.global_position
+	var q := PhysicsRayQueryParameters2D.create(from, to, WALL_MASK)
+	var hit := get_world_2d().direct_space_state.intersect_ray(q)
+	if hit.is_empty():
+		return to
+	var back := (from - to).normalized() * 6.0
+	var p: Vector2 = hit.position + back
+	return p if from.distance_to(p) < from.distance_to(to) else from
+
+
+func set_frozen(frozen: bool) -> void:
+	for e in infected_list():
+		e.in_turn = frozen

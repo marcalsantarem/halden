@@ -1,0 +1,533 @@
+class_name TurnController
+extends Node
+## Encontro por turnos no próprio cenário (combate-turnos.md 1, 2, 4, 5; decisões 12–14).
+## Guarda participantes, rodada e vez; aplica as ações do jogador e as intenções dos
+## infectados no mundo usando CombatRules. A UI (T-005) usa available_actions, do_action,
+## hit_tier_for e os sinais.
+##
+## world: objeto com has_los(a, b), is_lit(pos), player_lit(), emit_noise(origin, radius, source),
+## move_actor(actor, to) -> Vector2 (ponto alcançável), infected_list() e set_frozen(bool).
+
+signal encounter_started(kind: StringName)
+signal turn_changed(whose: StringName)
+signal action_resolved(info: Dictionary)
+signal encounter_ended(result: StringName)
+
+const ACTIONS: Array[StringName] = [&"shoot", &"aim", &"reload", &"push", &"retreat",
+	&"item", &"flashlight", &"quiet", &"talk", &"flee"]
+const ENEMY_PHASE_S := 0.6  # infectados agem juntos em até 0,6 s
+const MOVE_ANIM_S := 0.22
+
+var world: Object
+var player: Node2D
+var data: Dictionary = {}
+var rng := RandomNumberGenerator.new()
+var animate := true  # falso nos testes: tudo síncrono
+
+var active := false
+var kind: StringName = &""
+var round_num := 0
+var whose: StringName = &"none"  # &"player", &"enemies" ou &"none"
+var participants: Array[Node2D] = []
+var last_noise := Vector2.ZERO
+var _spent_stamina := false
+var _last_noise_by_player := false
+var _phase_id := 0
+
+
+func _init() -> void:
+	rng.randomize()
+
+
+func setup(p_world: Object, p_player: Node2D, p_data: Dictionary) -> void:
+	world = p_world
+	player = p_player
+	data = p_data
+
+
+## Começa o encontro com os infectados dados (kind: contact, ambush ou surprise).
+func start(p_kind: StringName, enemies: Array) -> void:
+	if active:
+		return
+	active = true
+	kind = p_kind
+	round_num = 1
+	participants.clear()
+	for e in enemies:
+		_join(e)
+	if kind == &"surprise":
+		player.aimed = true  # 1º tiro já conta como Mirar
+	player.in_turn = true
+	player.running = false
+	if world:
+		world.set_frozen(true)
+	encounter_started.emit(kind)
+	if kind == &"ambush":
+		_enemy_phase(true)
+	else:
+		_set_turn(&"player")
+
+
+func is_participant(e: Node) -> bool:
+	return participants.has(e)
+
+
+## Ações possíveis agora (vazio fora da vez do jogador). Talk só com estágio 1 por perto.
+func available_actions() -> Array[StringName]:
+	var out: Array[StringName] = []
+	if not active or whose != &"player":
+		return out
+	var near := _near_count()
+	var stamina := int(player.stamina)
+	if not participants.is_empty():
+		out.append(&"shoot")
+	if not player.aimed:
+		out.append(&"aim")
+	if player.mag < player.mag_capacity and player.reserve > 0:
+		out.append(&"reload")
+	if near > 0 and stamina >= int(_push().get("stamina_cost", 1)):
+		out.append(&"push")
+	if stamina >= 1:
+		out.append(&"retreat")
+	if (player.bandages > 0 or player.medkits > 0) and player.hp < player.max_hp:
+		out.append(&"item")
+	out.append(&"flashlight")
+	if near == 0 and not _player_lit():
+		out.append(&"quiet")
+	for e in participants:
+		if int(e.stats.get("stage", 2)) == 1 and not e.shot_by_player:
+			out.append(&"talk")
+			break
+	if CombatRules.can_flee(near, stamina):
+		out.append(&"flee")
+	return out
+
+
+## Faz a ação do jogador. target: infectado (atirar, empurrar, lanterna); point: destino de recuar.
+## Retorna o info também emitido em action_resolved.
+func do_action(action: StringName, target: Node = null, point := Vector2.ZERO) -> Dictionary:
+	var info := {actor = &"player", action = action, ok = false}
+	if not available_actions().has(action):
+		info.reason = &"unavailable"
+		return info
+	info.ok = true
+	_spent_stamina = false
+	var grabber: Node2D = player.grabbed_by if is_instance_valid(player.grabbed_by) else null
+	match action:
+		&"shoot":
+			_do_shoot(_pick_target(target), info)
+		&"aim":
+			player.aimed = true
+		&"reload":
+			var rev := _revolver()
+			var n := mini(int(rev.get("reload_per_round", 3)), mini(player.mag_capacity - player.mag, player.reserve))
+			player.mag += n
+			player.reserve -= n
+			info.loaded = n
+		&"push":
+			_do_push(_pick_near(target), info)
+		&"retreat":
+			_do_retreat(point, grabber, info)
+		&"item":
+			_do_item(info)
+		&"flashlight":
+			if target is Node2D:
+				player.aim_at((target as Node2D).global_position)
+				player.set_flashlight(true)
+				info.target = target
+			else:
+				player.toggle_flashlight()
+			info.on = player.flashlight_on
+		&"quiet":
+			_do_quiet(info)
+		&"talk":
+			_do_talk(target, info)
+		&"flee":
+			player.stamina = 0.0
+			player.tired = true
+			_noise(player.global_position, 85.0, player)
+	# Agarrado: qualquer escolha que não seja empurrar ou atirar nele custa +10.
+	if grabber and action != &"push" and not (action == &"shoot" and info.get("target") == grabber):
+		_hurt_player(CombatRules.GRAB_PENALTY)
+		info.grab_penalty = CombatRules.GRAB_PENALTY
+	action_resolved.emit(info)
+	if action == &"flee":
+		_end(&"fled")
+		return info
+	if player.hp <= 0:
+		_end(&"dead")
+		return info
+	_regen_stamina()
+	_drop_far()
+	if participants.is_empty():
+		_end(&"cleared" if info.get("downed", false) else &"lost")
+		return info
+	_enemy_phase(false)
+	return info
+
+
+## Cor da mira para o alvo: firm, uncertain ou hard (decisão 13).
+func hit_tier_for(target: Node) -> StringName:
+	return CombatRules.hit_tier(hit_chance_for(target))
+
+
+func hit_chance_for(target: Node) -> int:
+	if not (target is Node2D) or not is_instance_valid(target):
+		return 0
+	var t := target as Node2D
+	var b := CombatRules.band(player.global_position.distance_to(t.global_position))
+	var dark: bool = world != null and not world.is_lit(t.global_position)
+	return CombatRules.hit_chance(b, player.aimed, player.aim_level, dark, CombatRules.shaky(player.hp))
+
+
+## Termina à força (ex.: reinício da sala).
+func abort() -> void:
+	if active:
+		_end(&"aborted")
+
+
+# --- Ações do jogador ---
+
+func _do_shoot(target: Node2D, info: Dictionary) -> void:
+	var rev := _revolver()
+	info.target = target
+	if player.mag <= 0:
+		info.dry = true  # clique seco: gasta a rodada
+		return
+	player.mag -= int(rev.get("ammo_cost", 1))
+	var chance := hit_chance_for(target)
+	var b := CombatRules.band(player.global_position.distance_to(target.global_position))
+	info.chance = chance
+	info.tier = CombatRules.hit_tier(chance)
+	info.band = b
+	info.hit = CombatRules.roll_hit(chance, rng)
+	player.aimed = false
+	target.shot_by_player = true
+	_noise(player.global_position, float(rev.get("noise_px", 200)), player)
+	if not info.hit:
+		return
+	var dmg := CombatRules.damage(rev, b)
+	info.damage = dmg
+	target.hp -= dmg
+	if target.hp <= 0:
+		_knock_down(target)
+		info.downed = true
+	elif bool(target.stats.get("shot_knockback", true)):
+		_shove(target, player.global_position, float(rev.get("knockback_px", 16)))
+
+
+func _do_push(target: Node2D, info: Dictionary) -> void:
+	var push := _push()
+	info.target = target
+	player.stamina = maxf(0.0, player.stamina - float(push.get("stamina_cost", 1)))
+	_spent_stamina = true
+	_shove(target, player.global_position, float(push.get("push_px", 56)))
+	target.stunned = int(target.stats.get("push_stun", 1))
+	if player.grabbed_by == target:
+		player.grabbed_by = null
+	_noise(player.global_position, float(push.get("noise_px", 40)), player)
+
+
+func _do_retreat(point: Vector2, grabber: Node2D, info: Dictionary) -> void:
+	player.stamina = maxf(0.0, player.stamina - 1.0)
+	_spent_stamina = true
+	if grabber:
+		info.blocked = true  # agarrado não sai do lugar
+		return
+	var max_px := float(data.get("player", {}).get("retreat_px", 48))
+	var v := point - player.global_position
+	var dest := player.global_position + v.limit_length(max_px)
+	if world:
+		dest = world.move_actor(player, dest)
+	info.from = player.global_position
+	info.to = dest
+	_move(player, dest)
+
+
+func _do_item(info: Dictionary) -> void:
+	var items: Dictionary = data.get("items", {})
+	var missing: int = player.max_hp - player.hp
+	var use_kit: bool = player.medkits > 0 and (player.bandages <= 0 or missing >= 75)
+	var heal := 0
+	if use_kit:
+		player.medkits -= 1
+		heal = int(items.get("medkit", {}).get("heal", 75))
+		info.item = &"medkit"
+	else:
+		player.bandages -= 1
+		heal = int(items.get("bandage", {}).get("heal", 35))
+		info.item = &"bandage"
+	player.hp = mini(player.max_hp, player.hp + heal)
+	info.heal = heal
+
+
+func _do_quiet(info: Dictionary) -> void:
+	var lost: Array = []
+	for e in participants.duplicate():
+		var b := CombatRules.band(player.global_position.distance_to(e.global_position))
+		if CombatRules.quiet_lose_track(b, rng):
+			lost.append(e)
+			_leave(e)
+			# Vai ao último barulho; se foi do próprio jogador, fica onde está.
+			e.lose_track(e.global_position if _last_noise_by_player else last_noise)
+	info.lost = lost
+
+
+func _do_talk(target: Node, info: Dictionary) -> void:
+	for e in participants:
+		if (target == null or e == target) and int(e.stats.get("stage", 2)) == 1:
+			e.set_meta(&"agitation", CombatRules.calm_step(int(e.get_meta(&"agitation", 2)), &"talk"))
+			info.target = e
+			break
+	_noise(player.global_position, 30.0, player)
+
+
+# --- Fase dos infectados ---
+
+func _enemy_phase(ambush: bool) -> void:
+	_set_turn(&"enemies")
+	var moves: Array = []  # [nó, de, para]
+	var order := participants.duplicate()
+	order.sort_custom(func(a, b): return _dist(a) < _dist(b))
+	for e in order:
+		if not is_instance_valid(e) or not participants.has(e):
+			continue
+		e.turn_round += 1
+		var ctx := {
+			round = e.turn_round, ambush = ambush, stunned = e.stunned,
+			last_action = e.last_action, agitation = int(e.get_meta(&"agitation", 2)),
+		}
+		var intent := CombatRules.enemy_intent(e.stats, _dist(e), ctx, rng)
+		if e.stunned > 0:
+			e.stunned -= 1
+		_apply_intent(e, intent, moves)
+		e.last_action = intent.action
+		if player.hp <= 0:
+			break
+	_advance_reinforcements(moves)
+	_animate_moves(moves)
+	if player.hp <= 0:
+		_finish_phase(&"dead")
+		return
+	if not ambush:
+		round_num += 1
+	_drop_far()
+	if participants.is_empty():
+		_finish_phase(&"lost")
+		return
+	_finish_phase(&"")
+
+
+func _apply_intent(e: Node2D, intent: Dictionary, moves: Array) -> void:
+	var action: StringName = intent.action
+	var move_px := float(intent.get("move_px", 0.0))
+	var to_player := (player.global_position - e.global_position)
+	match action:
+		&"advance", &"attack", &"grab":
+			if move_px > 0.0:
+				_queue_move(e, e.global_position + to_player.limit_length(move_px), moves)
+			if action != &"advance":
+				_hurt_player(int(intent.get("damage", 0)))
+				if action == &"grab" and player.hp > 0:
+					player.grabbed_by = e
+		&"leap_back":
+			_queue_move(e, e.global_position - to_player.normalized() * move_px, moves)
+		&"scream":
+			e.screamed = true
+			_noise(e.global_position, float(e.stats.get("scream_px", 200)), e)
+		&"sit":
+			_leave(e)
+	e.facing = to_player.normalized() if to_player.length() > 0.5 else e.facing
+	action_resolved.emit({actor = e, action = action, damage = intent.get("damage", 0) if action in [&"attack", &"grab"] else 0})
+
+
+## Alertas fora da luta andam no ritmo deles até o barulho; entram ao cruzar 200 px.
+func _advance_reinforcements(moves: Array) -> void:
+	if world == null:
+		return
+	for e in world.infected_list():
+		if participants.has(e) or not is_instance_valid(e) or e.hp <= 0 or not e.is_alert() or e.lost_track:
+			continue
+		var goal: Vector2 = player.global_position if e.is_chasing() else e.target_point
+		var step := float(e.stats.get("step_px", 40))
+		var v: Vector2 = goal - e.global_position
+		if v.length() > 2.0:
+			_queue_move(e, e.global_position + v.limit_length(step), moves)
+		if Perception.joins_encounter(true, _dist(e)):
+			_join(e)
+
+
+func _finish_phase(end_result: StringName) -> void:
+	_phase_id += 1
+	var id := _phase_id
+	if animate and is_inside_tree():
+		await get_tree().create_timer(ENEMY_PHASE_S).timeout
+		if id != _phase_id or not active:
+			return
+	if end_result != &"":
+		_end(end_result)
+	else:
+		_set_turn(&"player")
+
+
+# --- Utilidades ---
+
+func _join(e: Node2D) -> void:
+	if participants.has(e):
+		return
+	participants.append(e)
+	e.in_encounter = true
+	e.in_turn = true
+	e.turn_round = 1 if e.screamed else 0  # corredor que já gritou não grita de novo
+	e.stunned = 0
+	e.last_action = &""
+	e.chase(player.global_position)
+
+
+func _leave(e: Node2D) -> void:
+	participants.erase(e)
+	if is_instance_valid(e):
+		e.in_encounter = false
+
+
+## Sai da luta quem passou de 200 px (continua perseguindo em tempo real).
+func _drop_far() -> void:
+	for e in participants.duplicate():
+		if not is_instance_valid(e) or e.hp <= 0:
+			participants.erase(e)
+		elif CombatRules.band(_dist(e)) < 0:
+			_leave(e)
+
+
+func _knock_down(e: Node2D) -> void:
+	_leave(e)
+	if player.grabbed_by == e:
+		player.grabbed_by = null
+	e.knock_down()
+
+
+func _end(result: StringName) -> void:
+	if not active:
+		return
+	active = false
+	_phase_id += 1
+	for e in participants:
+		if is_instance_valid(e):
+			e.in_encounter = false
+	participants.clear()
+	player.in_turn = false
+	player.grabbed_by = null
+	player.aimed = false
+	if world:
+		world.set_frozen(false)
+	_set_turn(&"none")
+	encounter_ended.emit(result)
+
+
+func _set_turn(w: StringName) -> void:
+	whose = w
+	turn_changed.emit(w)
+
+
+func _regen_stamina() -> void:
+	if not _spent_stamina:
+		var regen := float(data.get("player", {}).get("stamina_regen", 1))
+		player.stamina = minf(float(data.get("player", {}).get("stamina", 4)), floorf(player.stamina) + regen)
+
+
+func _hurt_player(amount: int) -> void:
+	if amount <= 0:
+		return
+	player.hp = maxi(0, player.hp - amount)
+	player.aimed = false  # Mirar se perde ao levar dano
+
+
+func _noise(origin: Vector2, radius: float, source: Node) -> void:
+	last_noise = origin
+	_last_noise_by_player = source == player
+	if world and radius > 0.0:
+		world.emit_noise(origin, radius, source)
+
+
+## Empurra o alvo para longe de from (tiro ou empurrão), respeitando paredes.
+func _shove(target: Node2D, from: Vector2, px: float) -> void:
+	var dir := (target.global_position - from).normalized()
+	if dir == Vector2.ZERO:
+		dir = Vector2.RIGHT
+	var dest := target.global_position + dir * px
+	if world:
+		dest = world.move_actor(target, dest)
+	_move(target, dest)
+
+
+func _queue_move(node: Node2D, to: Vector2, moves: Array) -> void:
+	if world:
+		to = world.move_actor(node, to)
+	moves.append([node, node.global_position, to])
+	node.global_position = to
+
+
+func _move(node: Node2D, to: Vector2) -> void:
+	_animate_moves([[node, node.global_position, to]])
+	node.global_position = to
+
+
+func _animate_moves(moves: Array) -> void:
+	if not animate or not is_inside_tree() or moves.is_empty():
+		return
+	var gap := (ENEMY_PHASE_S - MOVE_ANIM_S) / maxf(1.0, moves.size())
+	for i in moves.size():
+		var m: Array = moves[i]
+		var node: Node2D = m[0]
+		if not is_instance_valid(node):
+			continue
+		node.global_position = m[1]
+		var tw := node.create_tween()
+		tw.tween_interval(gap * i)
+		tw.tween_property(node, ^"global_position", m[2], MOVE_ANIM_S).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+func _pick_target(target: Node) -> Node2D:
+	if target is Node2D and participants.has(target):
+		return target
+	return _nearest()
+
+
+func _pick_near(target: Node) -> Node2D:
+	if target is Node2D and participants.has(target) and CombatRules.band(_dist(target)) == CombatRules.BAND_NEAR:
+		return target
+	if is_instance_valid(player.grabbed_by) and participants.has(player.grabbed_by):
+		return player.grabbed_by
+	return _nearest()
+
+
+func _nearest() -> Node2D:
+	var best: Node2D = null
+	for e in participants:
+		if best == null or _dist(e) < _dist(best):
+			best = e
+	return best
+
+
+func _near_count() -> int:
+	var n := 0
+	for e in participants:
+		if CombatRules.band(_dist(e)) == CombatRules.BAND_NEAR:
+			n += 1
+	return n
+
+
+func _dist(e: Node2D) -> float:
+	return player.global_position.distance_to(e.global_position)
+
+
+func _player_lit() -> bool:
+	return world.player_lit() if world else player.flashlight_on
+
+
+func _revolver() -> Dictionary:
+	return data.get("weapons", {}).get("revolver", {})
+
+
+func _push() -> Dictionary:
+	return data.get("weapons", {}).get("push", {})
