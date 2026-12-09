@@ -18,3 +18,4 @@ Regras do método (`modo_trabalho/`) mantêm a numeração do RuneSling e são c
 | 12 | Tempo da rodada | Decidido | Sem tempo por padrão; "rodada com tempo" opcional nos ajustes. | Dono, 2026-12-09 |
 | 13 | Chance de acerto | Decidido | Mostrada em 3 cores na mira (firme, incerto, difícil), sem número. | Dono, 2026-12-09 |
 | 14 | Infectado derrubado | Decidido | O corpo some (substitui a recomendação do AG04 de deixar o corpo com detalhe pessoal). | Dono, 2026-12-09 |
+| 15 | Protótipo HTML/JS do dono | Decidido | O protótipo em HTML/JS enviado pelo dono é adaptado ao combate por turnos só para testar a mecânica. É descartável: não entra no projeto Godot nem no repositório. | Dono, 2026-12-09 |
