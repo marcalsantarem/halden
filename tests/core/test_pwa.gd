@@ -35,3 +35,14 @@ func test_head_include_has_ios_meta_tags() -> void:
 	var head: String = _preset().get_value("preset.0.options", "html/head_include", "")
 	for tag in ["apple-mobile-web-app-capable", "apple-mobile-web-app-status-bar-style", "theme-color"]:
 		assert_true(head.contains(tag), "falta meta %s" % tag)
+
+
+## T-037: iPhone instalado — página não desloca (viewport-fit=cover, status bar translúcida)
+## e o canvas fica preso à área segura (env(safe-area-inset-*)).
+func test_head_include_fits_ios_safe_area() -> void:
+	var head: String = _preset().get_value("preset.0.options", "html/head_include", "")
+	assert_true(head.contains("viewport-fit=cover"), "falta viewport-fit=cover")
+	assert_true(head.contains("\"black-translucent\""), "status bar deve ser black-translucent")
+	assert_true(head.contains("safe-area-inset-top"), "canvas deve respeitar a área segura")
+	assert_true(head.contains("safe-area-probe"), "falta a medição da área segura para a Godot")
+	assert_eq(_preset().get_value("preset.0.options", "html/canvas_resize_policy"), 2)
