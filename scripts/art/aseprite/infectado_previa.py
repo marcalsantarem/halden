@@ -4,7 +4,10 @@ Lê o bloco de dados de infectado_comum.lua (mesmo leitor e mesma montagem de
 protagonista_previa.py, que precisa estar na mesma pasta) e grava:
   - folha_32x48.png: todos os quadros lado a lado, ampliados (×6);
   - <anim>_32x48.gif: animação ampliada, com o tempo de cada quadro;
-  - comparacao.png: referência reduzida ao lado do primeiro quadro;
+  - direcoes.png e direcoes_<idle|walk>.gif: frente, costas e perfil lado a lado
+    (quando houver as tags *_down, *_up e *_side), com o tempo de cada quadro;
+  - comparacao.png: referência reduzida (folha do dono com frente, costas e perfil)
+    ao lado do primeiro quadro de cada vista;
   - lado_a_lado.png e lado_a_lado_<anim>.gif: protagonista e infectado no
     tamanho padrão (32x48), na mesma escala.
 
@@ -19,7 +22,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from PIL import Image  # noqa: E402
 
-from protagonista_previa import BG, SCALE, load_data, on_bg, render_frames  # noqa: E402
+from protagonista_previa import (  # noqa: E402
+    BG, SCALE, VIEW_ORDER, load_data, on_bg, render_frames)
 
 SIZE = "32x48"
 GAP = 20
@@ -65,17 +69,25 @@ def main(lua_path, out_dir, ref_path=None, prot_path=None):
         save_gif(os.path.join(out_dir, "%s_%s.gif" % (name, SIZE)),
                  [on_bg(f) for f in imgs], times[name])
     first = on_bg(all_frames[0])
+    inf = dict((n, imgs) for n, _ms, imgs in anims)
+    views = [v for v in VIEW_ORDER if "idle_" + v in inf]
+    firsts = [on_bg(inf["idle_" + v][0]) for v in views]
+    if len(views) == len(VIEW_ORDER):
+        row(firsts).save(os.path.join(out_dir, "direcoes.png"))
+        for kind in ("idle", "walk"):
+            names = ["%s_%s" % (kind, v) for v in views]
+            frames, durs = synced([inf[n] for n in names], [times[n] for n in names])
+            save_gif(os.path.join(out_dir, "direcoes_%s.gif" % kind), frames, durs)
     if ref_path:
         ref = Image.open(ref_path).convert("RGB")
-        box = ref.crop((500, 250, 1500, 1830))
+        box = ref.crop((0, 250, ref.width, 1830))
         ref_s = box.resize((round(box.width * first.height / box.height), first.height),
                            Image.Resampling.LANCZOS)
-        row([ref_s, first]).save(os.path.join(out_dir, "comparacao.png"))
+        row([ref_s] + firsts).save(os.path.join(out_dir, "comparacao.png"))
     if prot_path:
         prot_data = load_data(prot_path)
         prot_ms = frame_ms(prot_data)
         prot = dict((n, imgs) for n, _ms, imgs in render_frames(prot_data, SIZE))
-        inf = dict((n, imgs) for n, _ms, imgs in anims)
         pf = prot["idle_down"][0]
         # tamanho padrão (×1) em cima, ampliado (×SCALE) embaixo
         small = row([on_bg(pf, 1), on_bg(all_frames[0], 1)])
@@ -87,22 +99,23 @@ def main(lua_path, out_dir, ref_path=None, prot_path=None):
         for name in ("idle_down", "walk_down"):
             if name not in prot or name not in inf:
                 continue
-            # cada um no seu ritmo: quadros a cada 20 ms durante um ciclo comum
-            p_ms = prot_ms[name]
-            i_ms = times[name]
-            total = max(sum(p_ms), sum(i_ms)) * 2
-            frames, durs = [], []
-            for t in range(0, total, 20):
-                pi = pick(p_ms, t)
-                ii = pick(i_ms, t)
-                img = row([on_bg(prot[name][pi]), on_bg(inf[name][ii])])
-                if frames and durs and img.tobytes() == frames[-1].tobytes():
-                    durs[-1] += 20
-                else:
-                    frames.append(img)
-                    durs.append(20)
+            frames, durs = synced([prot[name], inf[name]], [prot_ms[name], times[name]])
             save_gif(os.path.join(out_dir, "lado_a_lado_%s.gif" % name), frames, durs)
     print("ok:", SIZE, "->", out_dir)
+
+
+def synced(seqs, mss):
+    """Animações lado a lado, cada uma no seu ritmo: quadros a cada 20 ms num ciclo comum."""
+    total = max(sum(m) for m in mss) * 2
+    frames, durs = [], []
+    for t in range(0, total, 20):
+        img = row([on_bg(seq[pick(ms, t)]) for seq, ms in zip(seqs, mss)])
+        if frames and img.tobytes() == frames[-1].tobytes():
+            durs[-1] += 20
+        else:
+            frames.append(img)
+            durs.append(20)
+    return frames, durs
 
 
 def pick(durations, t):

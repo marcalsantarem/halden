@@ -21,7 +21,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from PIL import Image  # noqa: E402
 
-from protagonista_previa import draw_part, load_data  # noqa: E402
+from protagonista_previa import draw_part, load_data, part_for  # noqa: E402
 
 SIZE = "32x48"
 NAME = "infectado_comum_" + SIZE
@@ -33,8 +33,9 @@ def frame_indices(data, base, anim, frame):
     frame = frame if isinstance(frame, dict) else {}
     canvas = [[0] * base["w"] for _ in range(base["h"])]
     for layer in data["LAYERS"]:
-        for part in layer["parts"]:
-            dx, dy = frame.get(part, [0, 0])
+        for slot in layer["parts"]:
+            dx, dy = frame.get(slot, [0, 0])
+            part = part_for(data, base, anim, frame, slot)
             draw_part(canvas, base, data["KEYS"], part, dx * scale, dy * scale)
     return canvas
 
