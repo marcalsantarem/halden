@@ -14,7 +14,7 @@ Estrutura do projeto, configuração da Godot, núcleo compartilhado (cenas, aut
 - **Não toca:** código de outras áreas sem autorização no briefing; documentos do líder.
 
 ## Regras
-- Resolução interna 216 px de altura, escala inteira sem suavização (GDD 8.2). Paisagem.
+- Resolução interna 216 px de altura, largura conforme a tela, escala fracionária sem suavização (GDD 8.2, decisão 20). Paisagem.
 - Tudo precisa rodar sem tela no ambiente de nuvem: suíte de testes, simulador e export web por linha de comando.
 - Desempenho no celular é prioridade (GDD 10.4).
 - Nunca faz commit, push, branch, checkout, reset nem stash.

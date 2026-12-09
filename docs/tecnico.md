@@ -18,7 +18,7 @@
 
 ## Projeto
 - `project.godot`: nome Ashford; cena inicial `src/core/main.tscn`; renderer **Compatibility** (WebGL 2 / GLES3, roda em web e celular).
-- Resolução: 216 px de altura; largura 320–500 px conforme a tela; escala inteira (`stretch/mode=viewport`, `scale_mode=integer`); filtro `nearest`; snap de pixel. Paisagem (`handheld/orientation=0`).
+- Resolução: 216 px de altura; largura = piso(largura·216/altura), mínimo 320 px, sem máximo; `aspect=keep_height`, `scale_mode=fractional` (decisão 20); filtro `nearest`; snap de pixel. Paisagem (`handheld/orientation=0`).
 - Autoload `Display` (`src/core/display.gd`): recalcula a largura interna a cada mudança de janela; a sobra vira faixa preta.
 - Pastas: `src/core/`, `src/match/`, `src/systems/`, `src/ui/`, `data/`, `tests/`, `scripts/sim/`.
 - Versionar os `*.import` e `*.uid` gerados ao lado dos arquivos; `.godot/` e `build/` ficam fora do Git.

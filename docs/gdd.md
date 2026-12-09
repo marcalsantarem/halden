@@ -213,7 +213,7 @@ Duração estimada: 40 minutos. O Ato I vai das 3h da madrugada ao anoitecer do 
 
 | Elemento | Especificação |
 |---|---|
-| Resolução interna | 216 px de altura; largura conforme a tela (320 a 500 px); ampliada sem suavização |
+| Resolução interna | 216 px de altura; largura acompanha a tela (mínimo 320 px), sem faixas; ampliada sem suavização, escala fracionária (decisão 20) |
 | Tiles | 16 × 16 px |
 | Personagens | 32 × 48 px (decisão 18); 4 direções (esquerda espelhada da direita); 4 quadros de caminhada |
 | Braço com arma | Desenhado à parte, acompanha a mira em qualquer ângulo |
@@ -285,7 +285,7 @@ Duração estimada: 40 minutos. O Ato I vai das 3h da madrugada ao anoitecer do 
 
 ## 10.4. Desempenho no celular
 
-- Resolução interna baixa e escala inteira.
+- Resolução interna baixa; tela cheia com escala fracionária (decisão 20).
 - Número de luzes simultâneas limitado por tela.
 - Infectados fora da área próxima ficam em modo econômico (sem perseguição nem verificação de visão).
 

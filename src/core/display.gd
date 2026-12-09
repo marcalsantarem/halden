@@ -1,10 +1,11 @@
 extends Node
-## Resolução interna: 216 px de altura, largura de 320 a 500 px conforme a tela,
-## ampliada por fator inteiro sem suavização (GDD 8.2). Sobra da tela vira faixa preta.
+## Resolução interna: 216 px de altura; a largura acompanha a proporção da tela
+## (mínimo 320 px, sem teto), ampliada sem suavização por fator não inteiro (T-021),
+## para ocupar a tela inteira em paisagem. Só telas mais estreitas que 320:216
+## (ex.: celular em pé) ficam com faixas em cima/embaixo (aspect "keep_height").
 
 const BASE_HEIGHT := 216
 const MIN_WIDTH := 320
-const MAX_WIDTH := 500
 
 var _last_size := Vector2i(-1, -1)
 
@@ -15,11 +16,14 @@ func _ready() -> void:
 	_apply()
 
 
-## Retorna {"scale": int, "size": Vector2i} para o tamanho de janela dado.
+## Retorna {"scale": float, "size": Vector2i} para o tamanho de janela dado.
 static func compute(window_size: Vector2i) -> Dictionary:
-	var scale := mini(window_size.y / BASE_HEIGHT, window_size.x / MIN_WIDTH)
-	scale = maxi(scale, 1)
-	var width := clampi(window_size.x / scale, MIN_WIDTH, MAX_WIDTH)
+	var h := maxi(window_size.y, 1)
+	var scale := float(h) / BASE_HEIGHT
+	# Arredonda para baixo: o "keep_height" estica a sobra na horizontal, sem faixa.
+	var width := maxi(int(window_size.x * BASE_HEIGHT / h), MIN_WIDTH)
+	if width == MIN_WIDTH:
+		scale = minf(scale, float(window_size.x) / MIN_WIDTH)
 	return {"scale": scale, "size": Vector2i(width, BASE_HEIGHT)}
 
 
