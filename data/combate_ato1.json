@@ -6,6 +6,11 @@
     "aim_level": 0,
     "retreat_px": 48
   },
+  "encounter": {
+    "spacing_px": 26,
+    "flee_grace_s": 3,
+    "flee_no_ambush_s": 6
+  },
   "weapons": {
     "revolver": {
       "damage": 10,

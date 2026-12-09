@@ -46,6 +46,8 @@ var last_action: StringName = &""
 var screamed := false
 var shot_by_player := false
 var lost_track := false  # perdeu o rastro (Ficar quieto): não volta à luta só pela distância
+var spacing_px := 20.0  # distância mínima de outro infectado ao perseguir (data: encounter)
+var _blind_t := 0.0  # depois da fuga do jogador: não o percebe por este tempo
 
 var target_point := Vector2.ZERO
 var home := Vector2.ZERO
@@ -141,12 +143,19 @@ func chase(point: Vector2) -> void:
 	state = State.CHASE
 
 
-## Perde o rastro (Ficar quieto) e vai ao último barulho.
-func lose_track(point: Vector2) -> void:
+## Perde o rastro (Ficar quieto, fuga) e vai ao último barulho. blind_s: tempo sem perceber
+## o jogador (fuga).
+func lose_track(point: Vector2, blind_s := 0.0) -> void:
 	target_point = point
 	lost_track = true
 	state = State.INVESTIGATE
 	_timer = 0.0
+	_lose_t = 0.0
+	_blind_t = maxf(_blind_t, blind_s)
+
+
+func is_blind() -> bool:
+	return _blind_t > 0.0
 
 
 ## Derrubado: some (decisão 14).
@@ -161,6 +170,8 @@ func knock_down() -> void:
 
 func _physics_process(delta: float) -> void:
 	_moan_tick(delta)
+	if not in_turn:
+		_blind_t = maxf(0.0, _blind_t - delta)
 	if in_turn or hp <= 0:
 		velocity = Vector2.ZERO
 		return
@@ -221,7 +232,7 @@ func update_animation(speed: float) -> void:
 
 
 func _perceive(player: Node2D, delta: float) -> void:
-	if player.hp <= 0:
+	if player.hp <= 0 or _blind_t > 0.0:
 		return
 	var dist := global_position.distance_to(player.global_position)
 	if dist > Perception.FLASHLIGHT_RANGE_PX + 20.0:
@@ -291,11 +302,26 @@ func _move_to(point: Vector2, speed: float) -> void:
 		velocity = Vector2.ZERO
 		return
 	facing = v.normalized()
-	velocity = facing * speed
+	velocity = facing * speed + separation() * speed
 	var before := global_position
 	move_and_slide()
 	if state == State.WANDER and global_position.distance_to(before) < speed * 0.004:
 		_timer = 0.0  # preso na parede: escolhe outro destino
+
+
+## Empurrão para longe de outros infectados a menos de spacing_px (não se empilham; QA A3).
+func separation() -> Vector2:
+	var out := Vector2.ZERO
+	if room == null or spacing_px <= 0.0:
+		return out
+	for o in room.infected_list():
+		if o == self or not is_instance_valid(o):
+			continue
+		var away: Vector2 = global_position - o.global_position
+		var d := away.length()
+		if d < spacing_px:
+			out += (away / d if d > 0.01 else Vector2.from_angle(get_instance_id() % 628 / 100.0)) * (1.0 - d / spacing_px)
+	return out.limit_length(1.0)
 
 
 func _give_up() -> void:

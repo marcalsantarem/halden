@@ -3,7 +3,6 @@ extends Node2D
 ## É também o "mundo" do TurnController (has_los, is_lit, emit_noise, move_actor...).
 
 const WALL_MASK := 1
-const START_GRACE_S := 1.5  # depois de fugir, tempo sem novo gatilho
 const INTERACT_PX := 24.0  # USAR acende com algo do grupo "interactable" até aqui
 const AIM_ASSIST_DEG := 15.0  # ajuda de mira do joystick direito (GDD 3)
 const BODY_OFFSET := Vector2(0, -20)  # meio do corpo do sprite 32×48 em relação ao pé
@@ -19,7 +18,8 @@ const BODY_OFFSET := Vector2(0, -20)  # meio do corpo do sprite 32×48 em relaç
 @onready var overlay = $TurnOverlay
 
 var data: Dictionary = {}
-var _grace := 0.0
+var _grace := 0.0  # depois de fugir: sem novo gatilho
+var _no_ambush := 0.0  # depois de fugir: encontro reabre como contato, sem emboscada
 
 
 func _ready() -> void:
@@ -33,6 +33,7 @@ func _ready() -> void:
 	for e in infected_list():
 		e.room = self
 		e.setup(enemies.get(String(e.kind), {}))
+		e.spacing_px = float(data.get("encounter", {}).get("spacing_px", e.spacing_px))
 	var cam: Camera2D = $Actors/Player/Camera2D
 	cam.limit_left = int(world_rect.position.x)
 	cam.limit_top = int(world_rect.position.y)
@@ -55,6 +56,7 @@ func set_debug(on: bool) -> void:
 
 func _physics_process(delta: float) -> void:
 	_grace = maxf(0.0, _grace - delta)
+	_no_ambush = maxf(0.0, _no_ambush - delta)
 	if turn.active or player.hp <= 0 or _grace > 0.0:
 		return
 	# Gatilho: infectado perseguindo, com linha de visão, a até 110 px.
@@ -83,6 +85,8 @@ func begin_encounter(trigger: Infected, by: StringName = &"") -> void:
 		if e != trigger and Perception.joins_encounter(e.is_alert() and not e.lost_track, player.global_position.distance_to(e.global_position)):
 			others.append(e)
 	var kind := CombatRules.encounter_start(player_lit(), player.running, not seen_by_player(trigger), trigger.is_alert())
+	if kind == &"ambush" and _no_ambush > 0.0:
+		kind = &"contact"  # logo depois de fugir não há emboscada (QA A2)
 	turn.start(kind, [trigger] + others)
 	if hud:
 		hud.select(trigger)
@@ -180,8 +184,9 @@ func interact() -> bool:
 
 func _on_encounter_ended(result: StringName) -> void:
 	if result == &"fled":
-		_grace = START_GRACE_S
-		player.running = true
+		var enc: Dictionary = data.get("encounter", {})
+		_grace = float(enc.get("flee_grace_s", 3))
+		_no_ambush = float(enc.get("flee_no_ambush_s", 6))
 
 
 # --- Mundo (usado por TurnController e infectados) ---

@@ -172,6 +172,11 @@ func do_action(action: StringName, target: Node = null, point := Vector2.ZERO, i
 			player.stamina = 0.0
 			player.tired = true
 			_noise(player.global_position, 85.0, player)
+			# Fuga dá carência real: quem estava na luta perde o rastro por um tempo (QA A2).
+			var grace := float(_encounter().get("flee_grace_s", 3))
+			for e in participants:
+				if is_instance_valid(e):
+					e.lose_track(e.global_position, grace)
 	# Agarrado: qualquer escolha que não seja empurrar ou atirar nele custa +10.
 	if grabber and action != &"push" and not (action == &"shoot" and info.get("target") == grabber):
 		_hurt_player(CombatRules.GRAB_PENALTY)
@@ -345,7 +350,7 @@ func _apply_intent(e: Node2D, intent: Dictionary, moves: Array) -> void:
 	match action:
 		&"advance", &"attack", &"grab":
 			if move_px > 0.0:
-				_queue_move(e, e.global_position + to_player.limit_length(move_px), moves)
+				_queue_move(e, _free_spot(e, e.global_position + to_player.limit_length(move_px), move_px), moves)
 			if action != &"advance":
 				_hurt_player(int(intent.get("damage", 0)))
 				if action == &"grab" and player.hp > 0:
@@ -519,6 +524,57 @@ func _shove(target: Node2D, from: Vector2, px: float) -> void:
 	_move(target, dest)
 
 
+## Vaga para o infectado perto do destino: longe spacing_px dos outros e alcançável (sem
+## parede no meio). Se o destino está ocupado ou bloqueado, procura outra vaga em volta do
+## jogador (girando para os dois lados e, se preciso, um pouco mais longe), a até max_px dele;
+## fica com a mais perto do jogador (QA A3). Sem vaga, fica onde está.
+func _free_spot(e: Node2D, desired: Vector2, max_px: float) -> Vector2:
+	var from := e.global_position
+	var center := player.global_position
+	var gap := spacing_px()
+	if _spot_ok(e, desired, gap):
+		return desired
+	var r0 := maxf(CombatRules.CONTACT_PX, center.distance_to(desired))
+	var step := 2.0 * asin(minf(1.0, gap / (2.0 * r0)))
+	var tries := int(ceil(PI / step))
+	var base := (desired - center).angle()
+	var best := from
+	var best_score := INF
+	var r := r0
+	while r <= center.distance_to(from) + 0.5:
+		for k in range(-tries, tries + 1):
+			var cand := center + Vector2.from_angle(base + k * step) * r
+			cand = from + (cand - from).limit_length(max_px)
+			var score := cand.distance_to(center) + absf(k) * 0.5
+			if score < best_score and _spot_ok(e, cand, gap):
+				best = cand
+				best_score = score
+		r += gap * 0.5
+	return best
+
+
+## Ponto livre (spacing_px dos outros), fora do jogador e sem parede no caminho.
+func _spot_ok(e: Node2D, p: Vector2, gap: float) -> bool:
+	if p.distance_to(player.global_position) < CombatRules.CONTACT_PX - 1.0:
+		return false
+	if world and world.move_actor(e, p).distance_to(p) > 1.0:
+		return false
+	return _spot_free(e, p, gap)
+
+
+func _spot_free(e: Node2D, p: Vector2, gap: float) -> bool:
+	var others: Array = world.infected_list() if world else participants
+	for o in others:
+		if o != e and is_instance_valid(o) and o.hp > 0 and o.global_position.distance_to(p) < gap:
+			return false
+	return true
+
+
+## Espaço mínimo entre infectados (data: encounter.spacing_px).
+func spacing_px() -> float:
+	return float(_encounter().get("spacing_px", 20))
+
+
 func _queue_move(node: Node2D, to: Vector2, moves: Array) -> void:
 	if world:
 		to = world.move_actor(node, to)
@@ -596,6 +652,10 @@ func _player_lit() -> bool:
 
 func _revolver() -> Dictionary:
 	return data.get("weapons", {}).get("revolver", {})
+
+
+func _encounter() -> Dictionary:
+	return data.get("encounter", {})
 
 
 func _push() -> Dictionary:

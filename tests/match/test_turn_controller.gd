@@ -198,8 +198,11 @@ func test_flee_needs_nobody_near_and_ends() -> void:
 	assert_true(info.ok)
 	assert_eq(player.stamina, 0.0, "todo o fôlego")
 	assert_eq(ended.back(), &"fled")
-	assert_true(f.is_chasing(), "os alertas seguem perseguindo")
+	assert_false(f.is_chasing(), "quem estava na luta perde o rastro (A2)")
+	assert_true(f.lost_track and f.is_blind(), "carência: não percebe o jogador por um tempo")
 	assert_false(f.in_turn)
+	f._physics_process(float(data["encounter"]["flee_grace_s"]) + 0.1)
+	assert_false(f.is_blind(), "a carência acaba")
 	_teardown()
 
 
@@ -411,4 +414,55 @@ func test_player_external_aim_overrides_mouse() -> void:
 	assert_eq(player._aim_point(), Vector2(99, 100), "direção vale mesmo andando")
 	player.release_external_aim()
 	assert_false(player.external_aim)
+	_teardown()
+
+
+## Distância mínima entre pares de infectados.
+func _min_gap(list: Array) -> float:
+	var best := INF
+	for i in list.size():
+		for j in range(i + 1, list.size()):
+			best = minf(best, list[i].position.distance_to(list[j].position))
+	return best
+
+
+func test_infected_take_distinct_spots_around_player() -> void:
+	_setup()
+	var gap := float(data["encounter"]["spacing_px"])
+	var list := [_enemy(&"common", Vector2(70, 0)), _enemy(&"common", Vector2(74, 2)), _enemy(&"common", Vector2(78, -2))]
+	tc.start(&"contact", list)
+	for i in 2:
+		tc.do_action(&"aim" if not player.aimed else &"flashlight")
+	assert_true(_min_gap(list) >= gap - 0.01, "espaçados: %.1f px" % _min_gap(list))
+	for e in list:
+		assert_true(e.position.length() >= CombatRules.CONTACT_PX - 1.0, "não em cima do jogador")
+		assert_true(e.position.length() <= CombatRules.NEAR_PX, "todos chegam a Perto")
+	_teardown()
+
+
+## Mundo com uma parede: não se chega a pontos com x < 40 e |y| < 12.
+class WallWorld extends FakeWorld:
+	func move_actor(a: Node2D, to: Vector2) -> Vector2:
+		return a.global_position if to.x < 40.0 and absf(to.y) < 12.0 else to
+
+
+func test_blocked_infected_finds_another_spot() -> void:
+	world = WallWorld.new()
+	_setup()
+	var e := _enemy(&"common", Vector2(60, 0))
+	tc.start(&"contact", [e])
+	tc.do_action(&"aim")
+	assert_true(e.position.distance_to(Vector2(60, 0)) > 1.0, "saiu do lugar por outra vaga")
+	assert_true(e.position.length() <= CombatRules.NEAR_PX, "chegou a Perto")
+	assert_false(e.position.x < 40.0 and absf(e.position.y) < 12.0, "não atravessou a parede")
+	_teardown()
+	world = FakeWorld.new()
+
+
+func test_player_falls_on_death() -> void:
+	_setup()
+	player.hp = 0
+	player._process(0.016)
+	assert_true(player.fallen)
+	assert_true(absf(player.sprite.rotation) > 1.0, "tombado")
 	_teardown()

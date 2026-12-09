@@ -14,6 +14,9 @@ const TIRED_RECOVER := STAMINA_MAX * 0.35  # cansado só corre de novo com 35%
 const STEP_INTERVAL_S := 0.32
 const RADIUS := 5.0
 const FLASHLIGHT_COLOR := Color(1.0, 0.92, 0.72)
+const FALL_S := 0.45  # queda na morte (QA A5)
+const FALL_ANGLE := PI / 2.0
+const FALL_TINT := Color(0.45, 0.4, 0.4)
 
 # Números do combate (CombatData sobrescreve em setup).
 var max_hp := 100
@@ -49,6 +52,7 @@ var _tween_hold := 0.0
 var _tween_step := Vector2.ZERO
 ## Para onde o sprite olha: &"down", &"up", &"left" ou &"right".
 var face: StringName = &"down"
+var fallen := false  # caído (morte)
 
 
 func _ready() -> void:
@@ -123,6 +127,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	if hp <= 0 and not fallen:
+		fall()
 	# Velocidade da física; no modo turno, o deslocamento da animação do TurnController.
 	var step := position - _last_pos
 	_last_pos = position
@@ -141,6 +147,23 @@ func _process(delta: float) -> void:
 	update_animation(speed)
 
 
+## Morte: o sprite tomba de lado em volta do pé e escurece (sem arte nova).
+func fall() -> void:
+	fallen = true
+	queue_redraw()  # some a mira
+	if sprite == null:
+		return
+	var side := -1.0 if sprite.flip_h else 1.0
+	sprite.stop()
+	if is_inside_tree():
+		var tw := sprite.create_tween().set_parallel()
+		tw.tween_property(sprite, ^"rotation", FALL_ANGLE * side, FALL_S).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_property(sprite, ^"self_modulate", FALL_TINT, FALL_S)
+	else:
+		sprite.rotation = FALL_ANGLE * side
+		sprite.self_modulate = FALL_TINT
+
+
 ## Mirando (turno, mira de fora ou Mirar guardado) a mira manda; senão o movimento.
 ## Parado e sem mirar, mantém a última direção.
 func is_aiming() -> bool:
@@ -156,7 +179,7 @@ func update_facing(move: Vector2) -> void:
 
 ## Parado: idle_<direção>; andando: walk_<direção> no ritmo da velocidade.
 func update_animation(speed: float) -> void:
-	if sprite == null:
+	if sprite == null or fallen:
 		return
 	var walking := speed > 4.0 and hp > 0
 	SpriteSheet.apply(sprite, walking, face)
@@ -244,6 +267,8 @@ func _apply_flashlight() -> void:
 
 
 func _draw() -> void:
+	if fallen:
+		return
 	# Mira: tracinho na altura do peito, por cima do sprite.
 	var dir := Vector2.from_angle(aim_angle)
 	var chest := Vector2(0, -20)

@@ -140,3 +140,31 @@ func test_interactable_near_and_interact() -> void:
 	room.turn.start(&"contact", [_enemy(Vector2(180, 100))])
 	assert_eq(room.interactable_near(), null, "no turno o USAR é empurrar/falar")
 	_teardown()
+
+
+func test_flee_grace_no_reambush() -> void:
+	_setup()
+	room.data = data
+	room.turn.encounter_ended.connect(room._on_encounter_ended)
+	var e := _enemy(Vector2(160, 100))  # Médio: antes reabria como emboscada com agarrão
+	e.room = room
+	e.chase(room.player.position)
+	room.begin_encounter(e)
+	assert_eq(room.turn.do_action(&"flee").ok, true)
+	assert_false(room.turn.active)
+	e._physics_process(0.5)
+	assert_false(e.is_chasing(), "perdeu o rastro na carência")
+	room._physics_process(0.5)
+	assert_false(room.turn.active, "sem gatilho na carência")
+	room._physics_process(float(data["encounter"]["flee_grace_s"]))
+	e.chase(room.player.position)
+	room.walls = true  # fora da visão: seria emboscada
+	room.begin_encounter(e)
+	assert_eq(room.turn.kind, &"contact", "reabre como encontro normal, sem agarrão")
+	assert_eq(room.turn.whose, &"player")
+	assert_eq(room.player.grabbed_by, null)
+	room.turn.abort()
+	room._physics_process(float(data["encounter"]["flee_no_ambush_s"]))
+	room.begin_encounter(e)
+	assert_eq(room.turn.kind, &"ambush", "passada a janela, a regra volta")
+	_teardown()
