@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/ui/game_ui.gd" id="1_ui"]
+[ext_resource type="Script" path="res://src/ui/world_marks.gd" id="2_marks"]
+[ext_resource type="Script" path="res://src/ui/hud_view.gd" id="3_hud"]
+[ext_resource type="Script" path="res://src/ui/touch_controls.gd" id="4_touch"]
+[ext_resource type="Script" path="res://src/ui/rotate_overlay.gd" id="5_rotate"]
+
+[node name="GameUi" type="CanvasLayer"]
+layer = 10
+script = ExtResource("1_ui")
+
+[node name="Marks" type="Node2D" parent="."]
+script = ExtResource("2_marks")
+
+[node name="Hud" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_hud")
+
+[node name="Touch" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("4_touch")
+
+[node name="Rotate" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("5_rotate")

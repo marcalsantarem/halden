@@ -1,0 +1,218 @@
+extends Control
+## Controles de toque (decisão 8; combate-turnos 10). Exploração: joystick esquerdo flutuante
+## (andar; borda = correr), direito (mirar/lanterna), botões LUZ e USAR. Turno: tocar no
+## infectado escolhe o alvo; botões grandes que somem quando indisponíveis; o joystick
+## esquerdo arrasta o fantasma do recuar e soltar confirma.
+## Toques tratados direto (multitoque), sem depender do mouse sintético.
+
+const STICK_R := 20.0
+const KNOB_R := 7.0
+const RUN_AT := 0.9  # joystick esquerdo além disso: correr
+const RETREAT_MIN := 0.3  # soltar abaixo disso cancela o recuar
+const MOVE_ACTIONS := [&"move_left", &"move_right", &"move_up", &"move_down"]
+
+const BTN_BG := Color(0.05, 0.05, 0.07, 0.62)
+const BTN_EDGE := Color(0.85, 0.82, 0.72, 0.75)
+const BTN_TEXT := Color(0.95, 0.92, 0.84)
+const BTN_DIM := Color(0.6, 0.6, 0.6, 0.45)
+
+var ui: GameUi
+## turn: o toque começou na vez do jogador (só esse arrasta o fantasma; quem vinha andando não recua sem querer).
+var left := {active = false, index = -1, origin = Vector2.ZERO, vec = Vector2.ZERO, turn = false}
+var right := {active = false, index = -1, origin = Vector2.ZERO, vec = Vector2.ZERO, turn = false}
+var pressed := {}  # índice do toque -> id do botão
+var _driving := false  # este nó está apertando as ações de andar
+
+
+func _ready() -> void:
+	ui = get_parent() as GameUi
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+
+
+## Botões visíveis agora -> Rect2.
+func visible_buttons() -> Dictionary:
+	var out := {}
+	if ui == null or not ui.is_bound() or not ui.touch_mode or ui.is_dead():
+		return out
+	var size_v := get_viewport_rect().size
+	if ui.in_turn():
+		if not ui.players_turn():
+			return out
+		var rects := CombatUiLogic.button_rects(size_v, ui.safe, false)
+		for b in CombatUiLogic.turn_buttons(ui.actions()):
+			out[b] = rects[b]
+	else:
+		out = CombatUiLogic.button_rects(size_v, ui.safe, true)
+	return out
+
+
+func release_all() -> void:
+	left.active = false
+	right.active = false
+	left.vec = Vector2.ZERO
+	right.vec = Vector2.ZERO
+	pressed.clear()
+	_release_move()
+
+
+func _input(event: InputEvent) -> void:
+	if ui == null:
+		return
+	ui.note_input(event)
+	if not ui.is_bound() or ui.rotate_overlay.visible:
+		return
+	if event is InputEventScreenTouch:
+		_on_touch(event)
+		get_viewport().set_input_as_handled()
+	elif event is InputEventScreenDrag:
+		_on_drag(event)
+		get_viewport().set_input_as_handled()
+
+
+func _on_touch(ev: InputEventScreenTouch) -> void:
+	var pos := ev.position
+	if ev.pressed:
+		if ui.is_dead():
+			ui.restart()
+			return
+		var buttons := visible_buttons()
+		for id in buttons:
+			if (buttons[id] as Rect2).grow(2).has_point(pos):
+				pressed[ev.index] = id
+				return
+		if ui.in_turn():
+			var e: Node2D = ui.room.infected_at(ui.screen_to_world(pos), ui.PICK_TOUCH_PX)
+			if e and ui.turn.is_participant(e):
+				ui.select(e)
+				return
+		var half := get_viewport_rect().size.x / 2.0
+		var stick := left if pos.x < half else right
+		if not stick.active:
+			stick.active = true
+			stick.index = ev.index
+			stick.origin = pos
+			stick.vec = Vector2.ZERO
+			stick.turn = ui.players_turn()
+		return
+	# Soltou.
+	if pressed.has(ev.index):
+		var id: StringName = pressed[ev.index]
+		pressed.erase(ev.index)
+		var buttons := visible_buttons()
+		if buttons.has(id) and (buttons[id] as Rect2).grow(6).has_point(pos):
+			_press(id)
+		return
+	if left.active and left.index == ev.index:
+		if left.turn and ui.in_turn() and left.vec.length() >= RETREAT_MIN and ui.actions().has(&"retreat"):
+			ui.confirm_retreat(left.vec * ui.retreat_px())
+		left.active = false
+		left.vec = Vector2.ZERO
+		ui.ghost_active = false
+		ui.ghost_offset = Vector2.ZERO
+		_release_move()
+	elif right.active and right.index == ev.index:
+		right.active = false
+		right.vec = Vector2.ZERO
+
+
+func _on_drag(ev: InputEventScreenDrag) -> void:
+	for stick in [left, right]:
+		if stick.active and stick.index == ev.index:
+			var d: Vector2 = ev.position - stick.origin
+			if d.length() > STICK_R:  # joystick flutuante: a base segue o dedo
+				stick.origin = ev.position - d.normalized() * STICK_R
+				d = ev.position - stick.origin
+			stick.vec = d / STICK_R
+	if right.active and right.vec.length() > 0.2:
+		ui.aim_dir = right.vec.normalized()
+
+
+func _press(id: StringName) -> void:
+	if ui.in_turn():
+		ui.act(id)
+	elif id == &"flashlight":
+		ui.toggle_flashlight_explore()
+
+
+func _process(_delta: float) -> void:
+	if ui == null or not ui.is_bound():
+		return
+	if not ui.touch_mode:
+		if _driving:
+			_release_move()
+		return
+	if ui.in_turn():
+		_release_move()
+		if left.active and left.turn and ui.players_turn() and ui.actions().has(&"retreat"):
+			ui.ghost_active = left.vec.length() >= RETREAT_MIN
+			ui.ghost_offset = left.vec.limit_length(1.0) * ui.retreat_px()
+		return
+	if left.active and ui.player.hp > 0:
+		var v: Vector2 = left.vec.limit_length(1.0)
+		_set_action(&"move_left", maxf(0.0, -v.x))
+		_set_action(&"move_right", maxf(0.0, v.x))
+		_set_action(&"move_up", maxf(0.0, -v.y))
+		_set_action(&"move_down", maxf(0.0, v.y))
+		_set_action(&"run", 1.0 if v.length() >= RUN_AT else 0.0)
+		_driving = true
+	elif _driving:
+		_release_move()
+
+
+func _set_action(action: StringName, strength: float) -> void:
+	if strength > 0.05:
+		Input.action_press(action, strength)
+	else:
+		Input.action_release(action)
+
+
+func _release_move() -> void:
+	if not _driving:
+		return
+	for a in MOVE_ACTIONS:
+		Input.action_release(a)
+	Input.action_release(&"run")
+	_driving = false
+
+
+func _draw() -> void:
+	if ui == null or not ui.is_bound() or not ui.touch_mode:
+		return
+	var acts := ui.actions()
+	var buttons := visible_buttons()
+	for id in buttons:
+		_draw_button(id, buttons[id], acts)
+	for stick in [left, right]:
+		if stick.active:
+			var o: Vector2 = stick.origin
+			draw_circle(o, STICK_R, Color(0, 0, 0, 0.25))
+			draw_arc(o, STICK_R, 0.0, TAU, 32, Color(1, 1, 1, 0.35), 1.0)
+			var run: bool = stick == left and not ui.in_turn() and stick.vec.length() >= RUN_AT
+			draw_arc(o, STICK_R * RUN_AT, 0.0, TAU, 32, Color(1, 1, 1, 0.12), 1.0)
+			draw_circle(o + (stick.vec as Vector2).limit_length(1.0) * STICK_R, KNOB_R, Color(1, 0.75, 0.4, 0.75) if run else Color(1, 1, 1, 0.55))
+	if ui.in_turn() and left.active and ui.ghost_active:
+		PixelFont.draw_centered(self, left.origin.x, left.origin.y - STICK_R - 10, UiText.t("hint.ghost_touch"), Color(1, 1, 1, 0.8))
+
+
+func _draw_button(id: StringName, r: Rect2, acts: Array) -> void:
+	var down := pressed.values().has(id)
+	var usable := ui.in_turn() or id == &"flashlight"  # USAR na exploração: nada por perto ainda
+	var edge := BTN_EDGE if usable else BTN_DIM
+	if id == &"shoot":
+		var t := ui.valid_target()
+		if t:
+			edge = CombatUiLogic.tier_color(ui.turn.hit_tier_for(t))
+	elif id == &"flashlight" and ui.player.flashlight_on:
+		edge = Color(1, 0.9, 0.55)
+	draw_rect(r, Color(0.25, 0.22, 0.18, 0.8) if down else BTN_BG)
+	draw_rect(r, edge, false, 2.0 if id == &"shoot" else 1.0)
+	var label := CombatUiLogic.button_label(id)
+	var sub := CombatUiLogic.button_sub_label(id, acts) if ui.in_turn() else ""
+	var col := BTN_TEXT if usable else BTN_DIM
+	var cy := r.get_center().y
+	if sub != "" and sub != label:
+		PixelFont.draw_centered(self, r.get_center().x, cy - 8, label, col)
+		PixelFont.draw_centered(self, r.get_center().x, cy, sub, Color(col, 0.7))
+	else:
+		PixelFont.draw_centered(self, r.get_center().x, cy - 5, label, col)

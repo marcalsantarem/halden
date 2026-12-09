@@ -7,6 +7,8 @@ const START_GRACE_S := 1.5  # depois de fugir, tempo sem novo gatilho
 
 @export var night := true
 @export var world_rect := Rect2(0, 0, 960, 480)
+## HUD e marcas de depuração da T-004 (F3 liga/desliga). A interface é a GameUi (src/ui/).
+@export var debug_overlay := false
 
 @onready var player: Player = $Actors/Player
 @onready var turn: TurnController = $TurnController
@@ -37,6 +39,15 @@ func _ready() -> void:
 	turn.encounter_ended.connect(_on_encounter_ended)
 	hud.setup(self)
 	overlay.setup(self)
+	hud.set_process_unhandled_input(false)  # teclas de depuração 0–9/Tab/clique desligadas
+	set_debug(debug_overlay)
+
+
+func set_debug(on: bool) -> void:
+	debug_overlay = on
+	hud.visible = on
+	hud.set_process(on)
+	overlay.visible = on
 
 
 func _physics_process(delta: float) -> void:
@@ -51,19 +62,15 @@ func _physics_process(delta: float) -> void:
 			return
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if player.hp <= 0:
-		if event.is_action_pressed(&"restart"):
-			get_tree().reload_current_scene()
-		return
-	if turn.active:
-		return
-	if event.is_action_pressed(&"shoot"):
-		_explore_shoot()
-	elif event.is_action_pressed(&"aim"):
-		var t := infected_at(get_global_mouse_position())
-		if t:
-			begin_encounter(t, &"aim")
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"debug_toggle"):
+		set_debug(not debug_overlay)
+		get_viewport().set_input_as_handled()
+
+
+## Recomeça a sala (a interface chama depois que o jogador cai).
+func restart() -> void:
+	get_tree().reload_current_scene()
 
 
 ## Começa o encontro a partir do infectado e (opcional) da ação do jogador que o provocou.
@@ -79,19 +86,20 @@ func begin_encounter(trigger: Infected, by: StringName = &"") -> void:
 		turn.do_action(&"shoot", trigger)
 
 
-## Clique na exploração: em um infectado, abre o encontro e atira (se agir primeiro);
-## no vazio, é um tiro no mundo (barulho de 200 px chama a luta).
-func _explore_shoot() -> void:
-	var t := infected_at(get_global_mouse_position())
+## Tiro na exploração (a interface chama com o ponto mirado): em um infectado, abre o
+## encontro e atira (se agir primeiro); no vazio, é um tiro no mundo (barulho de 200 px chama
+## a luta). Retorna &"encounter", &"dry" (clique seco) ou &"shot".
+func explore_shoot(point: Vector2) -> StringName:
+	if turn.active or player.hp <= 0:
+		return &""
+	var t := infected_at(point)
 	if t and player.global_position.distance_to(t.global_position) <= Perception.JOIN_PX:
 		begin_encounter(t, &"shoot")
-		return
+		return &"encounter"
 	if player.mag <= 0:
-		hud.flash("clique seco")
-		return
+		return &"dry"
 	player.mag -= 1
 	emit_noise(player.global_position, NoiseEmitter.SHOT_PX, player)
-	hud.flash("tiro")
 	# Atirar chama a luta: o alerta mais próximo a até 200 px abre o encontro.
 	var near: Infected = null
 	for e in infected_list():
@@ -100,6 +108,19 @@ func _explore_shoot() -> void:
 			near = e
 	if near:
 		begin_encounter(near)
+		return &"encounter"
+	return &"shot"
+
+
+## Mirar um infectado na exploração (botão direito): abre o encontro (ataque surpresa se não alerta).
+func explore_aim(point: Vector2) -> bool:
+	if turn.active or player.hp <= 0:
+		return false
+	var t := infected_at(point)
+	if t:
+		begin_encounter(t, &"aim")
+		return true
+	return false
 
 
 func _on_encounter_ended(result: StringName) -> void:
