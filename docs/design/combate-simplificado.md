@@ -91,7 +91,7 @@ Regra atual mantida: só infectado **iluminado** mostra intenção; no escuro, "
 | Anéis | `turn_overlay.gd` não desenha anéis/fantasma no simples | `world_marks.gd` idem | — |
 | Entrada/saída | `encounter_started/ended` já existem | Banners COMBATE!/EMBOSCADA!/resultado | chaves em `data/i18n/` |
 
-`combat_rules.gd` **não muda** (no simples, `hit_chance(..., aimed=false, ...)`). `data/combate_ato1.json` não muda.
+`combat_rules.gd` **não muda** (no simples, `hit_chance(..., aimed=false, ...)`). `data/combate_ato1.json` só ganhou `encounter.trigger_px`/`join_px` na T-035 (item 10).
 
 **Plano da T-033 (protótipo com alternância na sala de teste):**
 - **Alternância:** tecla **F3** e botão "MODO" no canto (toque) trocam clássico ↔ simples **fora da luta**; o modo aparece no canto ("COMBATE: NOVO/ATUAL"). Começa no simples.
@@ -125,7 +125,14 @@ Regra atual mantida: só infectado **iluminado** mostra intenção; no escuro, "
 
 Polegar direito: Atacar (grande) e Empurrar; esquerdo: Item. Fugir apagado mostra o motivo embaixo.
 
-## 10. Perguntas ao dono
+## 10. Distância de abertura e câmera (T-035, pedido do dono)
+
+- **Gatilho:** o turno abre a **180 px** (antes 110), perto do alcance do revólver (200). `trigger_px` e `join_px` (200) saem do código e vão para `data/combate_ato1.json` → `encounter`; `Perception.configure()` lê na sala.
+- **Faixas e chance (sem mudança):** Perto ≤ 40, Médio ≤ 110, Longe ≤ 200; base 85/65/40 (decisão 25: Longe sem Mirar fica ~40%). Agora o encontro começa a **Longe**, e a distância passa a contar.
+- **Conta do comum (passo 40, para a 24 px):** 180 → 140 → 100 → 60 → 24 → agarra: **4 rodadas para chegar** (antes, a 110 px, 2). O jogador atira **5 vezes** antes do agarrão (antes 3): 2 a Longe (40%), 2 a Médio (65%), 1 a Perto (85%, dano 15); dano esperado ~34 para 30 de HP, com luz no alvo. No escuro (−25) a Longe cai a 15%, o que reforça "luz é informação".
+- **Câmera:** zoom **0.8** em `data/camera.json` (`CameraConfig`), mostra ~25% a mais (468×216 → ~585×270 de mundo). Chuva ajustada ao zoom; lanterna e luzes são do mundo e não mudam.
+
+## 11. Perguntas ao dono
 
 1. Botões indisponíveis: **apagados com motivo** (recomendo, ensina a regra) ou somem como hoje?
 2. Faca (decisão 23) no simples: **Atacar usa a arma em mãos** (recomendo) ou Atacar a Perto usa a faca sozinho?

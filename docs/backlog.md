@@ -18,7 +18,7 @@
 | T-032 | Proposta de combate simplificado (feedback do dono: combate confuso) (tam. P) | M1 | AG04 | feita |
 | T-033 | Protótipo do combate simplificado com alternância para comparar (tam. M; depois da T-032) | M1 | AG01 + AG02 | feita (aguarda comparação do dono) |
 | T-034 | Recarga automática ao atirar com tambor vazio; lanterna sai da mão (pedido do dono) (tam. P) | M1 | AG01 | feita |
-| T-035 | Combate começa mais longe (~180 px) e câmera mais afastada (zoom ~0.8) (pedido do dono) (tam. P) | M1 | AG01 + AG04 | em andamento |
+| T-035 | Combate começa mais longe (~180 px) e câmera mais afastada (zoom ~0.8) (pedido do dono) (tam. P) | M1 | AG01 + AG04 | feita |
 | T-036 | Aviso "RECARREGANDO" na recarga automática (tam. P) | M1 | AG02 | feita |
 | T-006 | Validação do protótipo e roteiro de teste para o dono (tam. P; última, depois da T-012) | M1 | AG03 | feita (passa com ressalvas, docs/qa/qa-M1.md) |
 

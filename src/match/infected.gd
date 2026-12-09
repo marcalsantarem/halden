@@ -274,7 +274,7 @@ func _act(delta: float) -> void:
 			_timer -= delta
 			if _timer <= 0.0:
 				var p: Node2D = room.player if room else null
-				if p and p.hp > 0 and global_position.distance_to(p.global_position) <= Perception.JOIN_PX:
+				if p and p.hp > 0 and global_position.distance_to(p.global_position) <= Perception.join_px:
 					chase(p.global_position)
 				else:
 					state = State.INVESTIGATE

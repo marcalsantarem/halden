@@ -36,15 +36,46 @@ func test_hears_noise_radius() -> void:
 
 
 func test_turn_trigger_and_chase_band() -> void:
-	assert_true(Perception.triggers_turn(true, 110.0, true))
-	assert_false(Perception.triggers_turn(true, 111.0, true), "entre 110 e 200: perseguição em tempo real")
+	Perception.configure(CombatData.load_default().get("encounter", {}))
+	assert_eq(Perception.trigger_px, 180.0, "T-035: turno abre a 180 px (JSON)")
+	assert_eq(Perception.join_px, 200.0)
+	assert_true(Perception.triggers_turn(true, 180.0, true))
+	assert_false(Perception.triggers_turn(true, 181.0, true), "entre 180 e 200: perseguição em tempo real")
 	assert_false(Perception.triggers_turn(true, 50.0, false), "sem linha de visão")
 	assert_false(Perception.triggers_turn(false, 50.0, true), "não alerta")
-	assert_true(Perception.is_chase_range(150.0))
-	assert_false(Perception.is_chase_range(100.0))
+	assert_true(Perception.is_chase_range(190.0))
+	assert_false(Perception.is_chase_range(150.0))
 	assert_true(Perception.joins_encounter(true, 200.0))
 	assert_false(Perception.joins_encounter(true, 201.0))
 	assert_false(Perception.joins_encounter(false, 50.0))
+	assert_eq(CombatRules.band(Perception.trigger_px), CombatRules.BAND_FAR, "abre a Longe")
+
+
+func test_configure_fallbacks() -> void:
+	Perception.configure({})
+	assert_eq(Perception.trigger_px, Perception.DEFAULT_TRIGGER_PX)
+	assert_eq(Perception.join_px, Perception.DEFAULT_JOIN_PX)
+	Perception.configure({"trigger_px": 150, "join_px": 120})
+	assert_eq(Perception.join_px, 150.0, "join nunca abaixo do gatilho")
+	Perception.configure(CombatData.load_default().get("encounter", {}))
+
+
+## Comum a 180 px: leva ≥3 rodadas avançando antes de agarrar (T-035: 4; antes, a 110 px, 2).
+func test_common_takes_three_or_more_turns_to_reach() -> void:
+	var data := CombatData.load_default()
+	var common: Dictionary = data["enemies"]["common"]
+	var rng := RandomNumberGenerator.new()
+	var dist := float(data["encounter"]["trigger_px"])
+	var rounds := 0
+	for i in 20:
+		var it := CombatRules.enemy_intent(common, dist, {"round": i + 1}, rng)
+		if it.action == &"grab" or it.action == &"attack":
+			break
+		rounds += 1
+		dist -= float(it.move_px)
+	assert_true(rounds >= 3, "rodadas até chegar: %d" % rounds)
+	assert_eq(rounds, 4)
+	assert_true(float(data["weapons"]["revolver"]["range_px"]) >= Perception.trigger_px, "revólver alcança no gatilho")
 
 
 func test_keeps_track_in_dark_only_close() -> void:

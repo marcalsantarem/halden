@@ -27,6 +27,7 @@ var _no_ambush := 0.0  # depois de fugir: encontro reabre como contato, sem embo
 
 func _ready() -> void:
 	data = CombatData.load_default()
+	Perception.configure(data.get("encounter", {}))
 	$CanvasModulate.color = LightConfig.ambient(LightConfig.get_default(), night)
 	player.room = self
 	player.setup(data)
@@ -38,6 +39,7 @@ func _ready() -> void:
 		e.setup(enemies.get(String(e.kind), {}))
 		e.spacing_px = float(data.get("encounter", {}).get("spacing_px", e.spacing_px))
 	var cam: Camera2D = $Actors/Player/Camera2D
+	CameraConfig.apply(cam)
 	cam.limit_left = int(world_rect.position.x)
 	cam.limit_top = int(world_rect.position.y)
 	cam.limit_right = int(world_rect.end.x)
@@ -62,10 +64,10 @@ func _physics_process(delta: float) -> void:
 	_no_ambush = maxf(0.0, _no_ambush - delta)
 	if turn.active or player.hp <= 0 or _grace > 0.0:
 		return
-	# Gatilho: infectado perseguindo, com linha de visão, a até 110 px.
+	# Gatilho: infectado perseguindo, com linha de visão, a até trigger_px (180).
 	for e in infected_list():
 		var d := player.global_position.distance_to(e.global_position)
-		if e.is_chasing() and d <= Perception.TRIGGER_PX and Perception.triggers_turn(true, d, has_los(e.global_position, player.global_position)):
+		if e.is_chasing() and d <= Perception.trigger_px and Perception.triggers_turn(true, d, has_los(e.global_position, player.global_position)):
 			begin_encounter(e)
 			return
 
@@ -134,7 +136,7 @@ func explore_shoot_dir(dir: Vector2) -> StringName:
 func _explore_shoot(t: Infected) -> StringName:
 	if turn.active or player.hp <= 0:
 		return &""
-	if t and player.global_position.distance_to(t.global_position) <= Perception.JOIN_PX:
+	if t and player.global_position.distance_to(t.global_position) <= Perception.join_px:
 		begin_encounter(t, &"shoot")
 		return &"encounter"
 	if player.mag <= 0:
@@ -150,7 +152,7 @@ func _explore_shoot(t: Infected) -> StringName:
 	var near: Infected = null
 	for e in infected_list():
 		var d := player.global_position.distance_to(e.global_position)
-		if e.is_alert() and d <= Perception.JOIN_PX and (near == null or d < player.global_position.distance_to(near.global_position)):
+		if e.is_alert() and d <= Perception.join_px and (near == null or d < player.global_position.distance_to(near.global_position)):
 			near = e
 	if near:
 		begin_encounter(near)
@@ -164,7 +166,7 @@ func explore_aim(point: Vector2, pick_px := 12.0) -> bool:
 	if turn.active or player.hp <= 0:
 		return false
 	var t := infected_at(point, pick_px)
-	if t and player.global_position.distance_to(t.global_position) <= Perception.JOIN_PX:
+	if t and player.global_position.distance_to(t.global_position) <= Perception.join_px:
 		begin_encounter(t, &"aim")
 		return true
 	return false
@@ -177,7 +179,7 @@ func aim_assist(dir: Vector2) -> Infected:
 	for e in infected_list():
 		var v: Vector2 = e.global_position - player.global_position
 		var d := v.length()
-		if d > Perception.JOIN_PX or d < 0.5 or absf(rad_to_deg(dir.angle_to(v))) > AIM_ASSIST_DEG:
+		if d > Perception.join_px or d < 0.5 or absf(rad_to_deg(dir.angle_to(v))) > AIM_ASSIST_DEG:
 			continue
 		if d < best_d and has_los(player.global_position, e.global_position):
 			best = e

@@ -7,6 +7,8 @@
     "retreat_px": 48
   },
   "encounter": {
+    "trigger_px": 180,
+    "join_px": 200,
     "spacing_px": 26,
     "flee_grace_s": 3,
     "flee_no_ambush_s": 6

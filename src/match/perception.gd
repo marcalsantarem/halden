@@ -6,10 +6,20 @@ const NOTICE_LIT_PX := 64.0  # proximidade com lanterna ligada
 const NOTICE_DARK_PX := 36.0  # com lanterna desligada
 const FLASHLIGHT_RANGE_PX := 210.0
 const FLASHLIGHT_HALF_ANGLE := 0.42  # rad (~24°), meia abertura do cone
-const TRIGGER_PX := 110.0  # alerta com linha de visão a até aqui: modo turno
-const JOIN_PX := 200.0  # alertas a até aqui entram na luta
+## Padrões do gatilho; os valores reais vêm de data/combate_ato1.json (encounter) via configure().
+const DEFAULT_TRIGGER_PX := 180.0  # alerta com linha de visão a até aqui: modo turno (T-035)
+const DEFAULT_JOIN_PX := 200.0  # alertas a até aqui entram na luta
 const TRACK_PX := 120.0  # perseguindo: segue o jogador no escuro até aqui
 const DAY_SCALE := 0.75  # de dia percebem menos (GDD 4.12)
+
+static var trigger_px := DEFAULT_TRIGGER_PX
+static var join_px := DEFAULT_JOIN_PX
+
+
+## Lê trigger_px e join_px da seção encounter do JSON de combate (chave ausente: padrão).
+static func configure(encounter: Dictionary) -> void:
+	trigger_px = float(encounter.get("trigger_px", DEFAULT_TRIGGER_PX))
+	join_px = maxf(float(encounter.get("join_px", DEFAULT_JOIN_PX)), trigger_px)
 
 
 ## Distância em que o infectado percebe o jogador só pela proximidade.
@@ -48,16 +58,16 @@ static func keeps_track(dist: float, los: bool, player_lit: bool) -> bool:
 	return los and (dist <= TRACK_PX or (player_lit and dist <= FLASHLIGHT_RANGE_PX))
 
 
-## Gatilho do modo turno: infectado perseguindo, com linha de visão, a até 110 px.
+## Gatilho do modo turno: infectado perseguindo, com linha de visão, a até trigger_px (180).
 static func triggers_turn(chasing: bool, dist: float, los: bool) -> bool:
-	return chasing and los and dist <= TRIGGER_PX
+	return chasing and los and dist <= trigger_px
 
 
-## Entra no encontro: alerta a até 200 px.
+## Entra no encontro: alerta a até join_px (200).
 static func joins_encounter(alert: bool, dist: float) -> bool:
-	return alert and dist <= JOIN_PX
+	return alert and dist <= join_px
 
 
-## Perseguição em tempo real (entre 110 e 200 px, ou sem linha de visão).
+## Perseguição em tempo real (entre trigger_px e join_px, ou sem linha de visão).
 static func is_chase_range(dist: float) -> bool:
-	return dist > TRIGGER_PX and dist <= JOIN_PX
+	return dist > trigger_px and dist <= join_px
