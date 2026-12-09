@@ -9,3 +9,7 @@ Regras do método (`modo_trabalho/`) mantêm a numeração do RuneSling e são c
 | 3 | Teste das versões | Decidido | Build web da Godot publicado automaticamente a cada push na `dev`; o dono testa pelo link no PC e no celular. | Dono, 2026-12-09 |
 | 4 | Linguagem | Decidido | GDScript na Godot 4. | Dono, 2026-12-09 |
 | 5 | Time inicial | Decidido | Ativos: AG00, AG01 Gameplay, AG02 UI, AG03 QA, AG04 Sistemas, AG06 Narrativa, AG07 Arquiteto, AG08 Arte, AG11 Áudio. Reservados: AG05, AG09, AG10, AG12, AG13. | Dono, 2026-12-09 |
+| 6 | Hospedagem do build web | Decidido | Netlify, publicado a cada push na `dev`. O dono cria a conta e fornece o token. | Dono, 2026-12-09 |
+| 7 | Cenário do M1 | Decidido | Sala de teste genérica com formas simples, sem esperar arte. | Dono, 2026-12-09 |
+| 8 | Toque no M1 | Decidido | Controles de toque básicos (joysticks flutuantes) já no M1. | Dono, 2026-12-09 |
+| 9 | Roadmap | A definir | Proposta de 9 marcos em `docs/roadmap.md`; o dono ainda vai ler. | Dono, 2026-12-09 |
