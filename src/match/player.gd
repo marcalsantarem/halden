@@ -46,6 +46,9 @@ var _step_t := 0.0
 var _last_pos := Vector2.ZERO
 var _tween_speed := 0.0
 var _tween_hold := 0.0
+var _tween_step := Vector2.ZERO
+## Para onde o sprite olha: &"down", &"up", &"left" ou &"right".
+var face: StringName = &"down"
 
 
 func _ready() -> void:
@@ -121,29 +124,43 @@ func _physics_process(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	# Velocidade da física; no modo turno, o deslocamento da animação do TurnController.
-	var moved := position.distance_to(_last_pos)
+	var step := position - _last_pos
 	_last_pos = position
-	if moved > 0.01 and delta > 0.0:
-		_tween_speed = moved / delta
+	if step.length() > 0.01 and delta > 0.0:
+		_tween_speed = step.length() / delta
+		_tween_step = step
 		_tween_hold = 0.12
 	else:
 		_tween_hold = maxf(0.0, _tween_hold - delta)
 	var speed := velocity.length()
+	var move := velocity
 	if speed <= 0.0 and _tween_hold > 0.0:
 		speed = _tween_speed
+		move = _tween_step
+	update_facing(move)
 	update_animation(speed)
 
 
-## Parado: idle_down; andando: walk_down no ritmo da velocidade (só existe a direção "baixo").
+## Mirando (turno, mira de fora ou Mirar guardado) a mira manda; senão o movimento.
+## Parado e sem mirar, mantém a última direção.
+func is_aiming() -> bool:
+	return in_turn or external_aim or aimed
+
+
+func update_facing(move: Vector2) -> void:
+	if hp <= 0:
+		return
+	var v := Vector2.from_angle(aim_angle) if is_aiming() else move
+	face = SpriteSheet.face_dir(v, face)
+
+
+## Parado: idle_<direção>; andando: walk_<direção> no ritmo da velocidade.
 func update_animation(speed: float) -> void:
 	if sprite == null:
 		return
-	if speed > 4.0 and hp > 0:
-		sprite.play(&"walk_down")
-		sprite.speed_scale = clampf(speed / WALK_SPEED, 0.4, 2.0)
-	else:
-		sprite.play(&"idle_down")
-		sprite.speed_scale = 1.0
+	var walking := speed > 4.0 and hp > 0
+	SpriteSheet.apply(sprite, walking, face)
+	sprite.speed_scale = clampf(speed / WALK_SPEED, 0.4, 2.0) if walking else 1.0
 
 
 func _unhandled_input(event: InputEvent) -> void:

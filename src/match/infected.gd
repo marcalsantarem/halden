@@ -23,7 +23,7 @@ const MOAN_MAX_S := 9.0
 const MOAN_SHOW_S := 1.3
 const MOAN_RING_PX := 44.0
 ## Velocidades em px/s: [vagar, ir ao barulho, perseguir].
-## Velocidade (px/s) em que walk_down toca no ritmo exportado; acima/abaixo, proporcional.
+## Velocidade (px/s) em que walk_* toca no ritmo exportado; acima/abaixo, proporcional.
 const WALK_ANIM_SPEED := 40.0
 ## Corredor: o mesmo sprite do comum com outra modulação (até ter folha própria).
 const RUNNER_MODULATE := Color(1.0, 0.74, 0.68)
@@ -64,6 +64,9 @@ var sprite: AnimatedSprite2D
 var _last_pos := Vector2.ZERO
 var _tween_speed := 0.0
 var _tween_hold := 0.0
+var _tween_step := Vector2.ZERO
+## Para onde o sprite olha: &"down", &"up", &"left" ou &"right".
+var face: StringName = &"down"
 
 
 func _ready() -> void:
@@ -179,31 +182,42 @@ func _physics_process(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	# Velocidade da física; no modo turno, o deslocamento da animação do TurnController.
-	var moved := position.distance_to(_last_pos)
+	var step := position - _last_pos
 	_last_pos = position
-	if moved > 0.01 and delta > 0.0:
-		_tween_speed = moved / delta
+	if step.length() > 0.01 and delta > 0.0:
+		_tween_speed = step.length() / delta
+		_tween_step = step
 		_tween_hold = 0.12
 	else:
 		_tween_hold = maxf(0.0, _tween_hold - delta)
 	var speed := 0.0 if in_turn else velocity.length()
+	var move := Vector2.ZERO if in_turn else velocity
 	if speed <= 0.0 and _tween_hold > 0.0:
 		speed = _tween_speed
+		move = _tween_step
+	var player: Node2D = room.player if room else null
+	update_facing(move, player.global_position if player else null)
 	update_animation(speed)
 	if _reveal.visible:
 		_reveal.queue_redraw()
 
 
-## Parado: idle_down; andando: walk_down no ritmo da velocidade (só existe a direção "baixo").
+## Perseguindo ou em turno olha para o protagonista (player_pos); senão para onde anda.
+## Parado, mantém a última direção.
+func update_facing(move: Vector2, player_pos: Variant = null) -> void:
+	var v := move
+	if player_pos is Vector2 and (in_turn or state == State.CHASE):
+		v = player_pos - global_position
+	face = SpriteSheet.face_dir(v, face)
+
+
+## Parado: idle_<direção>; andando: walk_<direção> no ritmo da velocidade.
 func update_animation(speed: float) -> void:
 	if sprite == null:
 		return
-	if speed > 2.0:
-		sprite.play(&"walk_down")
-		sprite.speed_scale = clampf(speed / WALK_ANIM_SPEED, 0.35, 2.6)
-	else:
-		sprite.play(&"idle_down")
-		sprite.speed_scale = 1.0
+	var walking := speed > 2.0
+	SpriteSheet.apply(sprite, walking, face)
+	sprite.speed_scale = clampf(speed / WALK_ANIM_SPEED, 0.35, 2.6) if walking else 1.0
 
 
 func _perceive(player: Node2D, delta: float) -> void:
@@ -340,6 +354,8 @@ class _Reveal extends Node2D:
 		var s := owner_infected.sprite
 		if s == null:
 			return
+		if s.flip_h:  # perfil esquerdo: espelha em torno do pé
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1, 1))
 		var tex := s.sprite_frames.get_frame_texture(s.animation, s.frame)
 		if tex:
 			draw_texture(tex, s.offset, SILHOUETTE)

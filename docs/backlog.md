@@ -12,7 +12,7 @@
 | T-014 | QA A1: tela com faixas pretas ao girar o celular de retrato para paisagem (display.gd) (tam. P) | M1 | AG07 | a fazer |
 | T-015 | QA A2, A3, A5: fugir vira emboscada logo depois; infectados empilhados a 24 px; protagonista de pé ao morrer (tam. P) | M1 | AG01 + AG04 | a fazer |
 | T-016 | QA A4 e fonte: 1º clique para focar a página atira; "M" da fonte 3×5 parece "N" (tam. P) | M1 | AG02 | a fazer |
-| T-019 | Protagonista e infectado usando as 3 direções (frente, costas, perfil) no jogo (tam. P) | M1 | AG01 | em andamento |
+| T-019 | Protagonista e infectado usando as 3 direções (frente, costas, perfil) no jogo (tam. P) | M1 | AG01 | feita |
 | T-006 | Validação do protótipo e roteiro de teste para o dono (tam. P; última, depois da T-012) | M1 | AG03 | feita (passa com ressalvas, docs/qa/qa-M1.md) |
 
 ## Fora de marco

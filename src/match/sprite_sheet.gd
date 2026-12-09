@@ -2,11 +2,15 @@ class_name SpriteSheet
 extends RefCounted
 ## Folhas de sprite exportadas do Aseprite (PNG em faixa + JSON "json-array" com tags):
 ## monta um SpriteFrames com uma animação por tag e o tempo (ms) de cada quadro.
+## Tags: idle/walk × down/up/side (side = perfil direito; esquerda = flip_h).
 
 const PROTAGONIST := "res://assets/sprites/protagonista_32x48.json"
 const INFECTED := "res://assets/sprites/infectado_comum_32x48.json"
 ## Pé do personagem (centro da sombra) dentro do quadro 32×48: fica no ponto de colisão.
 const FOOT := Vector2(16, 46)
+## Histerese na diagonal: para trocar entre lado e cima/baixo, o novo eixo precisa
+## vencer o atual por esta fração (evita piscar a 45°).
+const DIR_HYSTERESIS := 0.25
 
 static var _cache := {}
 static var _pixel_cache := {}
@@ -39,6 +43,40 @@ static func load_frames(json_path: String) -> SpriteFrames:
 			sf.add_frame(anim, at, float(f.get("duration", 100)))
 	_cache[json_path] = sf
 	return sf
+
+
+## Direção (&"down", &"up", &"left", &"right") para o vetor v, partindo da atual:
+## |x| > |y| → lado; senão cima/baixo, com histerese. Vetor nulo mantém a atual.
+static func face_dir(v: Vector2, current: StringName = &"down") -> StringName:
+	if v.length_squared() < 0.0001:
+		return current
+	var ax := absf(v.x)
+	var ay := absf(v.y)
+	var side_now := current == &"left" or current == &"right"
+	var side: bool
+	if side_now:
+		side = ay <= ax * (1.0 + DIR_HYSTERESIS)
+	else:
+		side = ax > ay * (1.0 + DIR_HYSTERESIS)
+	if side:
+		if ax < 0.0001:
+			return current
+		return &"left" if v.x < 0.0 else &"right"
+	if ay < 0.0001:
+		return current
+	return &"up" if v.y < 0.0 else &"down"
+
+
+## Nome da animação para a direção: idle_/walk_ + down/up/side.
+static func anim_for(walking: bool, dir: StringName) -> StringName:
+	var d := "side" if dir == &"left" or dir == &"right" else String(dir)
+	return StringName(("walk_" if walking else "idle_") + d)
+
+
+## Toca a animação da direção no sprite (esquerda = perfil direito espelhado).
+static func apply(s: AnimatedSprite2D, walking: bool, dir: StringName) -> void:
+	s.play(anim_for(walking, dir))
+	s.flip_h = dir == &"left"
 
 
 ## Sprite animado da folha, com o pé em (0, 0) e filtro nearest.
