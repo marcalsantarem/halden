@@ -21,3 +21,11 @@ func test_display_keeps_216_height_and_integer_scale() -> void:
 	assert_eq(r["size"], Vector2i(500, 216))
 	r = Display.compute(Vector2i(1024, 768))  # 4:3: largura mínima 320
 	assert_eq(r["size"], Vector2i(341, 216))
+
+
+func test_display_portrait_then_landscape_uses_full_width() -> void:
+	var r: Dictionary = Display.compute(Vector2i(390, 844))  # celular em pé
+	assert_eq(r["size"], Vector2i(390, 216))
+	r = Display.compute(Vector2i(844, 390))  # girado: igual a abrir em paisagem
+	assert_eq(r["scale"], 1)
+	assert_eq(r["size"], Vector2i(500, 216))
