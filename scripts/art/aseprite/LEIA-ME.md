@@ -1,15 +1,22 @@
 # Scripts Lua do Aseprite
 
 ## protagonista.lua
-Gera o protagonista visto de frente (`down`) num sprite novo, com paleta própria de 31 cores + transparente (modo indexado), 4 camadas (`sombra`, `corpo`, `braco_arma`, `braco_lanterna`) e 2 tags: `idle_down` (4 quadros) e `walk_down` (4 quadros).
+Gera o protagonista em 3 vistas, só em 32×48 (decisões 17 e 18), num sprite novo, com paleta própria de 34 cores + transparente (modo indexado; as 3 últimas são da mochila), 4 camadas (`sombra`, `corpo`, `braco_arma`, `braco_lanterna`) e 6 tags, todas com 4 quadros:
+- `idle_down` e `walk_down`: frente (não mudou);
+- `idle_up` e `walk_up`: costas, com a mochila; a arma fica à direita da tela;
+- `idle_side` e `walk_side`: perfil direito (o jogo espelha para a esquerda). A caminhada alterna passo aberto (quadros 1 e 3) e cruzado (2 e 4).
+
+Idle a 260 ms por quadro e walk a 140 ms, iguais nas 3 vistas.
 
 ### Como rodar
 1. No Aseprite 1.3.x: **Arquivo → Scripts → Abrir pasta de scripts** e copie `protagonista.lua` para lá.
 2. **Arquivo → Scripts → Atualizar scripts** e depois **Arquivo → Scripts → protagonista**.
 3. O sprite abre como `protagonista_32x48.aseprite` (ainda não salvo). Retoque e salve.
 
-### Como trocar o tamanho
-Edite a linha do topo do script: `local SIZE = "32x48"` (padrão), `"24x32"` ou `"48x64"`. Rode de novo: cada execução cria um sprite novo.
+### Como os dados se organizam
+- Partes da frente: `shadow`, `leg_l`, `leg_r`, `torso`, `arm_gun`, `arm_light`. As outras vistas usam o prefixo de `VIEWS` (`up_`, `side_`); parte sem versão própria (a sombra) usa a da frente.
+- `leg_l` é a perna do lado da arma (no perfil, a perto da câmera).
+- No perfil, cada quadro da caminhada troca as pernas pelas poses `side_leg_*_frente`, `_passa` e `_tras` (campo `use` em `ANIMS`).
 
 ### Exportar para a Godot (PNG + JSON)
 - Pelo menu: **Arquivo → Exportar folha de sprites**. Em *Layout*, escolha *Horizontal Strip*; em *Output*, marque *Output File* (PNG) e *JSON Data* (formato *Array*) e, em *Meta*, *Tags*. Para exportar o braço da arma separado (o GDD 8.2 pede o braço acompanhando a mira), marque *Split Layers* ou esconda as camadas que não quiser antes de exportar.
@@ -17,8 +24,8 @@ Edite a linha do topo do script: `local SIZE = "32x48"` (padrão), `"24x32"` ou 
   `aseprite -b protagonista_32x48.aseprite --sheet protagonista_32x48.png --data protagonista_32x48.json --format json-array --sheet-type horizontal --list-tags`
 
 ### Arquivos de apoio (Python + Pillow, fora do Aseprite)
-- `protagonista_previa.py <protagonista.lua> <pasta> [referência]`: lê os dados do próprio Lua e gera folhas ampliadas (×6), GIFs das tags e uma comparação com a referência.
-- `protagonista_rascunho.py <referência> <saída.lua>`: gera o rascunho dos pixels a partir da referência. Os dados em `protagonista.lua` já foram limpos à mão: não cole um rascunho novo sobre eles sem pedido.
+- `protagonista_previa.py <protagonista.lua> <pasta> [referência]`: lê os dados do próprio Lua e gera a folha ampliada (×6), GIFs das tags, as 3 vistas lado a lado (`direcoes_*.png/.gif`) e uma comparação com a referência (a folha do dono com frente, costas e perfil).
+- `protagonista_rascunho.py <referência> <saída.lua>`: gera o rascunho dos pixels da frente (nos 3 tamanhos antigos) a partir da referência antiga. Os dados em `protagonista.lua` já foram limpos à mão e as costas e o perfil foram desenhados à mão: não cole um rascunho novo sobre eles sem pedido.
 
 ## infectado_comum.lua
 Gera o infectado comum visto de frente (`down`) só em 32×48 (decisões 17 e 18), num sprite novo, com paleta própria de 30 cores + transparente (modo indexado; 8 cores iguais às do protagonista, marcadas no script), 3 camadas (`sombra`, `corpo`, `bracos`) e 2 tags: `idle_down` (4 quadros, balanço lento) e `walk_down` (4 quadros, passo arrastado com tempos desiguais e cabeça pendendo). Vermelho só em sangue e olhos.

@@ -1,11 +1,14 @@
 """Prévia do protagonista sem o Aseprite.
 
 Lê o bloco de dados (entre "-- BEGIN DATA" e "-- END DATA") de protagonista.lua,
-monta os quadros exatamente como o script Lua (mesmas camadas, partes e
-deslocamentos) e grava, para cada tamanho:
+monta os quadros exatamente como o script Lua (mesmas camadas, vistas, partes,
+trocas por quadro e deslocamentos) e grava, para cada tamanho:
   - folha_<tam>.png: todos os quadros lado a lado, ampliados (×6 por padrão);
   - <anim>_<tam>.gif: animação ampliada;
-e também comparacao.png (referência reduzida ao lado dos três tamanhos).
+  - direcoes_<tam>.png e direcoes_<idle|walk>_<tam>.gif: frente, costas e perfil
+    lado a lado (quando o Lua tiver as tags *_down, *_up e *_side);
+e também comparacao.png (referência reduzida ao lado do primeiro quadro de cada
+vista; a referência é a folha do dono com frente, costas e perfil).
 
 Uso: python3 -I protagonista_previa.py <protagonista.lua> <pasta_saida> [referencia.png]
 """
@@ -125,6 +128,15 @@ def draw_part(canvas, base, keys, part, dx, dy):
         raise ValueError("%s: %d linhas (esperado %d)" % (part, len(base[part]), h))
 
 
+def part_for(data, base, anim, frame, slot):
+    """Mesma regra de partFor no Lua: troca do quadro, versão da vista ou a da frente."""
+    use = frame.get("use") or {}
+    if slot in use:
+        return use[slot]
+    prefix = data.get("VIEWS", {}).get(anim.get("view", "down"), "")
+    return prefix + slot if prefix + slot in base else slot
+
+
 def render_frames(data, size):
     base = data["BASES"][size]
     keys, pal = data["KEYS"], palette_rgba(data)
@@ -137,8 +149,9 @@ def render_frames(data, size):
             out = Image.new("RGBA", (base["w"], base["h"]), (0, 0, 0, 0))
             for layer in data["LAYERS"]:
                 canvas = [[0] * base["w"] for _ in range(base["h"])]
-                for part in layer["parts"]:
-                    dx, dy = frame.get(part, [0, 0])
+                for slot in layer["parts"]:
+                    dx, dy = frame.get(slot, [0, 0])
+                    part = part_for(data, base, anim, frame, slot)
                     draw_part(canvas, base, keys, part, dx * scale, dy * scale)
                 lim = Image.new("RGBA", (base["w"], base["h"]), (0, 0, 0, 0))
                 lim.putdata([pal[v] if v else (0, 0, 0, 0) for row in canvas for v in row])
@@ -155,6 +168,38 @@ def on_bg(img, scale=SCALE):
     bg = Image.new("RGBA", img.size, BG)
     return Image.alpha_composite(bg, img).resize(
         (img.width * scale, img.height * scale), Image.Resampling.NEAREST)
+
+
+VIEW_ORDER = ("down", "up", "side")
+GAP = 20
+
+
+def row(imgs, gap=GAP):
+    out = Image.new("RGB", (sum(i.width for i in imgs) + gap * (len(imgs) - 1),
+                            max(i.height for i in imgs)), BG[:3])
+    x = 0
+    for i in imgs:
+        out.paste(i.convert("RGB"), (x, out.height - i.height))
+        x += i.width + gap
+    return out
+
+
+def directions(anims, out_dir, size):
+    """Frente, costas e perfil lado a lado: PNG do 1º quadro e GIF de idle e walk."""
+    by_name = dict((n, (ms, imgs)) for n, ms, imgs in anims)
+    for kind in ("idle", "walk"):
+        names = ["%s_%s" % (kind, v) for v in VIEW_ORDER]
+        if not all(n in by_name for n in names):
+            return []
+        ms, _ = by_name[names[0]]
+        count = len(by_name[names[0]][1])
+        big = [row([on_bg(by_name[n][1][i]) for n in names]) for i in range(count)]
+        big = [b.convert("P", palette=Image.Palette.ADAPTIVE) for b in big]
+        big[0].save(os.path.join(out_dir, "direcoes_%s_%s.gif" % (kind, size)), save_all=True,
+                    append_images=big[1:], duration=ms, loop=0, disposal=2)
+    firsts = [on_bg(by_name["idle_%s" % v][1][0]) for v in VIEW_ORDER]
+    row(firsts).save(os.path.join(out_dir, "direcoes_%s.png" % size))
+    return firsts
 
 
 def main(lua_path, out_dir, ref_path=None):
@@ -174,23 +219,15 @@ def main(lua_path, out_dir, ref_path=None):
             big = [on_bg(f).convert("P", palette=Image.Palette.ADAPTIVE) for f in imgs]
             big[0].save(os.path.join(out_dir, "%s_%s.gif" % (name, size)), save_all=True,
                         append_images=big[1:], duration=ms, loop=0, disposal=2)
-        firsts.append(on_bg(all_frames[0]))
-    # comparação: referência reduzida + primeiro quadro de cada tamanho
+        firsts += directions(anims, out_dir, size) or [on_bg(all_frames[0])]
+    # comparação: referência reduzida (frente, costas, perfil) + primeiro quadro de cada vista
     parts = []
     if ref_path:
         ref = Image.open(ref_path).convert("RGB")
-        box = ref.crop((520, 240, 1480, 1840))
+        box = ref.crop((0, 250, ref.width, 1840))
         th = max(f.height for f in firsts)
         parts.append(box.resize((round(box.width * th / box.height), th), Image.Resampling.LANCZOS))
-    parts += [f.convert("RGB") for f in firsts]
-    W = sum(p.width for p in parts) + 20 * (len(parts) - 1)
-    H = max(p.height for p in parts)
-    comp = Image.new("RGB", (W, H), BG[:3])
-    x = 0
-    for p in parts:
-        comp.paste(p, (x, H - p.height))
-        x += p.width + 20
-    comp.save(os.path.join(out_dir, "comparacao.png"))
+    row(parts + firsts).save(os.path.join(out_dir, "comparacao.png"))
     print("ok:", ", ".join(sizes), "->", out_dir)
 
 
