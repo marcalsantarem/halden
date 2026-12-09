@@ -20,7 +20,7 @@ Objetivo (T-013): gerar as vistas que faltam (costas e perfil direito) do protag
 | P02 | Protagonista | Costas (alternativa) | `art-source/raw/protagonista/protagonista_costas_01.png` | Magenta #FF00FF | a gerar |
 | P03 | Protagonista | Perfil direito (alternativa) | `art-source/raw/protagonista/protagonista_perfil_01.png` | Magenta #FF00FF | a gerar |
 | P04 | Protagonista | Opcional: 2 poses de caminhada de perfil | `art-source/raw/protagonista/protagonista_passos_01.png` | Magenta #FF00FF | a gerar |
-| P05 | Infectado comum | Folha: frente, costas, perfil direito | `art-source/raw/infectado_comum/infectado_comum_folha_01.png` | Magenta #FF00FF | a gerar |
+| P05 | Infectado comum | Folha: frente, costas, perfil direito | `art-source/raw/infectado_comum/infectado_comum_folha_01.png` | Magenta #FF00FF | recebido |
 | P06 | Infectado comum | Costas (alternativa) | `art-source/raw/infectado_comum/infectado_comum_costas_01.png` | Magenta #FF00FF | a gerar |
 | P07 | Infectado comum | Perfil direito (alternativa) | `art-source/raw/infectado_comum/infectado_comum_perfil_01.png` | Magenta #FF00FF | a gerar |
 | P08 | Infectado comum | Opcional: 2 poses de caminhada de perfil | `art-source/raw/infectado_comum/infectado_comum_passos_01.png` | Magenta #FF00FF | a gerar |
