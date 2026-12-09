@@ -1,6 +1,6 @@
 {
   "ambiente": {
-    "noite": [0.2, 0.2, 0.26],
+    "noite": [0.32, 0.32, 0.38],
     "dia": [0.45, 0.45, 0.5]
   },
   "lanterna": {
@@ -10,8 +10,8 @@
     "queda": 0.45
   },
   "penumbra": {
-    "raio_px": 96,
-    "energia": 0.85,
+    "raio_px": 120,
+    "energia": 1.0,
     "cor": [0.6, 0.65, 0.8]
   },
   "sombras": {
