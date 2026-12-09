@@ -13,4 +13,4 @@ Regras do método (`modo_trabalho/`) mantêm a numeração do RuneSling e são c
 | 7 | Cenário do M1 | Decidido | Sala de teste genérica com formas simples, sem esperar arte. | Dono, 2026-12-09 |
 | 8 | Toque no M1 | Decidido | Controles de toque básicos (joysticks flutuantes) já no M1. | Dono, 2026-12-09 |
 | 9 | Roadmap | A definir | Proposta de 9 marcos em `docs/roadmap.md`; o dono ainda vai ler. | Dono, 2026-12-09 |
-| 10 | Combate | A definir | Dono cogita trocar o combate de ação por RPG de turnos, mantendo a exploração na cidade. Análise do AG00 no chat de 2026-12-09. | Dono, 2026-12-09 |
+| 10 | Combate | Decidido | Híbrido: exploração em tempo real (luz, som, furtividade) e combate por turnos no próprio cenário. O AG04 propõe o sistema (T-001) para aprovação antes de alterar o GDD. | Dono, 2026-12-09 |
