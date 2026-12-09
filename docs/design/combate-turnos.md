@@ -213,3 +213,17 @@ Ajustes previstos se falhar: primeiro munição de reserva e passo do comum; dep
 - Infectados vivos: sem recompensa por mortes, estágio 1 acalmável, agachado deixável, corpos com identidade.
 - Sem fome nem sede; sem barra de infecção (contágio continua só como evento de roteiro).
 - Posto do Ato I segue o roteiro 7.4: ataque do homem ferido, empurrão, fuga, revólver no caixa.
+
+## 13. Implementação (T-003): desvios e acréscimos
+
+Código: `src/systems/combat_rules.gd` (regras), `src/systems/combat_data.gd` + `data/combate_ato1.json` (números). Decisões 12–14 do dono valem sobre este documento.
+- **Cores da mira (decisão 13):** firme ≥ 75%, incerto 50–74%, difícil < 50%.
+- **Fora de alcance** (> 200 px): chance 0 e dano 0 (o piso de 5% só vale dentro das faixas).
+- **Parada ao chegar:** o atacante para a 24 px do jogador (`CONTACT_PX`); empurrão de 56 px leva o comum a 80 px (1 rodada de folga).
+- **Emboscada:** qualquer inimigo que chegue a Perto na rodada de emboscada já ataca (o comum agarra).
+- **Comum:** a Perto segue agarrando mesmo com barulho mais alto; fora de Perto vai ao barulho.
+- **Em incubação (agitação 1–2):** rodada ímpar hesita, par avança/ataca. Agitação 0 é definitiva (sentado). Atirar nele também soma +1.
+- **Agachado:** ao acordar dá o bote a Perto ou Médio (20 de dano); a Longe só anda.
+- **Corredor:** depois de atacar, salta 60 px para trás; o ciclo segue pela distância.
+- **Colapsado:** o espasmo "1 em 3" é o sorteio de passo 0 (hesita). Salta e ataca a Médio só quando o sorteio dá 90.
+- **Agarrão:** penalidade de +10 fica em `GRAB_PENALTY`; aplicar é do código da luta.

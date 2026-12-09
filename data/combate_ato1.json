@@ -1,0 +1,100 @@
+{
+  "player": {
+    "hp": 100,
+    "stamina": 4,
+    "stamina_regen": 1,
+    "aim_level": 0,
+    "retreat_px": 48
+  },
+  "weapons": {
+    "revolver": {
+      "damage": 10,
+      "near_multiplier": 1.5,
+      "capacity": 6,
+      "reload_per_round": 3,
+      "range_px": 200,
+      "noise_px": 200,
+      "knockback_px": 16,
+      "ammo_cost": 1
+    },
+    "push": {
+      "damage": 0,
+      "range_px": 40,
+      "noise_px": 40,
+      "stamina_cost": 1,
+      "push_px": 56
+    }
+  },
+  "items": {
+    "bandage": { "heal": 35, "noise_px": 0 },
+    "medkit": { "heal": 75, "noise_px": 0 }
+  },
+  "resources": {
+    "loaded": 6,
+    "reserve": 30,
+    "bandage": 3,
+    "medkit": 1
+  },
+  "enemies": {
+    "incubating": {
+      "pattern": "incubating",
+      "stage": 1,
+      "hp": 20,
+      "step_px": 50,
+      "damage": 10,
+      "grabs": false,
+      "agitation_start": 2,
+      "push_stun": 1,
+      "shot_knockback": true,
+      "shows_intent": true
+    },
+    "common": {
+      "pattern": "common",
+      "stage": 2,
+      "hp": 30,
+      "step_px": 40,
+      "damage": 15,
+      "grabs": true,
+      "push_stun": 1,
+      "shot_knockback": true,
+      "shows_intent": true
+    },
+    "crouched": {
+      "pattern": "crouched",
+      "stage": 2,
+      "hp": 30,
+      "step_px": 50,
+      "damage": 15,
+      "first_damage": 20,
+      "grabs": false,
+      "wake_shot_px": 110,
+      "push_stun": 1,
+      "shot_knockback": true,
+      "shows_intent": true
+    },
+    "runner": {
+      "pattern": "runner",
+      "stage": 2,
+      "hp": 20,
+      "step_px": 110,
+      "damage": 12,
+      "grabs": false,
+      "scream_px": 200,
+      "leap_back_px": 60,
+      "push_stun": 2,
+      "shot_knockback": true,
+      "shows_intent": true
+    },
+    "collapsed": {
+      "pattern": "collapsed",
+      "stage": 3,
+      "hp": 100,
+      "step_options": [0, 40, 90],
+      "damage": 25,
+      "grabs": false,
+      "push_stun": 0,
+      "shot_knockback": false,
+      "shows_intent": false
+    }
+  }
+}
