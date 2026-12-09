@@ -118,7 +118,8 @@ func begin_encounter(trigger: Infected, by: StringName = &"") -> void:
 
 ## Tiro na exploração (a interface chama com o ponto mirado): em um infectado, abre o
 ## encontro e atira (se agir primeiro); no vazio, é um tiro no mundo (barulho de 200 px chama
-## a luta). Retorna &"encounter", &"dry" (clique seco) ou &"shot".
+## a luta). Tambor vazio com reserva: recarrega (enche o tambor). Retorna &"encounter",
+## &"reload", &"dry" (clique seco: tambor e reserva vazios) ou &"shot".
 func explore_shoot(point: Vector2) -> StringName:
 	return _explore_shoot(infected_at(point))
 
@@ -137,7 +138,12 @@ func _explore_shoot(t: Infected) -> StringName:
 		begin_encounter(t, &"shoot")
 		return &"encounter"
 	if player.mag <= 0:
-		return &"dry"
+		if player.reserve <= 0:
+			return &"dry"
+		var n := mini(player.mag_capacity - player.mag, player.reserve)
+		player.mag += n
+		player.reserve -= n
+		return &"reload"
 	player.mag -= 1
 	emit_noise(player.global_position, NoiseEmitter.SHOT_PX, player)
 	# Atirar chama a luta: o alerta mais próximo a até 200 px abre o encontro.

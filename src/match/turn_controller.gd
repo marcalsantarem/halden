@@ -246,8 +246,15 @@ func intent_for(e: Node) -> Dictionary:
 ## item: &"bandage" ou &"medkit" (vazio = padrão, curativo antes de kit).
 ## Retorna o info também emitido em action_resolved.
 func do_action(action: StringName, target: Node = null, point := Vector2.ZERO, item: StringName = &"") -> Dictionary:
+	# Atirar com o tambor vazio e bala na reserva recarrega (T-034); clique seco só sem nada.
+	var auto_reload: bool = action == &"shoot" and active and whose == &"player" \
+		and player.mag <= 0 and player.reserve > 0
+	if auto_reload:
+		action = &"reload"
 	var info := {actor = &"player", action = action, ok = false, target = null, hit = false, damage = 0,
 		text_key = &"turn.unavailable"}
+	if auto_reload:
+		info.auto_reload = true
 	if not available_actions().has(action):
 		info.reason = &"unavailable"
 		info.why = unavailable_reason(action, target)

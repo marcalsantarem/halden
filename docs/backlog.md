@@ -17,7 +17,7 @@
 | T-021 | Tela cheia no celular deitado, sem faixas pretas (pedido do dono) (tam. P) | M1 | AG07 | feita |
 | T-032 | Proposta de combate simplificado (feedback do dono: combate confuso) (tam. P) | M1 | AG04 | feita |
 | T-033 | Protótipo do combate simplificado com alternância para comparar (tam. M; depois da T-032) | M1 | AG01 + AG02 | feita (aguarda comparação do dono) |
-| T-034 | Recarga automática ao atirar com tambor vazio; lanterna sai da mão (pedido do dono) (tam. P) | M1 | AG01 | em andamento |
+| T-034 | Recarga automática ao atirar com tambor vazio; lanterna sai da mão (pedido do dono) (tam. P) | M1 | AG01 | feita |
 | T-006 | Validação do protótipo e roteiro de teste para o dono (tam. P; última, depois da T-012) | M1 | AG03 | feita (passa com ressalvas, docs/qa/qa-M1.md) |
 
 ## M2 — Combate completo (v0.2.0)

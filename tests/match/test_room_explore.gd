@@ -112,6 +112,20 @@ func test_stick_shot_in_empty_spends_bullet() -> void:
 	_teardown()
 
 
+func test_explore_shoot_empty_reloads_then_dry() -> void:
+	_setup()
+	var p: Player = room.player
+	p.mag = 0
+	p.reserve = 4
+	assert_eq(room.explore_shoot_dir(Vector2.LEFT), &"reload", "tambor vazio com reserva: recarrega")
+	assert_eq(p.mag, 4)
+	assert_eq(p.reserve, 0)
+	p.mag = 0
+	assert_eq(room.explore_shoot_dir(Vector2.LEFT), &"dry", "tudo vazio: clique seco")
+	assert_eq(p.mag, 0)
+	_teardown()
+
+
 func test_tap_aim_surprise_only_in_range() -> void:
 	_setup()
 	var e := _enemy(Vector2(330, 100))

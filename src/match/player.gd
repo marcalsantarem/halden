@@ -91,6 +91,7 @@ func _ready() -> void:
 	glow.range_item_cull_mask = 3
 	add_child(glow)
 	_apply_flashlight()
+	_place_flashlight()
 
 
 ## Lê vida, fôlego, munição e itens do CombatData.
@@ -179,7 +180,21 @@ func update_facing(move: Vector2) -> void:
 	if hp <= 0:
 		return
 	var v := Vector2.from_angle(aim_angle) if is_aiming() else move
-	face = SpriteSheet.face_dir(v, face)
+	var f := SpriteSheet.face_dir(v, face)
+	if f != face:
+		face = f
+		_place_flashlight()
+
+
+## Facho sai da mão com a lanterna (offset por direção em data/luz.json), não do pé.
+func _place_flashlight() -> void:
+	if flashlight:
+		flashlight.position = flashlight_origin()
+
+
+## Origem do facho relativa ao pé para a direção atual.
+func flashlight_origin() -> Vector2:
+	return LightConfig.hand_offset(LightConfig.get_default(), face)
 
 
 ## Parado: idle_<direção>; andando: walk_<direção> no ritmo da velocidade.

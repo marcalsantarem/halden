@@ -133,11 +133,32 @@ func test_dry_click_spends_round() -> void:
 	var e := _enemy(&"common", Vector2(150, 0))
 	tc.start(&"contact", [e])
 	player.mag = 0
+	player.reserve = 0
 	var info := tc.do_action(&"shoot", e)
 	assert_true(info.get("dry", false))
 	assert_eq(e.hp, 30)
 	assert_eq(tc.round_num, 2)
 	_teardown()
+
+
+func test_shoot_empty_with_reserve_reloads() -> void:
+	for mode in [TurnController.MODE_CLASSIC, TurnController.MODE_SIMPLE]:
+		_setup(1, mode)
+		var e := _enemy(&"common", Vector2(150, 0))
+		tc.start(&"contact", [e])
+		player.mag = 0
+		player.reserve = 6
+		var info := tc.do_action(&"shoot", e)
+		assert_true(info.ok, "atirar vazio recarrega (%s)" % mode)
+		assert_eq(info.action, &"reload")
+		assert_true(info.get("auto_reload", false))
+		assert_false(info.get("dry", false), "sem clique seco")
+		assert_eq(info.text_key, &"msg.reload")
+		assert_eq(player.mag, 3)
+		assert_eq(player.reserve, 3)
+		assert_eq(e.hp, 30, "não atirou")
+		assert_eq(tc.round_num, 2, "gastou a vez")
+		_teardown()
 
 
 func test_downed_disappears_and_encounter_clears() -> void:
