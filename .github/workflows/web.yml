@@ -2,7 +2,7 @@ name: Web (testes, build e Netlify)
 
 on:
   push:
-    branches: [dev]
+    branches: [dev, main]
   workflow_dispatch:
 
 concurrency:
@@ -42,9 +42,14 @@ jobs:
       - name: Build web
         run: ./scripts/build_web.sh
 
-      - name: Publicar no Netlify
-        if: env.NETLIFY_AUTH_TOKEN != '' && env.NETLIFY_SITE_ID != ''
-        run: npx --yes netlify-cli@latest deploy --prod --dir=build/web --message "dev ${GITHUB_SHA::7}"
+      # dev -> dev--<site>.netlify.app (teste); main -> <site>.netlify.app (produção)
+      - name: Publicar no Netlify (dev)
+        if: env.NETLIFY_AUTH_TOKEN != '' && env.NETLIFY_SITE_ID != '' && github.ref == 'refs/heads/dev'
+        run: npx --yes netlify-cli@latest deploy --alias dev --dir=build/web --message "dev ${GITHUB_SHA::7}"
+
+      - name: Publicar no Netlify (produção)
+        if: env.NETLIFY_AUTH_TOKEN != '' && env.NETLIFY_SITE_ID != '' && github.ref == 'refs/heads/main'
+        run: npx --yes netlify-cli@latest deploy --prod --dir=build/web --message "main ${GITHUB_SHA::7}"
 
       - name: Aviso (sem secrets do Netlify)
         if: env.NETLIFY_AUTH_TOKEN == '' || env.NETLIFY_SITE_ID == ''

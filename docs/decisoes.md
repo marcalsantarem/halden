@@ -6,10 +6,10 @@ Regras do método (`modo_trabalho/`) mantêm a numeração do RuneSling e são c
 |---|---|---|---|---|
 | 1 | Bíblia do projeto | Decidido | `docs/roteiro.md` (rev. 2) e `docs/gdd.md` (1.0) são o documento principal. | Dono, 2026-12-08 |
 | 2 | Produção de arte | Substituída pela 16 | O AG08 (Arte) gera sprites e tiles em pixel art por script; o dono aprova pelas capturas e pode retocar. | Dono, 2026-12-09 |
-| 3 | Teste das versões | Decidido | Build web da Godot publicado automaticamente a cada push na `dev`; o dono testa pelo link no PC e no celular. | Dono, 2026-12-09 |
+| 3 | Teste das versões | Substituída pela 19 | Build web da Godot publicado automaticamente a cada push na `dev`; o dono testa pelo link no PC e no celular. | Dono, 2026-12-09 |
 | 4 | Linguagem | Decidido | GDScript na Godot 4. | Dono, 2026-12-09 |
 | 5 | Time inicial | Decidido | Ativos: AG00, AG01 Gameplay, AG02 UI, AG03 QA, AG04 Sistemas, AG06 Narrativa, AG07 Arquiteto, AG08 Arte, AG11 Áudio. Reservados: AG05, AG09, AG10, AG12, AG13. | Dono, 2026-12-09 |
-| 6 | Hospedagem do build web | Decidido | Netlify, publicado a cada push na `dev`. O dono cria a conta e fornece o token. | Dono, 2026-12-09 |
+| 6 | Hospedagem do build web | Substituída pela 19 | Netlify, publicado a cada push na `dev`. O dono cria a conta e fornece o token. | Dono, 2026-12-09 |
 | 7 | Cenário do M1 | Decidido | Sala de teste genérica com formas simples, sem esperar arte. | Dono, 2026-12-09 |
 | 8 | Toque no M1 | Decidido | Controles de toque básicos (joysticks flutuantes) já no M1. | Dono, 2026-12-09 |
 | 9 | Roadmap | Decidido | Roadmap de 9 marcos em `docs/roadmap.md` (M1 Base técnica e protótipo do combate até M9 Demo do Ato I) aprovado. | Dono, 2026-12-09 |
@@ -22,3 +22,4 @@ Regras do método (`modo_trabalho/`) mantêm a numeração do RuneSling e são c
 | 16 | Produção de arte | Decidido | Substitui a 2. O AG08 escreve scripts Lua para o Aseprite; o dono roda no Aseprite compilado na máquina dele, retoca e envia os arquivos (PNG/JSON ou .aseprite) no chat. Motivo: amostra por Python/Pillow reprovada (personagens, animação e estilo geral). | Dono, 2026-12-09 |
 | 17 | Tamanho nos scripts de arte | Decidido | Só a T-009 (protagonista) gera prévias em 3 tamanhos para comparação. Depois que o dono escolher o tamanho, os scripts seguintes geram só esse tamanho. | Dono, 2026-12-09 |
 | 18 | Tamanho dos personagens | Decidido | Personagens em 32×48 px (substitui os 24×32 do GDD 8.2, já atualizado). Scripts de arte seguintes geram só esse tamanho (decisão 17). | Dono, 2026-12-09 |
+| 19 | Publicação por branch | Decidido | Substitui a 3 e a 6. Push na `dev` publica em https://dev--halden-game.netlify.app (teste); merge na `main` publica em https://halden-game.netlify.app (produção), como no método (Deploy.md). | Dono, 2026-12-09 |

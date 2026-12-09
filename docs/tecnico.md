@@ -30,5 +30,5 @@
 
 ## Build web e publicação
 - Preset `Web` em `export_presets.cfg`: variante **sem threads** (não exige SharedArrayBuffer; funciona no Safari/iOS e em qualquer hospedagem). Compressão de textura para desktop e celular.
-- CI: `.github/workflows/web.yml` — em push na `dev`: instala a Godot (com cache), roda testes, exporta web e publica no Netlify (`netlify deploy --prod --dir=build/web`). Sem os secrets `NETLIFY_AUTH_TOKEN` e `NETLIFY_SITE_ID`, a publicação é pulada com aviso.
+- CI: `.github/workflows/web.yml` — em push na `dev` ou na `main`: instala a Godot, roda testes e exporta web. `dev` publica em `dev--halden-game.netlify.app` (alias `dev`); `main` publica em produção, `halden-game.netlify.app` (decisão 19). Sem os secrets, a publicação é pulada com aviso.
 - `netlify.toml`: cabeçalhos COOP/COEP (prontos para threads), `no-cache` no `index.html`. Desativar os builds automáticos do Netlify no painel: o build é feito no GitHub Actions.
