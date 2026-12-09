@@ -16,7 +16,7 @@ Objetivo (T-013): gerar as vistas que faltam (costas e perfil direito) do protag
 
 | Nº | Personagem | Conteúdo | Arquivo | Fundo | Estado |
 |---|---|---|---|---|---|
-| P01 | Protagonista | Folha: frente, costas, perfil direito | `art-source/raw/protagonista/protagonista_folha_01.png` | Magenta #FF00FF | a gerar |
+| P01 | Protagonista | Folha: frente, costas, perfil direito | `art-source/raw/protagonista/protagonista_folha_01.png` | Magenta #FF00FF | recebido |
 | P02 | Protagonista | Costas (alternativa) | `art-source/raw/protagonista/protagonista_costas_01.png` | Magenta #FF00FF | a gerar |
 | P03 | Protagonista | Perfil direito (alternativa) | `art-source/raw/protagonista/protagonista_perfil_01.png` | Magenta #FF00FF | a gerar |
 | P04 | Protagonista | Opcional: 2 poses de caminhada de perfil | `art-source/raw/protagonista/protagonista_passos_01.png` | Magenta #FF00FF | a gerar |

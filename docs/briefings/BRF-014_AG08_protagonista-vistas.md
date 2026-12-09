@@ -1,0 +1,7 @@
+# BRF-014 — AG08 — T-017 Protagonista: vistas de costas e lado no script Lua
+**Leia:** `docs/agentes/AG08_arte.md`; `docs/decisoes.md` (16–18); seu `scripts/art/aseprite/protagonista.lua` e `LEIA-ME.md`; a folha nova do dono `art-source/raw/protagonista/protagonista_folha_01.png` (frente, costas, perfil direito; fundo magenta) e a exportação do dono `art-source/raw/aseprite/protagonista_32x48.png` + `.json`. **Regra:** respostas curtas; sem commit/push/branches.
+**Atenção:** na folha a câmera está quase reto de frente, não de cima em 3/4 como o jogo. Ao reduzir para 32×48, incline para o 3/4 da vista de frente que já existe (cabeça e ombros um pouco maiores, topo da cabeça visível, pés mais curtos), para as três direções combinarem.
+**Fazer:** no `protagonista.lua`, só em 32×48 (decisões 17 e 18): acrescentar `idle_up`, `walk_up`, `idle_side`, `walk_side` (perfil direito; o jogo espelha para a esquerda), mesmo número de quadros e tempos das de frente, mesma paleta (acrescente cores só se precisar), mesmas camadas. A frente atual não muda. Caminhada de perfil com passo aberto e cruzado legíveis. Pode remover os tamanhos 24×32 e 48×64 do script se simplificar. Prévias ×6 e GIFs das 3 direções lado a lado em `/tmp/claude-0/s/096661945774/scratchpad/protagonista-vistas/previa/`, mais a comparação com a folha do dono. Atualize o `LEIA-ME.md` (as tags novas).
+**Permitido:** `scripts/art/`. **Proibido:** o resto do repositório.
+**Pronto quando:** prévias conferidas visualmente; Lua verificado no mock.
+**Entrega:** até 6 linhas.
