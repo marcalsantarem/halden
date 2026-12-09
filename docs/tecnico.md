@@ -32,3 +32,17 @@
 - Preset `Web` em `export_presets.cfg`: variante **sem threads** (não exige SharedArrayBuffer; funciona no Safari/iOS e em qualquer hospedagem). Compressão de textura para desktop e celular.
 - CI: `.github/workflows/web.yml` — em push na `dev` ou na `main`: instala a Godot, roda testes e exporta web. `dev` publica em `dev--halden-game.netlify.app` (alias `dev`); `main` publica em produção, `halden-game.netlify.app` (decisão 19). Sem os secrets, a publicação é pulada com aviso.
 - `netlify.toml`: cabeçalhos COOP/COEP (prontos para threads), `no-cache` no `index.html`. Desativar os builds automáticos do Netlify no painel: o build é feito no GitHub Actions.
+
+## PWA (instalar no celular) — T-031
+- Preset `Web` com `progressive_web_app/enabled=true`: `display=fullscreen`, `orientation=landscape`, fundo `#0b0b0e`. O export gera `index.manifest.json`, `index.service.worker.js`, `index.offline.html` (página padrão da Godot, só aparece sem rede antes do 1º cache completo) e os ícones `index.144x144/180x180/512x512.png`.
+- Ícones provisórios em `assets/icones/` (quadro 0 do protagonista, sem suavização), gerados por `python3 assets/icones/gerar_icones.py` (Pillow). `application/config/icon` = `icone_512.png`: é dele que a Godot tira `index.apple-touch-icon.png` (iOS) e o favicon.
+- `html/head_include`: metas do iOS (`apple-mobile-web-app-capable`, status bar `black`, título) e `theme-color`, mais um script curto de atualização (abaixo).
+- **Offline:** o service worker guarda `index.html/js`, worklets e ícones na instalação e `index.wasm/pck` na 1ª carga controlada por ele; dali em diante o jogo abre sem rede.
+- **Atualização após deploy:** cada export gera um `CACHE_VERSION` novo no service worker (data do export). O navegador revalida o worker (cabeçalhos `no-cache`), instala o novo, e ele fica "aguardando"; ao ativar, apaga os caches antigos. Por padrão da Godot só ativaria com todas as abas/janelas do jogo fechadas; o script do `head_include` manda `update` ao worker aguardando já na abertura (ainda na tela de carga), que assume e recarrega a página. Na prática: **1ª abertura após o deploy baixa o build novo; a 2ª já roda ele.** Nunca troca de versão no meio da partida.
+- **Netlify:** `build_web.sh` grava `build/web/_headers` com `Cache-Control: no-cache` no service worker, manifest (`application/manifest+json`), `index.js/pck/wasm` e página offline (revalida por ETag); `index.html` e `/` já estão no `netlify.toml`.
+- Verificado no Chromium (Playwright): manifest sem erros, sem erros de instalabilidade, worker ativo, jogo abre offline, deploy simulado troca o cache.
+
+### Como instalar
+- **Android (Chrome):** abrir o site, menu ⋮ → **Instalar app** (ou "Adicionar à tela inicial"). Abre em tela cheia, deitado. Abrir uma vez com internet antes de jogar offline.
+- **iPhone (Safari):** abrir o site, botão **Compartilhar** → **Adicionar à Tela de Início** → Adicionar. Abre sem barra do Safari. O iOS ignora a orientação do manifest: girar o aparelho (com a trava de rotação desligada). Abrir uma vez com internet antes de jogar offline.
+- Para forçar versão nova: fechar o app (tirar da lista de recentes) e abrir de novo; se preciso, mais uma vez.

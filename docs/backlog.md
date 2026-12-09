@@ -29,7 +29,7 @@
 | T-030 | Validação do M2 e roteiro de teste para o dono (tam. P; última) | M2 | AG03 | a fazer |
 
 ## Fora de marco
-| T-031 | Jogo instalável como PWA no celular: tela cheia, paisagem, offline, ícones (pedido do dono) (tam. P) | Fora de marco | AG07 | em andamento |
+| T-031 | Jogo instalável como PWA no celular: tela cheia, paisagem, offline, ícones (pedido do dono) (tam. P) | Fora de marco | AG07 | feita |
 | T-018 | Infectado comum: vistas de costas e lado no script Lua (32×48) (tam. P; depois da T-017) | Fora de marco | AG08 | feito |
 | T-017 | Protagonista: vistas de costas e lado no script Lua (32×48) (tam. P) | Fora de marco | AG08 | feito |
 | T-013 | Prompts de IA das vistas de costas e lado do protagonista e do infectado (tam. P) | Fora de marco | AG08 | feita |
