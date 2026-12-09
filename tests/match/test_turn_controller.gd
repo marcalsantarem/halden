@@ -42,13 +42,14 @@ var player: Player
 var ended: Array = []
 
 
-func _setup(seed := 1) -> void:
+func _setup(seed := 1, mode: StringName = TurnController.MODE_CLASSIC) -> void:
 	player = Player.new()
 	player._ready()  # fora da árvore: o runner não roda quadros
 	player.setup(data)
 	nodes.append(player)
 	tc = TurnController.new()
 	tc.animate = false
+	tc.mode = mode
 	tc.rng.seed = seed
 	tc.setup(world, player, data)
 	tc.encounter_ended.connect(func(r): ended.append(r))
@@ -465,4 +466,159 @@ func test_player_falls_on_death() -> void:
 	player._process(0.016)
 	assert_true(player.fallen)
 	assert_true(absf(player.sprite.rotation) > 1.0, "tombado")
+	_teardown()
+
+
+# --- Modo simples (T-033, combate-simplificado.md 8) ---
+
+func test_default_mode_is_simple_and_switch_only_outside() -> void:
+	var t := TurnController.new()
+	assert_eq(t.mode, TurnController.MODE_SIMPLE)
+	t.free()
+	_setup(1, TurnController.MODE_SIMPLE)
+	assert_true(tc.set_mode(TurnController.MODE_CLASSIC))
+	assert_false(tc.set_mode(&"bogus"))
+	var e := _enemy(&"common", Vector2(80, 0))
+	tc.start(&"contact", [e])
+	assert_false(tc.set_mode(TurnController.MODE_SIMPLE), "na luta não troca")
+	assert_eq(tc.mode, TurnController.MODE_CLASSIC)
+	_teardown()
+
+
+func test_simple_actions_filtered_with_reasons() -> void:
+	_setup(1, TurnController.MODE_SIMPLE)
+	var e := _enemy(&"common", Vector2(80, 0))
+	player.hp = player.max_hp
+	tc.start(&"contact", [e])
+	assert_eq(tc.available_actions(), [&"shoot", &"flee"] as Array[StringName])
+	assert_eq(tc.unavailable_reason(&"push"), &"nobody_near")
+	assert_eq(tc.unavailable_reason(&"item"), &"full_hp")
+	assert_eq(tc.unavailable_reason(&"reload"), &"full_mag")
+	assert_eq(tc.unavailable_reason(&"aim"), &"not_in_mode")
+	assert_eq(tc.unavailable_reason(&"retreat"), &"not_in_mode")
+	assert_eq(tc.unavailable_reason(&"shoot"), &"")
+	var info := tc.do_action(&"aim")
+	assert_false(info.ok)
+	assert_eq(info.why, &"not_in_mode")
+	assert_eq(info.text_key, &"turn.unavailable")
+	_teardown()
+
+
+func test_simple_near_enemy_blocks_flee_and_stamina() -> void:
+	_setup(1, TurnController.MODE_SIMPLE)
+	var e := _enemy(&"common", Vector2(30, 0))
+	tc.start(&"contact", [e])
+	assert_eq(tc.unavailable_reason(&"flee"), &"someone_near")
+	assert_true(tc.available_actions().has(&"push"))
+	player.stamina = 0.0
+	assert_eq(tc.unavailable_reason(&"push"), &"no_stamina")
+	var stray := _enemy(&"common", Vector2(300, 0))
+	assert_eq(tc.unavailable_reason(&"shoot", stray), &"far")
+	assert_eq(tc.unavailable_reason(&"push", stray), &"no_stamina")
+	_teardown()
+
+
+func test_simple_reload_replaces_shoot_when_empty() -> void:
+	_setup(1, TurnController.MODE_SIMPLE)
+	var e := _enemy(&"common", Vector2(150, 0))
+	tc.start(&"contact", [e])
+	player.mag = 0
+	player.reserve = 6
+	var a := tc.available_actions()
+	assert_true(a.has(&"reload"))
+	assert_false(a.has(&"shoot"))
+	assert_eq(tc.unavailable_reason(&"shoot"), &"empty")
+	var info := tc.do_action(&"reload")
+	assert_true(info.ok)
+	assert_eq(info.text_key, &"msg.reload")
+	assert_true(player.mag > 0)
+	_teardown()
+
+
+func test_simple_shot_not_aimed_and_info_complete() -> void:
+	_setup(7, TurnController.MODE_SIMPLE)
+	var e := _enemy(&"common", Vector2(80, 0))
+	tc.start(&"surprise", [e])
+	assert_false(player.aimed, "simples: sem Mirar")
+	assert_eq(tc.hit_chance_for(e), 65, "Médio sem Mirar")
+	var got: Array = []
+	tc.action_resolved.connect(func(i): got.append(i))
+	tc.do_action(&"shoot", e)
+	assert_true(got.size() >= 1)
+	for i in got:
+		for k in ["target", "hit", "damage", "text_key"]:
+			assert_true(i.has(k), "info sem %s (%s)" % [k, i.action])
+	assert_eq(got[0].target, e)
+	assert_eq(got[0].text_key, &"msg.hit" if got[0].hit else &"msg.miss")
+	_teardown()
+
+
+func test_simple_flashlight_points_at_target_when_shooting() -> void:
+	_setup(1, TurnController.MODE_SIMPLE)
+	var e := _enemy(&"common", Vector2(0, 80))
+	tc.start(&"contact", [e])
+	player.flashlight_on = true
+	var info := tc.do_action(&"shoot", e)
+	assert_true(info.get("lit", false))
+	assert_true(is_equal_approx(player.aim_angle, PI / 2.0), "lanterna aponta para o alvo")
+	_teardown()
+
+
+func test_simple_enemies_one_at_a_time_with_order() -> void:
+	_setup(1, TurnController.MODE_SIMPLE)
+	var far := _enemy(&"common", Vector2(150, 0))
+	var near := _enemy(&"common", Vector2(0, 90))
+	var started: Array = []
+	tc.actor_started.connect(func(a): started.append(a))
+	tc.start(&"contact", [far, near])
+	assert_eq(tc.turn_order(), [player, near, far], "jogador, depois do mais perto ao mais longe")
+	assert_eq(started, [player])
+	tc.do_action(&"shoot", far)
+	assert_eq(started.slice(0, 3), [player, near, far])
+	assert_eq(started.back(), player, "volta a vez do jogador")
+	_teardown()
+
+
+func test_ambush_order_enemies_first() -> void:
+	_setup(1, TurnController.MODE_SIMPLE)
+	var e := _enemy(&"common", Vector2(150, 0))
+	var orders: Array = []
+	tc.actor_started.connect(func(a): if a == e: orders.append(tc.turn_order()))
+	tc.start(&"ambush", [e])
+	assert_eq(orders[0], [e, player], "emboscada: infectado antes")
+	_teardown()
+
+
+func test_simple_auto_talk_calms_incubating() -> void:
+	_setup(1, TurnController.MODE_SIMPLE)
+	var calm := _enemy(&"incubating", Vector2(170, 0))
+	var other := _enemy(&"common", Vector2(-150, 0))
+	tc.start(&"contact", [calm, other])
+	tc.do_action(&"shoot", other)
+	assert_eq(int(calm.get_meta(&"agitation", 2)), 1, "não atacado nem iluminado: −1")
+	_teardown()
+
+
+func test_simple_shot_incubating_not_calmed() -> void:
+	_setup(3, TurnController.MODE_SIMPLE)
+	var e := _enemy(&"incubating", Vector2(170, 0))
+	var other := _enemy(&"common", Vector2(-150, 0))
+	tc.start(&"contact", [e, other])
+	tc.do_action(&"shoot", e)
+	assert_eq(int(e.get_meta(&"agitation", 2)), 2, "atacado: sem falar automático")
+	_teardown()
+
+
+func test_classic_info_complete_and_no_auto_talk() -> void:
+	_setup(1)
+	var calm := _enemy(&"incubating", Vector2(170, 0))
+	var got: Array = []
+	tc.action_resolved.connect(func(i): got.append(i))
+	tc.start(&"contact", [calm])
+	tc.do_action(&"flashlight")
+	assert_eq(int(calm.get_meta(&"agitation", 2)), 2, "clássico: falar é ação")
+	for i in got:
+		for k in ["target", "hit", "damage", "text_key"]:
+			assert_true(i.has(k), "info sem %s (%s)" % [k, i.action])
+	assert_eq(got[0].text_key, &"msg.light_off")
 	_teardown()

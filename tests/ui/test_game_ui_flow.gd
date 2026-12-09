@@ -55,6 +55,7 @@ func _setup() -> void:
 	tc.animate = false
 	tc.rng.seed = 3
 	tc.setup(room, p, data)
+	tc.mode = TurnController.MODE_CLASSIC  # estes testes são do modo clássico; o simples está em test_simple_combat_ui
 	room.turn = tc
 	ui = GameUi.new()
 	ui.bind(room)

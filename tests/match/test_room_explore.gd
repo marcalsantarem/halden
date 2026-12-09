@@ -121,7 +121,34 @@ func test_tap_aim_surprise_only_in_range() -> void:
 	assert_false(room.explore_aim(e.position + Vector2(14, 0)), "mouse: folga de 12 px")
 	assert_true(room.explore_aim(e.position + Vector2(14, 0), 18.0), "toque: folga de 18 px")
 	assert_eq(room.turn.kind, &"surprise", "não alerta: ataque surpresa")
-	assert_true(room.player.aimed, "1º tiro já conta como Mirar")
+	assert_false(room.player.aimed, "simples: sem Mirar")
+	_teardown()
+
+
+func test_tap_aim_surprise_classic_counts_as_aimed() -> void:
+	_setup()
+	assert_true(room.set_combat_mode(TurnController.MODE_CLASSIC))
+	var e := _enemy(Vector2(160, 100))
+	assert_true(room.explore_aim(e.position, 18.0))
+	assert_eq(room.turn.kind, &"surprise")
+	assert_true(room.player.aimed, "clássico: 1º tiro já conta como Mirar")
+	_teardown()
+
+
+func test_combat_mode_switch_only_outside_fight() -> void:
+	_setup()
+	var got: Array = []
+	room.combat_mode_changed.connect(func(m): got.append(m))
+	assert_eq(room.turn.mode, TurnController.MODE_SIMPLE, "começa no simples")
+	assert_true(room.toggle_combat_mode())
+	assert_eq(room.turn.mode, TurnController.MODE_CLASSIC)
+	assert_false(room.set_combat_mode(&"bogus"))
+	var e := _enemy(Vector2(160, 100))
+	room.explore_aim(e.position, 18.0)
+	assert_true(room.turn.active)
+	assert_false(room.set_combat_mode(TurnController.MODE_SIMPLE), "na luta não troca")
+	assert_eq(room.turn.mode, TurnController.MODE_CLASSIC)
+	assert_eq(got, [TurnController.MODE_CLASSIC])
 	_teardown()
 
 

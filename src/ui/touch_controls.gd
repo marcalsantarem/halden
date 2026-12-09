@@ -3,7 +3,8 @@ extends Control
 ## (andar; borda = correr), direito (mirar; além da metade = atirar, GDD 3), botões LUZ e USAR
 ## (acende com algo por perto); tocar num infectado mira nele (abre o encontro). Turno: tocar no
 ## infectado escolhe o alvo; botões grandes que somem quando indisponíveis; o joystick
-## esquerdo arrasta o fantasma do recuar e soltar confirma.
+## esquerdo arrasta o fantasma do recuar e soltar confirma. Simples (T-033): 4 botões fixos (Item;
+## Empurrar, Fugir, ATACAR) apagados com o motivo quando indisponíveis; botão MODO fora da luta.
 ## Toques tratados direto (multitoque), sem depender do mouse sintético.
 
 const STICK_R := 20.0
@@ -40,8 +41,10 @@ func visible_buttons() -> Dictionary:
 		return out
 	var size_v := get_viewport_rect().size
 	if ui.in_turn():
-		if not ui.players_turn():
+		if not ui.players_turn() or ui.input_locked():
 			return out
+		if ui.is_simple():
+			return SimpleCombat.button_rects(size_v, ui.safe)
 		var rects := CombatUiLogic.button_rects(size_v, ui.safe, false)
 		for b in CombatUiLogic.turn_buttons(ui.actions()):
 			out[b] = rects[b]
@@ -84,6 +87,11 @@ func _on_touch(ev: InputEventScreenTouch) -> void:
 			if (buttons[id] as Rect2).grow(2).has_point(pos):
 				pressed[ev.index] = id
 				return
+		if not ui.in_turn() and SimpleCombat.mode_button_rect(get_viewport_rect().size, ui.safe).grow(2).has_point(pos):
+			ui.toggle_combat_mode()
+			return
+		if ui.input_locked():
+			return
 		if ui.in_turn():
 			var e: Node2D = ui.room.infected_at(ui.screen_to_world(pos), ui.PICK_TOUCH_PX)
 			if e and ui.turn.is_participant(e):
@@ -158,7 +166,7 @@ func _process(_delta: float) -> void:
 		return
 	if ui.in_turn():
 		_release_move()
-		if left.active and left.turn and ui.players_turn() and ui.actions().has(&"retreat"):
+		if left.active and left.turn and ui.players_turn() and ui.actions().has(&"retreat") and not ui.is_simple():
 			ui.ghost_active = left.vec.length() >= RETREAT_MIN
 			ui.ghost_offset = left.vec.limit_length(1.0) * ui.retreat_px()
 		return
@@ -209,7 +217,32 @@ func _draw() -> void:
 		PixelFont.draw_centered(self, left.origin.x, left.origin.y - STICK_R - 10, UiText.t("hint.ghost_touch"), Color(1, 1, 1, 0.8))
 
 
+## Botão do simples: aceso, ou apagado com o motivo embaixo do rótulo.
+func _draw_simple_button(id: StringName, r: Rect2) -> void:
+	var down := pressed.values().has(id)
+	var why := ui.simple_reason(id)
+	var usable := why == ""
+	var edge := BTN_EDGE if usable else BTN_DIM
+	if id == &"attack" and usable:
+		var t := ui.valid_target()
+		if t and ui.player.mag > 0:
+			edge = CombatUiLogic.tier_color(ui.turn.hit_tier_for(t))
+	draw_rect(r, Color(0.25, 0.22, 0.18, 0.8) if down and usable else (BTN_BG if usable else Color(0.03, 0.03, 0.04, 0.45)))
+	draw_rect(r, edge, false, 2.0 if id == &"attack" else 1.0)
+	var label := SimpleCombat.button_label(id, ui.player.mag)
+	var cy := r.get_center().y
+	var cx := r.get_center().x
+	if usable:
+		PixelFont.draw_centered(self, cx, cy - 5, label, BTN_TEXT)
+	else:
+		PixelFont.draw_centered(self, cx, cy - 8, label, BTN_DIM)
+		PixelFont.draw_centered(self, cx, cy, why, Color(1.0, 0.6, 0.45, 0.8))
+
+
 func _draw_button(id: StringName, r: Rect2, acts: Array) -> void:
+	if ui.in_turn() and ui.is_simple():
+		_draw_simple_button(id, r)
+		return
 	var down := pressed.values().has(id)
 	var usable := ui.in_turn() or id == &"flashlight" or (id == &"use" and ui.can_interact())
 	var edge := BTN_EDGE if usable else BTN_DIM

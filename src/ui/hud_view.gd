@@ -1,7 +1,8 @@
 extends Control
 ## HUD (GDD 8.5): vida com coração, 4 tracinhos de fôlego, revólver com tambor e reserva,
 ## lanterna; aviso de vida baixa. No turno: faixa da rodada, aviso de início, mensagem
-## num lugar fixo e dicas de teclado (PC).
+## num lugar fixo e dicas de teclado (PC). Simples (T-033): bordas escuras, banners COMBATE!/
+## EMBOSCADA!/saída, fila de retratos, linha de resultado e o rótulo/botão do modo.
 
 const TEXT := Color(0.92, 0.9, 0.82)
 const DIM := Color(0.55, 0.55, 0.58)
@@ -40,11 +41,22 @@ func _draw() -> void:
 	var low := p.hp > 0 and p.hp < LOW_HP
 	if low:
 		_draw_low_hp_vignette(size_v)
+	var simple := ui.is_simple()
+	if simple and ui.in_turn():
+		_draw_edge_dark(size_v)
 	_draw_health(p, low)
 	_draw_ammo(p, size_v)
 	if ui.in_turn():
-		_draw_turn(p, size_v)
+		if simple:
+			_draw_turn_simple(p, size_v)
+		else:
+			_draw_turn(p, size_v)
+	if simple:
+		_draw_result(size_v)
+		_draw_exit_banner(size_v)
 	_draw_message(size_v)
+	if p.hp > 0:
+		_draw_mode(size_v)
 	if p.hp <= 0:
 		_draw_dead(size_v)
 	elif not ui.touch_mode:
@@ -154,6 +166,133 @@ func _draw_turn(p: Player, size_v: Vector2) -> void:
 		PixelFont.draw_centered(self, cx, START_Y + 15, sub, Color(TEXT, a))
 
 
+# --- Simples ---
+
+const PORTRAIT_BIG := 16
+const PORTRAIT_SMALL := 10
+const EDGE_DARK := 0.3
+
+
+## Bordas 30% mais escuras durante a luta.
+func _draw_edge_dark(size_v: Vector2) -> void:
+	var steps := 10
+	for i in steps:
+		var a := EDGE_DARK * (1.0 - float(i) / steps)
+		var w := 3.0
+		draw_rect(Rect2(i * w, i * w, size_v.x - i * w * 2, size_v.y - i * w * 2), Color(0, 0, 0, a), false, w)
+
+
+func _draw_turn_simple(p: Player, size_v: Vector2) -> void:
+	var cx := size_v.x / 2.0
+	_draw_queue(cx, 3 + ui.safe.y)
+	if is_instance_valid(p.grabbed_by):
+		var o := ui.world_to_screen(p.global_position)
+		var on := fmod(_t, 0.6) < 0.4
+		PixelFont.draw_centered(self, o.x, o.y - 30, UiText.t("banner.grabbed"), Color(CombatUiLogic.BAD_COLOR, 1.0 if on else 0.6))
+	if ui.entry_banner_t > 0.0:
+		var b := SimpleCombat.entry_banner(ui.turn.kind)
+		_draw_big_banner(size_v, b.text, b.color, clampf(ui.entry_banner_t / 0.25, 0.0, 1.0))
+
+
+## Fila de retratos: o da vez maior e com moldura clara; os seguintes menores e escuros.
+func _draw_queue(cx: float, top: float) -> void:
+	var order := ui.turn_order()
+	if order.is_empty():
+		return
+	var now = ui.acting_now()
+	var sizes: Array = []
+	var total := 0.0
+	for a in order:
+		var big := _same_actor(a, now)
+		var sz := PORTRAIT_BIG if big else PORTRAIT_SMALL
+		sizes.append(sz)
+		total += sz + 6
+	total -= 6
+	var x := cx - total / 2.0
+	var now_rect := Rect2()
+	for i in order.size():
+		var a = order[i]
+		var sz: int = sizes[i]
+		var big := sz == PORTRAIT_BIG
+		var r := Rect2(roundf(x), top + (PORTRAIT_BIG - sz) / 2.0, sz, sz)
+		_draw_portrait(r, a, big)
+		if big:
+			now_rect = r
+		if i < order.size() - 1:
+			PixelFont.draw(self, Vector2(r.end.x + 1, top + PORTRAIT_BIG / 2.0 - 5), ">", DIM, 1, false)
+		if ui.reinforce_t > 0.0 and i == order.size() - 1 and not SimpleCombat.is_player_entry(a) and fmod(_t, 0.4) < 0.25:
+			PixelFont.draw(self, Vector2(r.end.x - 2, r.position.y - 4), "+", CombatUiLogic.BAD_COLOR)
+		x += sz + 6
+	if now_rect.size.x > 0.0:
+		PixelFont.draw_centered(self, now_rect.get_center().x, now_rect.end.y, UiText.t("queue.now"), Color(TEXT, 0.8))
+
+
+func _same_actor(a: Variant, b: Variant) -> bool:
+	if b == null:
+		return false
+	if SimpleCombat.is_player_entry(a) and SimpleCombat.is_player_entry(b):
+		return true
+	return typeof(a) == typeof(b) and a == b
+
+
+## Retrato 16×16 (ou 10×10) desenhado à mão: jogador de casaco azul; infectado de pele pálida.
+func _draw_portrait(r: Rect2, a: Variant, big: bool) -> void:
+	var player_entry := SimpleCombat.is_player_entry(a)
+	var dark := 0.0 if big else 0.45
+	draw_rect(r.grow(1), Color(0.95, 0.92, 0.8) if big else Color(0.3, 0.3, 0.32))
+	draw_rect(r, Color(0.08, 0.08, 0.1))
+	var skin := Color(0.85, 0.7, 0.55) if player_entry else Color(0.62, 0.7, 0.58)
+	var body := Color(0.3, 0.42, 0.62) if player_entry else Color(0.42, 0.36, 0.32)
+	if not player_entry and a is Object and is_instance_valid(a) and "kind" in a and a.kind == &"runner":
+		body = Color(0.5, 0.25, 0.22)
+	var u := r.size.x / 16.0
+	draw_rect(Rect2(r.position + Vector2(5, 3) * u, Vector2(6, 6) * u), skin.darkened(dark))
+	draw_rect(Rect2(r.position + Vector2(3, 10) * u, Vector2(10, 6) * u), body.darkened(dark))
+	var eye := Color(0.1, 0.1, 0.1) if player_entry else Color(0.9, 0.15, 0.1)
+	draw_rect(Rect2(r.position + Vector2(6, 5) * u, Vector2(1, 1) * maxf(1.0, u)), eye.darkened(dark))
+	draw_rect(Rect2(r.position + Vector2(9, 5) * u, Vector2(1, 1) * maxf(1.0, u)), eye.darkened(dark))
+
+
+func _draw_big_banner(size_v: Vector2, text: String, col: Color, a: float) -> void:
+	var cx := size_v.x / 2.0
+	var y := size_v.y / 2.0 - 20
+	var tw := PixelFont.measure(text, 3)
+	draw_rect(Rect2(cx - tw / 2.0 - 8, y - 4, tw + 16, 26), Color(0, 0, 0, 0.6 * a))
+	PixelFont.draw_centered(self, cx, y - 3, text, Color(col, a), 3)
+
+
+func _draw_exit_banner(size_v: Vector2) -> void:
+	if ui.exit_banner_t <= 0.0 or ui.exit_banner.is_empty():
+		return
+	_draw_big_banner(size_v, ui.exit_banner.text, ui.exit_banner.color, clampf(ui.exit_banner_t / 0.25, 0.0, 1.0))
+
+
+## Linha de resultado embaixo, acima dos botões.
+func _draw_result(size_v: Vector2) -> void:
+	if ui.result_t <= 0.0 or ui.result.is_empty() or String(ui.result.text) == "":
+		return
+	var a := clampf(ui.result_t / 0.3, 0.0, 1.0)
+	var text: String = ui.result.text
+	var w := PixelFont.measure(text)
+	var y := size_v.y - ui.safe.w - SimpleCombat.BTN_ATTACK_H - 14
+	draw_rect(Rect2(size_v.x / 2.0 - w / 2.0 - 3, y, w + 6, 9), Color(0, 0, 0, 0.55 * a))
+	PixelFont.draw_centered(self, size_v.x / 2.0, y, text, Color(ui.result.color, a))
+
+
+## "COMBATE: NOVO/ATUAL" no canto; fora da luta, botão MODO ao lado (toque ou clique).
+func _draw_mode(size_v: Vector2) -> void:
+	var r := SimpleCombat.mode_button_rect(size_v, ui.safe)
+	var label := SimpleCombat.mode_label(ui.combat_mode())
+	var lw := PixelFont.measure(label)
+	if ui.in_turn():
+		PixelFont.draw(self, Vector2(r.end.x - lw, r.position.y + 2), label, Color(TEXT, 0.7))
+		return
+	PixelFont.draw(self, Vector2(r.position.x - lw - 4, r.position.y + 2), label, Color(TEXT, 0.85))
+	draw_rect(r, Color(0.05, 0.05, 0.07, 0.62))
+	draw_rect(r, Color(0.85, 0.82, 0.72, 0.75), false, 1.0)
+	PixelFont.draw_centered(self, r.get_center().x, r.position.y + 2, UiText.t("mode.button"), TEXT)
+
+
 ## Lugar fixo das mensagens (uma por vez, fila em MessageQueue).
 func _draw_message(size_v: Vector2) -> void:
 	var text := ui.messages.visible_text()
@@ -178,7 +317,9 @@ func _draw_dead(size_v: Vector2) -> void:
 func _draw_pc_hints(size_v: Vector2) -> void:
 	if ui.in_turn():
 		var lines: PackedStringArray
-		if ui.ghost_active:
+		if ui.is_simple():
+			lines = CombatUiLogic.wrap_tokens(SimpleCombat.pc_hint_tokens(ui.actions(), ui.player.mag), int(size_v.x) - 8)
+		elif ui.ghost_active:
 			lines = [UiText.t("hint.ghost_pc")]
 		else:
 			lines = CombatUiLogic.wrap_tokens(CombatUiLogic.pc_hint_tokens(ui.actions()), int(size_v.x) - 8)

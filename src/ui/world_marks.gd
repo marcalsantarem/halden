@@ -1,7 +1,8 @@
 extends Node2D
 ## Marcas do turno sobre o cenário, desenhadas na tela (acima da luz): anéis Perto/Médio/Longe,
 ## mira na cor do acerto, ícone de intenção (só iluminado), fantasma do recuar e aviso de
-## infectado fora da tela.
+## infectado fora da tela. No simples (T-033): sem anéis nem fantasma; HP em gomos sobre cada
+## infectado (também no escuro), intenção com 1 palavra, alvo com contorno e seta, números subindo.
 
 const RING_COLOR := Color(1, 1, 1, 0.14)
 const RING_LABEL := Color(1, 1, 1, 0.38)
@@ -39,7 +40,13 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	if ui == null or not ui.is_bound() or not ui.in_turn():
+	if ui == null or not ui.is_bound():
+		return
+	_draw_popups()
+	if not ui.in_turn():
+		return
+	if ui.is_simple():
+		_draw_simple()
 		return
 	var p: Player = ui.player
 	var o := ui.world_to_screen(p.global_position)
@@ -59,6 +66,85 @@ func _draw() -> void:
 	if ui.ghost_active:
 		_draw_ghost(p)
 	_draw_edge_marks()
+
+
+# --- Simples ---
+
+func _draw_simple() -> void:
+	var p: Player = ui.player
+	var o := ui.world_to_screen(p.global_position)
+	var t := ui.valid_target()
+	var acting = ui.acting_now()
+	for e in ui.turn.participants:
+		if not is_instance_valid(e):
+			continue
+		var s := ui.world_to_screen(e.global_position)
+		var pips := SimpleCombat.hp_pips(e.hp, e.max_hp)
+		var flash := ui.pip_flash.has(e) and fmod(ui.pip_flash[e], 0.25) > 0.125
+		_draw_pips(s + Vector2(0, -21), pips, flash)
+		var w := ui.intent_word_of(e)
+		if not w.is_empty():
+			var col: Color = w.color
+			if e == acting and _blink > 0.5:
+				col = col.lightened(0.5)
+			var tw := PixelFont.measure(w.text)
+			draw_rect(Rect2(s.x - tw / 2.0 - 1, s.y - 31, tw + 2, 7), Color(0, 0, 0, 0.55))
+			PixelFont.draw_centered(self, s.x, s.y - 32, w.text, col)
+	if is_instance_valid(ui.hover) and ui.hover != t:
+		draw_arc(ui.world_to_screen(ui.hover.global_position), 8.0, 0.0, TAU, 16, Color(1, 1, 1, 0.5), 1.0)
+	if t:
+		var s := ui.world_to_screen(t.global_position)
+		_draw_reticle_simple(o, s, ui.turn.hit_tier_for(t))
+	_draw_edge_marks()
+
+
+## Barra em gomos de 10 HP centrada em c (colapsado: barra fina).
+func _draw_pips(c: Vector2, pips: Vector2i, flash: bool) -> void:
+	var thin := pips.y > 5
+	var pw := 2.0 if thin else 4.0
+	var ph := 2.0 if thin else 3.0
+	var gap := 1.0
+	var w := pips.y * pw + (pips.y - 1) * gap
+	var x0 := floorf(c.x - w / 2.0)
+	draw_rect(Rect2(x0 - 1, c.y - 1, w + 2, ph + 2), Color(0, 0, 0, 0.75))
+	for i in pips.y:
+		var full := i < pips.x
+		var last_lost := i == pips.x  # o gomo que acabou de cair
+		var col := Color(0.9, 0.2, 0.16) if full else Color(0.25, 0.22, 0.22)
+		if flash and last_lost:
+			col = Color(1, 1, 1)
+		draw_rect(Rect2(x0 + i * (pw + gap), c.y, pw, ph), col)
+
+
+## Contorno branco piscante e seta acima do alvo; colchetes na cor do acerto (sem palavra).
+func _draw_reticle_simple(o: Vector2, s: Vector2, tier: StringName) -> void:
+	var col := CombatUiLogic.tier_color(tier)
+	var on := _blink < 0.6
+	if on:
+		draw_arc(s, 9.0, 0.0, TAU, 20, Color(1, 1, 1, 0.9), 1.0)
+	var k := 11.0
+	for sx in [-1.0, 1.0]:
+		for sy in [-1.0, 1.0]:
+			var c := s + Vector2(sx * k, sy * k)
+			draw_line(c, c - Vector2(sx * 3.0, 0), col, 1.0)
+			draw_line(c, c - Vector2(0, sy * 3.0), col, 1.0)
+	var ay := s.y - 38.0
+	draw_colored_polygon(PackedVector2Array([Vector2(s.x - 3, ay), Vector2(s.x + 3, ay), Vector2(s.x, ay + 3)]), Color(1, 1, 1, 0.95))
+	var d := s - o
+	if d.length() > 16.0:
+		var dir := d.normalized()
+		draw_line(o + dir * 8.0, o + dir * 14.0, col, 1.0)
+
+
+## Números de dano subindo (e "ERROU").
+func _draw_popups() -> void:
+	for pop in ui.popups:
+		var n = pop.node
+		var at: Vector2 = n.global_position if is_instance_valid(n) else pop.pos
+		var k: float = 1.0 - pop.t / GameUi.POPUP_S
+		var s := ui.world_to_screen(at) + Vector2(16, -12 - 10.0 * k)
+		var a := clampf(pop.t / 0.3, 0.0, 1.0)
+		PixelFont.draw_centered(self, s.x, s.y, pop.text, Color(pop.color, a))
 
 
 func _draw_rings(o: Vector2) -> void:

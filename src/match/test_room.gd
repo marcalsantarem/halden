@@ -9,8 +9,11 @@ const BODY_OFFSET := Vector2(0, -20)  # meio do corpo do sprite 32×48 em relaç
 
 @export var night := true
 @export var world_rect := Rect2(0, 0, 960, 480)
-## HUD e marcas de depuração da T-004 (F3 liga/desliga). A interface é a GameUi (src/ui/).
+## HUD e marcas de depuração da T-004 (Shift+F3 liga/desliga). A interface é a GameUi (src/ui/).
 @export var debug_overlay := false
+
+## Modo de combate trocou (F3 ou set_combat_mode): &"simple" ou &"classic".
+signal combat_mode_changed(mode: StringName)
 
 @onready var player: Player = $Actors/Player
 @onready var turn: TurnController = $TurnController
@@ -67,10 +70,29 @@ func _physics_process(delta: float) -> void:
 			return
 
 
+## F3 alterna o modo de combate (fora da luta); Shift+F3 liga/desliga a depuração.
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"debug_toggle"):
-		set_debug(not debug_overlay)
+		if (event as InputEventKey).shift_pressed:
+			set_debug(not debug_overlay)
+		else:
+			toggle_combat_mode()
 		get_viewport().set_input_as_handled()
+
+
+## Troca o modo de combate (&"simple" / &"classic"). Só fora da luta; retorna se trocou.
+func set_combat_mode(mode: StringName) -> bool:
+	if turn.mode == mode:
+		return not turn.active
+	if not turn.set_mode(mode):
+		return false
+	combat_mode_changed.emit(mode)
+	return true
+
+
+## Alterna clássico ↔ simples (F3 / botão MODO). Retorna se trocou.
+func toggle_combat_mode() -> bool:
+	return set_combat_mode(TurnController.MODE_CLASSIC if turn.is_simple() else TurnController.MODE_SIMPLE)
 
 
 ## Recomeça a sala (a interface chama depois que o jogador cai).
