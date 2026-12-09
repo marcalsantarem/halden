@@ -215,7 +215,7 @@ Duração estimada: 40 minutos. O Ato I vai das 3h da madrugada ao anoitecer do 
 |---|---|
 | Resolução interna | 216 px de altura; largura conforme a tela (320 a 500 px); ampliada sem suavização |
 | Tiles | 16 × 16 px |
-| Personagens | 24 × 32 px; 4 direções (esquerda espelhada da direita); 4 quadros de caminhada |
+| Personagens | 32 × 48 px (decisão 18); 4 direções (esquerda espelhada da direita); 4 quadros de caminhada |
 | Braço com arma | Desenhado à parte, acompanha a mira em qualquer ângulo |
 | Paleta | Cerca de 32 cores por região, compartilhando tons base |
 | Chefes e colapsados | Até 48 × 64 px |
