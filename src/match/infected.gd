@@ -23,6 +23,12 @@ const MOAN_MAX_S := 9.0
 const MOAN_SHOW_S := 1.3
 const MOAN_RING_PX := 44.0
 ## Velocidades em px/s: [vagar, ir ao barulho, perseguir].
+## Velocidade (px/s) em que walk_down toca no ritmo exportado; acima/abaixo, proporcional.
+const WALK_ANIM_SPEED := 40.0
+## Corredor: o mesmo sprite do comum com outra modulação (até ter folha própria).
+const RUNNER_MODULATE := Color(1.0, 0.74, 0.68)
+## Cores dos olhos na paleta do infectado (infectado_comum.lua: E e F).
+const EYE_COLORS := ["a3201a", "ef4a3a"]
 const SPEEDS := {&"common": [14.0, 32.0, 44.0], &"runner": [0.0, 96.0, 104.0]}
 
 var state := State.WANDER
@@ -54,6 +60,10 @@ var _moan_show := 0.0
 var _frame := 0
 var _eco_acc := 0.0
 var _reveal: Node2D
+var sprite: AnimatedSprite2D
+var _last_pos := Vector2.ZERO
+var _tween_speed := 0.0
+var _tween_hold := 0.0
 
 
 func _ready() -> void:
@@ -67,6 +77,12 @@ func _ready() -> void:
 	circle.radius = RADIUS
 	shape.shape = circle
 	add_child(shape)
+	sprite = SpriteSheet.make_sprite(SpriteSheet.INFECTED)
+	if kind == &"runner":
+		sprite.self_modulate = RUNNER_MODULATE
+	sprite.frame = _rng.randi() % maxi(1, sprite.sprite_frames.get_frame_count(&"idle_down"))
+	add_child(sprite)
+	_last_pos = position
 	_reveal = _Reveal.new()
 	_reveal.owner_infected = self
 	add_child(_reveal)
@@ -161,6 +177,35 @@ func _physics_process(delta: float) -> void:
 	_act(delta)
 
 
+func _process(delta: float) -> void:
+	# Velocidade da física; no modo turno, o deslocamento da animação do TurnController.
+	var moved := position.distance_to(_last_pos)
+	_last_pos = position
+	if moved > 0.01 and delta > 0.0:
+		_tween_speed = moved / delta
+		_tween_hold = 0.12
+	else:
+		_tween_hold = maxf(0.0, _tween_hold - delta)
+	var speed := 0.0 if in_turn else velocity.length()
+	if speed <= 0.0 and _tween_hold > 0.0:
+		speed = _tween_speed
+	update_animation(speed)
+	if _reveal.visible:
+		_reveal.queue_redraw()
+
+
+## Parado: idle_down; andando: walk_down no ritmo da velocidade (só existe a direção "baixo").
+func update_animation(speed: float) -> void:
+	if sprite == null:
+		return
+	if speed > 2.0:
+		sprite.play(&"walk_down")
+		sprite.speed_scale = clampf(speed / WALK_ANIM_SPEED, 0.35, 2.6)
+	else:
+		sprite.play(&"idle_down")
+		sprite.speed_scale = 1.0
+
+
 func _perceive(player: Node2D, delta: float) -> void:
 	if player.hp <= 0:
 		return
@@ -237,7 +282,6 @@ func _move_to(point: Vector2, speed: float) -> void:
 	move_and_slide()
 	if state == State.WANDER and global_position.distance_to(before) < speed * 0.004:
 		_timer = 0.0  # preso na parede: escolhe outro destino
-	queue_redraw()
 
 
 func _give_up() -> void:
@@ -277,40 +321,33 @@ func moan() -> void:
 		NoiseEmitter.spawn_ring(self, global_position, MOAN_RING_PX, Color(0.85, 0.85, 0.85, 0.5))
 
 
-func _body_color() -> Color:
-	return Color(0.42, 0.3, 0.27) if kind == &"runner" else Color(0.36, 0.42, 0.33)
-
-
-func _draw() -> void:
-	draw_circle(Vector2(0, 1), RADIUS, _body_color())
-	draw_circle(Vector2(0, -3), 3.0, Color(0.55, 0.6, 0.5))
-	_draw_eyes(self, facing, Color(1, 0.12, 0.08))
-
-
-static func _draw_eyes(ci: CanvasItem, dir: Vector2, color: Color) -> void:
-	var f := Vector2(dir.x, maxf(dir.y, -0.2)).normalized()
-	var side := Vector2(-f.y, f.x)
-	var c := Vector2(0, -3) + f * 1.5
-	ci.draw_rect(Rect2((c + side * 1.4).floor(), Vector2.ONE), color)
-	ci.draw_rect(Rect2((c - side * 1.4).floor(), Vector2.ONE), color)
-
-
-## Silhueta do gemido: sem luz, aparece no escuro.
+## Silhueta do gemido: o quadro atual do sprite escurecido e os olhos acesos, sem luz
+## (aparece no escuro).
 class _Reveal extends Node2D:
+	const SILHOUETTE := Color(0.11, 0.11, 0.13)
+	const EYE_GLOW := Color(0.6, 0.08, 0.04, 0.5)
 	var owner_infected: Infected
 
 	func _ready() -> void:
 		var m := CanvasItemMaterial.new()
 		m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+		m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD  # clareia no escuro sem apagar a luz
 		material = m
 		visible = false
 		z_index = 1
 
-	func _process(_delta: float) -> void:
-		if visible:
-			queue_redraw()
-
 	func _draw() -> void:
-		draw_circle(Vector2(0, 1), Infected.RADIUS, Color(0.13, 0.13, 0.15))
-		draw_circle(Vector2(0, -3), 3.0, Color(0.16, 0.16, 0.18))
-		Infected._draw_eyes(self, owner_infected.facing, Color(1, 0.15, 0.1))
+		var s := owner_infected.sprite
+		if s == null:
+			return
+		var tex := s.sprite_frames.get_frame_texture(s.animation, s.frame)
+		if tex:
+			draw_texture(tex, s.offset, SILHOUETTE)
+		var eyes: Array = SpriteSheet.pixels_with(SpriteSheet.INFECTED, s.animation, Infected.EYE_COLORS)
+		if s.frame >= eyes.size():
+			return
+		for px in eyes[s.frame]:
+			var p: Vector2 = px[0]
+			draw_rect(Rect2(p - Vector2.ONE, Vector2(3, 3)), EYE_GLOW)
+		for px in eyes[s.frame]:
+			draw_rect(Rect2(px[0], Vector2.ONE), Color(1.0, 0.25, 0.15) if px[1].r > 0.8 else Color(0.85, 0.12, 0.08))

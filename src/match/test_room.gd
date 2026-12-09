@@ -6,6 +6,7 @@ const WALL_MASK := 1
 const START_GRACE_S := 1.5  # depois de fugir, tempo sem novo gatilho
 const INTERACT_PX := 24.0  # USAR acende com algo do grupo "interactable" até aqui
 const AIM_ASSIST_DEG := 15.0  # ajuda de mira do joystick direito (GDD 3)
+const BODY_OFFSET := Vector2(0, -20)  # meio do corpo do sprite 32×48 em relação ao pé
 
 @export var night := true
 @export var world_rect := Rect2(0, 0, 960, 480)
@@ -193,12 +194,15 @@ func interactables() -> Array:
 	return get_tree().get_nodes_in_group(&"interactable")
 
 
+## Infectado no ponto: perto do pé (ponto de colisão) ou do corpo do sprite.
 func infected_at(point: Vector2, pick_px := 12.0) -> Infected:
 	var best: Infected = null
+	var best_d := INF
 	for e in infected_list():
-		var d: float = e.global_position.distance_to(point)
-		if d <= pick_px and (best == null or d < best.global_position.distance_to(point)):
+		var d: float = minf(e.global_position.distance_to(point), (e.global_position + BODY_OFFSET).distance_to(point))
+		if d <= pick_px and d < best_d:
 			best = e
+			best_d = d
 	return best
 
 

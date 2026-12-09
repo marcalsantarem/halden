@@ -41,7 +41,11 @@ var room: Node = null  # mundo (has_los etc.); pode ser nulo em teste
 
 var flashlight: PointLight2D
 var glow: PointLight2D
+var sprite: AnimatedSprite2D
 var _step_t := 0.0
+var _last_pos := Vector2.ZERO
+var _tween_speed := 0.0
+var _tween_hold := 0.0
 
 
 func _ready() -> void:
@@ -54,6 +58,10 @@ func _ready() -> void:
 	circle.radius = RADIUS
 	shape.shape = circle
 	add_child(shape)
+	sprite = SpriteSheet.make_sprite(SpriteSheet.PROTAGONIST)
+	sprite.show_behind_parent = true  # a mira (_draw) fica por cima
+	add_child(sprite)
+	_last_pos = position
 	flashlight = PointLight2D.new()
 	flashlight.texture = LightTextures.cone(Perception.FLASHLIGHT_HALF_ANGLE)
 	flashlight.texture_scale = Perception.FLASHLIGHT_RANGE_PX * 2.0 / LightTextures.SIZE
@@ -109,6 +117,33 @@ func _physics_process(delta: float) -> void:
 			NoiseEmitter.broadcast(self, global_position, NoiseEmitter.RUN_STEP_PX, self)
 	else:
 		_step_t = 0.0
+
+
+func _process(delta: float) -> void:
+	# Velocidade da física; no modo turno, o deslocamento da animação do TurnController.
+	var moved := position.distance_to(_last_pos)
+	_last_pos = position
+	if moved > 0.01 and delta > 0.0:
+		_tween_speed = moved / delta
+		_tween_hold = 0.12
+	else:
+		_tween_hold = maxf(0.0, _tween_hold - delta)
+	var speed := velocity.length()
+	if speed <= 0.0 and _tween_hold > 0.0:
+		speed = _tween_speed
+	update_animation(speed)
+
+
+## Parado: idle_down; andando: walk_down no ritmo da velocidade (só existe a direção "baixo").
+func update_animation(speed: float) -> void:
+	if sprite == null:
+		return
+	if speed > 4.0 and hp > 0:
+		sprite.play(&"walk_down")
+		sprite.speed_scale = clampf(speed / WALK_SPEED, 0.4, 2.0)
+	else:
+		sprite.play(&"idle_down")
+		sprite.speed_scale = 1.0
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -192,7 +227,7 @@ func _apply_flashlight() -> void:
 
 
 func _draw() -> void:
+	# Mira: tracinho na altura do peito, por cima do sprite.
 	var dir := Vector2.from_angle(aim_angle)
-	draw_circle(Vector2(0, 1), RADIUS, Color(0.2, 0.24, 0.32))
-	draw_circle(Vector2(0, -2), 3.0, Color(0.78, 0.6, 0.48))
-	draw_line(dir * 3.0, dir * 9.0, Color(0.12, 0.12, 0.14), 2.0)
+	var chest := Vector2(0, -20)
+	draw_line(chest + dir * 8.0, chest + dir * 13.0, Color(0.12, 0.12, 0.14), 1.0)
