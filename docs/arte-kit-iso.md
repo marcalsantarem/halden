@@ -186,3 +186,84 @@ P1 = o cenário precisa; P2 = variedade. Células e âncora da versão `_x` (a `
 - Caixa registradora aberta: já existia (`caixa_registradora`, gaveta aberta); não foi refeita. Telefone de balcão (`telefone`) e mesa com prato (`mesa`) continuam; o `prato` novo é para o balcão.
 - Itens `sobre` um balcão usam `elevacao` = altura do tampo (`balcao` 28, `balcao_recepcao` 30). O brilho de interação é do jogo, não da arte.
 - Retrato do protagonista para a UI: `assets/ui/retrato_protagonista.png` (64×64, fundo transparente, rosto e busto, expressão cansada; só cores do sprite iso). Gerador: `python3 -I scripts/art/gerar_retrato.py [--saida <png>] [--previa <pasta>]`.
+
+## 7. Kit da floresta (T-070)
+
+Roteiro 7.3 e decisão 41. Mesmo gerador, mesmo formato e convenções; peças novas têm `"tarefa": "T-070"` no manifesto. Nenhuma peça existente mudou (PNG e manifesto idênticos).
+
+- **Paleta:** +1 cor, `sangue` `5a201b` (41 no total), usada só em uma mancha pequena junto do focinho do cervo. Trator em âmbar desbotado, lona em azul, galão em verde; sem vermelho.
+- **Fonte:** novas letras `J P Q W X Y Z`, `- — . /` e acentos/cedilha desenhados (`text_on_pt`: `Á À Â Ã É Ê Í Ó Ô Õ Ú Ç`).
+- **Placa da Halden:** texto em `TEXTO_PLACA_HALDEN` (linhas separadas por `|`), ou `--placa-halden "LINHA 1|LINHA 2"` (T-069). A largura de `cerca_placa` cresce com o texto (mín. 4 células; hoje 5).
+- **Casa de manutenção:** paredes `parede_manutencao_ext_{lisa,porta,porta_cadeado,janela,janela_quebrada}`, `parede_manutencao_int_{lisa,porta,janela,ferramentas}` (x/y) e `canto_manutencao_ext`, 1 andar (76 px), mesma convenção das outras paredes. `porta_cadeado` é sólida; ao abrir, o jogo troca por `porta`. Telhado `telhado_manutencao(_b)` por célula, `elevacao` 76.
+- **Bancada:** tampo em z 26; `pe_de_cabra_bancada` tem `elevacao` 26 e `sobre: bancada`.
+- **Chão com orientação:** `_borda_n` = mata no lado de A pequeno (fundo da célula), `_borda_s` = lado de A grande; `chao_lama_pneu` é uma roda (repita a 3–4 células para o par); `decal_marcas_pneu` já traz o par.
+- **Portões:** `portao_tela` (fechado, cadeado, sólido) e `portao_tela_aberto` (folha girada para +A, 3×3, não sólido); `portao_halden_aberto` (6×3, pilares nas duas pontas, folhas abertas para +A). Na estrada ao longo de x, use a versão `_y` atravessando a pista.
+- **Trilha soterrada:** `chao_soterrado` + `soterramento` (6×6) + `soterramento_b` (4×4) + `arvore_caida`.
+- **Prévias** (`--previa`): `floresta_trilha` (mata, trilha, lama com marcas, madeireira, cervo, cerca com placa), `floresta_manutencao` e `floresta_manutencao_corte` (casa, bancada, pé de cabra, portões de tela), `floresta_estrada` (estrada de serviço, portões da Halden, trilha soterrada) e `folha_floresta_x2.png`, sempre com o protagonista.
+
+| Camada | Peça | Or. | Tamanho | Âncora | Células | Altura | Sól. | Prior. | Descrição |
+|---|---|---|---|---|---|---|---|---|---|
+| parede | `parede_manutencao_ext_lisa` | x/y | 32×92 | (16, 76) | 1×1 | 76 | s | P1 | Parede manutencao lisa, face frente (fachada) |
+| parede | `parede_manutencao_ext_porta` | x/y | 32×92 | (16, 76) | 1×1 | 76 | n | P1 | Parede manutencao porta, face frente (fachada) |
+| parede | `parede_manutencao_ext_porta_cadeado` | x/y | 32×92 | (16, 76) | 1×1 | 76 | s | P1 | Parede manutencao porta cadeado, face frente (fachada) |
+| parede | `parede_manutencao_ext_janela` | x/y | 32×92 | (16, 76) | 1×1 | 76 | s | P1 | Parede manutencao janela, face frente (fachada) |
+| parede | `parede_manutencao_ext_janela_quebrada` | x/y | 32×92 | (16, 76) | 1×1 | 76 | s | P2 | Parede manutencao janela quebrada, face frente (fachada) |
+| parede | `canto_manutencao_ext` | - | 32×92 | (16, 76) | 1×1 | 76 | s | P1 | Pilar de canto externo (fecha frente + lateral) |
+| parede | `parede_manutencao_int_lisa` | x/y | 32×92 | (16, 76) | 1×1 | 76 | s | P1 | Parede manutencao lisa, face fundo (interior) |
+| parede | `parede_manutencao_int_porta` | x/y | 32×92 | (16, 76) | 1×1 | 76 | n | P1 | Parede manutencao porta, face fundo (interior) |
+| parede | `parede_manutencao_int_janela` | x/y | 32×92 | (16, 76) | 1×1 | 76 | s | P1 | Parede manutencao janela, face fundo (interior) |
+| parede | `parede_manutencao_int_ferramentas` | x/y | 32×92 | (16, 76) | 1×1 | 76 | s | P1 | Parede manutencao ferramentas, face fundo (interior) |
+| chao | `chao_mata` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Chão da mata: terra escura com agulhas de pinheiro |
+| chao | `chao_mata_b` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Chão da mata com musgo |
+| chao | `chao_mata_c` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Chão da mata com folhas secas |
+| chao | `chao_trilha` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Trilha de terra batida |
+| chao | `chao_trilha_lama` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P2 | Trilha com lama |
+| chao | `chao_trilha_raizes` | x/y | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Trilha com raízes atravessando (ao longo do eixo) |
+| chao | `chao_trilha_borda_n` | x/y | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Borda da trilha: mata no lado de trás da célula (n) |
+| chao | `chao_trilha_borda_s` | x/y | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Borda da trilha: mata no lado da frente da célula (s) |
+| chao | `chao_lama_pneu` | x/y | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Lama com marca de pneu de máquina pesada ao longo do eixo (1 roda; a outra a 3-4 células) |
+| chao | `chao_cascalho_sulco` | x/y | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Cascalho da estrada de serviço com sulco de roda |
+| chao | `chao_cascalho_borda_n` | x/y | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Borda da estrada de serviço: mata no lado de trás (n) |
+| chao | `chao_cascalho_borda_s` | x/y | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Borda da estrada de serviço: mata no lado da frente (s) |
+| chao | `chao_madeira` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Piso de tábuas da casa de manutenção |
+| chao | `chao_madeira_b` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P2 | Piso de tábuas sujo de barro |
+| chao | `chao_soterrado` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Terra revirada e molhada do deslizamento (trilha soterrada) |
+| decoracao | `decal_agulhas` | - | 96×48 | (48, 0) | 3×3 | 0 | n | P1 | Agulhas de pinheiro e pinhas |
+| decoracao | `decal_folhas_mata` | - | 96×48 | (48, 0) | 3×3 | 0 | n | P1 | Folhas secas e gravetos (mata) |
+| decoracao | `decal_raizes` | x/y | 80×40 | (32, 0) | 3×2 | 0 | n | P1 | Raízes expostas (a árvore fica do lado L = 0) |
+| decoracao | `decal_terra_revirada` | - | 144×72 | (64, 0) | 5×4 | 0 | n | P1 | Terra revirada (em volta do cervo) |
+| decoracao | `decal_serragem` | - | 80×40 | (32, 0) | 3×2 | 0 | n | P1 | Serragem e lascas (madeireira) |
+| decoracao | `decal_marcas_pneu` | x/y | 160×80 | (64, 0) | 6×4 | 0 | n | P1 | Marcas de pneu de veículo pesado na lama (par de rodas) |
+| objeto | `pinheiro_d` | - | 84×190 | (42, 174) | 1×1 | 170 | s | P1 | Pinheiro muito alto |
+| objeto | `pinheiro_e` | - | 60×150 | (30, 134) | 1×1 | 130 | s | P1 | Pinheiro estreito e escuro |
+| objeto | `pinheiro_seco` | - | 60×140 | (30, 124) | 1×1 | 120 | s | P2 | Pinheiro seco |
+| objeto | `arbusto_c` | - | 60×62 | (30, 46) | 1×1 | 42 | s | P1 | Arbusto grande e denso |
+| objeto | `arbusto_d` | - | 44×44 | (22, 28) | 1×1 | 26 | s | P1 | Arbusto escuro |
+| objeto | `arbusto_seco` | - | 46×46 | (23, 30) | 1×1 | 28 | s | P2 | Arbusto seco |
+| objeto | `sub_bosque_a` | - | 76×58 | (38, 26) | 2×2 | 22 | s | P1 | Sub-bosque: moita baixa com capim e samambaias (2 x 2) |
+| objeto | `sub_bosque_b` | - | 76×58 | (38, 26) | 2×2 | 20 | s | P2 | Sub-bosque mais seco (2 x 2) |
+| objeto | `samambaia_a` | - | 36×34 | (18, 18) | 1×1 | 16 | n | P1 | Samambaia |
+| objeto | `samambaia_b` | - | 32×29 | (16, 13) | 1×1 | 11 | n | P1 | Samambaia pequena amarelando |
+| objeto | `arvore_caida` | x/y | 144×96 | (32, 24) | 7×2 | 30 | s | P1 | Pinheiro caído com raiz e terra (raiz em L = 0) |
+| objeto | `toco_serrado` | - | 32×20 | (16, 4) | 1×1 | 8 | s | P1 | Toco cortado a motosserra |
+| objeto | `pilha_toras` | x/y | 144×91 | (48, 19) | 6×3 | 30 | s | P1 | Pilha de toras da madeireira |
+| objeto | `maquina_florestal` | x/y | 192×144 | (64, 48) | 8×4 | 77 | s | P1 | Trator florestal (arrastador) abandonado e enferrujado, frente em +L |
+| objeto | `motosserra` | x/y | 48×29 | (16, 5) | 2×1 | 10 | n | P1 | Motosserra largada no chão |
+| objeto | `galao` | - | 32×28 | (16, 12) | 1×1 | 17 | n | P1 | Galão de combustível |
+| objeto | `galao_tombado` | x/y | 32×23 | (16, 7) | 1×1 | 10 | n | P2 | Galão tombado vazando |
+| objeto | `lona` | x/y | 80×40 | (32, 0) | 3×2 | 11 | s | P1 | Lona azul jogada sobre material |
+| objeto | `cervo_morto` | x/y | 80×40 | (32, 0) | 3×2 | 11 | n | P1 | Cervo morto, corpo intacto (pouco sangue no focinho) |
+| objeto | `cerca_arame` | x/y | 48×63 | (16, 39) | 2×1 | 42 | s | P1 | Cerca de arame farpado (módulo de 2 células, mourão no início) |
+| objeto | `cerca_arame_caida` | x/y | 48×63 | (16, 39) | 2×1 | 42 | s | P2 | Cerca com os fios caídos |
+| objeto | `cerca_arame_fim` | - | 32×55 | (16, 39) | 1×1 | 42 | s | P1 | Mourão que fecha a cerca |
+| objeto | `cerca_placa` | x/y | 96×87 | (16, 39) | 5×1 | 42 | s | P1 | Cerca com placa PROPRIEDADE HALDEN / ÁREA DE CAPTAÇÃO (5 células; texto em TEXTO_PLACA_HALDEN) |
+| objeto | `portao_tela` | x/y | 64×93 | (16, 61) | 3×1 | 65 | s | P1 | Portão de tela fechado com corrente e cadeado |
+| objeto | `portao_tela_aberto` | x/y | 96×107 | (48, 59) | 3×3 | 62 | n | P1 | Portão de tela aberto (folha girada para +A, cadeado aberto) |
+| objeto | `portao_halden_aberto` | x/y | 144×130 | (48, 58) | 6×3 | 60 | n | P1 | Portão da Halden aberto na estrada de serviço (pilares em L 0 e L 96; folhas para +A) |
+| telhado | `telhado_manutencao` | - | 32×95 | (16, 79) | 1×1 | 79 | n | P1 | Telhado de zinco da casa de manutenção |
+| telhado | `telhado_manutencao_b` | - | 32×95 | (16, 79) | 1×1 | 79 | n | P2 | Telhado de zinco furado e enferrujado |
+| objeto | `bancada` | x/y | 64×60 | (16, 28) | 3×1 | 32 | s | P1 | Bancada com morsa e ferramentas (encostar na parede) |
+| objeto | `pe_de_cabra` | x/y | 48×24 | (16, 0) | 2×1 | 5 | n | P1 | Pé de cabra no chão |
+| objeto | `pe_de_cabra_bancada` | x/y | 48×45 | (16, 21) | 2×1 | 31 | n | P1 | Pé de cabra sobre a bancada |
+| objeto | `soterramento` | - | 192×113 | (96, 17) | 6×6 | 35 | s | P1 | Trilha soterrada: terra, pedras e troncos (6 x 6) |
+| objeto | `soterramento_b` | - | 128×64 | (64, 0) | 4×4 | 15 | s | P1 | Terra do deslizamento na borda da trilha (4 x 4) |

@@ -24,7 +24,9 @@
    "motel_ext": 152,
    "motel_int": 76,
    "lanchonete_ext": 98,
-   "lanchonete_int": 84
+   "lanchonete_int": 84,
+   "manutencao_ext": 76,
+   "manutencao_int": 76
   },
   "borda": "x: borda de cima (y = 0) da célula; y: borda esquerda (x = 0)"
  },
@@ -78,7 +80,8 @@
   "dcbc5c",
   "a65a26",
   "d9853a",
-  "ece8da"
+  "ece8da",
+  "5a201b"
  ],
  "pecas": [
   {
@@ -2300,6 +2303,595 @@
    "solido": true,
    "provisorio": false,
    "descricao": "Parede lanchonete janela, face fundo (interior)"
+  },
+  {
+   "nome": "parede_manutencao_ext_lisa_x",
+   "arquivo": "parede_manutencao_ext_lisa_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede manutencao lisa, face frente (fachada)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "parede_manutencao_ext_lisa_y",
+   "arquivo": "parede_manutencao_ext_lisa_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede manutencao lisa, face frente (fachada)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "parede_manutencao_ext_porta_x",
+   "arquivo": "parede_manutencao_ext_porta_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede manutencao porta, face frente (fachada)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "parede_manutencao_ext_porta_y",
+   "arquivo": "parede_manutencao_ext_porta_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede manutencao porta, face frente (fachada)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "parede_manutencao_ext_porta_cadeado_x",
+   "arquivo": "parede_manutencao_ext_porta_cadeado_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede manutencao porta cadeado, face frente (fachada)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "parede_manutencao_ext_porta_cadeado_y",
+   "arquivo": "parede_manutencao_ext_porta_cadeado_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede manutencao porta cadeado, face frente (fachada)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "parede_manutencao_ext_janela_x",
+   "arquivo": "parede_manutencao_ext_janela_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede manutencao janela, face frente (fachada)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "parede_manutencao_ext_janela_y",
+   "arquivo": "parede_manutencao_ext_janela_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede manutencao janela, face frente (fachada)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "parede_manutencao_ext_janela_quebrada_x",
+   "arquivo": "parede_manutencao_ext_janela_quebrada_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede manutencao janela quebrada, face frente (fachada)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "parede_manutencao_ext_janela_quebrada_y",
+   "arquivo": "parede_manutencao_ext_janela_quebrada_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede manutencao janela quebrada, face frente (fachada)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "canto_manutencao_ext",
+   "arquivo": "canto_manutencao_ext.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    4
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Pilar de canto externo (fecha frente + lateral)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "parede_manutencao_int_lisa_x",
+   "arquivo": "parede_manutencao_int_lisa_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede manutencao lisa, face fundo (interior)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "parede_manutencao_int_lisa_y",
+   "arquivo": "parede_manutencao_int_lisa_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede manutencao lisa, face fundo (interior)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "parede_manutencao_int_porta_x",
+   "arquivo": "parede_manutencao_int_porta_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede manutencao porta, face fundo (interior)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "parede_manutencao_int_porta_y",
+   "arquivo": "parede_manutencao_int_porta_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede manutencao porta, face fundo (interior)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "parede_manutencao_int_janela_x",
+   "arquivo": "parede_manutencao_int_janela_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede manutencao janela, face fundo (interior)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "parede_manutencao_int_janela_y",
+   "arquivo": "parede_manutencao_int_janela_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede manutencao janela, face fundo (interior)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "parede_manutencao_int_ferramentas_x",
+   "arquivo": "parede_manutencao_int_ferramentas_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede manutencao ferramentas, face fundo (interior)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "parede_manutencao_int_ferramentas_y",
+   "arquivo": "parede_manutencao_int_ferramentas_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede manutencao ferramentas, face fundo (interior)",
+   "tarefa": "T-070"
   },
   {
    "nome": "telhado_motel_x",
@@ -5387,6 +5979,2461 @@
    "solido": true,
    "provisorio": false,
    "descricao": "Toco de árvore"
+  },
+  {
+   "nome": "chao_mata",
+   "arquivo": "chao_mata.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Chão da mata: terra escura com agulhas de pinheiro",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "chao_mata_b",
+   "arquivo": "chao_mata_b.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Chão da mata com musgo",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "chao_mata_c",
+   "arquivo": "chao_mata_c.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Chão da mata com folhas secas",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "chao_trilha",
+   "arquivo": "chao_trilha.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Trilha de terra batida",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "chao_trilha_lama",
+   "arquivo": "chao_trilha_lama.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Trilha com lama",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "chao_trilha_raizes_x",
+   "arquivo": "chao_trilha_raizes_x.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Trilha com raízes atravessando (ao longo do eixo)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "chao_trilha_raizes_y",
+   "arquivo": "chao_trilha_raizes_y.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Trilha com raízes atravessando (ao longo do eixo)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "chao_trilha_borda_n_x",
+   "arquivo": "chao_trilha_borda_n_x.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Borda da trilha: mata no lado de trás da célula (n)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "chao_trilha_borda_n_y",
+   "arquivo": "chao_trilha_borda_n_y.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Borda da trilha: mata no lado de trás da célula (n)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "chao_trilha_borda_s_x",
+   "arquivo": "chao_trilha_borda_s_x.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Borda da trilha: mata no lado da frente da célula (s)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "chao_trilha_borda_s_y",
+   "arquivo": "chao_trilha_borda_s_y.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Borda da trilha: mata no lado da frente da célula (s)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "chao_lama_pneu_x",
+   "arquivo": "chao_lama_pneu_x.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Lama com marca de pneu de máquina pesada ao longo do eixo (1 roda; a outra a 3-4 células)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "chao_lama_pneu_y",
+   "arquivo": "chao_lama_pneu_y.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Lama com marca de pneu de máquina pesada ao longo do eixo (1 roda; a outra a 3-4 células)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "chao_cascalho_sulco_x",
+   "arquivo": "chao_cascalho_sulco_x.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Cascalho da estrada de serviço com sulco de roda",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "chao_cascalho_sulco_y",
+   "arquivo": "chao_cascalho_sulco_y.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Cascalho da estrada de serviço com sulco de roda",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "chao_cascalho_borda_n_x",
+   "arquivo": "chao_cascalho_borda_n_x.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Borda da estrada de serviço: mata no lado de trás (n)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "chao_cascalho_borda_n_y",
+   "arquivo": "chao_cascalho_borda_n_y.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Borda da estrada de serviço: mata no lado de trás (n)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "chao_cascalho_borda_s_x",
+   "arquivo": "chao_cascalho_borda_s_x.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Borda da estrada de serviço: mata no lado da frente (s)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "chao_cascalho_borda_s_y",
+   "arquivo": "chao_cascalho_borda_s_y.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Borda da estrada de serviço: mata no lado da frente (s)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "chao_madeira",
+   "arquivo": "chao_madeira.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Piso de tábuas da casa de manutenção",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "chao_madeira_b",
+   "arquivo": "chao_madeira_b.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Piso de tábuas sujo de barro",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "chao_soterrado",
+   "arquivo": "chao_soterrado.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Terra revirada e molhada do deslizamento (trilha soterrada)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "decal_agulhas",
+   "arquivo": "decal_agulhas.png",
+   "grupo": "decoracao",
+   "camada": "decoracao",
+   "prioridade": 1,
+   "tamanho": [
+    96,
+    48
+   ],
+   "ancora": [
+    48,
+    0
+   ],
+   "celulas": [
+    3,
+    3
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    48,
+    48
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Agulhas de pinheiro e pinhas",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "decal_folhas_mata",
+   "arquivo": "decal_folhas_mata.png",
+   "grupo": "decoracao",
+   "camada": "decoracao",
+   "prioridade": 1,
+   "tamanho": [
+    96,
+    48
+   ],
+   "ancora": [
+    48,
+    0
+   ],
+   "celulas": [
+    3,
+    3
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    48,
+    48
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Folhas secas e gravetos (mata)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "decal_raizes_x",
+   "arquivo": "decal_raizes_x.png",
+   "grupo": "decoracao",
+   "camada": "decoracao",
+   "prioridade": 1,
+   "tamanho": [
+    80,
+    40
+   ],
+   "ancora": [
+    32,
+    0
+   ],
+   "celulas": [
+    3,
+    2
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    48,
+    32
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Raízes expostas (a árvore fica do lado L = 0)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "decal_raizes_y",
+   "arquivo": "decal_raizes_y.png",
+   "grupo": "decoracao",
+   "camada": "decoracao",
+   "prioridade": 1,
+   "tamanho": [
+    80,
+    40
+   ],
+   "ancora": [
+    48,
+    0
+   ],
+   "celulas": [
+    2,
+    3
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    32,
+    48
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Raízes expostas (a árvore fica do lado L = 0)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "decal_terra_revirada",
+   "arquivo": "decal_terra_revirada.png",
+   "grupo": "decoracao",
+   "camada": "decoracao",
+   "prioridade": 1,
+   "tamanho": [
+    144,
+    72
+   ],
+   "ancora": [
+    64,
+    0
+   ],
+   "celulas": [
+    5,
+    4
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    80,
+    64
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Terra revirada (em volta do cervo)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "decal_serragem",
+   "arquivo": "decal_serragem.png",
+   "grupo": "decoracao",
+   "camada": "decoracao",
+   "prioridade": 1,
+   "tamanho": [
+    80,
+    40
+   ],
+   "ancora": [
+    32,
+    0
+   ],
+   "celulas": [
+    3,
+    2
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    48,
+    32
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Serragem e lascas (madeireira)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "decal_marcas_pneu_x",
+   "arquivo": "decal_marcas_pneu_x.png",
+   "grupo": "decoracao",
+   "camada": "decoracao",
+   "prioridade": 1,
+   "tamanho": [
+    160,
+    80
+   ],
+   "ancora": [
+    64,
+    0
+   ],
+   "celulas": [
+    6,
+    4
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    96,
+    64
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Marcas de pneu de veículo pesado na lama (par de rodas)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "decal_marcas_pneu_y",
+   "arquivo": "decal_marcas_pneu_y.png",
+   "grupo": "decoracao",
+   "camada": "decoracao",
+   "prioridade": 1,
+   "tamanho": [
+    160,
+    80
+   ],
+   "ancora": [
+    96,
+    0
+   ],
+   "celulas": [
+    4,
+    6
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    64,
+    96
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Marcas de pneu de veículo pesado na lama (par de rodas)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "pinheiro_d",
+   "arquivo": "pinheiro_d.png",
+   "grupo": "natureza",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    84,
+    190
+   ],
+   "ancora": [
+    42,
+    174
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 170,
+   "caixa_mundo": [
+    4,
+    4,
+    12,
+    12
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Pinheiro muito alto",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "pinheiro_e",
+   "arquivo": "pinheiro_e.png",
+   "grupo": "natureza",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    60,
+    150
+   ],
+   "ancora": [
+    30,
+    134
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 130,
+   "caixa_mundo": [
+    4,
+    4,
+    12,
+    12
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Pinheiro estreito e escuro",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "pinheiro_seco",
+   "arquivo": "pinheiro_seco.png",
+   "grupo": "natureza",
+   "camada": "objeto",
+   "prioridade": 2,
+   "tamanho": [
+    60,
+    140
+   ],
+   "ancora": [
+    30,
+    124
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 120,
+   "caixa_mundo": [
+    4,
+    4,
+    12,
+    12
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Pinheiro seco",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "arbusto_c",
+   "arquivo": "arbusto_c.png",
+   "grupo": "natureza",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    60,
+    62
+   ],
+   "ancora": [
+    30,
+    46
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 42,
+   "caixa_mundo": [
+    4,
+    4,
+    12,
+    12
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Arbusto grande e denso",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "arbusto_d",
+   "arquivo": "arbusto_d.png",
+   "grupo": "natureza",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    44,
+    44
+   ],
+   "ancora": [
+    22,
+    28
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 26,
+   "caixa_mundo": [
+    4,
+    4,
+    12,
+    12
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Arbusto escuro",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "arbusto_seco",
+   "arquivo": "arbusto_seco.png",
+   "grupo": "natureza",
+   "camada": "objeto",
+   "prioridade": 2,
+   "tamanho": [
+    46,
+    46
+   ],
+   "ancora": [
+    23,
+    30
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 28,
+   "caixa_mundo": [
+    4,
+    4,
+    12,
+    12
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Arbusto seco",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "sub_bosque_a",
+   "arquivo": "sub_bosque_a.png",
+   "grupo": "natureza",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    76,
+    58
+   ],
+   "ancora": [
+    38,
+    26
+   ],
+   "celulas": [
+    2,
+    2
+   ],
+   "altura": 22,
+   "caixa_mundo": [
+    8,
+    8,
+    24,
+    24
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Sub-bosque: moita baixa com capim e samambaias (2 x 2)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "sub_bosque_b",
+   "arquivo": "sub_bosque_b.png",
+   "grupo": "natureza",
+   "camada": "objeto",
+   "prioridade": 2,
+   "tamanho": [
+    76,
+    58
+   ],
+   "ancora": [
+    38,
+    26
+   ],
+   "celulas": [
+    2,
+    2
+   ],
+   "altura": 20,
+   "caixa_mundo": [
+    8,
+    8,
+    24,
+    24
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Sub-bosque mais seco (2 x 2)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "samambaia_a",
+   "arquivo": "samambaia_a.png",
+   "grupo": "natureza",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    36,
+    34
+   ],
+   "ancora": [
+    18,
+    18
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 16,
+   "caixa_mundo": [
+    6,
+    6,
+    10,
+    10
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Samambaia",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "samambaia_b",
+   "arquivo": "samambaia_b.png",
+   "grupo": "natureza",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    29
+   ],
+   "ancora": [
+    16,
+    13
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 11,
+   "caixa_mundo": [
+    6,
+    6,
+    10,
+    10
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Samambaia pequena amarelando",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "arvore_caida_x",
+   "arquivo": "arvore_caida_x.png",
+   "grupo": "natureza",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    144,
+    96
+   ],
+   "ancora": [
+    32,
+    24
+   ],
+   "celulas": [
+    7,
+    2
+   ],
+   "altura": 30,
+   "caixa_mundo": [
+    2,
+    1,
+    112.48,
+    31.62
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Pinheiro caído com raiz e terra (raiz em L = 0)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "arvore_caida_y",
+   "arquivo": "arvore_caida_y.png",
+   "grupo": "natureza",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    144,
+    96
+   ],
+   "ancora": [
+    112,
+    24
+   ],
+   "celulas": [
+    2,
+    7
+   ],
+   "altura": 30,
+   "caixa_mundo": [
+    1,
+    2,
+    31.62,
+    112.48
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Pinheiro caído com raiz e terra (raiz em L = 0)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "toco_serrado",
+   "arquivo": "toco_serrado.png",
+   "grupo": "natureza",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    20
+   ],
+   "ancora": [
+    16,
+    4
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 8,
+   "caixa_mundo": [
+    2.5,
+    3.5,
+    13.5,
+    12.5
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Toco cortado a motosserra",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "pilha_toras_x",
+   "arquivo": "pilha_toras_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    144,
+    91
+   ],
+   "ancora": [
+    48,
+    19
+   ],
+   "celulas": [
+    6,
+    3
+   ],
+   "altura": 30,
+   "caixa_mundo": [
+    6.17,
+    0,
+    91.39,
+    48.0
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Pilha de toras da madeireira",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "pilha_toras_y",
+   "arquivo": "pilha_toras_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    144,
+    91
+   ],
+   "ancora": [
+    96,
+    19
+   ],
+   "celulas": [
+    3,
+    6
+   ],
+   "altura": 30,
+   "caixa_mundo": [
+    0,
+    6.17,
+    48.0,
+    91.39
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Pilha de toras da madeireira",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "maquina_florestal_x",
+   "arquivo": "maquina_florestal_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    192,
+    144
+   ],
+   "ancora": [
+    64,
+    48
+   ],
+   "celulas": [
+    8,
+    4
+   ],
+   "altura": 77,
+   "caixa_mundo": [
+    3,
+    1,
+    127,
+    63
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Trator florestal (arrastador) abandonado e enferrujado, frente em +L",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "maquina_florestal_y",
+   "arquivo": "maquina_florestal_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    192,
+    144
+   ],
+   "ancora": [
+    128,
+    48
+   ],
+   "celulas": [
+    4,
+    8
+   ],
+   "altura": 77,
+   "caixa_mundo": [
+    1,
+    3,
+    63,
+    127
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Trator florestal (arrastador) abandonado e enferrujado, frente em +L",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "motosserra_x",
+   "arquivo": "motosserra_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    29
+   ],
+   "ancora": [
+    16,
+    5
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 10,
+   "caixa_mundo": [
+    2,
+    3.5,
+    30,
+    11.5
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Motosserra largada no chão",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "motosserra_y",
+   "arquivo": "motosserra_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    29
+   ],
+   "ancora": [
+    32,
+    5
+   ],
+   "celulas": [
+    1,
+    2
+   ],
+   "altura": 10,
+   "caixa_mundo": [
+    3.5,
+    2,
+    11.5,
+    30
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Motosserra largada no chão",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "galao",
+   "arquivo": "galao.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    28
+   ],
+   "ancora": [
+    16,
+    12
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 17,
+   "caixa_mundo": [
+    3,
+    5,
+    13,
+    11
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Galão de combustível",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "galao_tombado_x",
+   "arquivo": "galao_tombado_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    23
+   ],
+   "ancora": [
+    16,
+    7
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 10,
+   "caixa_mundo": [
+    1,
+    3,
+    16,
+    15
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Galão tombado vazando",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "galao_tombado_y",
+   "arquivo": "galao_tombado_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    23
+   ],
+   "ancora": [
+    16,
+    7
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 10,
+   "caixa_mundo": [
+    3,
+    1,
+    15,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Galão tombado vazando",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "lona_x",
+   "arquivo": "lona_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    80,
+    40
+   ],
+   "ancora": [
+    32,
+    0
+   ],
+   "celulas": [
+    3,
+    2
+   ],
+   "altura": 11,
+   "caixa_mundo": [
+    2,
+    2,
+    46,
+    30
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Lona azul jogada sobre material",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "lona_y",
+   "arquivo": "lona_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    80,
+    40
+   ],
+   "ancora": [
+    48,
+    0
+   ],
+   "celulas": [
+    2,
+    3
+   ],
+   "altura": 11,
+   "caixa_mundo": [
+    2,
+    2,
+    30,
+    46
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Lona azul jogada sobre material",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "cervo_morto_x",
+   "arquivo": "cervo_morto_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    80,
+    40
+   ],
+   "ancora": [
+    32,
+    0
+   ],
+   "celulas": [
+    3,
+    2
+   ],
+   "altura": 11,
+   "caixa_mundo": [
+    4,
+    3,
+    48,
+    32
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Cervo morto, corpo intacto (pouco sangue no focinho)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "cervo_morto_y",
+   "arquivo": "cervo_morto_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    80,
+    40
+   ],
+   "ancora": [
+    48,
+    0
+   ],
+   "celulas": [
+    2,
+    3
+   ],
+   "altura": 11,
+   "caixa_mundo": [
+    3,
+    4,
+    32,
+    48
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Cervo morto, corpo intacto (pouco sangue no focinho)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "cerca_arame_x",
+   "arquivo": "cerca_arame_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    63
+   ],
+   "ancora": [
+    16,
+    39
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 42,
+   "caixa_mundo": [
+    0,
+    6.5,
+    32,
+    9.5
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Cerca de arame farpado (módulo de 2 células, mourão no início)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "cerca_arame_y",
+   "arquivo": "cerca_arame_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    63
+   ],
+   "ancora": [
+    32,
+    39
+   ],
+   "celulas": [
+    1,
+    2
+   ],
+   "altura": 42,
+   "caixa_mundo": [
+    6.5,
+    0,
+    9.5,
+    32
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Cerca de arame farpado (módulo de 2 células, mourão no início)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "cerca_arame_caida_x",
+   "arquivo": "cerca_arame_caida_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 2,
+   "tamanho": [
+    48,
+    63
+   ],
+   "ancora": [
+    16,
+    39
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 42,
+   "caixa_mundo": [
+    0,
+    6.5,
+    32,
+    9.5
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Cerca com os fios caídos",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "cerca_arame_caida_y",
+   "arquivo": "cerca_arame_caida_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 2,
+   "tamanho": [
+    48,
+    63
+   ],
+   "ancora": [
+    32,
+    39
+   ],
+   "celulas": [
+    1,
+    2
+   ],
+   "altura": 42,
+   "caixa_mundo": [
+    6.5,
+    0,
+    9.5,
+    32
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Cerca com os fios caídos",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "cerca_arame_fim",
+   "arquivo": "cerca_arame_fim.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    55
+   ],
+   "ancora": [
+    16,
+    39
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 42,
+   "caixa_mundo": [
+    0,
+    6.5,
+    3,
+    9.5
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Mourão que fecha a cerca",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "cerca_placa_x",
+   "arquivo": "cerca_placa_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    96,
+    87
+   ],
+   "ancora": [
+    16,
+    39
+   ],
+   "celulas": [
+    5,
+    1
+   ],
+   "altura": 42,
+   "caixa_mundo": [
+    0,
+    6.5,
+    80,
+    10.5
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Cerca com placa PROPRIEDADE HALDEN / ÁREA DE CAPTAÇÃO (5 células; texto em TEXTO_PLACA_HALDEN)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "cerca_placa_y",
+   "arquivo": "cerca_placa_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    96,
+    87
+   ],
+   "ancora": [
+    80,
+    39
+   ],
+   "celulas": [
+    1,
+    5
+   ],
+   "altura": 42,
+   "caixa_mundo": [
+    6.5,
+    0,
+    10.5,
+    80
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Cerca com placa PROPRIEDADE HALDEN / ÁREA DE CAPTAÇÃO (5 células; texto em TEXTO_PLACA_HALDEN)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "portao_tela_x",
+   "arquivo": "portao_tela_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    64,
+    93
+   ],
+   "ancora": [
+    16,
+    61
+   ],
+   "celulas": [
+    3,
+    1
+   ],
+   "altura": 65,
+   "caixa_mundo": [
+    0,
+    6.5,
+    48,
+    11
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Portão de tela fechado com corrente e cadeado",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "portao_tela_y",
+   "arquivo": "portao_tela_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    64,
+    93
+   ],
+   "ancora": [
+    48,
+    61
+   ],
+   "celulas": [
+    1,
+    3
+   ],
+   "altura": 65,
+   "caixa_mundo": [
+    6.5,
+    0,
+    11,
+    48
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Portão de tela fechado com corrente e cadeado",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "portao_tela_aberto_x",
+   "arquivo": "portao_tela_aberto_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    96,
+    107
+   ],
+   "ancora": [
+    48,
+    59
+   ],
+   "celulas": [
+    3,
+    3
+   ],
+   "altura": 62,
+   "caixa_mundo": [
+    0,
+    6.5,
+    48,
+    46
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Portão de tela aberto (folha girada para +A, cadeado aberto)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "portao_tela_aberto_y",
+   "arquivo": "portao_tela_aberto_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    96,
+    107
+   ],
+   "ancora": [
+    48,
+    59
+   ],
+   "celulas": [
+    3,
+    3
+   ],
+   "altura": 62,
+   "caixa_mundo": [
+    6.5,
+    0,
+    46,
+    48
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Portão de tela aberto (folha girada para +A, cadeado aberto)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "portao_halden_aberto_x",
+   "arquivo": "portao_halden_aberto_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    144,
+    130
+   ],
+   "ancora": [
+    48,
+    58
+   ],
+   "celulas": [
+    6,
+    3
+   ],
+   "altura": 60,
+   "caixa_mundo": [
+    -0.5,
+    5.5,
+    96.5,
+    47
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Portão da Halden aberto na estrada de serviço (pilares em L 0 e L 96; folhas para +A)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "portao_halden_aberto_y",
+   "arquivo": "portao_halden_aberto_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    144,
+    130
+   ],
+   "ancora": [
+    96,
+    58
+   ],
+   "celulas": [
+    3,
+    6
+   ],
+   "altura": 60,
+   "caixa_mundo": [
+    5.5,
+    -0.5,
+    47,
+    96.5
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Portão da Halden aberto na estrada de serviço (pilares em L 0 e L 96; folhas para +A)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "telhado_manutencao",
+   "arquivo": "telhado_manutencao.png",
+   "grupo": "telhado",
+   "camada": "telhado",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    95
+   ],
+   "ancora": [
+    16,
+    79
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 79,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Telhado de zinco da casa de manutenção",
+   "elevacao": 76,
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "telhado_manutencao_b",
+   "arquivo": "telhado_manutencao_b.png",
+   "grupo": "telhado",
+   "camada": "telhado",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    95
+   ],
+   "ancora": [
+    16,
+    79
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 79,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Telhado de zinco furado e enferrujado",
+   "elevacao": 76,
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "bancada_x",
+   "arquivo": "bancada_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    64,
+    60
+   ],
+   "ancora": [
+    16,
+    28
+   ],
+   "celulas": [
+    3,
+    1
+   ],
+   "altura": 32,
+   "caixa_mundo": [
+    0,
+    2,
+    48,
+    15
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Bancada com morsa e ferramentas (encostar na parede)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "bancada_y",
+   "arquivo": "bancada_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    64,
+    60
+   ],
+   "ancora": [
+    48,
+    28
+   ],
+   "celulas": [
+    1,
+    3
+   ],
+   "altura": 32,
+   "caixa_mundo": [
+    2,
+    0,
+    15,
+    48
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Bancada com morsa e ferramentas (encostar na parede)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "pe_de_cabra_x",
+   "arquivo": "pe_de_cabra_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    24
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 5,
+   "caixa_mundo": [
+    6,
+    7.0,
+    27.5,
+    9.0
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Pé de cabra no chão",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "pe_de_cabra_y",
+   "arquivo": "pe_de_cabra_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    24
+   ],
+   "ancora": [
+    32,
+    0
+   ],
+   "celulas": [
+    1,
+    2
+   ],
+   "altura": 5,
+   "caixa_mundo": [
+    7.0,
+    6,
+    9.0,
+    27.5
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Pé de cabra no chão",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "pe_de_cabra_bancada_x",
+   "arquivo": "pe_de_cabra_bancada_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    45
+   ],
+   "ancora": [
+    16,
+    21
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 31,
+   "caixa_mundo": [
+    6,
+    7.0,
+    27.5,
+    9.0
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Pé de cabra sobre a bancada",
+   "elevacao": 26,
+   "sobre": "bancada",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "pe_de_cabra_bancada_y",
+   "arquivo": "pe_de_cabra_bancada_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    45
+   ],
+   "ancora": [
+    32,
+    21
+   ],
+   "celulas": [
+    1,
+    2
+   ],
+   "altura": 31,
+   "caixa_mundo": [
+    7.0,
+    6,
+    9.0,
+    27.5
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Pé de cabra sobre a bancada",
+   "elevacao": 26,
+   "sobre": "bancada",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "soterramento",
+   "arquivo": "soterramento.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    192,
+    113
+   ],
+   "ancora": [
+    96,
+    17
+   ],
+   "celulas": [
+    6,
+    6
+   ],
+   "altura": 35,
+   "caixa_mundo": [
+    0,
+    0,
+    96,
+    96
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Trilha soterrada: terra, pedras e troncos (6 x 6)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "soterramento_b",
+   "arquivo": "soterramento_b.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    128,
+    64
+   ],
+   "ancora": [
+    64,
+    0
+   ],
+   "celulas": [
+    4,
+    4
+   ],
+   "altura": 15,
+   "caixa_mundo": [
+    0,
+    0,
+    64,
+    62
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Terra do deslizamento na borda da trilha (4 x 4)",
+   "tarefa": "T-070"
   }
  ]
 }

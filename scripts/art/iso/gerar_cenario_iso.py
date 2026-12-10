@@ -67,6 +67,7 @@ PALETA = [
     ("ambar 0", "7d6128"), ("ambar 1", "b38f3a"), ("ambar 2", "dcbc5c"),
     ("laranja 0", "a65a26"), ("laranja 1", "d9853a"),
     ("branco", "ece8da"),
+    ("sangue", "5a201b"),  # T-070: só no cervo morto, discreto
 ]
 _P = dict(PALETA)
 RAMPS = {
@@ -82,6 +83,7 @@ RAMPS = {
     "laranja": [_P["terra 2"], _P["laranja 0"], _P["laranja 1"]],
     "branco": [_P["concreto 2"], _P["concreto 3"], _P["branco"]],
     "escuro": [_P["contorno"], _P["asfalto 0"]],
+    "sangue": [_P["sangue"]],
 }
 OUTLINE = _P["contorno"]
 
@@ -167,11 +169,39 @@ FONT = {
     "8": ["111", "101", "111", "101", "111"], "9": ["111", "101", "111", "001", "110"],
     " ": ["000"] * 5,
     "K": ["101", "101", "110", "101", "101"], "Ç": ["011", "100", "100", "100", "011"],  # Ç: cedilha à parte
+    # T-070
+    "J": ["001", "001", "001", "101", "010"], "P": ["110", "101", "110", "100", "100"],
+    "Q": ["010", "101", "101", "110", "011"], "W": ["101", "101", "111", "111", "101"],
+    "X": ["101", "101", "010", "101", "101"], "Y": ["101", "101", "010", "010", "010"],
+    "Z": ["111", "001", "010", "100", "111"], "-": ["000", "000", "111", "000", "000"],
+    "—": ["000", "000", "111", "000", "000"], ".": ["000", "000", "000", "000", "010"],
+    "/": ["001", "001", "010", "100", "100"],
 }
+
+# Acentos (T-070): letra base + marca em 2 linhas acima (v -2, -1) ou cedilha abaixo (v 5, 6)
+ACENTOS = {"Á": ("A", "agudo"), "À": ("A", "grave"), "Â": ("A", "circ"), "Ã": ("A", "til"),
+           "É": ("E", "agudo"), "Ê": ("E", "circ"), "Í": ("I", "agudo"), "Ó": ("O", "agudo"),
+           "Ô": ("O", "circ"), "Õ": ("O", "til"), "Ú": ("U", "agudo"), "Ç": ("C", "cedilha")}
+MARCAS = {"agudo": {-2: "001", -1: "010"}, "grave": {-2: "100", -1: "010"},
+          "circ": {-2: "010", -1: "101"}, "til": {-2: "011", -1: "110"}, "cedilha": {5: "010", 6: "110"}}
 
 
 def text_width(s, scale=1):
     return (len(s) * 4 - 1) * scale
+
+
+def text_on_pt(s, u, v, scale=1):
+    """Como text_on, com acentos e cedilha desenhados (linhas v -2..6)."""
+    if u < 0:
+        return False
+    u, v = int(u // scale), int(math.floor(v / scale))
+    ci, cu = divmod(u, 4)
+    if ci >= len(s) or cu == 3 or v < -2 or v > 6:
+        return False
+    base, marca = ACENTOS.get(s[ci], (s[ci], None))
+    if 0 <= v < 5:
+        return FONT.get(base, FONT[" "])[v][cu] == "1"
+    return bool(marca) and v in MARCAS[marca] and MARCAS[marca][v][cu] == "1"
 
 
 def text_on(s, u, v, scale=1):
@@ -845,6 +875,9 @@ WALLS = {
     "motel_int": (wall_motel_int, ANDAR, ("lisa", "porta", "janela")),
     "lanchonete_ext": (wall_lanch_ext, LANCH_H, ("lisa", "porta", "janela", "janela_quebrada", "tabuas")),
     "lanchonete_int": (wall_lanch_int, LANCH_INT_H, ("lisa", "porta", "janela")),
+    # T-070: casa de manutenção (funções na seção do kit da floresta)
+    "manutencao_ext": (lambda t: wall_manut_ext(t), ANDAR, ("lisa", "porta", "porta_cadeado", "janela", "janela_quebrada")),
+    "manutencao_int": (lambda t: wall_manut_int(t), ANDAR, ("lisa", "porta", "janela", "ferramentas")),
 }
 
 
@@ -1715,13 +1748,14 @@ def placa_trilha_ashford_boxes(orient):
 # Vegetação e pedras (2D)
 # --------------------------------------------------------------------------------------
 
-def pinheiro(seed, H, wmax, cells=1):
+def pinheiro(seed, H, wmax, cells=1, ramp="verde", sparse=0.0, base=1.6, trunk_h=0.3):
     cv = Canvas(cells, cells, H + 4, margin=max(0, wmax - 8 * cells))
     cxw = cells * 8
     bx, by = cv.screen(cxw, cxw)
     X, Y = cv.grid()
     N = noise_grid(cv.W, cv.H, seed)
-    trunk = (np.abs(X - bx) < 2.5) & (Y > by - H * 0.3) & (Y < by + 1)
+    trunk = (np.abs(X - bx) < 2.5 - (1.0 if trunk_h > 0.5 else 0.0) * np.clip((by - Y) / H, 0, 1) * 1.5) \
+        & (Y > by - H * trunk_h) & (Y < by + 1)
     cv.put(trunk, np.where(X < bx, 2, 1), "marrom", np.where(trunk, 0.0, 0.0))
     tiers = 7
     top = by - H
@@ -1738,8 +1772,10 @@ def pinheiro(seed, H, wmax, cells=1):
         m = (Y >= y0) & (Y < y1 + 2 * (N - 0.5)) & (np.abs(X - bx) < half)
         u = (X - bx) / np.maximum(half, 1)
         shade = -0.9 * u + 0.6 - 1.2 * tt ** 3 + (N - 0.5) * 1.1
-        lvl = np.round(1.6 + shade * 1.3).astype(int)
-        cv.put(m, lvl, "verde", Y * 0 + t)
+        lvl = np.round(base + shade * 1.3).astype(int)
+        if sparse:
+            m = m & (noise_grid(cv.W, cv.H, seed + 50 + t, 2) > sparse)
+        cv.put(m, lvl, ramp, Y * 0 + t)
     img, anc = canvas_piece(cv)
     return img, anc
 
@@ -1774,14 +1810,14 @@ def arvore(seed, H, R, autumn=False):
     return canvas_piece(cv)
 
 
-def arbusto(seed, R, n=7):
+def arbusto(seed, R, n=7, base=2.4, ramp="verde"):
     cv = Canvas(1, 1, int(R * 2.2) + 2, margin=max(0, int(R) - 6))
     bx, by = cv.screen(8, 8)
     sph = []
     for s in range(n):
         a, rr = rnd(seed, s, 1) * 6.28, math.sqrt(rnd(seed, s, 2)) * R * 0.6
         sph.append((bx + math.cos(a) * rr * 1.3, by - R * 0.8 + math.sin(a) * rr * 0.6, R * (0.4 + rnd(seed, s, 3) * 0.25)))
-    blob_layer(cv, sph, "verde", seed, 2.4, 2.0, 0.9)
+    blob_layer(cv, sph, ramp, seed, base, 2.0, 0.9)
     return canvas_piece(cv)
 
 
@@ -1875,6 +1911,1007 @@ def heightfield(seed, cw, peak, rocks=0.06, logs=(), wet=True):
 
 
 # --------------------------------------------------------------------------------------
+# Kit da floresta (T-070; roteiro 7.3; decisão 41): mata densa, trilha, lama com marcas de
+# máquina pesada, madeireira abandonada, cervo morto, cerca com placa da Halden, casa de
+# manutenção, pé de cabra, portões de tela, estrada de serviço de cascalho com os portões da
+# Halden abertos e a trilha soterrada pelo deslizamento.
+# --------------------------------------------------------------------------------------
+
+TEXTO_PLACA_HALDEN = "PROPRIEDADE HALDEN|ÁREA DE CAPTAÇÃO"  # linhas separadas por "|" (a T-069 pode mudar)
+Z_BANCADA = 26  # tampo da bancada da casa de manutenção
+
+
+# --- chão ---
+
+def forest_floor(seed, needles=0.22, moss=0.0, leaves=0.0):
+    """Chão da mata: terra escura com agulhas de pinheiro, musgo ou folhas."""
+    def m(k, L, A, z):
+        sx, sy = tile_screen(L, A)
+        i, j = int(sx), int(sy * 2)
+        r = rnd(i, j, seed)
+        r2 = rnd(i // 2, j // 2, seed + 1)
+        n = vnoise(L / 4, A / 4, seed, period=4)
+        if moss and n < moss:
+            return ("verde", 1 + (r > 0.45) + (r > 0.85))
+        if leaves and r2 < leaves:
+            return ("ambar", 0) if r < 0.3 else (("terra", 3) if r < 0.65 else ("marrom", 3))
+        if r < needles:
+            return ("creme", 0) if rnd(i - 1, j - 1, seed) < needles else ("terra", 2)  # agulha
+        if r > 0.97:
+            return ("verde", 2)
+        return ("terra", 0) if r < 0.15 or (n < 0.2 and r < 0.5) else ("terra", 1)
+    return m
+
+
+def trail(seed, roots=0, wet=0.0):
+    """Trilha de terra batida; roots: raízes atravessando ao longo de L; wet: lama."""
+    rts = [(3 + rnd(seed, t, 1) * 10, 1.2 + rnd(seed, t, 2) * 2, 0.25 + rnd(seed, t, 3) * 0.25,
+            rnd(seed, t, 4) * 6.28, 1.2 - 0.3 * t) for t in range(roots)]
+
+    def m(k, L, A, z):
+        sx, sy = tile_screen(L, A)
+        i, j = int(sx), int(sy * 2)
+        r = rnd(i, j, seed)
+        for a0, amp, fr, ph, w in rts:
+            d = A - (a0 + amp * math.sin(L * fr + ph))
+            if -w <= d < w:
+                return ("marrom", 3) if d < -w * 0.3 else ("marrom", 2)
+            if w <= d < w + 0.8:
+                return ("terra", 0)  # sombra da raiz
+        n = vnoise(L / 4, A / 4, seed, period=4)
+        if wet and n < wet:
+            return ("vidro", 1) if r < 0.2 else ("terra", 1)
+        if r < 0.05:
+            return ("conc", 2) if r < 0.025 else ("conc", 1)
+        if r > 0.9:
+            return ("terra", 3)
+        return ("terra", 2) if n > 0.3 or r > 0.2 else ("terra", 1)
+    return m
+
+
+def edge(inner, outer, seed, side="n", depth=5.0):
+    """Borda irregular: outer do lado n (A pequeno, fundo) ou s (A grande, frente); emenda ao longo de L."""
+    def m(k, L, A, z):
+        e = depth + (vnoise(L / 4, 0.0, seed, period=4) - 0.5) * 5 + (rnd(int(L), seed) - 0.5) * 1.2
+        a = A if side == "n" else 16 - A
+        if a < e:
+            return outer(k, L, A, z)
+        if a < e + 0.9:
+            return ("terra", 1)
+        return inner(k, L, A, z)
+    return m
+
+
+def mud_track(seed):
+    """Lama com a marca de um pneu de máquina pesada ao longo de L (A 3..13), garras em V."""
+    base = dirt(seed, wet=0.5)
+
+    def m(k, L, A, z):
+        a = A - 8
+        sx, sy = tile_screen(L, A)
+        r = rnd(int(sx), int(sy * 2), seed)
+        if abs(a) < 5:
+            if r < 0.06:
+                return ("vidro", 1)
+            return ("terra", 2) if (L + abs(a) * 0.9) % 4 < 1.5 else ("terra", 0)
+        if abs(a) < 6.5:
+            return ("terra", 3) if a < 0 else ("terra", 2)  # lama empurrada para as bordas
+        return base(k, L, A, z)
+    return m
+
+
+def gravel_rut(seed):
+    """Cascalho com sulco de roda (terra batida) ao longo de L."""
+    base = gravel(seed)
+
+    def m(k, L, A, z):
+        if 5.5 + (vnoise(L / 4, 0.0, seed, period=4) - 0.5) <= A < 10.5:
+            sx, sy = tile_screen(L, A)
+            r = rnd(int(sx), int(sy * 2), seed + 2)
+            if r < 0.12:
+                return ("conc", 1)
+            return ("terra", 1) if r > 0.45 else ("terra", 2)
+        return base(k, L, A, z)
+    return m
+
+
+def floor_madeira(seed, dirty=False):
+    """Tábuas ao longo de L (4 px), juntas escuras, veios; dirty: barro de botas."""
+    def m(k, L, A, z):
+        row = int(A // 4)
+        u = (L + rnd(row, seed) * 16) % 16
+        r = rnd(int(L), int(A * 2), seed)
+        if A % 4 < 0.7:
+            return ("marrom", 0)
+        if u < 0.7:
+            return ("marrom", 1)
+        if dirty and vnoise(L / 4, A / 4, seed, period=4) < 0.35 and r < 0.6:
+            return ("terra", 1) if r < 0.4 else ("terra", 2)
+        g = vnoise(L / 6, A / 1.5, seed + row)
+        return ("marrom", 3) if g > 0.62 else (("marrom", 1) if r < 0.07 else ("marrom", 2))
+    return m
+
+
+def buried_floor(seed):
+    """Terra revirada e molhada do deslizamento, com pedras e gravetos."""
+    def m(k, L, A, z):
+        sx, sy = tile_screen(L, A)
+        i, j = int(sx), int(sy * 2)
+        r = rnd(i, j, seed)
+        r2 = rnd(i // 2, j // 2, seed + 1)
+        n = vnoise(L / 4, A / 4, seed, period=4)
+        if r2 < 0.05:
+            return ("conc", 1 + (r > 0.5))
+        if r2 > 0.97:
+            return ("marrom", 2)
+        if n < 0.3:
+            return ("vidro", 1) if r < 0.25 else ("terra", 0)
+        return ("terra", 1 + (r > 0.55) + (r > 0.93))
+    return m
+
+
+# --- decalques ---
+
+def decal_mata(seed, lx, ly, kind):
+    """agulhas, folhas, raizes (grade carimbada), revirada, serragem, pneu (por pixel)."""
+    g = {}
+    R = 2
+
+    def put(x, y, col, over=True):
+        if 0 <= x < lx and 0 <= y < ly:
+            key = (int(x * R), int(y * R))
+            if over or key not in g:
+                g[key] = col
+
+    def line(x0, y0, x1, y1, col):
+        n = int(math.hypot(x1 - x0, y1 - y0) * R * 2) + 1
+        for t in range(n + 1):
+            put(x0 + (x1 - x0) * t / n, y0 + (y1 - y0) * t / n, col)
+
+    if kind in ("agulhas", "folhas"):
+        for t in range(int(lx * ly / (5 if kind == "agulhas" else 9))):
+            x, y = rnd(seed, t, 1) * lx, rnd(seed, t, 2) * ly
+            a, b = rnd(seed, t, 3), rnd(seed, t, 4)
+            if ((x / lx - 0.5) ** 2 + (y / ly - 0.5) ** 2) * 4 > 0.55 + b * 0.5:
+                continue  # borda rala
+            if kind == "agulhas":
+                if b < 0.04:  # pinha
+                    for dx in (0, 0.5, 1):
+                        for dy in (0, 0.5, 1, 1.5):
+                            put(x + dx, y + dy, ("marrom", 2) if dy < 1 else ("marrom", 1))
+                    continue
+                ang, ln = a * 6.28, 1.5 + b * 2
+                col = ("creme", 0) if b < 0.45 else (("terra", 3) if b < 0.75 else ("ambar", 0))
+                line(x, y, x + math.cos(ang) * ln, y + math.sin(ang) * ln, col)
+            else:
+                if b < 0.15:  # graveto
+                    ang, ln = a * 3.14, 3 + b * 20
+                    line(x, y, x + math.cos(ang) * ln, y + math.sin(ang) * ln, ("marrom", 1))
+                    continue
+                col = ("ambar", 0) if a < 0.35 else (("terra", 2) if a < 0.6 else (("marrom", 3) if a < 0.85 else ("creme", 1)))
+                for dx in (0, 0.5, 1, 1.5):
+                    for dy in (0, 0.5, 1):
+                        put(x + dx - dy, y + dy, col)
+    elif kind == "raizes":  # raízes saindo de uma árvore fora do decalque (lado L = 0)
+        for t in range(5):
+            x, y = 0.0, ly * 0.3 + rnd(seed, t, 1) * ly * 0.4
+            ang = (rnd(seed, t, 2) - 0.5) * 1.2
+            w = 1.6 - t * 0.15
+            steps = int(lx * (0.6 + rnd(seed, t, 5) * 0.35) / 1.5)
+            for s in range(steps):
+                ang += (rnd(seed, t, s, 3) - 0.5) * 0.5
+                ww = w * (1 - s / steps) + 0.5
+                d = -ww
+                while d <= ww:
+                    put(x, y + d, ("marrom", 3) if d < -ww * 0.3 else ("marrom", 2))
+                    d += 0.5
+                put(x, y + ww + 0.5, ("terra", 0), over=False)
+                x, y = x + math.cos(ang) * 1.5, y + math.sin(ang) * 1.5
+    if g:
+        return lambda k, L, A, z: g.get((int(L * R), int(A * R)))
+
+    cx, cy = lx / 2, ly / 2
+
+    def blob(L, A, s=0.8):
+        return ((L - cx) / (lx / 2 - 1)) ** 2 + ((A - cy) / (ly / 2 - 1)) ** 2 + (vnoise(L / 4, A / 4, seed) - 0.5) * s
+
+    def m(k, L, A, z):
+        r = rnd(int(L * 2), int(A * 2), seed)
+        if kind == "revirada":
+            d = blob(L, A)
+            if d >= 1:
+                return None
+            ang = math.atan2(A - cy, (L - cx) * 0.8)
+            if abs(math.sin(ang * 7 + seed)) < 0.12 and d > 0.25:
+                return ("terra", 0)  # sulcos
+            if d > 0.85 and r < 0.3:
+                return ("verde", 2)  # capim arrancado
+            n = vnoise(L / 1.6, A / 1.6, seed + 1)
+            if n > 0.62:
+                return ("terra", 3) if n > 0.72 else ("terra", 2)  # torrões
+            if n < 0.3:
+                return ("terra", 0) if r > 0.3 else ("escuro", 1)
+            return ("terra", 1)
+        if kind == "serragem":
+            d = blob(L, A, 0.9)
+            if d >= 1:
+                return ("creme", 1) if d < 1.2 and r < 0.2 else None
+            if r < 0.08:
+                return ("marrom", 3)  # lasca
+            return ("creme", 2 + (r > 0.7)) if d < 0.6 else ("creme", 1 + (r > 0.5))
+        if kind == "pneu":  # par de rodas ao longo de L, somem nas pontas
+            fade = min(1.0, L / 14, (lx - L) / 14)
+            for c in (ly * 0.25, ly * 0.75):
+                a = A - c - (vnoise(L / 6, c, seed) - 0.5) * 2
+                if abs(a) < 6:
+                    if r > fade:
+                        return None
+                    if r < 0.05:
+                        return ("vidro", 1)
+                    return ("terra", 2) if (L + abs(a) * 0.9) % 4 < 1.5 else ("terra", 0)
+                if abs(a) < 7.5 and r < fade * 0.8:
+                    return ("terra", 3) if a < 0 else ("terra", 2)
+            return None
+        return None
+    return m
+
+
+# --- vegetação (2D) ---
+
+def arbusto_seco(seed):
+    """Arbusto meio seco: folhagem escura com manchas âmbar e creme."""
+    img, anc = arbusto(seed, 13, 8, base=1.8)
+    h, w = img.shape[:2]
+    N = noise_grid(w, h, seed + 7, 2)
+    for c, to in ((RAMPS["verde"][3], RAMPS["ambar"][0]), (RAMPS["verde"][4], RAMPS["creme"][1]),
+                  (RAMPS["verde"][2], RAMPS["terra"][2])):
+        mm = (N < 0.5) & np.all(img[:, :, :3] == rgb(c), axis=2) & (img[:, :, 3] > 0)
+        img[mm] = rgb(to) + (255,)
+    return img, anc
+
+
+def _px(cv, x, y, col):
+    x, y = int(round(x)), int(round(y))
+    if 0 <= x < cv.W and 0 <= y < cv.H:
+        cv.img[y, x] = rgb(col) + (255,)
+
+
+def draw_fronds(cv, bx, by, seed, n, R, dry=False):
+    """Folhas de samambaia em leque (arqueadas, com folíolos); luz do alto à esquerda."""
+    fr = []
+    for f in range(n):
+        ang = math.pi * (0.1 + 0.8 * (f + rnd(seed, f, 1) * 0.7) / n)
+        fr.append((abs(ang - math.pi / 2), ang, f))
+    fr.sort(reverse=True)  # as do lado primeiro, as do meio por cima
+    for _, ang, f in fr:
+        ln = R * (0.65 + rnd(seed, f, 2) * 0.35)
+        dx, dy = math.cos(ang), -math.sin(ang) * 0.8
+        droop = 0.55 + rnd(seed, f, 3) * 0.3
+        yellow = dry and rnd(seed, f, 4) < 0.5
+        for t in range(int(ln)):
+            tt = t / ln
+            x = bx + dx * t
+            y = by + dy * t + tt * tt * ln * droop
+            tx, ty = dx, dy + 2 * tt * droop
+            nn = math.hypot(tx, ty)
+            qx, qy = -ty / nn, tx / nn
+            leaf = (1 - tt) * 3.2 + 0.6
+            if t % 2 == 0 and t > 1:
+                for s in (-1, 1):
+                    up = qy * s < 0
+                    for q in range(1, int(leaf) + 1):
+                        if yellow and tt > 0.35:
+                            col = RAMPS["ambar"][0] if up else RAMPS["creme"][0]
+                        elif q < leaf - 0.5:
+                            col = RAMPS["verde"][4 if up else 3]
+                        else:
+                            col = RAMPS["verde"][5 if up else 2]
+                        _px(cv, x + qx * q * s + tx / nn * q * 0.5, y + qy * q * s + ty / nn * q * 0.5, col)
+            _px(cv, x, y, RAMPS["creme"][0] if yellow else RAMPS["verde"][2])
+
+
+def draw_blades(cv, bx, by, seed, n, h, spread, dry=0.0):
+    for s in range(n):
+        x0 = bx + (rnd(seed, s, 1) - 0.5) * spread
+        y0 = by + (rnd(seed, s, 2) - 0.5) * spread * 0.35
+        ln = h * (0.5 + rnd(seed, s, 3) * 0.5)
+        lean = (rnd(seed, s, 4) - 0.5) * 1.2
+        col = RAMPS["verde"][2 + int(rnd(seed, s, 5) * 4)]
+        if rnd(seed, s, 6) < dry:
+            col = RAMPS["creme"][1]
+        for t in range(int(ln)):
+            _px(cv, x0 + lean * t, y0 - t, col if t > 1 else RAMPS["verde"][1])
+
+
+def samambaia(seed, n, R, dry=False):
+    cv = Canvas(1, 1, int(R * 0.9) + 4, margin=max(0, int(R) - 14))
+    bx, by = cv.screen(8, 8)
+    draw_fronds(cv, bx, by + 1, seed, n, R, dry)
+    return cv.img, (cv.ax, cv.ay)
+
+
+def sub_bosque(seed, dry=False):
+    """Moita baixa de 2 x 2 células: folhagem, capim e samambaias."""
+    cv = Canvas(2, 2, 26, margin=6)
+    bx, by = cv.screen(16, 16)
+    sph = []
+    for s in range(9):
+        sph.append((bx + (rnd(seed, s, 1) - 0.5) * 34, by - 5 + (rnd(seed, s, 2) - 0.5) * 10,
+                    5 + rnd(seed, s, 3) * 4))
+    sph.sort(key=lambda t: t[1])
+    blob_layer(cv, sph, "verde", seed, 1.6 if dry else 1.9, 1.8, 0.9)
+    if dry:
+        X, Y = cv.grid()
+        N = noise_grid(cv.W, cv.H, seed + 7, 2)
+        img = cv.img
+        for c, to in ((RAMPS["verde"][3], RAMPS["ambar"][0]), (RAMPS["verde"][4], RAMPS["creme"][1])):
+            mm = (N < 0.4) & np.all(img[:, :, :3] == rgb(c), axis=2) & (img[:, :, 3] > 0)
+            img[mm] = rgb(to) + (255,)
+    cv.img = outline_img(cv.img)
+    for k, (dx, dy) in enumerate(((-12, 2), (10, 4), (0, 7))):
+        draw_fronds(cv, bx + dx, by + dy, seed + 10 + k, 6, 11, dry)
+    draw_blades(cv, bx, by + 5, seed + 20, 14, 9, 40, 0.5 if dry else 0.1)
+    return cv.img, (cv.ax, cv.ay)
+
+
+# --- objetos de caixas ---
+
+def bark_mat(seed, ac, zc, r, fresh=True):
+    def m(k, L, A, z):
+        if k == "end":
+            d = math.hypot(A - ac, z - zc)
+            if d > r - 1.2:
+                return ("marrom", 1)  # casca
+            return ("creme", 2) if int(d * 1.3) % 2 else (("creme", 1) if fresh else ("terra", 3))
+        rr = rnd(int(L) // 3, int(A + z), seed)
+        return ("marrom", 1 + (rr > 0.6) + (rr > 0.93)) if rr > 0.08 else ("marrom", 0)
+    return m
+
+
+def tora(l0, l1, ac, zc, r, seed, fresh=True):
+    mat = bark_mat(seed, ac, zc, r, fresh)
+    return [Box(l0, ac - w, zc - h, l1, ac + w, zc + h, mat) for h, w in ((r, r * 0.55), (r * 0.8, r * 0.85), (r * 0.5, r))]
+
+
+def arvore_caida_boxes():
+    """Pinheiro caído ao longo de L (7 x 2 células): raiz com terra em L 2..10, copa seca na ponta."""
+    ac, zc, r = 16, 8, 7
+    b = []
+    moss = bark_mat(561, ac, zc, r, fresh=False)
+
+    def casca(k, L, A, z):
+        if k != "end" and vnoise(L / 6, (A + z) / 4, 562) < 0.2:
+            return ("verde", 2)  # musgo
+        return moss(k, L, A, z)
+    b += [Box(10, ac - w, zc - h, 104, ac + w, zc + h, casca) for h, w in ((r, r * 0.55), (r * 0.8, r * 0.85), (r * 0.5, r))]
+    R0, zc0 = 15, 15
+
+    def raiz(k, L, A, z):
+        rr = rnd(int(L), int(A), int(z), 563)
+        if k == "top":
+            return ("terra", 1 + (rr > 0.5)) if rr > 0.08 else ("verde", 2)
+        ang = math.atan2(z - zc0, A - ac)
+        if abs(math.sin(ang * 6)) < 0.18 and math.hypot(A - ac, z - zc0) > 6:
+            return ("marrom", 2)  # raízes
+        if rr < 0.08:
+            return ("conc", 1)  # pedra
+        return ("terra", (rr > 0.3) + (rr > 0.8))
+    for a in range(-R0, R0, 2):
+        hh = math.sqrt(max(0, R0 * R0 - (a + 1) ** 2))
+        b.append(Box(2, ac + a, max(0, zc0 - hh), 10, ac + a + 2, zc0 + hh, raiz))
+    for l in (34, 56, 76):  # galhos quebrados
+        b.append(Box(l, ac + r - 1, zc - 1, l + 2, ac + r + 6, zc + 1, ("marrom", 1)))
+        b.append(Box(l + 8, ac - 1, zc + r - 1, l + 10, ac + 1, zc + r + 6, ("marrom", 1)))
+    for t in range(46):  # copa seca
+        l, a, zz = 88 + rnd(564, t, 1) * 22, 2 + rnd(564, t, 2) * 26, rnd(564, t, 3) * 12
+        s = 2 + rnd(564, t, 4) * 3
+        seca = rnd(t, 566) < 0.3
+        b.append(Box(l, a, zz, l + s, a + s, zz + s,
+                     lambda k, L, A, z, seca=seca: ("marrom", 1) if seca else
+                     ("verde", 1 + (k == "top") + (rnd(int(L), int(A), int(z), 565) > 0.6))))
+    return b
+
+
+def toco_serrado_boxes():
+    def m(k, L, A, z):
+        if k == "top":
+            d = math.hypot(L - 8, A - 8)
+            if d > 4.6:
+                return ("marrom", 2)
+            return ("creme", 3) if int(d * 1.4) % 2 else ("creme", 2)
+        return ("marrom", 1 + (rnd(int(L + A), int(z) // 2, 567) > 0.5))
+    return [Box(2.5, 6, 0, 13.5, 10, 3, m), Box(3.5, 4.5, 0, 12.5, 11.5, 8, m), Box(4.5, 3.5, 0, 11.5, 12.5, 8, m)]
+
+
+def pilha_toras_boxes():
+    """Toras empilhadas em pirâmide (6 x 3 células), cortes claros em +L, estacas nos lados."""
+    r = 5.5
+    b = []
+    rows = [((7, 18.5, 30, 41.5), r), ((12.75, 24.25, 35.75), r + 9.5), ((18.5, 30), r + 19)]
+    k = 0
+    for centers, zc in rows:
+        for ac in centers:
+            k += 1
+            l0, l1 = 6 + rnd(571, k, 1) * 5, 84 + rnd(571, k, 2) * 8
+            b += tora(l0, l1, ac, zc, r, 572 + k)
+    for l in (24, 66):
+        for a0 in (0, 45.5):
+            b.append(Box(l, a0, 0, l + 3, a0 + 2.5, 30, lambda k, L, A, z: wood(k, L, A, z, 2)))
+    return b
+
+
+def maquina_florestal_boxes():
+    """Trator florestal arrastador (8 x 4 células, frente em +L): amarelo desbotado, ferrugem, lama."""
+    seed = 581
+
+    def paint(k, L, A, z, lvl=1):
+        r = rnd(int(L), int(A), int(z), seed)
+        if k != "top" and z < 20 and rnd(int(L), int(z), seed + 2) < (20 - z) / 26:
+            return ("terra", 1 + (r > 0.6))  # lama
+        if vnoise(L / 7 + A / 11, z / 5, seed + 1) < 0.26 and r < 0.8:
+            return ("terra", 1 + (r > 0.35) + (r > 0.8))  # ferrugem
+        if r < 0.025:
+            return ("terra", 2)
+        if k == "top" and vnoise(L / 5, A / 5, seed + 3) < 0.25:
+            return ("verde", 2) if r < 0.3 else ("terra", 3)  # agulhas e poeira
+        return ("ambar", lvl)  # amarelo desbotado: tampa sem tom a mais
+    P = lambda lvl=1: (lambda k, L, A, z: paint(k, L, A, z, lvl))
+    b = []
+    for c in (26, 100):
+        for a0, a1 in ((2, 14), (50, 62)):
+            def tire(k, L, A, z, c=c):
+                d = math.hypot(L - c, z - 15)
+                if k == "side":
+                    if d < 3:
+                        return ("conc", 1)
+                    if d < 7:
+                        return ("ambar", 0) if rnd(int(L), int(z), seed + 5) > 0.3 else ("terra", 2)  # aro
+                    if d > 12.5 and int((math.atan2(z - 15, L - c) + 4) * 6) % 2:
+                        return ("escuro", 0)  # garras
+                return ("escuro", 1) if rnd(int(L), int(A), int(z), seed + 6) > 0.1 else ("asf", 1)
+            for hl, hz in ((15, 8), (13, 12), (8, 15)):
+                b.append(Box(c - hl, a0, 15 - hz, c + hl, a1, 15 + hz, tire))
+        b.append(Box(c - 17, 1, 30, c + 17, 15, 32, P()))  # para-lamas
+        b.append(Box(c - 17, 49, 30, c + 17, 63, 32, P()))
+    b.append(Box(6, 14, 12, 122, 50, 28, P()))  # chassi
+
+    def hood(k, L, A, z):
+        if k == "end" and 18 <= A < 46 and 31 <= z < 43:
+            return ("escuro", 0) if int(z) % 2 else ("asf", 1)  # grade
+        return paint(k, L, A, z)
+    b.append(Box(86, 16, 28, 122, 48, 46, hood))
+    b.append(Box(104, 20, 46, 107, 23, 62, ("escuro", 1)))  # escapamento
+
+    def cab(k, L, A, z):
+        if k == "top":
+            return paint(k, L, A, z)
+        u, u0, u1 = (L, 52, 82) if k == "side" else (A, 16, 48)
+        if u0 <= u < u1 and 44 <= z < 72:
+            if abs(u - (u0 + u1) / 2) < 0.8:
+                return paint(k, L, A, z)  # coluna
+            if k == "side" and math.hypot(u - 60, z - 58) + (rnd(int(u), int(z), seed + 7) - 0.5) * 5 < 7:
+                return ("escuro", 0)  # vidro quebrado
+            return ("vidro", 2) if (u + z) % 13 < 1.5 else (("vidro", 1) if z > 58 else ("vidro", 0))
+        return paint(k, L, A, z)
+    b.append(Box(50, 14, 28, 84, 50, 74, cab))
+    b.append(Box(48, 12, 74, 86, 52, 77, P()))  # teto
+    b += [Box(8, 16, 28, 12, 20, 60, P()), Box(8, 44, 28, 12, 48, 60, P()), Box(8, 16, 56, 12, 48, 60, P())]  # arco
+    b.append(Box(12, 22, 28, 22, 42, 38, ("escuro", 1)))  # guincho
+    b.append(Box(4, 31, 6, 6, 33, 58, ("conc", 1)))  # cabo
+    b.append(Box(3, 30, 2, 7, 34, 6, ("escuro", 1)))  # gancho
+    b.append(Box(123, 2, 2, 127, 62, 20, P(0)))  # lâmina
+    return b
+
+
+def motosserra_boxes():
+    def corpo(k, L, A, z):
+        if rnd(int(L), int(A), int(z), 591) < 0.1:
+            return ("terra", 2)
+        if k == "side" and 4 <= L < 9 and 2 <= z < 5:
+            return ("escuro", 1)  # aletas
+        return ("laranja", 2 if k == "top" else 1)
+
+    def sabre(k, L, A, z):
+        if k == "side" and (z < 2.7 or z >= 4.3):
+            return ("escuro", 1)  # corrente
+        return ("conc", 3 if k == "top" else 2)
+    return [Box(2, 4, 0, 12, 11, 7, corpo), Box(2, 6.5, 7, 10, 8.5, 9, ("escuro", 1)),
+            Box(11, 3.5, 0, 12.5, 11.5, 10, ("escuro", 1)), Box(12.5, 6.5, 2, 30, 8.5, 5, sabre)]
+
+
+def galao_boxes():
+    def m(k, L, A, z):
+        if k == "side" and 4 < L < 12 and 2 < z < 12 and abs(abs(L - 8) * 1.6 - abs(z - 7)) < 0.8:
+            return ("verde", 2)  # X estampado
+        if rnd(int(L), int(A), int(z), 593) < 0.06:
+            return ("terra", 2)
+        return ("verde", 4 + (k == "top"))
+    return [Box(3, 5, 0, 13, 11, 14, m), Box(4, 7.5, 14, 9, 8.5, 17, ("escuro", 1)), Box(10, 7, 14, 12, 9, 16, ("conc", 2))]
+
+
+def galao_tombado_boxes():
+    def m(k, L, A, z):
+        if k == "top" and 3 < L < 11 and abs(abs(L - 7) * 1.0 - abs(A - 8) * 1.4) < 0.8:
+            return ("verde", 2)
+        if rnd(int(L), int(A), int(z), 594) < 0.06:
+            return ("terra", 2)
+        return ("verde", 4 + (k == "top"))
+
+    def mancha(k, L, A, z):
+        return ("escuro", 1) if (L - 15) ** 2 + ((A - 9) * 0.8) ** 2 < 4 + rnd(int(L), int(A), 595) * 3 else None
+    return [Box(13, 3, 0.2, 16, 15, 0.2, mancha), Box(1, 5, 0, 13, 11, 10, m),
+            Box(13, 7.5, 4, 15, 8.5, 8, ("escuro", 1)), Box(13, 9, 1, 14.5, 10.5, 3, ("conc", 2))]
+
+
+def lona_boxes(seed):
+    """Lona azul jogada sobre material (3 x 2 células): colunas de 2 px com dobras."""
+    bumps = [(14, 14, 10, 9), (32, 18, 8, 7), (24, 10, 6, 5)]
+    hs = {}
+    for i in range(24):
+        for j in range(16):
+            l, a = i * 2 + 1, j * 2 + 1
+            if min(l, 48 - l, a, 32 - a) < 1.5 + vnoise(l / 4, a / 4, seed) * 3:
+                continue
+            h = 1.0
+            for bl, ba, br, bh in bumps:
+                d = math.hypot((l - bl) / br, (a - ba) / (br * 0.8))
+                h = max(h, bh * max(0, 1 - d * d) + 1)
+            hs[(i, j)] = max(1, int(round(h + (vnoise(l / 3, a / 3, seed + 1) - 0.5) * 2)))
+    b = []
+    for (i, j), h in hs.items():
+        g = lambda a, c: hs.get((a, c), 0)
+        slope = (g(i, j - 1) - g(i, j + 1)) * 0.3 - (g(i - 1, j) - g(i + 1, j)) * 0.3
+
+        def m(k, L, A, z, slope=slope, i=i, j=j):
+            if k != "top":
+                return ("azul", 0)
+            fold = vnoise(i / 1.5, j / 3, seed + 2) < 0.22
+            return ("azul", max(0, min(3, int(round(1.4 + slope - (0.8 if fold else 0))))))
+        b.append(Box(i * 2, j * 2, 0, i * 2 + 2, j * 2 + 2, h, m))
+    return b
+
+
+def cervo_boxes():
+    """Cervo morto deitado de lado (3 x 2 células, cabeça em +L, patas para +A). Corpo intacto;
+    só um pouco de sangue escuro no chão junto do focinho."""
+    seed = 601
+    b = []
+
+    def ellip(cl, ca, rl, ra, rz, part):
+        for i in range(math.floor(cl - rl), math.ceil(cl + rl)):
+            for j in range(math.floor(ca - ra), math.ceil(ca + ra)):
+                u, v = (i + 0.5 - cl) / rl, (j + 0.5 - ca) / ra
+                q = 1 - u * u - v * v
+                if q <= 0.02:
+                    continue
+                h = rz * math.sqrt(q)
+                gg = rz / math.sqrt(q)
+                shade = max(-1.5, min(1.5, (gg * v / ra) * 0.3 - (gg * u / rl) * 0.3))
+
+                def fur(k, L, A, z, s=shade, part=part):
+                    r = rnd(int(L), int(A), int(z), seed)
+                    if k != "top":
+                        return ("creme", 1) if (part == "corpo" and A > 17) else ("terra", 1)
+                    if part == "corpo" and A > 17.5:
+                        return ("creme", int(max(0, min(3, round(1.5 + s)))))  # barriga clara
+                    if part == "corpo" and A < 7.5 and r < 0.6:
+                        return ("terra", 1)  # lombo escuro
+                    return ("terra", int(max(0, min(3, round(2 + s + (r - 0.5) * 0.6)))))
+                b.append(Box(i, j, 0, i + 1, j + 1, max(1.0, h), fur))
+    ellip(19, 13, 14, 7.5, 11, "corpo")
+    ellip(32, 11.5, 6, 3.5, 6, "pescoco")
+    ellip(40, 12.5, 5, 3.5, 5.5, "cabeca")
+    ellip(45, 13, 3, 2.2, 3.5, "focinho")
+    b.append(Box(47, 12, 0, 48, 14, 3, ("escuro", 0)))  # nariz
+    b.append(Box(41, 11, 5.9, 42, 12, 5.9, ("escuro", 0)))  # olho fechado
+    b.append(Box(37, 8.5, 3, 39.5, 10.5, 8, lambda k, L, A, z: ("creme", 2) if k == "side" else ("terra", 2)))  # orelha
+    chifre = lambda k, L, A, z: ("creme", 2) if k == "top" else ("creme", 1)
+    b += [Box(36, 3, 0, 37.5, 10, 2, chifre), Box(33, 3, 0, 37, 4.5, 2, chifre), Box(34, 6, 0, 36, 7, 1.5, chifre)]
+
+    def pata(k, L, A, z):
+        if A >= 29:
+            return ("escuro", 0)  # casco
+        return ("creme", 1) if A > 24 else ("terra", 2 if k == "top" else 1)
+    for l in (7, 11, 29, 33):
+        b.append(Box(l, 18, 1, l + 2, 30 + (l % 3), 3.5, pata))
+    b.append(Box(4, 10, 4, 6.5, 13, 7, ("branco", 1)))  # rabo
+
+    def sangue(k, L, A, z):
+        d = ((L - 46.5) / 1.6) ** 2 + ((A - 16) / 2.4) ** 2 + (rnd(int(L * 2), int(A * 2), seed) - 0.5) * 0.6
+        return ("sangue", 0) if d < 1 else None
+    b.append(Box(44, 13, 0.1, 48, 19, 0.1, sangue))
+    return b
+
+
+def wood_post(k, L, A, z):
+    if k == "top":
+        return ("marrom", 3)
+    if vnoise(L, z / 6, 612) < 0.3:
+        return ("creme", 0)  # madeira desbotada
+    return ("marrom", 2) if rnd(int(L), int(A), int(z), 611) > 0.12 else ("marrom", 1)
+
+
+def arame(k, L, A, z):
+    return ("conc", 1) if k == "top" else ("conc", 0)
+
+
+def fios(l0, l1, a, zs, sag, seed, barbs=True):
+    """Fios de arame farpado de l0 a l1 (em segmentos de 2 px, com barriga)."""
+    b = []
+    for zw in zs:
+        L = l0
+        while L < l1:
+            t = (L + 1 - l0) / (l1 - l0)
+            zz = max(0.5, zw - sag * math.sin(math.pi * t) * (1 + rnd(seed, zw, 3) * 0.5))
+            b.append(Box(L, a - 0.5, zz, min(l1, L + 2), a + 0.5, zz + 1, arame))
+            if barbs and int(L) % 6 == 2:
+                b.append(Box(L, a - 1, zz - 0.5, L + 1, a + 1, zz + 1.5, arame))
+            L += 2
+    return b
+
+
+def cerca_boxes(n=2, sag=1.5, seed=0):
+    """Módulo de cerca de arame farpado: mourão no início (L 0..3) e 4 fios até o próximo módulo."""
+    return [Box(0, 6.5, 0, 3, 9.5, 42, wood_post)] + fios(3, n * CELL, 8, (11, 20, 29, 38), sag, seed)
+
+
+def placa_halden_layout():
+    linhas = TEXTO_PLACA_HALDEN.split("|")
+    n = max(4, math.ceil((max(text_width(l) for l in linhas) + 8) / CELL))
+    return linhas, n
+
+
+def cerca_placa_boxes(orient):
+    """Módulo de cerca com a placa da Halden (texto em TEXTO_PLACA_HALDEN; células crescem com ele)."""
+    linhas, n = placa_halden_layout()
+    N = n * CELL
+    z0 = 12
+    z1 = z0 + 5 + len(linhas) * 10
+    us = [N / 2 - text_width(l) / 2 for l in linhas]
+
+    def board(k, L, A, z):
+        if k != "side":
+            return ("branco", 1) if k == "top" else ("conc", 2)
+        u = L if orient == "x" else N - L
+        v = z1 - z
+        if u < 1.5 or u >= N - 1.5 or v < 1 or v >= z1 - z0 - 1:
+            return ("conc", 1)  # borda
+        if v < 3:
+            return ("azul", 1)  # faixa
+        for kk, l in enumerate(linhas):
+            if text_on_pt(l, u - us[kk], v - (5 + kk * 10)):
+                return ("azul", 0)
+        bolt = min(abs(u - 4), abs(u - (N - 4)))
+        if bolt < 1 and 4 <= v < 5:
+            return ("conc", 0)  # parafuso
+        if bolt < 1 and v >= 5 and rnd(int(u), int(v), 614) < 0.55:
+            return ("terra", 2)  # ferrugem escorrida
+        return ("branco", 2) if rnd(int(L), int(z), 613) > 0.07 else ("creme", 2)
+    return cerca_boxes(n) + [Box(0.5, 9.5, z0, N - 0.5, 10.5, z1, board)]
+
+
+def poste_metal(k, L, A, z):
+    if rnd(int(L), int(A), int(z), 621) < 0.07:
+        return ("terra", 2)
+    return ("conc", 3) if k == "top" else ("conc", 2)
+
+
+def tela(u, z, u0, u1, z0, z1):
+    """Tela de arame em losangos com moldura de tubo; None = vão."""
+    if u < u0 + 1.5 or u >= u1 - 1.5 or z < z0 + 1.5 or z >= z1 - 1.5 or abs(z - (z0 + z1) / 2) < 1:
+        return ("conc", 2)
+    if (u + z) % 4 < 1 or (u - z) % 4 < 1:
+        return ("conc", 1) if rnd(int(u), int(z), 622) > 0.1 else ("terra", 2)
+    return None
+
+
+def corrente(k, L, A, z):
+    return ("conc", 1) if (int(L) + int(z)) % 2 else ("asf", 2)
+
+
+def portao_tela_boxes(aberto=False):
+    """Portão de tela de 3 células entre dois postes; fechado com corrente e cadeado, ou aberto
+    (folha girada para +A, cadeado aberto pendurado no poste)."""
+    b = [Box(0, 6.5, 0, 3, 9.5, 62, poste_metal), Box(45, 6.5, 0, 48, 9.5, 62, poste_metal)]
+    if not aberto:
+        b.append(Box(4, 7.5, 2, 44, 8.5, 58, lambda k, L, A, z: tela(L, z, 4, 44, 2, 58) if k == "side" else ("conc", 2)))
+        b.append(Box(42, 6.5, 27, 46, 9.8, 31, corrente))
+        b.append(Box(43, 9.8, 21, 46, 11, 27, ("ambar", 1)))  # cadeado
+        b.append(Box(43.5, 10, 27, 45.5, 10.8, 29, ("conc", 3)))
+        b += fios(0, 48, 8, (63.5,), 0.5, 7)
+    else:
+        b.append(Box(3, 9.5, 2, 4, 46, 58, lambda k, L, A, z: tela(A, z, 9.5, 46, 2, 58) if k == "end" else ("conc", 2)))
+        b.append(Box(44, 9.5, 14, 45, 10.5, 31, corrente))
+        b.append(Box(43.5, 10, 9, 46, 11.5, 14, ("ambar", 1)))  # cadeado aberto
+        b.append(Box(45, 10.2, 14, 46, 10.8, 17, ("conc", 3)))
+    return b
+
+
+def portao_halden_boxes(orient):
+    """Portão da Halden aberto (6 x 3 células): pilares de concreto e duas folhas de tubo
+    giradas para +A, com a placa HALDEN."""
+    def concreto(k, L, A, z):
+        r = rnd(int(L), int(A), int(z), 631)
+        if r < 0.1:
+            return ("conc", 1)
+        return ("conc", 3) if k == "top" else ("conc", 2)
+    b = [Box(0, 6, 0, 5, 11, 58, concreto), Box(91, 6, 0, 96, 11, 58, concreto)]
+    b.append(Box(-0.5, 5.5, 58, 5.5, 11.5, 60, ("conc", 3)))
+    b.append(Box(90.5, 5.5, 58, 96.5, 11.5, 60, ("conc", 3)))
+    a0, a1 = 11, 47
+    for l0, l1 in ((5, 7), (89, 91)):
+        b += [Box(l0, a0, 6, l1, a1, 9, poste_metal), Box(l0, a0, 44, l1, a1, 47, poste_metal),
+              Box(l0, a1 - 2, 6, l1, a1, 47, poste_metal)]
+        for a in range(a0 + 4, a1 - 2, 5):
+            b.append(Box(l0 + 0.5, a, 9, l1 - 0.5, a + 1, 44, poste_metal))
+
+        def placa(k, L, A, z):
+            if k != "end":
+                return ("azul", 1)
+            u = (44 - A) if orient == "x" else (A - 16)
+            if text_on("HALDEN", u - 2.5, 31 - z):
+                return ("branco", 2)
+            return ("azul", 1)
+        b.append(Box(l0 - 0.5, 16, 22, l1 + 0.5, 44, 34, placa))
+    return b
+
+
+def wall_manut_ext(tipo):
+    """Casa de manutenção, face de fora: tábuas verticais com mata-juntas, madeira desbotada."""
+    H = ANDAR
+
+    def m(k, L, A, z):
+        i, zi = int(L), int(z)
+        if k != "side":
+            return ("marrom", 1)
+        if z >= H - 3:
+            return ("marrom", 0) if z < H - 2 else ("marrom", 1)  # testeira
+        if z < 5:
+            return ("conc", 1) if rnd(i, zi, 401) > 0.25 else ("conc", 0)  # sapata
+        if tipo in ("porta", "porta_cadeado") and 2 <= L < 14 and z < DOOR_H + 2:
+            if L < 3 or L >= 13 or z >= DOOR_H:
+                return ("marrom", 0)  # batente
+            if tipo == "porta_cadeado":
+                if 10 <= L < 13 and 30 <= z < 32:
+                    return ("conc", 2)  # ferrolho
+                if 10.5 <= L < 12.5 and 24 <= z < 29:
+                    return ("ambar", 1) if L < 11.5 else ("ambar", 0)  # cadeado
+                if 11 <= L < 12 and 29 <= z < 30:
+                    return ("conc", 3)
+            elif 11 <= L < 12 and 28 <= z < 31:
+                return ("conc", 2)  # puxador
+            zz = z - 5
+            if int(zz) in (8, 9, 44, 45):
+                return ("marrom", 3)  # travessas
+            if 10 < zz < 44 and abs((L - 3) - (zz - 10) * 10 / 34) < 0.9:
+                return ("marrom", 3)  # diagonal
+            return ("marrom", 1) if i % 3 == 0 else ("marrom", 2)
+        if tipo in ("janela", "janela_quebrada") and 3 <= L < 13 and 30 <= z < 54:
+            if L < 4 or L >= 12 or z < 31 or z >= 53 or abs(L - 8) < 0.5 or abs(z - 42) < 0.5:
+                return ("marrom", 3)  # moldura e cruz
+            return window_glass(L, z, 4, 12, 31, 53, curtain=False, broken=tipo == "janela_quebrada", seed=i)
+        u = i % 4
+        r = rnd(i, zi // 2, 402)
+        if u == 0:
+            return ("marrom", 1)  # mata-junta (sombra)
+        if u == 1:
+            return ("marrom", 3) if r > 0.2 else ("marrom", 2)
+        if z < 16 and rnd(i, zi, 404) < (16 - z) / 30:
+            return ("terra", 1)  # respingo de lama
+        if vnoise(L / 3, z / 9, 405) < 0.22:
+            return ("creme", 0)  # desbotado
+        if rnd(i, 403) < 0.25 and r < 0.5:
+            return ("marrom", 1)
+        return ("marrom", 2)
+    return m
+
+
+def wall_manut_int(tipo):
+    """Casa de manutenção, face de dentro: tábuas horizontais e caibros; 'ferramentas': painel com ferramentas."""
+    H = ANDAR
+
+    def m(k, L, A, z):
+        i, zi = int(L), int(z)
+        if k != "side":
+            return ("marrom", 2)
+        if tipo == "porta" and 2 <= L < 14 and z < DOOR_H + 2:
+            if L < 3 or L >= 13 or z >= DOOR_H:
+                return ("marrom", 1)
+            if 4 <= L < 5 and 28 <= z < 31:
+                return ("conc", 2)  # trinco
+            return ("marrom", 3) if int(z) % 9 == 0 else ("marrom", 2)
+        if tipo == "janela" and 3 <= L < 13 and 30 <= z < 54:
+            if L < 4 or L >= 12 or z < 31 or z >= 53 or abs(L - 8) < 0.5 or abs(z - 42) < 0.5:
+                return ("marrom", 3)
+            return window_glass(L, z, 4, 12, 31, 53, curtain=False, seed=i)
+        if tipo == "ferramentas" and 1 <= L < 15 and 22 <= z < 60:
+            if 2 <= L < 9 and 47 <= z < 53 and z - 47 < (L - 2) * 0.9 + 1:
+                return ("conc", 3) if z > 51 else ("conc", 2)  # serrote
+            if 9 <= L < 11 and 47 <= z < 53:
+                return ("marrom", 3)
+            if 11.5 <= L < 12.5 and 28 <= z < 43:
+                return ("marrom", 3)  # martelo
+            if 10 <= L < 14 and 43 <= z < 46:
+                return ("escuro", 1)
+            if 3 <= L < 4 and 26 <= z < 39:
+                return ("conc", 3)  # chave
+            if 2 <= L < 5 and 39 <= z < 42 and not (3 <= L < 4 and z >= 40.5):
+                return ("conc", 3)
+            if 3.5 <= abs(math.hypot(L - 7.5, z - 33)) < 4.8:
+                return ("creme", 2)  # rolo de corda
+            if 1 <= L < 15 and 22 <= z < 60:
+                return ("creme", 0) if (i % 3 == 1 and zi % 3 == 1) else ("creme", 1)  # painel furado
+        if i % 8 == 0 or z < 3 or z >= H - 3:
+            return ("marrom", 1)  # caibros
+        if zi % 6 == 0:
+            return ("marrom", 0)
+        if z < 14 and rnd(i, zi, 406) < 0.08:
+            return ("verde", 1)  # umidade
+        return ("marrom", 2) if rnd(i, zi // 6, 407) > 0.3 else ("marrom", 3)
+    return m
+
+
+def telhado_manut_boxes(seed, dirty=False):
+    """Telha de zinco ondulada enferrujada (módulo de 1 célula); dirty: furo e mais ferrugem."""
+    def m(k, L, A, z):
+        r = rnd(int(L), int(A * 2), seed)
+        if k != "top":
+            return ("conc", 0) if int(L) % 3 else ("asf", 3)
+        if dirty and (L - 10) ** 2 + ((A - 6) * 1.3) ** 2 < 10:
+            return None  # furo
+        if vnoise(L / 5, A / 5, seed) < (0.35 if dirty else 0.22):
+            return ("terra", 1 + (r > 0.5))  # ferrugem
+        if r < 0.05:
+            return ("verde", 2) if r < 0.025 else ("ambar", 0)  # agulhas
+        return ("conc", 0) if int(L) % 3 == 0 else ("conc", 1 + (int(L) % 3 == 1))
+    return [Box(0, 0, ANDAR, CELL, CELL, ANDAR + 3, m)]
+
+
+def bancada_boxes():
+    """Bancada de 3 células encostada na parede (A 2..15), com morsa, martelo, chave, almotolia e pano."""
+    zt = Z_BANCADA
+
+    def tampo(k, L, A, z):
+        r = rnd(int(L), int(A), 641)
+        if k != "top":
+            return ("marrom", 1)
+        if vnoise(L / 4, A / 4, 642) < 0.2:
+            return ("terra", 1)  # mancha de óleo
+        return ("marrom", 3) if r > 0.15 else ("creme", 0)
+    leg = lambda k, L, A, z: wood(k, L, A, z, 2)
+    b = [Box(0, 2, zt - 3, 48, 15, zt, tampo), Box(1, 3, 6, 47, 14, 8, leg)]
+    for l in (1, 44):
+        for a in (3, 12):
+            b.append(Box(l, a, 0, l + 3, a + 2, zt - 3, leg))
+    b.append(Box(6, 5, 8, 10, 9, 14, metal_rust("azul", 1, 643, 0.1)))  # lata
+    b.append(Box(28, 5, 8, 40, 12, 14, metal_rust("azul", 0, 644, 0.12)))  # caixa de ferramentas
+    b.append(Box(2, 5, zt, 9, 11, zt + 5, ("conc", 1)))  # morsa
+    b.append(Box(9, 6, zt + 2, 10, 10, zt + 5, ("escuro", 1)))
+    b.append(Box(10, 7.5, zt + 3, 14, 8.5, zt + 4, ("conc", 2)))
+    b.append(Box(18, 5, zt, 20, 9, zt + 2, ("escuro", 1)))  # martelo
+    b.append(Box(20, 6.5, zt, 28, 7.5, zt + 1, ("marrom", 3)))
+    b.append(Box(30, 10, zt, 38, 11.2, zt + 1, ("conc", 3)))  # chave
+    b.append(Box(40, 4, zt, 44, 8, zt + 6, metal_rust("ambar", 0, 645, 0.15)))  # almotolia
+    b.append(Box(44, 5.5, zt + 4, 47, 6.5, zt + 5, ("conc", 2)))
+    b.append(Box(12, 9.5, zt + 0.5, 17, 14, zt + 0.5, lambda k, L, A, z: ("creme", 1) if rnd(int(L), int(A), 646) > 0.3 else ("terra", 2)))  # pano
+    return b
+
+
+def pe_de_cabra_boxes(zb=0):
+    """Pé de cabra (2 x 1 células, ~0,75 m) pintado de azul, pontas de aço."""
+    aco = lambda k, L, A, z: ("azul", 2) if k == "top" else ("azul", 1)
+    ponta = lambda k, L, A, z: ("conc", 3) if k == "top" else ("conc", 2)
+    a0, a1 = 7.2, 8.8
+    return [Box(8, a0, zb, 24, a1, zb + 1.6, aco), Box(6, a0 - 0.2, zb, 8, a1 + 0.2, zb + 1, ponta),
+            Box(24, a0, zb, 26, a1, zb + 2.5, aco), Box(25.5, a0, zb + 2.5, 27.5, a1, zb + 4.5, ponta)]
+
+
+def catalog_floresta(P, floor, obj, nat):
+    def floor_xy(nome, prio, mat, desc):
+        for o in ("x", "y"):
+            P.append(dict(nome=f"{nome}_{o}", grupo="chao", camada="chao", prioridade=prio, nl=1, na=1, altura=0,
+                          orients=(o,), suffix=False, boxes=lambda oo, mat=mat: [Box(0, 0, 0, CELL, CELL, 0, mat)],
+                          contorno=False, solido=False, descricao=desc))
+
+    # chão
+    floor("chao_mata", 1, forest_floor(501), "Chão da mata: terra escura com agulhas de pinheiro")
+    floor("chao_mata_b", 1, forest_floor(502, needles=0.12, moss=0.3), "Chão da mata com musgo")
+    floor("chao_mata_c", 1, forest_floor(503, needles=0.15, leaves=0.12), "Chão da mata com folhas secas")
+    floor("chao_trilha", 1, trail(504), "Trilha de terra batida")
+    floor("chao_trilha_lama", 2, trail(505, wet=0.4), "Trilha com lama")
+    floor_xy("chao_trilha_raizes", 1, trail(506, roots=2), "Trilha com raízes atravessando (ao longo do eixo)")
+    floor_xy("chao_trilha_borda_n", 1, edge(trail(507), forest_floor(508, moss=0.25), 509, "n"),
+             "Borda da trilha: mata no lado de trás da célula (n)")
+    floor_xy("chao_trilha_borda_s", 1, edge(trail(510), forest_floor(511, moss=0.25), 512, "s"),
+             "Borda da trilha: mata no lado da frente da célula (s)")
+    floor_xy("chao_lama_pneu", 1, mud_track(513),
+             "Lama com marca de pneu de máquina pesada ao longo do eixo (1 roda; a outra a 3-4 células)")
+    floor_xy("chao_cascalho_sulco", 1, gravel_rut(514), "Cascalho da estrada de serviço com sulco de roda")
+    floor_xy("chao_cascalho_borda_n", 1, edge(gravel(515), forest_floor(516, moss=0.3), 517, "n", 4),
+             "Borda da estrada de serviço: mata no lado de trás (n)")
+    floor_xy("chao_cascalho_borda_s", 1, edge(gravel(518), forest_floor(519, moss=0.3), 520, "s", 4),
+             "Borda da estrada de serviço: mata no lado da frente (s)")
+    floor("chao_madeira", 1, floor_madeira(521), "Piso de tábuas da casa de manutenção")
+    floor("chao_madeira_b", 2, floor_madeira(522, dirty=True), "Piso de tábuas sujo de barro")
+    floor("chao_soterrado", 1, buried_floor(523), "Terra revirada e molhada do deslizamento (trilha soterrada)")
+
+    # decalques
+    def decal(nome, nl, na, mat, desc, prio=1, orients=("-",)):
+        obj(nome, prio, nl, na, 0, lambda o, nl=nl, na=na, mat=mat: [Box(0, 0, 0, nl * CELL, na * CELL, 0, mat)], desc,
+            orients, contorno=False, camada="decoracao", solido=False, grupo="decoracao")
+    decal("decal_agulhas", 3, 3, decal_mata(530, 48, 48, "agulhas"), "Agulhas de pinheiro e pinhas")
+    decal("decal_folhas_mata", 3, 3, decal_mata(531, 48, 48, "folhas"), "Folhas secas e gravetos (mata)")
+    decal("decal_raizes", 3, 2, decal_mata(532, 48, 32, "raizes"), "Raízes expostas (a árvore fica do lado L = 0)",
+          orients=("x", "y"))
+    decal("decal_terra_revirada", 5, 4, decal_mata(533, 80, 64, "revirada"), "Terra revirada (em volta do cervo)")
+    decal("decal_serragem", 3, 2, decal_mata(534, 48, 32, "serragem"), "Serragem e lascas (madeireira)")
+    decal("decal_marcas_pneu", 6, 4, decal_mata(535, 96, 64, "pneu"),
+          "Marcas de pneu de veículo pesado na lama (par de rodas)", orients=("x", "y"))
+
+    # mata densa
+    nat("pinheiro_d", 1, 1, lambda: pinheiro(221, 170, 34), "Pinheiro muito alto", h=170)
+    nat("pinheiro_e", 1, 1, lambda: pinheiro(222, 130, 22, base=1.1), "Pinheiro estreito e escuro", h=130)
+    nat("pinheiro_seco", 2, 1, lambda: pinheiro(223, 120, 22, ramp="marrom", sparse=0.5, base=1.3, trunk_h=0.9),
+        "Pinheiro seco", h=120)
+    nat("arbusto_c", 1, 1, lambda: arbusto(224, 20, 12), "Arbusto grande e denso", h=42)
+    nat("arbusto_d", 1, 1, lambda: arbusto(225, 12, 7, base=1.6), "Arbusto escuro", h=26)
+    nat("arbusto_seco", 2, 1, lambda: arbusto_seco(226), "Arbusto seco", h=28)
+    nat("sub_bosque_a", 1, 2, lambda: sub_bosque(227), "Sub-bosque: moita baixa com capim e samambaias (2 x 2)", h=22)
+    nat("sub_bosque_b", 2, 2, lambda: sub_bosque(228, dry=True), "Sub-bosque mais seco (2 x 2)", h=20)
+    nat("samambaia_a", 1, 1, lambda: samambaia(229, 9, 16), "Samambaia", solido=False, h=16)
+    nat("samambaia_b", 1, 1, lambda: samambaia(230, 6, 11, dry=True), "Samambaia pequena amarelando",
+        solido=False, h=11)
+    obj("arvore_caida", 1, 7, 2, 34, arvore_caida_boxes(), "Pinheiro caído com raiz e terra (raiz em L = 0)",
+        ("x", "y"), grupo="natureza")
+    obj("toco_serrado", 1, 1, 1, 8, toco_serrado_boxes(), "Toco cortado a motosserra", grupo="natureza")
+
+    # madeireira abandonada
+    obj("pilha_toras", 1, 6, 3, 30, pilha_toras_boxes(), "Pilha de toras da madeireira", ("x", "y"))
+    obj("maquina_florestal", 1, 8, 4, 77, maquina_florestal_boxes(),
+        "Trator florestal (arrastador) abandonado e enferrujado, frente em +L", ("x", "y"))
+    obj("motosserra", 1, 2, 1, 10, motosserra_boxes(), "Motosserra largada no chão", ("x", "y"), solido=False)
+    obj("galao", 1, 1, 1, 17, galao_boxes(), "Galão de combustível", solido=False)
+    obj("galao_tombado", 2, 1, 1, 10, galao_tombado_boxes(), "Galão tombado vazando", ("x", "y"), solido=False)
+    obj("lona", 1, 3, 2, 10, lona_boxes(541), "Lona azul jogada sobre material", ("x", "y"), contorno=False)
+
+    # cervo, cerca, portões
+    obj("cervo_morto", 1, 3, 2, 11, cervo_boxes(), "Cervo morto, corpo intacto (pouco sangue no focinho)",
+        ("x", "y"), solido=False)
+    obj("cerca_arame", 1, 2, 1, 42, cerca_boxes(), "Cerca de arame farpado (módulo de 2 células, mourão no início)",
+        ("x", "y"))
+    obj("cerca_arame_caida", 2, 2, 1, 42, cerca_boxes(sag=9, seed=1), "Cerca com os fios caídos", ("x", "y"))
+    obj("cerca_arame_fim", 1, 1, 1, 42, [Box(0, 6.5, 0, 3, 9.5, 42, wood_post)], "Mourão que fecha a cerca")
+    linhas, n = placa_halden_layout()
+    obj("cerca_placa", 1, n, 1, 42, cerca_placa_boxes,
+        f"Cerca com placa {' / '.join(linhas)} ({n} células; texto em TEXTO_PLACA_HALDEN)", ("x", "y"))
+    obj("portao_tela", 1, 3, 1, 64, portao_tela_boxes(), "Portão de tela fechado com corrente e cadeado", ("x", "y"))
+    obj("portao_tela_aberto", 1, 3, 3, 62, portao_tela_boxes(True),
+        "Portão de tela aberto (folha girada para +A, cadeado aberto)", ("x", "y"), solido=False)
+    obj("portao_halden_aberto", 1, 6, 3, 60, portao_halden_boxes,
+        "Portão da Halden aberto na estrada de serviço (pilares em L 0 e L 96; folhas para +A)", ("x", "y"),
+        solido=False)
+
+    # casa de manutenção (paredes em WALLS: parede_manutencao_*, canto_manutencao_ext)
+    obj("telhado_manutencao", 1, 1, 1, ANDAR + 3, telhado_manut_boxes(651), "Telhado de zinco da casa de manutenção",
+        contorno=False, camada="telhado", solido=False, grupo="telhado", elevacao=ANDAR)
+    obj("telhado_manutencao_b", 2, 1, 1, ANDAR + 3, telhado_manut_boxes(652, dirty=True),
+        "Telhado de zinco furado e enferrujado", contorno=False, camada="telhado", solido=False, grupo="telhado",
+        elevacao=ANDAR)
+    obj("bancada", 1, 3, 1, Z_BANCADA + 6, bancada_boxes(), "Bancada com morsa e ferramentas (encostar na parede)",
+        ("x", "y"))
+    obj("pe_de_cabra", 1, 2, 1, 5, pe_de_cabra_boxes(), "Pé de cabra no chão", ("x", "y"), solido=False)
+    obj("pe_de_cabra_bancada", 1, 2, 1, Z_BANCADA + 5, pe_de_cabra_boxes(Z_BANCADA), "Pé de cabra sobre a bancada",
+        ("x", "y"), solido=False, elevacao=Z_BANCADA, sobre="bancada")
+
+    # trilha soterrada
+    obj("soterramento", 1, 6, 6, 46,
+        heightfield(661, 6, 38, rocks=0.06, logs=[(4, 30, 84, 35, 20), (24, 62, 92, 67, 12), (10, 14, 50, 19, 24)]),
+        "Trilha soterrada: terra, pedras e troncos (6 x 6)", contorno=False)
+    obj("soterramento_b", 1, 4, 4, 24, heightfield(662, 4, 16, rocks=0.04, logs=[(6, 22, 58, 26, 8)]),
+        "Terra do deslizamento na borda da trilha (4 x 4)", contorno=False)
+
+
+# --------------------------------------------------------------------------------------
 # Catálogo
 # --------------------------------------------------------------------------------------
 
@@ -1951,13 +2988,14 @@ def catalog():
     for style, (fn, h, tipos) in WALLS.items():
         lado = "frente (fachada)" if style.endswith("ext") else "fundo (interior)"
         for tipo in tipos:
-            prio = 1 if tipo in ("lisa", "porta", "janela") else 2
-            P.append(dict(nome=f"parede_{style}_{tipo}", grupo="parede", camada="parede", prioridade=prio,
+            prio = 1 if tipo in ("lisa", "porta", "janela", "porta_cadeado", "ferramentas") else 2
+            extra = {"tarefa": "T-070"} if style.startswith("manutencao") else {}
+            P.append(dict(nome=f"parede_{style}_{tipo}", grupo="parede", camada="parede", prioridade=prio, **extra,
                           nl=1, na=1, altura=h, orients=("x", "y"), boxes=wall_boxes(style, tipo),
                           contorno=False, solido=tipo != "porta",
                           descricao=f"Parede {style.split('_')[0]} {tipo.replace('_', ' ')}, face {lado}"))
         if style.endswith("ext"):
-            P.append(dict(nome=f"canto_{style}", grupo="parede", camada="parede", prioridade=1, nl=1, na=1,
+            P.append(dict(nome=f"canto_{style}", grupo="parede", camada="parede", prioridade=1, nl=1, na=1, **extra,
                           altura=h, orients=("-",), boxes=corner_boxes(style), contorno=False, solido=True,
                           descricao="Pilar de canto externo (fecha frente + lateral)"))
 
@@ -2089,6 +3127,10 @@ def catalog():
     nat("saco_lixo", 2, 1, lambda: saco_lixo_canvas(214), "Saco de lixo", solido=False, h=14)
     obj("tronco", 1, 4, 1, 12, tronco_boxes(), "Tronco caído", ("x", "y"), grupo="natureza")
     obj("toco", 2, 1, 1, 10, toco_boxes(), "Toco de árvore", grupo="natureza")
+    n0 = len(P)
+    catalog_floresta(P, floor, obj, nat)
+    for p in P[n0:]:
+        p["tarefa"] = "T-070"
     return P
 
 
@@ -2127,7 +3169,7 @@ def build(saida):
                 "celulas": [cw, ch], "altura": altura, "caixa_mundo": box, "orientacao": "-" if o == "-" else oo,
                 "solido": p["solido"], "provisorio": False, "descricao": p["descricao"],
             }
-            for k in ("elevacao", "sobre"):
+            for k in ("elevacao", "sobre", "tarefa"):
                 if k in p:
                     e[k] = p[k]
             pecas.append(e)
@@ -2525,6 +3567,200 @@ def scene_interacao(manifest, imgs, repo):
     return s
 
 
+def _mata_densa(s, W, H, seed, livre, n_arv=0.07):
+    """Pinheiros, árvores, sub-bosque, samambaias e arbustos onde o chão é de mata e a célula está livre."""
+    ocup = set()
+    arv = ("pinheiro_a", "pinheiro_b", "pinheiro_c", "pinheiro_d", "pinheiro_e", "pinheiro_d", "pinheiro_b",
+           "pinheiro_seco", "arvore_a")
+    for j in range(H):
+        for i in range(W):
+            if not s.floor.get((i, j), "").startswith("chao_mata") or livre(i, j) or (i, j) in ocup:
+                continue
+            r = rnd(i, j, seed, 1)
+            k = int(rnd(i, j, seed, 2) * 1000)
+            if r < n_arv:
+                s.put(arv[k % len(arv)], i, j)
+                ocup.update((i + a, j + b) for a in (-1, 0, 1) for b in (-1, 0, 1))
+            elif r < n_arv + 0.025 and not any((i + a, j + b) in ocup for a in (0, 1) for b in (0, 1)) \
+                    and not livre(i + 1, j + 1):
+                s.put(("sub_bosque_a", "sub_bosque_b", "sub_bosque_a")[k % 3], i, j)
+                ocup.update((i + a, j + b) for a in (0, 1) for b in (0, 1))
+            elif r < n_arv + 0.09:
+                s.put(("samambaia_a", "samambaia_b", "samambaia_a", "arbusto_c", "arbusto_d", "arbusto_seco",
+                       "tufo_grama_a", "toco")[k % 8], i, j)
+                ocup.add((i, j))
+            elif r < n_arv + 0.1:
+                s.put(("decal_agulhas", "decal_folhas_mata")[k % 2], i, j)
+
+
+def scene_floresta(manifest, imgs, repo):
+    """Mata densa, trilha com bordas e raízes, lama com marcas de máquina, madeireira, cervo e cerca (T-070)."""
+    s = Scene(manifest, imgs, repo)
+    W, H = 60, 46
+    s.ground(["chao_mata", "chao_mata_b", "chao_mata_c"], 0, 0, W, H, 31, (0.5, 0.3, 0.2))
+    tr = {}
+    for i in range(W):
+        c = 26 + int(round(3 * math.sin(i / 8.0)))
+        tr[i] = c
+        for j in range(c - 1, c + 2):
+            r = rnd(i, j, 32)
+            s.floor[(i, j)] = "chao_trilha_raizes_x" if r < 0.1 else ("chao_trilha_lama" if r < 0.22 else "chao_trilha")
+        s.floor[(i, c - 2)] = "chao_trilha_borda_n_x"
+        s.floor[(i, c + 2)] = "chao_trilha_borda_s_x"
+    # madeireira: clareira de terra e lama, marcas de pneu até a trilha
+    s.ground(["chao_terra", "chao_lama", "chao_terra_b"], 32, 3, 57, 18, 34, (0.5, 0.3, 0.2))
+    for i in (40, 44):
+        for j in range(15, tr[i] - 1):
+            s.floor[(i, j)] = "chao_lama_pneu_y"
+    s.ground("chao_lama", 38, 18, 47, 21, 35)
+    for nome, i, j in (("decal_marcas_pneu_x", 47, 13), ("decal_serragem", 40, 10), ("decal_serragem", 51, 12),
+                       ("decal_serragem", 33, 13), ("decal_lama_b", 41, 20), ("decal_raizes_x", 22, 23),
+                       ("decal_raizes_y", 6, 21), ("decal_terra_revirada", 11, 31), ("decal_galhos", 30, 30)):
+        s.put(nome, i, j)
+    s.put("pilha_toras_x", 34, 4)
+    s.put("pilha_toras_y", 52, 4)
+    s.put("maquina_florestal_x", 41, 5)
+    s.put("lona_x", 35, 9)
+    s.put("motosserra_x", 37, 13)
+    s.put("galao", 50, 11)
+    s.put("galao_tombado_x", 48, 12)
+    for i, j in ((54, 14), (33, 16), (49, 16), (36, 2)):
+        s.put("toco_serrado", i, j)
+    s.put("tronco_x", 33, 1)
+    # cervo fora da trilha, terra revirada em volta
+    s.put("cervo_morto_x", 12, 32)
+    # cerca da Halden
+    linhas, n = placa_halden_layout()
+    i = 0
+    while i < W:
+        if i == 20:
+            s.put("cerca_placa_x", i, 40)
+            i += n
+            continue
+        s.put("cerca_arame_caida_x" if i in (46, 48) else "cerca_arame_x", i, 40)
+        i += 2
+    s.put("arvore_caida_x", 2, 35)
+
+    def livre(i, j):
+        if 31 <= i < 58 and 2 <= j < 19:
+            return True
+        if i in tr and tr[i] - 3 <= j <= tr[i] + 5:
+            return True
+        if 37 <= i < 48 and j < tr.get(i, 0):
+            return True
+        if 8 <= i < 21 and 29 <= j < 40:
+            return True
+        if 38 <= j <= 41 or (0 <= i < 10 and 34 <= j < 38):
+            return True
+        return False
+    _mata_densa(s, W, H, 36, livre)
+    s.actor(24.5, tr[24] + 0.5)
+    return s
+
+
+def scene_manutencao(manifest, imgs, repo):
+    """Casa de manutenção (tábuas, porta com cadeado, bancada, pé de cabra) e portões de tela (T-070)."""
+    s = Scene(manifest, imgs, repo)
+    W, H = 32, 26
+    s.ground(["chao_mata", "chao_mata_b", "chao_mata_c"], 0, 0, W, H, 41, (0.5, 0.3, 0.2))
+    s.ground(["chao_terra", "chao_terra_b", "chao_mata_c"], 3, 2, 17, 13, 42, (0.5, 0.2, 0.3))
+    s.ground(["chao_madeira", "chao_madeira_b"], 6, 4, 13, 9, 43, (0.7, 0.3))
+    for j in range(10, H):
+        for i in (8, 9, 10):
+            s.floor[(i, j)] = "chao_trilha"
+        s.floor[(7, j)] = "chao_trilha_borda_n_y"
+        s.floor[(11, j)] = "chao_trilha_borda_s_y"
+    s.wall("manutencao_int", "x", 4, 6, 13, windows=(11,), special={8: "ferramentas", 9: "ferramentas"})
+    s.wall("manutencao_int", "y", 6, 4, 9, windows=(6,))
+    s.wall("manutencao_ext", "x", 9, 6, 13, windows=(7, 11), special={9: "porta_cadeado"})
+    s.wall("manutencao_ext", "y", 13, 4, 9, windows=(5,), special={7: "janela_quebrada"})
+    s.put("canto_manutencao_ext", 13, 9)
+    for i in range(6, 13):
+        for j in range(4, 9):
+            s.put("telhado_manutencao_b" if rnd(i, j, 44) < 0.2 else "telhado_manutencao", i, j)
+    s.put("bancada_x", 8, 4)
+    s.put("pe_de_cabra_bancada_x", 9, 4)
+    s.put("bancada_y", 6, 6)
+    s.put("galao", 12, 4)
+    s.put("pe_de_cabra_x", 9, 7)
+    s.put("caixa_papelao", 7, 8)
+    # cerca com portão de tela fechado e aberto
+    i = 0
+    while i < W:
+        if i == 8:
+            s.put("portao_tela_x", i, 15)
+            i += 3
+            continue
+        if i == 20:
+            s.put("portao_tela_aberto_x", i, 15)
+            i += 3
+            continue
+        s.put("cerca_arame_x", i, 15)
+        i += 2
+    for j in range(16, H):
+        for i in (20, 21, 22):
+            s.floor[(i, j)] = "chao_trilha"
+    s.put("pe_de_cabra_y", 15, 11)
+    s.put("motosserra_y", 3, 10)
+    s.put("toco_serrado", 15, 3)
+    s.put("decal_folhas_mata", 14, 10)
+
+    def livre(i, j):
+        return (2 <= i < 18 and 1 <= j < 14) or 14 <= j <= 17 or (7 <= i <= 11) or (19 <= i <= 23 and j > 14)
+    _mata_densa(s, W, H, 45, livre, 0.09)
+    s.actor(9.5, 10.5)
+    return s
+
+
+def scene_estrada_servico(manifest, imgs, repo):
+    """Estrada de serviço de cascalho com os portões da Halden abertos e a trilha soterrada (T-070)."""
+    s = Scene(manifest, imgs, repo)
+    W, H = 52, 36
+    s.ground(["chao_mata", "chao_mata_b", "chao_mata_c"], 0, 0, W, H, 51, (0.5, 0.3, 0.2))
+    s.ground(["chao_cascalho", "chao_cascalho", "chao_cascalho_b"], 0, 17, W, 23, 52)
+    s.ground("chao_cascalho_sulco_x", 0, 18, W, 19)
+    s.ground("chao_cascalho_sulco_x", 0, 21, W, 22)
+    s.ground("chao_cascalho_borda_n_x", 0, 16, W, 17)
+    s.ground("chao_cascalho_borda_s_x", 0, 23, W, 24)
+    # trilha que desce até a estrada, soterrada no meio
+    for j in range(0, 16):
+        for i in (5, 6, 7):
+            s.floor[(i, j)] = "chao_trilha"
+        s.floor[(4, j)] = "chao_trilha_borda_n_y"
+        s.floor[(8, j)] = "chao_trilha_borda_s_y"
+    s.ground("chao_soterrado", 1, 2, 12, 13, 53)
+    s.put("soterramento", 2, 3)
+    s.put("soterramento_b", 7, 8)
+    s.put("arvore_caida_y", 9, 1)
+    s.put("arvore_caida_x", 0, 12)
+    s.put("pedra_b", 1, 10)
+    s.put("decal_galhos", 4, 13)
+    # portões da Halden abertos, cerca dos dois lados
+    for gi in (14, 36):
+        s.put("portao_halden_aberto_y", gi, 17)
+        for j in range(1, 17, 2):
+            s.put("cerca_arame_y", gi, j)
+        s.put("cerca_placa_y" if gi == 14 else "cerca_arame_y", gi, 23)
+        j = 23 + (placa_halden_layout()[1] if gi == 14 else 2)
+        while j < H:
+            s.put("cerca_arame_y", gi, j)
+            j += 2
+    for nome, i, j in (("decal_poca_b", 24, 19), ("decal_lama_b", 30, 20), ("decal_marcas_pneu_x", 40, 17)):
+        s.put(nome, i, j)
+
+    def livre(i, j):
+        return 15 <= j <= 24 or (0 <= i < 13 and j < 16) or i in (13, 14, 15, 35, 36, 37)
+    _mata_densa(s, W, H, 54, livre)
+    s.actor(24.5, 20.5)
+    return s
+
+
+def folha_floresta(manifest, imgs):
+    m = dict(manifest)
+    m["pecas"] = [p for p in manifest["pecas"] if p.get("tarefa") == "T-070"]
+    return sheet(m, imgs)
+
+
 def sheet(manifest, imgs):
     """Folha com todas as peças e o nome embaixo (x2)."""
     pad, label, maxw = 6, 12, 900
@@ -2573,7 +3809,12 @@ def main():
     ap.add_argument("--saida", default=os.path.join(repo, "assets", "tiles", "iso"))
     ap.add_argument("--paleta", default=os.path.join(repo, "art-source", "iso", "tiles"))
     ap.add_argument("--previa", default=None)
+    ap.add_argument("--placa-halden", default=None,
+                    help='texto da placa da cerca (linhas separadas por "|"); padrão: TEXTO_PLACA_HALDEN')
     a = ap.parse_args()
+    if a.placa_halden:
+        global TEXTO_PLACA_HALDEN
+        TEXTO_PLACA_HALDEN = a.placa_halden.upper()
     manifest, imgs = build(a.saida)
     write_gpl(a.paleta)
     print(f"{len(manifest['pecas'])} peças em {a.saida}")
@@ -2594,6 +3835,19 @@ def main():
         img4, org4 = si.render()
         save_preview(img4, org4, a.previa, "interacao", [(5, 3, 300, 170), (15, 4, 200, 120)])
         sheet(manifest, imgs).save(os.path.join(a.previa, "folha_pecas_x2.png"))
+        # T-070: floresta
+        sf = scene_floresta(manifest, imgs, repo)
+        img5, org5 = sf.render()
+        save_preview(img5, org5, a.previa, "floresta_trilha", [(13, 31, 320, 200), (44, 9, 520, 320), (24, 27, 420, 260)])
+        sm = scene_manutencao(manifest, imgs, repo)
+        img6, org6 = sm.render()
+        save_preview(img6, org6, a.previa, "floresta_manutencao", [(9, 8, 360, 260), (21, 15, 300, 200)])
+        img7, org7 = sm.render(lambda n: n.startswith("telhado") or "_ext_" in n or n.startswith("canto_"))
+        save_preview(img7, org7, a.previa, "floresta_manutencao_corte", [(9, 6, 300, 200)])
+        se = scene_estrada_servico(manifest, imgs, repo)
+        img8, org8 = se.render()
+        save_preview(img8, org8, a.previa, "floresta_estrada", [(15, 19, 420, 260), (6, 7, 400, 280)])
+        folha_floresta(manifest, imgs).save(os.path.join(a.previa, "folha_floresta_x2.png"))
         print(f"prévias em {a.previa}")
 
 
