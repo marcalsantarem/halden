@@ -24,3 +24,8 @@
 - Detalhes pequenos (olhos, sangue) são decalques: pontos 3D que só aparecem se visíveis.
 - Protagonista: lanterna na mão direita apontada para a frente, mochila nas costas, alça de couro no peito. Infectado: tronco inclinado, cabeça caída, braços à frente, perna direita arrastada; olhos nas cores `a3201a`/`ef4a3a` (`Infected.EYE_COLORS`, para o brilho no jogo); vermelho só em sangue e olhos.
 - Para ajustar pose ou proporção, mexa nas coordenadas das funções do personagem (x direita, y frente, z cima, em pixels) e rode de novo.
+
+## Modelos para o Aseprite (T-049)
+- `gerar_modelos_iso.py`: lê as folhas acima (só leitura) e gera `art-source/iso/protagonista_iso.lua` e `infectado_comum_iso.lua`. Rodados no Aseprite, eles criam o sprite com guia, tags, slice `pe` e grade. É determinístico. Uso: `python3 -I scripts/art/iso/gerar_modelos_iso.py [--saida <pasta>]`.
+- `exportar_iso.lua`: exporta o sprite aberto (sem as camadas `_*`) como PNG e JSON para `assets/sprites/iso/`.
+- Guia: `docs/arte.md`, seção "Isométrico".

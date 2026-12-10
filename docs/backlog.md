@@ -45,7 +45,7 @@
 | T-030 | Validação do M2 e roteiro de teste para o dono (tam. P; última) | M2 | AG03 | em andamento |
 
 ## M3 — Arte base isométrica (v0.3.0)
-| T-049 | Guia de arte iso para o dono: tamanhos, 5 direções + espelho, tags, paleta, luz; modelos (PNG/Aseprite) de protagonista e infectado (tam. P) | M3 | AG08 | em andamento |
+| T-049 | Guia de arte iso para o dono: tamanhos, 5 direções + espelho, tags, paleta, luz; modelos (PNG/Aseprite) de protagonista e infectado (tam. P) | M3 | AG08 | feita (aguarda respostas do dono) |
 | T-050 | Esteira iso: importar folhas do Aseprite (personagens em 8 direções) e tiles/objetos iso do dono, com troca automática do provisório gerado por código (tam. M) | M3 | AG07 | a fazer |
 | T-051 | Kit de tiles iso de estrada, lanchonete e motel: lista de peças, modelos e provisórios por código (tam. M) | M3 | AG08 | em andamento |
 | T-052 | Montagem iso por dados: layout de estrada, lanchonete e motel com os tiles do kit (provisórios até a arte do dono) (tam. M; depois da T-050 e T-051) | M3 | AG07 | a fazer |
