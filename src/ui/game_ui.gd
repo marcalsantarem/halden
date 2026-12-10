@@ -7,6 +7,10 @@ extends CanvasLayer
 ## infected_at, is_lit, move_actor) e o Player (aim_external, aim_external_dir).
 ## T-026: arma em mãos (Player.equip/weapons, livre), cura fora da luta (Player.use_item, sinal
 ## healed), escolha curativo/kit na luta, aviso de checkpoint e tela de morte (CONTINUAR/RECOMEÇAR).
+## T-059: caixa de diálogo com retrato e tela de documento (show_dialogue/show_document; ReadingView desenha).
+
+signal dialogue_closed
+signal document_closed
 
 const PICK_MOUSE_PX := 12.0
 const PICK_TOUCH_PX := 18.0
@@ -74,11 +78,13 @@ var _hp_seen := {}  # infectado -> último hp visto
 var item_choice_open := false  # escolhedor curativo/kit aberto (ação Item na luta)
 var death_sel := 0  # opção escolhida no teclado na tela de morte
 var menu_requested := false  # botão MENU apertado (troca de cena adiada)
+var reading := ReadingState.new()  # diálogo/documento aberto (T-059)
 
 @onready var marks: Node2D = $Marks
 @onready var hud: Control = $Hud
 @onready var touch: Control = $Touch
 @onready var rotate_overlay: Control = $Rotate
+@onready var reading_view: Control = get_node_or_null(^"Reading")
 
 
 func _ready() -> void:
@@ -219,6 +225,66 @@ func turn_reason_id(button: StringName) -> StringName:
 ## Motivo (texto curto) do botão clássico indisponível; vazio se disponível.
 func turn_reason(button: StringName) -> String:
 	return SimpleCombat.reason_text(turn_reason_id(button))
+
+
+# --- Diálogo e documento (T-059) ---
+
+## Abre a caixa de diálogo com as falas (letra a letra; clique/toque/E/Espaço avança).
+func show_dialogue(lines: Array[String]) -> void:
+	if reading.is_reading():
+		_close_reading()
+	if reading.open_dialogue(lines):
+		_on_reading_opened()
+	else:
+		dialogue_closed.emit()
+
+
+## Abre a tela do documento documentos.<id> (prologo_<idioma>.json); fecha com clique fora/toque/E/Esc.
+func show_document(id: StringName) -> void:
+	if reading.is_reading():
+		_close_reading()
+	if reading.open_document(id):
+		_on_reading_opened()
+	else:
+		document_closed.emit()
+
+
+## Diálogo ou documento na tela (a partida deve parar o jogador e a interação).
+func is_reading() -> bool:
+	return reading.is_reading()
+
+
+## Contador "DOCUMENTOS n/total" da tela de documento.
+func set_documents_read(n: int, total: int) -> void:
+	reading.docs_read = n
+	reading.docs_total = total
+
+
+## Clique/toque/E/Espaço no diálogo: completa a fala ou passa à próxima (fecha na última).
+func advance_dialogue() -> void:
+	if reading.mode == ReadingState.Mode.DIALOGUE and reading.advance():
+		dialogue_closed.emit()
+
+
+func close_document() -> void:
+	if reading.mode == ReadingState.Mode.DOCUMENT:
+		reading.close()
+		document_closed.emit()
+
+
+func _close_reading() -> void:
+	if reading.mode == ReadingState.Mode.DIALOGUE:
+		reading.close()
+		dialogue_closed.emit()
+	else:
+		close_document()
+
+
+func _on_reading_opened() -> void:
+	item_choice_open = false
+	_reset_ghost()
+	if touch:
+		touch.release_all()
 
 
 # --- Arma, cura e morte (T-026) ---
@@ -591,6 +657,7 @@ func _process(delta: float) -> void:
 		_on_resize()  # no navegador o sinal de tamanho nem sempre chega aqui
 	_since_touch += delta
 	messages.tick(delta)
+	reading.tick(delta)
 	start_t = maxf(0.0, start_t - delta)
 	tick_simple(delta)
 	reinforce_t = maxf(0.0, reinforce_t - delta)
@@ -608,6 +675,8 @@ func _process(delta: float) -> void:
 	hud.queue_redraw()
 	touch.queue_redraw()
 	rotate_overlay.queue_redraw()
+	if reading_view:
+		reading_view.queue_redraw()
 
 
 ## Tempos do simples: banners, linha de resultado, números e gomo piscando.
@@ -693,8 +762,8 @@ func _notification(what: int) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not is_bound() or rotate_overlay.visible:
-		return
+	if not is_bound() or rotate_overlay.visible or is_reading():
+		return  # lendo: a ReadingView trata a entrada
 	if event is InputEventMouse and event.device == InputEvent.DEVICE_ID_EMULATION:
 		return  # clique sintético de um toque: o toque é tratado em Touch
 	if event is InputEventScreenTouch or event is InputEventScreenDrag:

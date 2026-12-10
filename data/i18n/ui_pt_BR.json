@@ -160,5 +160,11 @@
   "menu.campaign": "CAMPANHA",
   "menu.soon": "EM BREVE",
   "menu.hint_pc": "SETAS ESCOLHEM · ENTER CONFIRMA",
-  "menu.hint_touch": "TOQUE PARA ESCOLHER"
+  "menu.hint_touch": "TOQUE PARA ESCOLHER",
+  "read.counter": "DOCUMENTOS {n}/{total}",
+  "read.dialogue_pc": "E AVANÇA",
+  "read.close_pc": "E OU ESC FECHA",
+  "read.close_touch": "TOQUE PARA FECHAR",
+  "read.scroll_pc": "RODA OU W/S ROLA",
+  "read.scroll_touch": "ARRASTE PARA ROLAR"
 }

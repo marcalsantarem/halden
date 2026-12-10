@@ -68,6 +68,7 @@ const GLYPHS := {
 	"_": "... ... ... ... ###",
 	"#": "#.# ### #.# ### #.#",
 	"*": "#.# .#. #.# ... ...",
+	"^": ".#. #.# ... ... ...",
 }
 ## Letra base + acento: acute, grave, circ, tilde, ced.
 const ACCENTED := {

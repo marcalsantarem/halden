@@ -1,0 +1,163 @@
+class_name ReadingState
+extends RefCounted
+## Estado da leitura (T-059): caixa de diálogo (falas letra a letra) e tela de documento
+## (papel com título, local e texto com rolagem). Sem nós: a GameUi guarda um destes e a
+## ReadingView desenha. Textos dos documentos em data/i18n/prologo_<idioma>.json (documentos.<id>).
+
+const DOCS_PATH := "res://data/i18n/prologo_%s.json"
+const CHARS_PER_S := 45.0
+
+enum Mode { NONE, DIALOGUE, DOCUMENT }
+
+var mode := Mode.NONE
+var lines: Array[String] = []
+var index := 0  # fala atual
+var shown := 0.0  # letras já à mostra na fala atual
+var doc_id: StringName = &""
+var doc := {}  # {titulo, local, texto}
+var scroll := 0  # 1ª linha visível do texto do documento
+var docs_read := 0
+var docs_total := 0
+
+static var _docs := {}
+static var _docs_locale := ""
+
+
+static func load_docs(locale := UiText.DEFAULT_LOCALE) -> Dictionary:
+	if _docs_locale == locale:
+		return _docs
+	_docs_locale = locale
+	_docs = {}
+	var f := FileAccess.open(DOCS_PATH % locale, FileAccess.READ)
+	if f == null:
+		push_warning("ReadingState: sem %s" % (DOCS_PATH % locale))
+		return _docs
+	var parsed = JSON.parse_string(f.get_as_text())
+	if parsed is Dictionary and parsed.get("documentos") is Dictionary:
+		_docs = parsed.documentos
+	return _docs
+
+
+## Troca o que a fonte 3×5 não tem (travessão, reticências) por equivalentes.
+static func clean(text: String) -> String:
+	return text.replace("—", "-").replace("–", "-").replace("…", "...").replace("“", "\"").replace("”", "\"")
+
+
+## Quebra o texto em linhas de até max_chars (por palavra; \n abre linha; palavra longa é cortada).
+static func wrap(text: String, max_chars: int) -> PackedStringArray:
+	var out: PackedStringArray = []
+	max_chars = maxi(1, max_chars)
+	for para in clean(text).split("\n"):
+		var line := ""
+		for w in para.split(" ", false):
+			var word := String(w)
+			while word.length() > max_chars:
+				if line != "":
+					out.append(line)
+					line = ""
+				out.append(word.substr(0, max_chars))
+				word = word.substr(max_chars)
+			if line == "":
+				line = word
+			elif line.length() + 1 + word.length() <= max_chars:
+				line += " " + word
+			else:
+				out.append(line)
+				line = word
+		out.append(line)
+	return out
+
+
+## Primeiras n letras das linhas quebradas (o espaço/quebra entre linhas não conta).
+static func reveal(wrapped: PackedStringArray, n: int) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for l in wrapped:
+		if n <= 0:
+			break
+		out.append(l.substr(0, n))
+		n -= l.length()
+	return out
+
+
+static func visible_len(wrapped: PackedStringArray) -> int:
+	var n := 0
+	for l in wrapped:
+		n += l.length()
+	return n
+
+
+func is_reading() -> bool:
+	return mode != Mode.NONE
+
+
+func open_dialogue(p_lines: Array) -> bool:
+	lines.clear()
+	for l in p_lines:
+		if String(l).strip_edges() != "":
+			lines.append(clean(String(l)))
+	if lines.is_empty():
+		return false
+	mode = Mode.DIALOGUE
+	index = 0
+	shown = 0.0
+	return true
+
+
+func open_document(id: StringName) -> bool:
+	var d = load_docs().get(String(id))
+	if not (d is Dictionary):
+		return false  # id desconhecido: quem chamou recebe document_closed na hora
+	mode = Mode.DOCUMENT
+	doc_id = id
+	doc = {titulo = clean(String(d.get("titulo", ""))), local = clean(String(d.get("local", ""))), texto = String(d.get("texto", ""))}
+	scroll = 0
+	return true
+
+
+func current_line() -> String:
+	return lines[index] if mode == Mode.DIALOGUE and index < lines.size() else ""
+
+
+## Letras da fala atual (sem contar espaços de quebra: conta pelo texto inteiro).
+func line_len() -> int:
+	return current_line().length()
+
+
+func line_done() -> bool:
+	return int(shown) >= line_len()
+
+
+func tick(delta: float) -> void:
+	if mode == Mode.DIALOGUE and not line_done():
+		shown = minf(float(line_len()), shown + CHARS_PER_S * delta)
+
+
+## Clique/toque/E/Espaço no diálogo: completa a fala; se já completa, passa à próxima.
+## Retorna true quando o diálogo acabou (fechou).
+func advance() -> bool:
+	if mode != Mode.DIALOGUE:
+		return false
+	if not line_done():
+		shown = float(line_len())
+		return false
+	index += 1
+	shown = 0.0
+	if index >= lines.size():
+		close()
+		return true
+	return false
+
+
+## Rola o documento (em linhas), limitado a [0, max_scroll].
+func scroll_by(step: int, max_scroll: int) -> void:
+	scroll = clampi(scroll + step, 0, maxi(0, max_scroll))
+
+
+func close() -> void:
+	mode = Mode.NONE
+	lines.clear()
+	index = 0
+	shown = 0.0
+	doc = {}
+	doc_id = &""
+	scroll = 0
