@@ -107,6 +107,18 @@ func test_weapon_names_and_ammo() -> void:
 	assert_false(LoadoutUi.shows_ammo(&"knife"))
 
 
+func test_no_weapon_hud() -> void:  # T-044: Ato I começa sem arma (decisão 28)
+	assert_false(LoadoutUi.has_weapon(&""))
+	assert_true(LoadoutUi.has_weapon(&"pistol"))
+	assert_eq(LoadoutUi.weapon_name(&""), "SEM ARMA")
+	assert_false(LoadoutUi.shows_ammo(&""), "sem contador de munição")
+	assert_true(LoadoutUi.weapon_icon(&"").is_empty(), "sem ícone (não cai na faca)")
+	assert_eq(LoadoutUi.weapon_icon(&"rifle"), {}, "id sem desenho: sem ícone")
+	assert_eq(LoadoutUi.weapon_icon(&"knife"), LoadoutUi.ICONS[&"knife"])
+	for ch in "SEM ARMA":
+		assert_true(PixelFont.has_glyph(ch), "glifo %s" % ch)
+
+
 func test_next_weapon_cycles() -> void:
 	var w: Array[StringName] = [&"pistol", &"knife", &"crowbar"]
 	assert_eq(LoadoutUi.next_weapon(w, &"pistol"), &"knife")
@@ -153,7 +165,7 @@ func test_extra_buttons_dont_overlap() -> void:
 
 
 func test_ui_texts_have_glyphs() -> void:
-	for k in ["weapon.crowbar", "death.restart", "death.continue", "hud.checkpoint", "heal.bandage", "pc.item_choice"]:
+	for k in ["weapon.crowbar", "weapon.none", "death.restart", "death.continue", "hud.checkpoint", "heal.bandage", "pc.item_choice"]:
 		var s := UiText.t(k)
 		assert_true(s != k, "chave %s" % k)
 

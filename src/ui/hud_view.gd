@@ -3,7 +3,7 @@ extends Control
 ## lanterna; aviso de vida baixa. No turno: faixa da rodada, aviso de início, mensagem
 ## num lugar fixo e dicas de teclado (PC). Simples (T-033): bordas escuras, banners COMBATE!/
 ## EMBOSCADA!/saída, fila de retratos, linha de resultado e o botão REINICIAR.
-## T-026: arma em mãos (munição só na pistola), curativos e kits, números de cura, escolhedor de
+## T-026: arma em mãos (munição só na pistola; sem arma, SEM ARMA e nada de munição — T-044), curativos e kits, números de cura, escolhedor de
 ## item no PC e tela de morte com CONTINUAR/RECOMEÇAR.
 
 const TEXT := Color(0.92, 0.9, 0.82)
@@ -163,12 +163,15 @@ func _draw_ammo(p: Player, size_v: Vector2) -> void:
 	_draw_flashlight(p, right, top)
 
 
-## Arma branca em mãos: ícone e nome, sem munição.
+## Arma branca em mãos: ícone e nome, sem munição. Sem arma (T-044): só "SEM ARMA", apagado.
 func _draw_weapon_name(p: Player, right: float, top: float) -> void:
+	var armed := LoadoutUi.has_weapon(p.equipped)
 	var name := LoadoutUi.weapon_name(p.equipped)
 	var w := PixelFont.measure(name)
-	PixelFont.draw(self, Vector2(right - w, top + 2), name, TEXT)
-	var icon: Dictionary = LoadoutUi.ICONS.get(p.equipped, LoadoutUi.ICONS[&"knife"])
+	PixelFont.draw(self, Vector2(right - w, top + 2), name, TEXT if armed else DIM)
+	var icon := LoadoutUi.weapon_icon(p.equipped)
+	if icon.is_empty():
+		return
 	_draw_bits(Vector2(right - w - 3 - icon.w, top + 4), icon.bits, icon.w, Color(0.78, 0.78, 0.82))
 
 

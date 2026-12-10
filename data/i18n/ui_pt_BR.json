@@ -133,6 +133,7 @@
   "weapon.pistol": "PISTOLA",
   "weapon.knife": "FACA",
   "weapon.crowbar": "PÉ DE CABRA",
+  "weapon.none": "SEM ARMA",
   "act.weapon": "ARMA",
   "act.heal": "CURA",
   "act.cancel": "VOLTAR",

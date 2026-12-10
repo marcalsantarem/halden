@@ -19,11 +19,23 @@ const ICONS := {
 }
 
 
-## Nome da arma ("FACA"); id desconhecido vira o próprio id.
+## Há arma em mãos? &"" é mãos vazias (começo do Ato I, decisão 28).
+static func has_weapon(id: StringName) -> bool:
+	return id != &""
+
+
+## Nome da arma ("FACA"); sem arma, "SEM ARMA"; id desconhecido vira o próprio id.
 static func weapon_name(id: StringName) -> String:
+	if not has_weapon(id):
+		return UiText.t("weapon.none")
 	var key := "weapon.%s" % id
 	var s := UiText.t(key)
 	return String(id).to_upper() if s == key else s
+
+
+## Desenho da arma no HUD; vazio sem arma ou com id sem desenho (nunca cai na faca, T-044).
+static func weapon_icon(id: StringName) -> Dictionary:
+	return ICONS.get(id, {})
 
 
 ## Munição só aparece para arma de fogo (a pistola).
