@@ -7,11 +7,17 @@ extends RefCounted
 
 const TEXTS_PATH := "res://data/i18n/prologo_pt_BR.json"
 const ITEM_FLASHLIGHT := &"lanterna"
+## T-062: trilha à noite só avisa (sem evento); de dia, fala da placa e fim do prólogo.
+const LINE_TRAIL_NIGHT := "trilha_bloqueada"
+const LINE_TRAIL_DAY := "placa_trilha"
+const LINE_BED := "cama"
 
 var lines_by_key: Dictionary = {}  # "falas"
 var documents: Dictionary = {}  # "documentos"
 var docs_read: Array[StringName] = []
 var no_light_said := false
+## Fase da CAMPANHA (a sala atualiza): muda o efeito de cama e trilha.
+var night := true
 
 
 static func load_file(path := TEXTS_PATH) -> Interactions:
@@ -71,11 +77,15 @@ func run(obj: Interactable, player: Node) -> Dictionary:
 			else:
 				out.lines = lines(obj.current_line())
 		&"cama":
-			out.lines = lines(obj.current_line())
-			out.event = &"sleep"
+			if night:
+				out.lines = lines(obj.line_key if obj.line_key != "" else LINE_BED)
+				out.event = &"sleep"
 		&"trilha":
-			out.lines = lines(obj.current_line())
-			out.event = &"trail"
+			if night:
+				out.lines = lines(LINE_TRAIL_NIGHT)
+			else:
+				out.lines = lines(obj.line_key if obj.line_key != "" else LINE_TRAIL_DAY)
+				out.event = &"trail"
 		_:
 			out.lines = lines(obj.current_line())
 	obj.used = true

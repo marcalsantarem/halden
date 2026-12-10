@@ -10,6 +10,10 @@ extends TestRoom
 ## T-058/T-061: interações de "interacoes" (Interactable; efeito em Interactions) mostradas pela
 ## GameUi (show_dialogue/show_document; sem elas, só imprime); começa sem lanterna e sem arma
 ## (inventário "start_act1"); documentos lidos e lanterna entram no checkpoint (SaveState).
+## T-062: fase "noite"/"dia" (set_phase: luz, chuva, neblina, luzes de cenário), abertura,
+## dormir e fim do prólogo (PrologueFlow) e save em arquivo (save_game; sem save: jogo novo
+## com abertura; com save: abre na fase salva). Sem cama/trilha em "interacoes", entram pelos
+## "marcos" quarto_motel e placa_trilha do mapa.
 
 ## Pediu para dormir (cama) / seguir a trilha (T-062 liga o efeito).
 signal sleep_requested
@@ -18,12 +22,28 @@ signal trail_requested
 signal interacted(obj: Interactable, result: Dictionary)
 
 @export var map_path := WorldMap.DEFAULT_PATH
+## Liga abertura/dormir/fim (PrologueFlow) e o save em arquivo.
+@export var prologue := true
+
+const PHASE_NIGHT := &"noite"
+const PHASE_DAY := &"dia"
+## Perfil de ambiente (data/luz.json "ambiente") de cada fase.
+const PHASE_AMBIENT := {&"noite": "noite", &"dia": "dia_neblina"}
+## Interações que faltarem no mapa: tipo -> [id, marco, fala, extra].
+const FALLBACK_INTERACTIONS := [
+	{"id": "cama", "tipo": "cama", "marco": "quarto_motel", "fala": "cama", "so_noite": true},
+	{"id": "trilha", "tipo": "trilha", "marco": "placa_trilha", "fala": "placa_trilha"},
+]
 
 var map: WorldMap = null
 var kit: IsoKit = null
 var interactions := Interactions.load_file()
 ## Interface com a caixa de diálogo/documento (a GameUi irmã); nula em teste.
 var ui: Node = null
+var phase: StringName = PHASE_NIGHT
+var save_path := PrologueFlow.SAVE_PATH
+var flow: PrologueFlow = null
+var fog: Node2D = null
 
 @onready var tiles: IsoTiles = $IsoTiles
 
@@ -51,6 +71,83 @@ func _ready() -> void:
 	add_child(layer)
 	if ui == null and get_parent():
 		ui = get_parent().get_node_or_null(^"GameUi")
+	add_fog()
+	set_phase(PHASE_NIGHT)
+	if prologue:
+		start_prologue()
+
+
+# --- Prólogo: fases, abertura, dormir e save (T-062) ---
+
+## Sem save: abertura; com save: abre na fase salva (clareando).
+func start_prologue() -> void:
+	flow = PrologueFlow.new()
+	flow.world = self
+	add_child(flow)
+	sleep_requested.connect(flow.start_sleep)
+	trail_requested.connect(flow.start_end)
+	var snap := SaveState.read_file(save_path)
+	if snap.is_empty():
+		flow.start_opening()
+	else:
+		load_game(snap)
+		flow.start_fade_in()
+
+
+static func has_save(path := PrologueFlow.SAVE_PATH) -> bool:
+	return not SaveState.read_file(path).is_empty()
+
+
+## Save manual (dormir): retrato da sala no arquivo e como checkpoint.
+func save_game() -> bool:
+	checkpoint = SaveState.capture(self, &"cama")
+	return SaveState.write_file(save_path, checkpoint)
+
+
+func load_game(snap: Dictionary) -> void:
+	SaveState.apply(self, snap)
+	checkpoint = snap.duplicate(true)
+
+
+## Noite: chuva, ambiente escuro, luzes de cenário. Dia: neblina, ambiente "dia_neblina",
+## cenário apagado e lanterna desligada ao virar (continua com ela).
+func set_phase(p: StringName) -> void:
+	var was_night := night
+	phase = PHASE_DAY if p == PHASE_DAY else PHASE_NIGHT
+	night = phase == PHASE_NIGHT
+	interactions.night = night
+	var cm := get_node_or_null(^"CanvasModulate") as CanvasModulate
+	if cm:
+		cm.color = LightConfig.ambient_profile(LightConfig.get_default(), PHASE_AMBIENT[phase])
+	var rain := get_node_or_null(^"ScreenFx/Rain")
+	if rain:
+		rain.visible = night
+		rain.set_process(night)
+	if fog:
+		fog.visible = not night
+		fog.set_process(not night)
+	for c in get_children():
+		if c is SceneLamp:
+			c.visible = night
+			c.enabled = night
+			c.set_process(night)
+	if was_night and not night and player:
+		player.set_flashlight(false)
+
+
+func add_fog() -> void:
+	var fx := get_node_or_null(^"ScreenFx")
+	if fx == null or fog != null:
+		return
+	fog = Fog.new()
+	fog.name = "Fog"
+	fx.add_child(fog)
+
+
+func show_line(key: String) -> void:
+	var l := interactions.lines(key)
+	if not l.is_empty():
+		_show_dialogue(l)
 
 
 # --- Interação (T-058/T-061) ---
@@ -67,10 +164,27 @@ func add_interactables() -> void:
 	var holder := Node2D.new()
 	holder.name = "Interactables"
 	add_child(holder)
-	for d in map.interactions:
+	for d in map.interactions + missing_interactions(map):
 		var it := Interactable.from_dict(d, map.cell)
 		it.room = self
 		holder.add_child(it)
+
+
+## Cama e trilha que o mapa não traz, nos marcos (T-062).
+static func missing_interactions(m: WorldMap) -> Array:
+	var kinds := {}
+	for d in m.interactions:
+		kinds[String(d.get("tipo", ""))] = true
+	var out: Array = []
+	for f: Dictionary in FALLBACK_INTERACTIONS:
+		if kinds.has(f["tipo"]) or not m.marks.has(f["marco"]):
+			continue
+		var c: Vector2i = m.marks[f["marco"]]
+		var d := f.duplicate()
+		d.erase("marco")
+		d["celula"] = [c.x, c.y]
+		out.append(d)
+	return out
 
 
 func interactable_list() -> Array:
@@ -84,7 +198,7 @@ func is_reading() -> bool:
 
 
 func _process(_delta: float) -> void:
-	player.locked = is_reading()
+	player.locked = is_reading() or (flow != null and flow.locks_player())
 
 
 ## Alvo da dica "E USAR" (PC): o do USAR; nulo no toque ou lendo.
@@ -140,6 +254,7 @@ func world_state() -> Dictionary:
 		if it.used:
 			used.append(String(it.id))
 	s["used"] = used
+	s["fase"] = String(phase)
 	return s
 
 
@@ -148,6 +263,8 @@ func apply_world_state(s: Dictionary) -> void:
 	var used: Array = s.get("used", [])
 	for it in interactable_list():
 		it.used = used.has(String(it.id))
+	if s.has("fase"):
+		set_phase(StringName(String(s["fase"])))
 	if ui != null and ui.has_method(&"set_documents_read"):
 		ui.set_documents_read(interactions.docs_read.size(), interactions.documents_total())
 

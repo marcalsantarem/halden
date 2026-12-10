@@ -168,5 +168,9 @@
   "read.close_pc": "E OU ESC FECHA",
   "read.close_touch": "TOQUE PARA FECHAR",
   "read.scroll_pc": "RODA OU W/S ROLA",
-  "read.scroll_touch": "ARRASTE PARA ROLAR"
+  "read.scroll_touch": "ARRASTE PARA ROLAR",
+  "prologue.noon": "12H",
+  "prologue.end": "FIM DO PRÓLOGO",
+  "prologue.skip_pc": "CLIQUE OU E PULA",
+  "prologue.skip_touch": "TOQUE PARA PULAR"
 }

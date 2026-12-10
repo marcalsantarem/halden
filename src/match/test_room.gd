@@ -364,7 +364,7 @@ func _on_encounter_ended(result: StringName) -> void:
 # --- Mundo (usado por TurnController e infectados) ---
 
 func infected_list() -> Array:
-	return get_tree().get_nodes_in_group(&"infected")
+	return get_tree().get_nodes_in_group(&"infected") if is_inside_tree() else []
 
 
 func interactables() -> Array:

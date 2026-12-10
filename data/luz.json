@@ -1,7 +1,8 @@
 {
   "ambiente": {
     "noite": [0.3, 0.3, 0.36],
-    "dia": [0.45, 0.45, 0.5]
+    "dia": [0.45, 0.45, 0.5],
+    "dia_neblina": [0.66, 0.68, 0.7]
   },
   "lanterna": {
     "alcance_px": 270,
@@ -27,6 +28,14 @@
     "nw": [-13, -25],
     "w": [-11, -21],
     "sw": [-3, -18]
+  },
+  "neblina": {
+    "cor": [0.82, 0.84, 0.86],
+    "alfa": 0.12,
+    "alfa_borda": 0.3,
+    "faixas": 3,
+    "alfa_faixa": 0.1,
+    "velocidade_px": 6.0
   },
   "cenario": {
     "poste": {"cor": [1.0, 0.7, 0.36], "raio_px": 120, "energia": 0.9, "pisca": false, "luminaria": false},

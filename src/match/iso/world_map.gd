@@ -44,6 +44,8 @@ var buildings: Dictionary = {}
 var spawn := Vector2.ZERO
 ## Itens de "interacoes" como no JSON (Interactable.from_dict).
 var interactions: Array = []
+## "marcos": nome -> célula (Vector2i), pontos de referência do roteiro (T-062).
+var marks: Dictionary = {}
 var errors: PackedStringArray = []
 
 
@@ -80,6 +82,12 @@ func build(data: Dictionary, kit: IsoKit) -> void:
 	var j: Array = data.get("jogador", [0, 0])
 	spawn = Vector2(float(j[0]), float(j[1])) * cell
 	interactions = data.get("interacoes", []).duplicate(true)
+	var mk: Variant = data.get("marcos", {})
+	if mk is Dictionary:
+		for k in mk:
+			var a: Variant = mk[k]
+			if a is Array and a.size() >= 2:
+				marks[String(k)] = Vector2i(int(a[0]), int(a[1]))
 
 
 func _cells_rect(a: Array) -> Rect2:

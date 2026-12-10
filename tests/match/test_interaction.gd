@@ -184,7 +184,7 @@ func test_prologue_interactions_data() -> void:
 	var inter := Interactions.load_file()
 	assert_true(m.interactions.size() >= 2, "exemplos em \"interacoes\"")
 	var rects := m.solid_rects()
-	for d in m.interactions:
+	for d in m.interactions + CampaignWorld.missing_interactions(m):
 		var it := Interactable.from_dict(d, m.cell)
 		assert_true(Interactable.KINDS.has(it.kind), "tipo de %s" % it.id)
 		if it.line_key != "":
@@ -216,7 +216,7 @@ func test_campaign_starts_without_flashlight_and_weapon() -> void:
 	var world: CampaignWorld = main.get_node("Campaign")
 	world.map = WorldMap.load_file()
 	world.add_interactables()
-	assert_eq(world.interactable_list().size(), world.map.interactions.size(), "um ponto por item")
+	assert_eq(world.interactable_list().size(), world.map.interactions.size() + CampaignWorld.missing_interactions(world.map).size(), "um ponto por item (e cama/trilha dos marcos)")
 	var p := Player.new()
 	p._ready()
 	p.setup(data, "start_act1")

@@ -2,7 +2,7 @@ class_name Interactable
 extends Node2D
 ## Ponto de interação do mundo (T-058), lido de `"interacoes"` do mapa
 ## (`data/mundo/prologo.json`): {"id", "celula": [x, y], "tipo": "fala" | "documento" | "item" |
-## "cama" | "trilha", "fala", "documento", "item", "fala_depois", "so_dia"}.
+## "cama" | "trilha", "fala", "documento", "item", "fala_depois", "so_dia", "so_noite"}.
 ## Fica no centro da célula, no grupo "interactable" (TestRoom.interactable_near acha o mais
 ## perto). Usar só avisa a sala (room.run_interaction); o efeito é da CAMPANHA (Interactions).
 
@@ -16,6 +16,7 @@ var document: StringName = &""  # chave de "documentos"
 var item: StringName = &""  # ex.: &"lanterna"
 var line_after := ""  # fala depois do primeiro uso
 var day_only := false
+var night_only := false  # T-062: a cama só serve à noite
 var used := false
 var room: Node = null
 
@@ -33,6 +34,7 @@ static func from_dict(d: Dictionary, cell_px := 16.0) -> Interactable:
 	it.item = StringName(String(d.get("item", "")))
 	it.line_after = String(d.get("fala_depois", ""))
 	it.day_only = bool(d.get("so_dia", false))
+	it.night_only = bool(d.get("so_noite", false))
 	it.name = "Interacao_" + String(it.id)
 	return it
 
@@ -41,9 +43,12 @@ func _ready() -> void:
 	add_to_group(&"interactable")
 
 
-## "so_dia": só de dia (sala com night = false).
+## "so_dia": só de dia (sala com night = false); "so_noite": só à noite.
 func can_interact() -> bool:
-	return not (day_only and room != null and bool(room.get(&"night")))
+	if room == null:
+		return true
+	var night := bool(room.get(&"night"))
+	return not (day_only and night) and not (night_only and not night)
 
 
 ## Chave da fala agora: a de depois, se já usou e houver.

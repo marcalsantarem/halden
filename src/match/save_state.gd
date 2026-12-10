@@ -135,6 +135,34 @@ static func _set_pos(n: Node2D, v: Vector2) -> void:
 		n.position = v
 
 
+# --- Arquivo (T-062: save manual ao dormir) ---
+
+## Grava o retrato em JSON. Retorna se gravou.
+static func write_file(path: String, snap: Dictionary) -> bool:
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		push_warning("Save: não gravou %s (%d)" % [path, FileAccess.get_open_error()])
+		return false
+	f.store_string(JSON.stringify(snap))
+	f.close()
+	return true
+
+
+## Lê o retrato; vazio se não existe, é inválido ou de outra versão.
+static func read_file(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {}
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not (parsed is Dictionary) or int(parsed.get("version", -1)) != VERSION:
+		return {}
+	return parsed
+
+
+static func delete_file(path: String) -> void:
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(path)
+
+
 static func vec(v: Vector2) -> Array:
 	return [v.x, v.y]
 
