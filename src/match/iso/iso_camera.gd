@@ -58,3 +58,10 @@ func slide_to(off: Vector2) -> void:
 		return
 	_tween = create_tween()
 	_tween.tween_property(self, ^"offset", off, CameraConfig.FRAME_TWEEN_S).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+
+## Ao sair da cena (ex.: MENU), desfaz a projeção para a próxima cena não herdar (QA M2 G1).
+func _exit_tree() -> void:
+	if _tween:
+		_tween.kill()
+	get_viewport().canvas_transform = Transform2D.IDENTITY

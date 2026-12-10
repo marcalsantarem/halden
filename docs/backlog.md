@@ -42,7 +42,7 @@
 | T-047 | Menu inicial 2D/Isométrico; REINICIAR volta ao menu (tam. P) | M2 | AG02 | feita |
 | T-048 | Teste isométrico: personagens em 8 direções, controle em relação à tela, lanterna e combate projetados (tam. M; depois da T-045 e T-046) | M2 | AG01 | feita |
 | T-029 | GDD atualizado com o combate híbrido, cura, corpo a corpo, checkpoint, armas (decisões 28/29/31) e visão isométrica (decisão 32) (tam. P) | M2 | AG04 | feita |
-| T-030 | Validação do M2 e roteiro de teste para o dono (tam. P; última) | M2 | AG03 | em andamento |
+| T-030 | Validação do M2 e roteiro de teste para o dono (tam. P; última) | M2 | AG03 | feita |
 
 ## M3 — Arte base isométrica (v0.3.0)
 | T-049 | Guia de arte iso para o dono: tamanhos, 5 direções + espelho, tags, paleta, luz; modelos (PNG/Aseprite) de protagonista e infectado (tam. P) | M3 | AG08 | feita (aguarda respostas do dono) |
