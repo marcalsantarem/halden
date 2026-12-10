@@ -1,6 +1,6 @@
 # ASHFORD
 ## Game Design Document (GDD)
-**Versão:** 1.0 — 08/12/2026  
+**Versão:** 1.1 — 10/12/2026 (M2: combate, cura, morte, armas e visão isométrica; decisões 20 a 32)  
 **Status:** Pré-produção  
 **Documento irmão:** `roteiro.md` (história, lore e personagens)
 
@@ -10,14 +10,15 @@
 
 ## 1.1. Resumo
 
-Ashford é um survival horror visto de cima, em pixel art com perspectiva 3/4. Uma pessoa comum fica presa numa cidade isolada por deslizamentos e tomada por moradores infectados por um tratamento experimental. O jogador explora uma cidade semiaberta, sobrevive com recursos limitados e descobre, por documentos e encontros, o que a empresa Halden escondeu.
+Ashford é um survival horror visto de cima, em pixel art isométrica (decisão 32). A exploração é em tempo real e o combate é por turnos no próprio cenário (decisão 10). Uma pessoa comum fica presa numa cidade isolada por deslizamentos e tomada por moradores infectados por um tratamento experimental. O jogador explora uma cidade semiaberta, sobrevive com recursos limitados e descobre, por documentos e encontros, o que a empresa Halden escondeu.
 
 ## 1.2. Ficha
 
 | Item | Definição |
 |---|---|
-| Gênero | Survival horror top-down, campanha semiaberta |
-| Câmera | Visão de cima em 3/4, próxima do personagem |
+| Gênero | Survival horror isométrico (decisão 32), campanha semiaberta |
+| Câmera | Isométrica em pixel art (estilo Project Zomboid), próxima do personagem (decisão 32). A visão 2D antiga fica só no menu, para comparação |
+| Combate | Híbrido: exploração em tempo real, luta por turnos no mesmo cenário (decisões 10 e 26) |
 | Referências | Resident Evil 1 a 3, Silent Hill, Darkwood |
 | Plataformas | PC (Steam), navegador, celular (modo paisagem) |
 | Motor | Godot 4 |
@@ -30,7 +31,7 @@ Ashford é um survival horror visto de cima, em pixel art com perspectiva 3/4. U
 
 1. **Luz é segurança.** A lanterna e as poucas luzes da cidade definem o que o jogador vê. O escuro esconde ameaças.
 2. **Som é risco e informação.** Tiros e corridas fazem barulho e atraem infectados. Os infectados também fazem barulho, e as ondas de som revelam onde estão no escuro.
-3. **Uma pessoa comum.** Sem armas corpo a corpo e sem habilidades especiais. O jogador depende de armas de fogo encontradas, de recursos limitados e de evitar confrontos.
+3. **Uma pessoa comum.** Sem habilidades especiais. O jogador depende de armas encontradas (de fogo e brancas, seção 6), de recursos limitados e de evitar confrontos: empurrar e fugir são sempre opções.
 4. **Cidade que se abre.** O mapa é interligado, com atalhos e áreas bloqueadas que se abrem com ferramentas e chaves.
 5. **O terror cresce com o tempo.** Dias mais calmos para explorar, noites mais perigosas.
 
@@ -38,7 +39,7 @@ Ashford é um survival horror visto de cima, em pixel art com perspectiva 3/4. U
 
 # 2. Loop de jogo
 
-**Loop principal (minutos):** explorar um local → encontrar recursos, documentos e caminhos → decidir entre enfrentar, contornar ou fugir dos infectados → chegar a um abrigo seguro.
+**Loop principal (minutos):** explorar um local → encontrar recursos, documentos e caminhos → decidir entre enfrentar (combate por turnos, 4.5), contornar ou fugir dos infectados → chegar a um abrigo seguro.
 
 **Loop de progressão (horas):** encontrar uma ferramenta ou chave → abrir uma nova região ou atalho → descobrir parte da história → avançar para a próxima rota de saída.
 
@@ -51,17 +52,18 @@ Ashford é um survival horror visto de cima, em pixel art com perspectiva 3/4. U
 | Andar | WASD ou setas | Joystick esquerdo |
 | Correr | Shift | Joystick esquerdo até a borda |
 | Mirar | Mouse | Joystick direito (com leve ajuda de mira) |
-| Atirar | Clique esquerdo | Empurrar o joystick direito além da metade |
-| Empurrar (sem arma) | Clique esquerdo | Joystick direito |
+| Atacar (abre o combate) | Clique esquerdo | Empurrar o joystick direito além da metade |
 | Interagir | E, Espaço ou Enter | Botão USAR (acende quando há algo por perto) |
 | Recarregar | R | Botão RECAR. |
-| Trocar arma | 1, 2 ou roda do mouse | Botão ARMA |
+| Trocar arma | 1, 2 ou roda do mouse | Botão ARMA (livre, também na luta; decisão 27) |
 | Lanterna | F | Botão LUZ |
 | Curar | Q | Botão CURA |
 | Mapa | M ou Tab | Botão MAPA |
 | Pausa | Esc ou P | Botão II |
 
 No celular, o jogo pede para girar o aparelho e entra em tela cheia. Os joysticks aparecem onde o polegar toca.
+
+**No combate:** cada ação é um botão na tela (PC: clique ou teclas numéricas; celular: toque). Alvo: tocar ou clicar no infectado (Tab alterna no PC); sem escolha, vale o mais perto. Ações indisponíveis ficam apagadas com o motivo. F3 ou o botão MODO troca o modo de combate fora da luta (4.5, decisão 26).
 
 ---
 
@@ -72,6 +74,7 @@ No celular, o jogo pede para girar o aparelho e entra em tela cheia. Os joystick
 - Andar: 72 px/s. Correr: 114 px/s.
 - Correr gasta fôlego (4 tracinhos no HUD) e faz barulho a cada passo.
 - Com o fôlego zerado, o personagem fica cansado e não corre até recuperar 35%.
+- No combate, o fôlego paga empurrar, recuar e fugir e volta 1 tracinho por rodada sem gasto. Quem chega cansado luta pior.
 
 ## 4.2. Lanterna e luz
 
@@ -91,26 +94,38 @@ No celular, o jogo pede para girar o aparelho e entra em tela cheia. Os joystick
 
 - Infectados percebem o jogador por: luz da lanterna apontada para eles, proximidade (cerca de 64 px com lanterna ligada, 36 px desligada) e barulho.
 - Andar devagar e com a lanterna desligada permite passar por infectados distraídos.
-- Infectados alertas perseguem por um tempo e depois voltam a vagar se perderem o jogador.
+- Infectados alertas perseguem por um tempo e depois voltam a vagar se perderem o jogador. Eles contornam paredes e obstáculos (decisão 24).
+- **Gatilho do combate:** infectado alerta com linha de visão a até cerca de 180 px, ou o jogador ataca. Entram na luta os alertas a até 200 px. Se o jogador estava no escuro ou correndo, é **emboscada**: os infectados agem primeiro.
 
 ## 4.5. Combate
 
-- **Só armas de fogo.** Sem armas corpo a corpo, por escolha de narrativa (pessoa comum) e de escopo (menos animação).
-- **Empurrão:** sempre disponível sem arma. Afasta e atordoa um infectado por cerca de 0,75 s, sem causar dano. Ferramenta de fuga.
-- Tiros têm dispersão leve, recuo de câmera e empurram o alvo para trás.
-- Recarga manual (ou automática quando o pente zera), com tempo de espera.
+Detalhes e números: `docs/design/combate-turnos.md`, `docs/design/combate-simplificado.md`, `docs/design/equilibrio-m2.md` e `data/combate_ato1.json`.
+
+- **Híbrido (decisão 10):** ao começar a luta, o mundo congela no mesmo cenário, sem trocar de tela. Cada rodada: o jogador faz 1 ação e depois os infectados agem. Sem tempo por rodada; "rodada com tempo" é opcional nos ajustes (decisão 12).
+- **Distância em 3 faixas:** Perto (até 40 px), Médio (até 110 px), Longe (até 200 px).
+- **Modo clássico (padrão, decisão 26):** Atacar, Mirar (+20 no próximo tiro), Recarregar, Empurrar, Recuar, Item, Lanterna, Ficar quieto, Falar (acalma o estágio 1) e Fugir.
+- **Modo simplificado (F3 / botão MODO, decisões 25 e 26):** só Atacar (vira Recarregar com a arma vazia), Empurrar, Item e Fugir; ordem da rodada e HP do infectado sempre visíveis, também no escuro. Fica disponível para refino futuro; a aprovação final do combate segue aberta (decisões 11 e 26).
+- **Acerto:** base Perto 85%, Médio 65%, Longe 40%; −25 com o alvo no escuro; −15 com vida abaixo de 35. Mostrado em 3 cores na mira (firme, incerto, difícil), sem número (decisão 13). Dano fixo por arma (×1,5 a Perto com arma de fogo): só o acerto é sorteado.
+- **Atacar usa a arma em mãos.** Trocar de arma é livre: não gasta a vez, dentro e fora da luta (decisão 27).
+- **Corpo a corpo (decisões 23, 29 e 31):** a Perto, com arma branca.
+  - **Pé de cabra:** menor dano, mas o golpe que acerta empurra o infectado (abre distância) e solta um agarrão.
+  - **Faca:** maior dano, mas expõe: todo golpe, mesmo errado, dá ao infectado que sobrevive chance de contra-atacar na hora.
+- **Empurrão:** sempre disponível a Perto, sem arma. Afasta, atordoa 1 rodada e solta um agarrão. Sem dano; custa 1 de fôlego.
+- **Agarrão:** o infectado comum agarra ao atacar. Agarrado, o jogador só empurra ou ataca quem o agarra; outra escolha leva dano extra.
+- **Barulho:** cada ação gera a onda de som do 4.3; infectados próximos ficam alertas e chegam como reforço.
+- **Fim da luta:** nenhum infectado alerta por perto. O tempo real volta sem transição. O infectado derrubado some (decisão 14). Matar não dá pontos nem experiência.
 - Munição suficiente para enfrentar a maioria dos inimigos, mas não todos. Fugir deve ser uma opção válida.
 
 ## 4.6. Vida e cura
 
 - Vida de 100. Abaixo de 35, batimento cardíaco e bordas da tela escurecidas.
-- Ser atingido causa dano, empurra o jogador e dá invencibilidade breve.
-- Curativo: +35. Kit médico: +75.
+- O dano vem dos ataques dos infectados no combate (4.5).
+- **Cura só por itens (decisão 21):** curativo +35, kit médico +75. Na luta, curar gasta a vez; fora dela, cura a qualquer momento.
 - Não há barra de infecção. Contágio do protagonista é apenas evento de roteiro (ver `roteiro.md`, seção 4.3).
 
 ## 4.7. Ferramentas e chaves
 
-- **Pé de cabra:** força portas emperradas, cadeados e tábuas. Abre atalhos e áreas opcionais. Não é arma.
+- **Pé de cabra:** força portas emperradas, cadeados e tábuas. Abre atalhos e áreas opcionais. Também é arma branca (decisões 23 e 29; ver 4.5 e 6).
 - **Chaves e itens de missão:** chaves, cartões, fusíveis. Ficam num espaço separado do inventário.
 - Portas trancadas aparecem em vermelho no mapa.
 
@@ -123,8 +138,8 @@ No celular, o jogo pede para girar o aparelho e entra em tela cheia. Os joystick
 ## 4.9. Salvamento
 
 - **Abrigos seguros:** salvamento manual (a cama do motel é o primeiro).
-- **Checkpoints automáticos:** antes de eventos importantes e ao trocar de região. Pensado para sessões curtas no celular.
-- Ao morrer: continuar do último checkpoint ou recomeçar.
+- **Checkpoints automáticos (decisão 22):** antes de eventos importantes e ao trocar de região. Pensado para sessões curtas no celular.
+- Ao morrer, o jogo volta ao último checkpoint.
 
 ## 4.10. Mapa
 
@@ -149,13 +164,15 @@ No celular, o jogo pede para girar o aparelho e entra em tela cheia. Os joystick
 
 Os infectados são pessoas vivas (ver `roteiro.md`, seção 4). Mantêm aparência humana, com roupas do cotidiano, uniformes e roupas de hospital.
 
-| Inimigo | Estágio | Comportamento | Vida (tiros de revólver) | Aparece |
-|---|---|---|---|---|
-| Infectado em incubação | 1 | Fala, pede ajuda, ataca de repente. Só em cenas de roteiro. | 2 | Ato I (posto) |
-| Infectado comum | 2 | Lento, vaga, reage muito ao som. Alerta, acelera. | 3 | Ato I |
-| Infectado agachado | 2 | Comendo ou parado; percebe menos, ataca quando incomodado. | 3 | Ato I |
-| Corredor | 2 | Parado até ouvir algo, então corre muito e grita. | 2 | Ato I (fim) |
-| Colapsado | 3 | Espasmos, movimento imprevisível, muita resistência. | 10+ | Atos III a V |
+| Inimigo | Estágio | Comportamento | Vida | Passo / dano por rodada | Aparece |
+|---|---|---|---|---|---|
+| Infectado em incubação | 1 | Fala, pede ajuda, ataca de repente. Pode ser acalmado. Só em cenas de roteiro. | 20 | 50 px / 10 | Ato I (posto) |
+| Infectado comum | 2 | Lento, vaga, reage muito ao som. Alerta, avança e agarra. | 30 | 40 px / 15 | Ato I |
+| Infectado agachado | 2 | Comendo ou parado; percebe menos, dá o bote quando incomodado. | 30 | 50 px / 20 no bote, 15 depois | Ato I |
+| Corredor | 2 | Parado até ouvir algo, então grita, corre muito e salta para trás. | 20 | 110 px / 12 | Ato I (fim) |
+| Colapsado | 3 | Espasmos, movimento imprevisível, muita resistência; tiros não o empurram. | 100 | 0, 40 ou 90 px (sorteio) / 25 | Atos III a V |
+
+Vida em pontos (`data/combate_ato1.json`): o comum cai com 2 tiros de pistola ou 3 golpes de pé de cabra.
 
 Variações de roupa e cor a partir de um mesmo corpo aumentam a variedade sem novas animações.
 
@@ -163,17 +180,27 @@ Variações de roupa e cor a partir de um mesmo corpo aumentam a variedade sem n
 
 # 6. Armas e itens
 
-| Item | Onde aparece primeiro | Capacidade | Função |
-|---|---|---|---|
-| Revólver | Posto de gasolina (Ato I) | 6 | Primeira arma; dano médio, recarga lenta |
-| Pistola | Ato II (delegacia) | 12 | Arma padrão; rápida |
-| Escopeta | Ato II ou III | 6 | Curta distância, empurra inimigos |
-| Rifle | Ato IV | 5 | Longa distância, atravessa alvos |
-| Sinalizador | Ato II | 1 | Luz forte que afasta infectados por alguns segundos |
-| Curativo | Desde o Ato I | — | +35 de vida |
-| Kit médico | Desde o Ato I | — | +75 de vida |
-| Lanterna | Lanchonete (Ato I) | — | Luz; sem bateria limitada |
-| Pé de cabra | Floresta (Ato I) | — | Ferramenta para forçar passagens |
+**Armas (decisão 28),** do mais fraco ao mais forte. Bazuca e escopeta não entram no jogo. Ver 4.5.
+
+| Arma | Ato | Tipo | Números (Ato I) | Função |
+|---|---|---|---|---|
+| Pé de cabra | I (floresta) | Branca e ferramenta | Dano 10; empurra 56 px; sem fôlego | Golpe que abre distância e solta agarrão; força passagens (4.7) |
+| Faca | II | Branca | Dano 15; contra-ataque 25%, mesmo errando | Mais dano, mais exposição |
+| Pistola | I (posto de gasolina) | Fogo | Dano 15 (×1,5 a Perto); 6 balas; recarga 3 por rodada; barulho 200 px | Primeira arma de fogo (substitui o revólver) |
+| Rifle | II | Fogo | A definir | Longa distância |
+| Metralhadora | III | Fogo | A definir | Rajada; gasta muita munição |
+| Magnum | IV | Fogo | A definir | Dano muito alto; munição rara |
+
+Números dos Atos II a IV: propostas em `docs/design/equilibrio-m2.md`, a validar quando esses atos tiverem inimigos e suprimento.
+
+**Itens:**
+
+| Item | Onde aparece primeiro | Função |
+|---|---|---|
+| Sinalizador | Ato II | Luz forte que afasta infectados por alguns segundos |
+| Curativo | Desde o Ato I | +35 de vida (decisão 21) |
+| Kit médico | Desde o Ato I | +75 de vida (decisão 21) |
+| Lanterna | Carros (Ato I) | Luz; sem bateria limitada |
 
 ---
 
@@ -191,11 +218,11 @@ Duração estimada: 40 minutos. O Ato I vai das 3h da madrugada ao anoitecer do 
 | Casa de manutenção | — | 15–17 min | Pé de cabra, bilhete de madeireiro | Ferramentas | Nenhum |
 | Deslizamento | — | 18 min | Terreno cede atrás dele; precisa correr | Correr e fôlego | Nenhum |
 | Estrada de serviço | 15h | 18–22 min | Portões da Halden abertos, entrada da cidade | — | 1 ao longe |
-| Posto de gasolina | 15h–17h | 22–30 min | Homem ferido ataca; revólver no caixa; rádio oficial | Empurrão, atirar, recarregar, barulho do tiro | 1 em incubação, 2 comuns |
+| Posto de gasolina | 15h–17h | 22–30 min | Homem ferido ataca (luta com pé de cabra, empurrão ou fuga); pistola no caixa; rádio oficial | Combate por turnos: empurrar, golpear, fugir; depois atirar, recarregar, barulho do tiro | 1 em incubação, 2 comuns |
 | Primeiras ruas | 17h–19h | 30–40 min | A luz cai, infectados mais ativos, documentos sobre a água | Furtividade, mapa da região | 4 a 6 comuns, 1 corredor |
 | Abrigo | 19h | 40 min | Primeira noite em Ashford (local a definir) | Abrigo seguro, baú | — |
 
-**Recursos no Ato I:** revólver com 6 balas carregadas e cerca de 30 de reserva espalhadas; 3 curativos; 1 kit médico; cerca de 8 documentos.
+**Recursos no Ato I:** pé de cabra (floresta) e pistola (posto); 36 balas no total, espalhadas (decisão 31; rebalancear depois); 3 curativos; 1 kit médico; cerca de 8 documentos.
 
 **Curva de tensão:** calma e solidão até o minuto 18 (deslizamento) → primeiro susto real no posto (minuto 25) → subida constante nas ruas ao anoitecer → alívio no abrigo.
 
@@ -205,7 +232,8 @@ Duração estimada: 40 minutos. O Ato I vai das 3h da madrugada ao anoitecer do 
 
 ## 8.1. Estilo
 
-- Pixel art com visão de cima em 3/4: chão visto de cima e paredes com a face frontal visível.
+- Pixel art isométrica, no estilo de Project Zomboid (decisão 32). A visão 2D em 3/4 do M1 fica no menu inicial só para comparação.
+- Arte final feita pelo dono no Aseprite; os agentes dão guias, modelos e importação (decisões 16 e 32).
 - Atmosfera fria e úmida: chuva, neblina e sujeira. Vermelho reservado para sangue e olhos dos infectados.
 - A imagem de referência original define o tom: câmera próxima, interiores sujos e iluminação pela lanterna.
 
@@ -213,19 +241,18 @@ Duração estimada: 40 minutos. O Ato I vai das 3h da madrugada ao anoitecer do 
 
 | Elemento | Especificação |
 |---|---|
-| Resolução interna | 216 px de altura; largura acompanha a tela (mínimo 320 px), sem faixas; ampliada sem suavização, escala fracionária (decisão 20) |
-| Tiles | 16 × 16 px |
-| Personagens | 32 × 48 px (decisão 18); 4 direções (esquerda espelhada da direita); 4 quadros de caminhada |
-| Braço com arma | Desenhado à parte, acompanha a mira em qualquer ângulo |
+| Resolução interna | 216 px de altura; largura acompanha a tela (mínimo 320 px, sem máximo); tela cheia, ampliada sem suavização, escala fracionária; telas mais estreitas que 320:216 ganham faixas em cima e embaixo (decisão 20) |
+| Projeção | Isométrica 2:1; grade do mundo de 16 px (protótipo); tamanho final dos tiles no M3 |
+| Personagens | 32 × 48 px (decisão 18); 8 direções no protótipo isométrico; quadros de animação definidos no M3 |
 | Paleta | Cerca de 32 cores por região, compartilhando tons base |
 | Chefes e colapsados | Até 48 × 64 px |
 
 ## 8.3. Cenário
 
-- **Abordagem:** tiles 2D em 3/4, simulando profundidade. Permite montar a cidade inteira com peças reaproveitáveis.
+- **Abordagem:** tiles isométricos, montando a cidade inteira com peças reaproveitáveis. Primeiros cenários (M3): estrada, lanchonete e motel (decisão 32).
 - **Camadas:** chão, decoração do chão (sangue, sujeira, objetos), paredes, objetos sólidos e sobreposições (copas de árvores, letreiros).
-- **Ordem de desenho:** objetos e personagens ordenados pela posição vertical (Y-sort).
-- **Paredes:** tiles de topo escuros; tiles de face com escorridos, manchas e rodapé.
+- **Ordem de desenho:** objetos e personagens ordenados pela profundidade isométrica.
+- **Paredes:** paredes entre o jogador e a câmera ficam transparentes para não esconder o personagem.
 - **Áreas externas:** asfalto, terra, grama, cascalho, água e copas de árvores bloqueando a visão.
 
 ## 8.4. Iluminação
@@ -237,6 +264,7 @@ Duração estimada: 40 minutos. O Ato I vai das 3h da madrugada ao anoitecer do 
 ## 8.5. Interface
 
 - HUD mínimo: coração e barra de vida, tracinhos de fôlego (canto superior esquerdo) e ícone da arma com munição (canto superior direito).
+- No combate: botões de ação, cor do acerto na mira (decisão 13) e intenção do infectado iluminado. No modo simplificado, também fila da rodada e HP do infectado em gomos (decisão 25).
 - Objetivo atual aparece no topo quando muda e depois some.
 - Dicas de tutorial em caixa curta, com textos diferentes para PC e celular.
 - Fonte em pixel própria (3 × 5), sem depender de fontes externas.
@@ -276,8 +304,9 @@ Duração estimada: 40 minutos. O Ato I vai das 3h da madrugada ao anoitecer do 
 
 ## 10.3. Estrutura na Godot
 
-- **TileMap** com camadas para chão, paredes e objetos; colisões e oclusores de luz definidos no próprio tileset.
-- **Y-sort** para personagens e objetos altos.
+- **Mundo isométrico:** regras e colisões numa grade plana; o desenho é projetado em 2:1 (decisão 32).
+- **Ordenação por profundidade** para personagens, paredes e objetos altos.
+- **Regras do combate** em `src/systems/` e números em `data/`, os mesmos usados pelo simulador de equilíbrio (decisão 24).
 - **Light2D + LightOccluder2D** para a lanterna e as luzes do cenário; CanvasModulate para a escuridão de base.
 - **Navegação:** NavigationRegion2D ou mapa de distâncias por tiles para os infectados contornarem obstáculos.
 - **Cenas reutilizáveis:** cada local (lanchonete, posto, casas) é uma cena montável em várias regiões.
@@ -322,6 +351,8 @@ Duração estimada: 40 minutos. O Ato I vai das 3h da madrugada ao anoitecer do 
 | Controles de toque | Experiência ruim no celular | Ajuda de mira, joysticks flutuantes, testes cedo |
 | Desempenho da iluminação no celular | Queda de quadros | Limitar luzes e resolução interna |
 | Ritmo lento do prólogo (18 min sem inimigos) | Jogador desiste | Testar versão curta; manter estranheza constante e documentos interessantes |
+| Combate por turnos lento ou burocrático | Perde a tensão | Poucas ações, rodadas rápidas, modo simplificado como alternativa, simulador de equilíbrio |
+| Arte isométrica feita por uma pessoa | Atraso | Guias, modelos e importação pelos agentes; reaproveitamento de tiles |
 
 ---
 
@@ -335,3 +366,7 @@ Duração estimada: 40 minutos. O Ato I vai das 3h da madrugada ao anoitecer do 
 - [ ] Aparência do estágio 3 (colapsados).
 - [ ] Momento e local do primeiro encontro com Sarah (Ato II).
 - [ ] Tamanho final do inventário e se há melhorias de espaço.
+- [ ] Aprovação final do combate: refino do clássico e do simplificado (decisões 11 e 26).
+- [ ] Números de rifle, metralhadora e magnum (decisão 28).
+- [ ] Rebalancear a munição do Ato I (decisão 31).
+- [ ] Tamanho dos tiles e quadros de animação isométricos (M3).
