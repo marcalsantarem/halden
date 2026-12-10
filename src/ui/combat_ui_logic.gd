@@ -57,8 +57,10 @@ static func turn_buttons(actions: Array) -> Array[StringName]:
 	return out
 
 
-## Rótulo do botão (USAR mostra o que vai fazer).
-static func button_label(button: StringName) -> String:
+## Rótulo do botão (USAR mostra o que vai fazer). Com arma branca, ATIRAR vira ATACAR.
+static func button_label(button: StringName, melee := false) -> String:
+	if button == &"shoot" and melee:
+		return UiText.t("act.attack")
 	return UiText.t("act.%s" % button)
 
 
@@ -210,12 +212,12 @@ static func edge_point(rect: Rect2, target: Vector2, margin := 8.0) -> Vector2:
 
 
 ## Dicas de teclado do turno no PC: só as ações disponíveis agora.
-static func pc_hint_tokens(actions: Array) -> PackedStringArray:
+static func pc_hint_tokens(actions: Array, melee := false) -> PackedStringArray:
 	var out: PackedStringArray = []
 	if actions.is_empty():
 		return out
 	if actions.has(&"shoot"):
-		out.append(UiText.t("pc.shoot"))
+		out.append(UiText.t("pc.attack" if melee else "pc.shoot"))
 		out.append(UiText.t("pc.target"))
 	for a in [&"aim", &"reload"]:
 		if actions.has(a):
@@ -226,6 +228,7 @@ static func pc_hint_tokens(actions: Array) -> PackedStringArray:
 	for a in [&"retreat", &"item", &"flashlight", &"quiet", &"flee"]:
 		if actions.has(a):
 			out.append(UiText.t("pc.%s" % a))
+	out.append(UiText.t("pc.weapon"))
 	return out
 
 

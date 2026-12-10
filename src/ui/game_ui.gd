@@ -5,6 +5,8 @@ extends CanvasLayer
 ## TurnController (available_actions, available_items, do_action, intent_for, hit_tier_for, sinais),
 ## a sala (explore_shoot, explore_shoot_dir, explore_aim, interactable_near, interact, restart,
 ## infected_at, is_lit, move_actor) e o Player (aim_external, aim_external_dir).
+## T-026: arma em mãos (Player.equip/weapons, livre), cura fora da luta (Player.use_item, sinal
+## healed), escolha curativo/kit na luta, aviso de checkpoint e tela de morte (CONTINUAR/RECOMEÇAR).
 
 const PICK_MOUSE_PX := 12.0
 const PICK_TOUCH_PX := 18.0
@@ -23,6 +25,9 @@ const EXIT_BANNER_S := 0.8
 const RESULT_S := 1.5
 const POPUP_S := 0.9
 const PIP_FLASH_S := 0.5
+## Troca de arma no PC: X ou roda do mouse (1–3 já são itens na luta).
+const WEAPON_KEY := KEY_X
+const HEAL_COLOR := Color(0.5, 0.92, 0.5)
 
 @export var room_path: NodePath
 
@@ -62,6 +67,8 @@ var popups: Array = []  # {node, pos, text, color, t}
 var pip_flash := {}  # infectado -> s restantes do gomo piscando
 var current_actor: Node = null  # quem age agora (actor_started)
 var _hp_seen := {}  # infectado -> último hp visto
+var item_choice_open := false  # escolhedor curativo/kit aberto (ação Item na luta)
+var death_sel := 0  # opção escolhida no teclado na tela de morte
 
 @onready var marks: Node2D = $Marks
 @onready var hud: Control = $Hud
@@ -94,6 +101,10 @@ func bind(p_room: Object) -> void:
 	turn.action_resolved.connect(_on_action_resolved)
 	turn.encounter_ended.connect(_on_encounter_ended)
 	turn.actor_started.connect(_on_actor_started)
+	player.healed.connect(_on_healed)
+	player.weapon_changed.connect(_on_weapon_changed)
+	if room.has_signal(&"checkpoint_reached"):
+		room.checkpoint_reached.connect(_on_checkpoint_reached)
 
 
 func is_bound() -> bool:
@@ -172,6 +183,102 @@ func simple_reason(button: StringName) -> String:
 	return SimpleCombat.reason_text(simple_reason_id(button))
 
 
+# --- Arma, cura e morte (T-026) ---
+
+## Arma em mãos é branca (faca, pé de cabra)?
+func melee() -> bool:
+	return is_bound() and LoadoutUi.is_melee(turn)
+
+
+## Tem para onde trocar de arma agora?
+func can_swap_weapon() -> bool:
+	return is_bound() and player.hp > 0 and LoadoutUi.next_weapon(player.weapons, player.equipped) != &""
+
+
+## Passa para a próxima arma (livre: não gasta a vez, vale na luta e fora). Retorna se trocou.
+func cycle_weapon() -> bool:
+	if not can_swap_weapon() or input_locked():
+		return false
+	return player.equip(LoadoutUi.next_weapon(player.weapons, player.equipped))
+
+
+## Pode curar fora da luta agora (botão CURA aceso)?
+func can_heal_explore() -> bool:
+	return is_bound() and not in_turn() and not player.usable_heals().is_empty()
+
+
+## Cura fora da luta (botão CURA; Q no PC fica com o Player). Retorna quanto subiu.
+func heal_explore(item: StringName = &"") -> int:
+	if not is_bound() or in_turn():
+		return 0
+	return player.use_item(item)
+
+
+## Itens de cura usáveis agora na luta (curativo antes do kit).
+func turn_items() -> Array[StringName]:
+	return turn.available_items() if is_bound() else ([] as Array[StringName])
+
+
+## Escolhe o item do escolhedor e faz a ação Item.
+func pick_item(item: StringName) -> void:
+	item_choice_open = false
+	act(&"item", Vector2.ZERO, item)
+
+
+func close_item_choice() -> void:
+	item_choice_open = false
+
+
+## Opções da tela de morte (CONTINUAR só com checkpoint).
+func death_options() -> Array[StringName]:
+	var cp: bool = is_bound() and room.has_method(&"has_checkpoint") and room.has_checkpoint()
+	return LoadoutUi.death_options(cp)
+
+
+## Escolha na tela de morte: continuar do checkpoint ou recomeçar a sala.
+func choose_death(option: StringName) -> void:
+	if not is_dead():
+		return
+	if option == &"continue" and room.has_method(&"continue_from_checkpoint") and room.continue_from_checkpoint():
+		_after_continue()
+		return
+	restart()
+
+
+func move_death_selection(step: int) -> void:
+	death_sel = LoadoutUi.move_selection(death_sel, step, death_options().size())
+
+
+func _after_continue() -> void:
+	death_sel = 0
+	item_choice_open = false
+	target = null
+	current_actor = null
+	messages.clear()
+	popups.clear()
+	result_t = 0.0
+	exit_banner_t = 0.0
+	entry_banner_t = 0.0
+	_reset_ghost()
+	if touch:
+		touch.release_all()
+
+
+func _on_healed(_item: StringName, amount: int) -> void:
+	if amount <= 0:
+		return
+	popups.append({node = player, pos = player.global_position, text = LoadoutUi.heal_popup(amount), color = HEAL_COLOR, t = POPUP_S})
+	messages.push(LoadoutUi.heal_popup(amount), HEAL_COLOR)
+
+
+func _on_weapon_changed(id: StringName) -> void:
+	messages.push(UiText.t("msg.weapon", {w = LoadoutUi.weapon_name(id)}))
+
+
+func _on_checkpoint_reached(_id: StringName) -> void:
+	messages.push(UiText.t("hud.checkpoint"), HEAL_COLOR)
+
+
 func retreat_px() -> float:
 	return float(turn.data.get("player", {}).get("retreat_px", 48)) if is_bound() else 48.0
 
@@ -199,6 +306,7 @@ func _on_encounter_started(kind: StringName) -> void:
 
 func _on_turn_changed(whose: StringName) -> void:
 	_reset_ghost()
+	item_choice_open = false
 	if whose == &"enemies":
 		_enemy_phase += 1
 	if not turn.active:
@@ -233,6 +341,7 @@ func _on_encounter_ended(end_result: StringName) -> void:
 	start_kind = &""
 	start_t = 0.0
 	entry_banner_t = 0.0
+	item_choice_open = false
 	target = null
 	current_actor = null
 	_known.clear()
@@ -251,6 +360,8 @@ func _simple_feedback(info: Dictionary) -> void:
 	if info.get("actor") is StringName:
 		e = info.get("target") as Node2D if is_instance_valid(info.get("target")) else null
 	var pop := SimpleCombat.popup_for(info)
+	if info.get("actor") is StringName and info.get("action") == &"item" and info.get("ok", false) and int(info.get("heal", 0)) > 0:
+		pop = {text = LoadoutUi.heal_popup(int(info.heal)), color = HEAL_COLOR, on_player = true}
 	if not pop.is_empty():
 		var who: Node2D = player if pop.on_player else e
 		if who != null:
@@ -285,17 +396,22 @@ func act(button: StringName, point := Vector2.ZERO, item: StringName = &"") -> v
 	if not players_turn():
 		return
 	var avail := actions()
-	var action := SimpleCombat.button_action(button, avail, player.mag) if button == &"attack" \
+	var action := SimpleCombat.button_action(button, avail, player.mag, melee()) if button == &"attack" \
 		else CombatUiLogic.button_action(button, avail)
 	if action == &"item" and item != &"" and not turn.available_items().has(item):
 		action = &""
+	if action == &"item" and item == &"" and LoadoutUi.needs_item_choice(turn_items()) \
+			and not (is_simple() and simple_reason_id(&"item") != &""):
+		item_choice_open = not item_choice_open  # curativo ou kit: o jogador escolhe
+		return
+	item_choice_open = false
 	if is_simple() and SimpleCombat.BUTTONS.has(button) and simple_reason_id(button) != &"":
 		action = &""  # apagado (ex.: alvo longe)
 	if action == &"":
-		var label := CombatUiLogic.button_label(button)
+		var label := CombatUiLogic.button_label(button, melee())
 		if is_simple():
 			var why := simple_reason(button)
-			result = {text = "%s: %s" % [SimpleCombat.button_label(button, player.mag), why] if why != "" else UiText.t("turn.unavailable", {a = label}), color = CombatUiLogic.BAD_COLOR}
+			result = {text = "%s: %s" % [SimpleCombat.button_label(button, player.mag, melee()), why] if why != "" else UiText.t("turn.unavailable", {a = label}), color = CombatUiLogic.BAD_COLOR}
 			result_t = RESULT_S
 		else:
 			messages.push(UiText.t("turn.unavailable", {a = label}), CombatUiLogic.BAD_COLOR)
@@ -526,14 +642,48 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if player.hp <= 0:
-		if event.is_action_pressed(&"restart"):
-			get_viewport().set_input_as_handled()
-			restart()
+		_death_input(event)
+		return
+	if _is_weapon_key(event):
+		get_viewport().set_input_as_handled()
+		cycle_weapon()
 		return
 	if not turn.active:
 		_explore_input(event)
 	else:
 		_turn_input(event)
+
+
+## Tela de morte no PC: A/D (ou setas) escolhe, Enter confirma; clique num botão escolhe direto.
+func _death_input(event: InputEvent) -> void:
+	if not event.is_pressed() or event.is_echo():
+		return
+	var opts := death_options()
+	death_sel = clampi(death_sel, 0, opts.size() - 1)
+	if event.is_action_pressed(&"move_left") or event.is_action_pressed(&"move_up"):
+		move_death_selection(-1)
+	elif event.is_action_pressed(&"move_right") or event.is_action_pressed(&"move_down"):
+		move_death_selection(1)
+	elif event.is_action_pressed(&"restart") or event.is_action_pressed(&"confirm") or event.is_action_pressed(&"interact"):
+		choose_death(opts[death_sel])
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		var rects := LoadoutUi.death_rects(get_viewport().get_visible_rect().size, opts)
+		for o in rects:
+			if (rects[o] as Rect2).grow(2).has_point(event.position):
+				choose_death(o)
+				break
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+## X ou roda do mouse: troca de arma (livre).
+func _is_weapon_key(event: InputEvent) -> bool:
+	if event is InputEventKey:
+		return event.pressed and not event.echo and event.physical_keycode == WEAPON_KEY
+	if event is InputEventMouseButton:
+		return event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]
+	return false
 
 
 func _explore_input(event: InputEvent) -> void:
@@ -577,6 +727,8 @@ func _turn_input(event: InputEvent) -> void:
 		return
 	if not players_turn():
 		return
+	if item_choice_open and _item_choice_input(event):
+		return
 	for a in [&"move_left", &"move_right", &"move_up", &"move_down"]:
 		if event.is_action_pressed(a):
 			_ghost_armed = actions().has(&"retreat")
@@ -611,6 +763,38 @@ func _turn_input(event: InputEvent) -> void:
 		act(&"quiet")
 	elif event.is_action_pressed(&"run"):
 		act(&"flee")
+
+
+## Escolhedor de item aberto: 1/2 (ou Q = padrão) escolhe, Esc volta, clique num botão escolhe.
+func _item_choice_input(event: InputEvent) -> bool:
+	var k := _item_key(event)
+	if k != &"":
+		pick_item(k)
+	elif event.is_action_pressed(&"heal"):
+		pick_item(turn_items()[0] if not turn_items().is_empty() else &"")
+	elif event.is_action_pressed(&"ui_cancel"):
+		close_item_choice()
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		var rects := item_choice_rects()
+		for it in rects:
+			if (rects[it] as Rect2).grow(2).has_point(event.position):
+				pick_item(it)
+				return true
+		close_item_choice()
+		return false
+	else:
+		return false
+	return true
+
+
+## Botões do escolhedor de item, acima do botão Item do modo atual.
+func item_choice_rects() -> Dictionary:
+	if not item_choice_open or not is_bound():
+		return {}
+	var size_v := get_viewport().get_visible_rect().size if is_inside_tree() else Vector2(384, 216)
+	var anchor: Rect2 = SimpleCombat.button_rects(size_v, safe)[&"item"] if is_simple() \
+		else CombatUiLogic.button_rects(size_v, safe, false)[&"item"]
+	return LoadoutUi.item_choice_rects(anchor, turn_items(), size_v.x)
 
 
 func _item_key(event: InputEvent) -> StringName:
