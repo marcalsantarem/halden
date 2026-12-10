@@ -31,7 +31,7 @@ Base: personagem 32×48 em quadro 48×48 tem ~47 px de altura (~1,75 m) → **1 
 - **Ordem nas prévias:** ordenação topológica pelas caixas 3D (x, y, z) de cada peça — telhado (z ≥ topo da parede) vai depois das paredes; decalques logo após o chão.
 - **Luz:** do alto à esquerda; tampa e face +y no tom da rampa, face +x um tom abaixo. Sem sombra projetada (a luz é do jogo).
 - **Paleta:** **40 cores** (v1: 32): asfalto 5, concreto 4, terra 4, verde 6, creme 4, marrom 4, azul 3, vidro 3, âmbar 3, laranja 2, branco, contorno. Acima das ~32 do GDD 8.2 para dar textura (asfalto, madeira clara, telhado, vegetação); **pede aprovação**. **Sem vermelho**: néons/letreiros em âmbar **apagado** (vermelho aceso só com aprovação, não usado); a picape do deslizamento é bege e a do estacionamento verde.
-- **Textos:** fonte 3×5 própria, em português: `MOTEL`, `VAGAS`, `LANCHONETE`, `ESTRADA FECHADA`, `GELO`, `COLA`, `60` (letreiros pendentes na decisão 33 — confirmar).
+- **Textos:** fonte 3×5 própria, em português: `MOTEL`, `VAGAS`, `LANCHONETE`, `ESTRADA FECHADA`, `GELO`, `COLA`, `60`, `TRILHA DE SERVIÇO` / `ASHFORD 9 KM` (T-060; `Ç` com cedilha desenhada à parte) (letreiros pendentes na decisão 33 — confirmar).
 - **Manifesto** `kit_iso.json`: por peça, `arquivo`, `tamanho`, `ancora`, `celulas` (já giradas no `_y`), `altura` (z máximo), `caixa_mundo` (x0, y0, x1, y1 relativo à âncora), `camada`, `prioridade`, `solido`, `elevacao`/`sobre` quando houver.
 
 ## 3. Lista de peças
@@ -138,6 +138,14 @@ P1 = o cenário precisa; P2 = variedade. Células e âncora da versão `_x` (a `
 | objeto | `mesa` | - | 32×36 | (16, 20) | 1×1 | 21 | s | P1 | Mesa com prato pela metade e xícara |
 | objeto | `caixa_registradora` | - | 32×51 | (16, 35) | 1×1 | 39 | n | P1 | Caixa registradora com gaveta aberta |
 | objeto | `telefone` | - | 32×44 | (16, 28) | 1×1 | 33 | n | P1 | Telefone (mudo) sobre o balcão |
+| objeto | `telefone_parede` | x/y | 32×61 | (16, 45) | 1×1 | 50 | n | P1 | Telefone de parede da lanchonete, fone pendurado pelo fio (vai na célula da parede, encostado nela; elevação 22) (T-060) |
+| objeto | `radio` | - | 32×52 | (16, 36) | 1×1 | 45 | n | P1 | Rádio de balcão (sobre `balcao`) (T-060) |
+| objeto | `prato` | - | 32×43 | (16, 27) | 1×1 | 29 | n | P1 | Prato com comida pela metade (sobre `balcao`) (T-060) |
+| objeto | `bilhete` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Papel/bilhete no chão, genérico para documentos (T-060) |
+| objeto | `bilhete_balcao` | - | 32×44 | (16, 28) | 1×1 | 28 | n | P1 | Papel/bilhete sobre o balcão (sobre `balcao`) (T-060) |
+| objeto | `balcao_recepcao` | x/y | 32×45 | (16, 29) | 1×1 | 30 | s | P1 | Balcão da recepção do motel (módulo, madeira) (T-060) |
+| objeto | `livro_hospedes` | - | 32×44 | (16, 28) | 1×1 | 32 | n | P1 | Livro de hóspedes aberto com caneta (sobre `balcao_recepcao`) (T-060) |
+| objeto | `placa_trilha_ashford` | x/y | 96×91 | (16, 43) | 5×1 | 48 | s | P1 | Placa de madeira `TRILHA DE SERVIÇO` / `ASHFORD 9 KM` → (T-060) |
 | objeto | `cama` | x/y | 80×66 | (32, 26) | 3×2 | 26 | s | P1 | Cama do motel (salvar) |
 | objeto | `criado_mudo` | - | 32×32 | (16, 16) | 1×1 | 18 | s | P2 | Criado-mudo do quarto |
 | objeto | `pinheiro_a` | - | 76×170 | (38, 154) | 1×1 | 150 | s | P1 | Pinheiro alto |
@@ -162,7 +170,7 @@ P1 = o cenário precisa; P2 = variedade. Células e âncora da versão `_x` (a `
 `python3 -I scripts/art/iso/gerar_cenario_iso.py [--saida <pasta>] [--paleta <pasta>] [--previa <pasta>]`
 
 - Determinístico (mesma entrada, mesma saída); ~4 s.
-- `--previa`: `parada_fachada` (motel de 2 andares + lanchonete + estacionamento + estrada, ×1 e ×2, recortes ×3), `parada_corte` (sem telhados, fachadas, passarela e escada: interiores), `deslizamento` (estrada bloqueada com carros, cones, cavalete e guard-rail), sempre com o protagonista para escala, e `folha_pecas_x2.png`.
+- `--previa`: `interacao` (objetos de interação da T-060: lanchonete, recepção e placa da trilha), `parada_fachada` (motel de 2 andares + lanchonete + estacionamento + estrada, ×1 e ×2, recortes ×3), `parada_corte` (sem telhados, fachadas, passarela e escada: interiores), `deslizamento` (estrada bloqueada com carros, cones, cavalete e guard-rail), sempre com o protagonista para escala, e `folha_pecas_x2.png`.
 - Os PNG de `assets/tiles/iso/` são sobrescritos ao rodar de novo; retoques do dono ficam em `art-source/iso/tiles/`.
 - Sem modelos `.lua`: as peças saem prontas em PNG (decisão 35); para retocar, abrir o PNG no Aseprite com a paleta `.gpl`.
 - Para mudar uma peça: funções `*_boxes` (caixas em px do mundo: L comprimento, A largura, z altura, com material por pixel), `asphalt`/`grass`/`dirt`/… (chão), `wall_*` (paredes), `pinheiro`/`arvore`/`arbusto`/`tufo`/`pedra` (2D) e `catalog()`.
@@ -172,3 +180,9 @@ P1 = o cenário precisa; P2 = variedade. Células e âncora da versão `_x` (a `
 - Desenhar a camada `decoracao` junto do chão (não ordenar com os atores) e a `telhado` escondida quando o jogador estiver dentro do prédio (como as fachadas).
 - `telhado_motel` tem 6 células de fundo (o motel do mapa v1 tem 5); `telhado_motel_fim` vai na última célula (+x). `fios_x` liga postes de madeira a cada 8 células, na mesma linha.
 - Objetos maiores ocupam mais células: rever posições no mapa (carros 7×3, letreiro do motel 4×1, cavalete 4×1, caçamba 4×2, mesa de piquenique 3×3, deslizamento grande 8×8).
+
+## 6. Objetos de interação e retrato (T-060)
+
+- Caixa registradora aberta: já existia (`caixa_registradora`, gaveta aberta); não foi refeita. Telefone de balcão (`telefone`) e mesa com prato (`mesa`) continuam; o `prato` novo é para o balcão.
+- Itens `sobre` um balcão usam `elevacao` = altura do tampo (`balcao` 28, `balcao_recepcao` 30). O brilho de interação é do jogo, não da arte.
+- Retrato do protagonista para a UI: `assets/ui/retrato_protagonista.png` (64×64, fundo transparente, rosto e busto, expressão cansada; só cores do sprite iso). Gerador: `python3 -I scripts/art/gerar_retrato.py [--saida <png>] [--previa <pasta>]`.

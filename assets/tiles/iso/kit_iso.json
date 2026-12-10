@@ -4539,6 +4539,346 @@
    "descricao": "Criado-mudo do quarto"
   },
   {
+   "nome": "telefone_parede_x",
+   "arquivo": "telefone_parede_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    61
+   ],
+   "ancora": [
+    16,
+    45
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 50,
+   "caixa_mundo": [
+    4,
+    4,
+    11,
+    9
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Telefone de parede da lanchonete (fone pendurado)",
+   "elevacao": 22
+  },
+  {
+   "nome": "telefone_parede_y",
+   "arquivo": "telefone_parede_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    61
+   ],
+   "ancora": [
+    16,
+    45
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 50,
+   "caixa_mundo": [
+    4,
+    4,
+    9,
+    11
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Telefone de parede da lanchonete (fone pendurado)",
+   "elevacao": 22
+  },
+  {
+   "nome": "radio",
+   "arquivo": "radio.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    52
+   ],
+   "ancora": [
+    16,
+    36
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 45,
+   "caixa_mundo": [
+    4,
+    7,
+    13,
+    11
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Rádio de balcão",
+   "elevacao": 28,
+   "sobre": "balcao"
+  },
+  {
+   "nome": "prato",
+   "arquivo": "prato.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    43
+   ],
+   "ancora": [
+    16,
+    27
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 29,
+   "caixa_mundo": [
+    2,
+    2,
+    14,
+    14
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Prato com comida pela metade (sobre o balcão)",
+   "elevacao": 28,
+   "sobre": "balcao"
+  },
+  {
+   "nome": "bilhete",
+   "arquivo": "bilhete.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Papel/bilhete no chão (documentos)"
+  },
+  {
+   "nome": "bilhete_balcao",
+   "arquivo": "bilhete_balcao.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    44
+   ],
+   "ancora": [
+    16,
+    28
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 28,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Papel/bilhete sobre o balcão (documentos)",
+   "elevacao": 28,
+   "sobre": "balcao"
+  },
+  {
+   "nome": "balcao_recepcao_x",
+   "arquivo": "balcao_recepcao_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    45
+   ],
+   "ancora": [
+    16,
+    29
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 30,
+   "caixa_mundo": [
+    0,
+    2,
+    16,
+    14
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Balcão da recepção do motel (módulo)"
+  },
+  {
+   "nome": "balcao_recepcao_y",
+   "arquivo": "balcao_recepcao_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    45
+   ],
+   "ancora": [
+    16,
+    29
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 30,
+   "caixa_mundo": [
+    2,
+    0,
+    14,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Balcão da recepção do motel (módulo)"
+  },
+  {
+   "nome": "livro_hospedes",
+   "arquivo": "livro_hospedes.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    44
+   ],
+   "ancora": [
+    16,
+    28
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 32,
+   "caixa_mundo": [
+    3,
+    4,
+    14,
+    13.5
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Livro de hóspedes aberto, com caneta",
+   "elevacao": 30,
+   "sobre": "balcao_recepcao"
+  },
+  {
+   "nome": "placa_trilha_ashford_x",
+   "arquivo": "placa_trilha_ashford_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    96,
+    91
+   ],
+   "ancora": [
+    16,
+    43
+   ],
+   "celulas": [
+    5,
+    1
+   ],
+   "altura": 48,
+   "caixa_mundo": [
+    0,
+    6,
+    80,
+    11
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Placa TRILHA DE SERVIÇO / ASHFORD 9 KM"
+  },
+  {
+   "nome": "placa_trilha_ashford_y",
+   "arquivo": "placa_trilha_ashford_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    96,
+    91
+   ],
+   "ancora": [
+    80,
+    43
+   ],
+   "celulas": [
+    1,
+    5
+   ],
+   "altura": 48,
+   "caixa_mundo": [
+    6,
+    0,
+    11,
+    80
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Placa TRILHA DE SERVIÇO / ASHFORD 9 KM"
+  },
+  {
    "nome": "pinheiro_a",
    "arquivo": "pinheiro_a.png",
    "grupo": "natureza",

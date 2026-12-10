@@ -48,6 +48,7 @@ LANCH_INT_H = 84
 ROOF_EAVE = 156  # beiral do telhado do motel
 MOTEL_DEPTH = 6  # profundidade (células) do módulo de telhado do motel
 Z_BALCAO = 28
+Z_RECEPCAO = 30  # balcão da recepção do motel (~1,1 m)
 
 # Paleta da região (40 cores). Sem vermelho (só sangue e olhos, nos personagens).
 PALETA = [
@@ -165,6 +166,7 @@ FONT = {
     "6": ["011", "100", "111", "101", "111"], "7": ["111", "001", "010", "010", "010"],
     "8": ["111", "101", "111", "101", "111"], "9": ["111", "101", "111", "001", "110"],
     " ": ["000"] * 5,
+    "K": ["101", "101", "110", "101", "101"], "Ç": ["011", "100", "100", "100", "011"],  # Ç: cedilha à parte
 }
 
 
@@ -1537,6 +1539,178 @@ def pneu_boxes():
     return [Box(2, 4, 0, 14, 12, 4, m), Box(4, 2, 0, 12, 14, 4, m), Box(3, 3, 0, 13, 13, 4, m)]
 
 
+# --- objetos de interação (T-060) ---
+
+def telefone_parede_boxes():
+    """Telefone de parede da lanchonete (bege), fone pendurado pelo fio. Fica na célula da parede,
+    encostado nela (A de WALL_T a WALL_T + 3)."""
+    a0 = WALL_T
+
+    def corpo(k, L, A, z):
+        if k == "top":
+            return ("creme", 3)
+        if k == "side" and 7 <= L < 10 and 41 <= z < 47 and int(L) % 2 == 1 and int(z) % 2 == 1:
+            return ("asf", 1)  # teclado
+        if k == "side" and 6 <= L < 11 and 48 <= z < 49:
+            return ("creme", 0)
+        return ("creme", 2)
+
+    def gancho(k, L, A, z):
+        return ("asf", 2) if k == "top" else ("asf", 1)
+
+    def fio(k, L, A, z):
+        return ("escuro", 1) if int(z) % 2 else ("asf", 1)
+
+    def fone(k, L, A, z):
+        if k == "top":
+            return ("creme", 2)
+        if z < 24 or z >= 30:
+            return ("creme", 1)  # bocal e auricular
+        return ("creme", 2)
+    return [Box(6, a0, 38, 11, a0 + 3, 50, corpo),
+            Box(4, a0, 42, 6, a0 + 2, 49, gancho),
+            Box(7, a0 + 3, 31, 8, a0 + 4, 38, fio),
+            Box(6, a0 + 3, 22, 9, a0 + 5, 31, fone)]
+
+
+def radio_boxes():
+    """Rádio de balcão (caixa de madeira, alto-falante e dial âmbar, antena)."""
+    zb = Z_BALCAO
+
+    def corpo(k, L, A, z):
+        if k == "top":
+            return ("marrom", 3)
+        if k == "side":
+            if 5 <= L < 9 and zb + 1 <= z < zb + 6:
+                return ("escuro", 1) if int(z) % 2 == 0 else ("marrom", 0)  # alto-falante
+            if 10 <= L < 12 and zb + 3 <= z < zb + 5:
+                return ("ambar", 1) if int(L) != 11 else ("ambar", 0)  # dial
+            if 10 <= L < 12 and zb + 1 <= z < zb + 2:
+                return ("creme", 3)  # botões
+        return ("marrom", 2)
+    return [Box(4, 7, zb, 13, 11, zb + 7, corpo),
+            Box(11, 8, zb + 7, 12, 9, zb + 17, lambda k, L, A, z: ("conc", 3 if k == "top" else 2))]
+
+
+def prato_boxes(zb=Z_BALCAO):
+    """Prato com comida pela metade (sanduíche mordido e batatas) e garfo."""
+    cx, ca = 8, 8
+
+    def m(k, L, A, z):
+        d = (L - cx) ** 2 + (A - ca) ** 2
+        if d >= 4.6 ** 2:
+            if k == "top" and 12.5 <= L < 13.5 and 5 <= A < 11:
+                return ("conc", 3)  # garfo
+            return None
+        if k != "top":
+            return ("conc", 3)
+        if d >= 3.6 ** 2:
+            return ("branco", 2) if L + A < 16 else ("branco", 1)  # aba
+        if 5 <= L < 9 and 6 <= A < 10 and not ((L - 9) ** 2 + (A - 8) ** 2 < 3):
+            if A < 7 or L < 6:
+                return ("ambar", 1)  # pão
+            return ("terra", 1) if rnd(int(L), int(A), 91) < 0.5 else ("terra", 2)  # recheio
+        if 9 <= L < 11 and 5 <= A < 10 and rnd(int(L), int(A), 92) < 0.55:
+            return ("ambar", 2)  # batatas
+        if rnd(int(L), int(A), 93) < 0.12:
+            return ("creme", 2)  # migalhas
+        return ("branco", 2)
+    return [Box(2, 2, zb, 14, 14, zb + 1, m)]
+
+
+def bilhete_boxes(seed, zb=0, ang=0.35):
+    """Papel/bilhete genérico (documentos): folha girada com linhas escritas e uma dobra."""
+    ca, sa = math.cos(ang), math.sin(ang)
+
+    def m(k, L, A, z):
+        u = (L - 8) * ca + (A - 8) * sa
+        v = -(L - 8) * sa + (A - 8) * ca
+        if abs(u) > 3.6 or abs(v) > 4.8:
+            return None
+        if abs(v) < 0.5:
+            return ("creme", 2)  # dobra
+        row = v + 4.8
+        if abs(u) < 2.7 and 0.8 < row < 9 and int(row) % 2 == 1 and rnd(int(u * 2), int(row), seed) < 0.75:
+            if int(row) == 7 and u > 0.5:
+                return ("creme", 3)  # linha curta
+            return ("asf", 2)  # escrita
+        return ("creme", 3) if u + v < 3 else ("branco", 2)
+    return [Box(0, 0, zb, CELL, CELL, zb, m)]
+
+
+def balcao_recepcao_boxes():
+    """Balcão da recepção do motel (módulo): madeira em painéis, tampo claro."""
+    zr = Z_RECEPCAO
+
+    def corpo(k, L, A, z):
+        if z < 3:
+            return ("marrom", 0)  # rodapé
+        if k == "side" and int(L) % 4 == 0:
+            return ("marrom", 1)
+        if k == "side" and (int(z) == 14 or int(z) == 15):
+            return ("marrom", 3)  # friso
+        return ("marrom", 2) if rnd(int(L), int(z), 94) > 0.1 else ("marrom", 1)
+
+    def tampo(k, L, A, z):
+        if k == "top":
+            return ("creme", 2) if rnd(int(L), int(A), 95) < 0.15 else ("creme", 3)
+        return ("creme", 1)
+    return [Box(0, 3, 0, 16, 13, zr - 2, corpo), Box(0, 2, zr - 2, 16, 14, zr, tampo)]
+
+
+def livro_hospedes_boxes():
+    """Livro de hóspedes aberto sobre o balcão da recepção, com caneta."""
+    zr = Z_RECEPCAO
+
+    def capa(k, L, A, z):
+        return ("marrom", 1) if k == "top" else ("marrom", 0)
+
+    def paginas(k, L, A, z):
+        if k != "top":
+            return ("creme", 2)
+        if 7.6 <= L < 8.4:
+            return ("creme", 1)  # lombada
+        lp = L - 4 if L < 8 else L - 8.5
+        if 0.5 < lp < 3.2 and int(A * 2) % 3 == 0 and rnd(int(L * 2), int(A * 2), 96) < 0.8:
+            return ("azul", 1) if L >= 8 and A > 8 else ("asf", 3)  # nomes; o último em tinta azul
+        return ("branco", 2) if L < 8 else ("branco", 1)
+
+    def caneta(k, L, A, z):
+        return ("escuro", 1) if L < 13 else ("conc", 3)
+    return [Box(3, 4, zr, 13, 12, zr + 1, capa),
+            Box(3.5, 4.5, zr + 1, 12.5, 11.5, zr + 2, paginas),
+            Box(10, 12.5, zr, 14, 13.5, zr + 1, caneta)]
+
+
+def placa_trilha_ashford_boxes(orient):
+    """Placa de madeira TRILHA DE SERVIÇO / ASHFORD 9 KM (5 células, dois postes)."""
+    n = 80
+    l1, l2 = "TRILHA DE SERVIÇO", "ASHFORD 9 KM"
+    u1, u2 = n / 2 - text_width(l1) / 2, n / 2 - text_width(l2) / 2 - 3
+    ced = u1 + l1.index("Ç") * 4 + 1  # cedilha
+
+    def board(k, L, A, z):
+        u = L if orient == "x" else n - L
+        if k != "side":
+            return ("marrom", 3)
+        if u < 1.5 or u >= n - 1.5 or z < 25 or z >= 46:
+            return ("marrom", 1)  # moldura
+        if text_on(l1, u - u1, 43 - z) or (int(u) == int(ced) and 38 <= z < 39):
+            return ("creme", 3)
+        if text_on(l2, u - u2, 33 - z):
+            return ("creme", 3)
+        au = u - (u2 + text_width(l2) + 3)  # seta para a direita
+        if 0 <= au < 5 and (abs(z - 31) < 0.6 or (au >= 2 and abs(z - 31) < 5 - au)):
+            return ("creme", 3)
+        g = vnoise(u / 6, z / 1.5, 97)
+        return ("marrom", 2) if g > 0.3 else ("marrom", 1)
+    b = []
+    for l in (8, 69):
+        b.append(Box(l, 6, 0, l + 3, 9, 48, lambda k, L, A, z: ("marrom", 2 if k == "top" else 1)))
+    b.append(Box(0, 9, 24, n, 11, 47, board))
+    return b
+
+
 # --------------------------------------------------------------------------------------
 # Vegetação e pedras (2D)
 # --------------------------------------------------------------------------------------
@@ -1877,6 +2051,23 @@ def catalog():
         elevacao=Z_BALCAO, sobre="balcao", solido=False)
     obj("cama", 1, 3, 2, 26, cama_boxes(), "Cama do motel (salvar)", ("x", "y"))
     obj("criado_mudo", 2, 1, 1, 18, criado_mudo_boxes(), "Criado-mudo do quarto")
+
+    # objetos de interação (T-060)
+    obj("telefone_parede", 1, 1, 1, 50, telefone_parede_boxes(), "Telefone de parede da lanchonete (fone pendurado)",
+        ("x", "y"), solido=False, elevacao=22)
+    obj("radio", 1, 1, 1, Z_BALCAO + 17, radio_boxes(), "Rádio de balcão", elevacao=Z_BALCAO, sobre="balcao",
+        solido=False)
+    obj("prato", 1, 1, 1, Z_BALCAO + 1, prato_boxes(), "Prato com comida pela metade (sobre o balcão)",
+        elevacao=Z_BALCAO, sobre="balcao", solido=False)
+    obj("bilhete", 1, 1, 1, 0, bilhete_boxes(98), "Papel/bilhete no chão (documentos)", solido=False)
+    obj("bilhete_balcao", 1, 1, 1, Z_BALCAO, bilhete_boxes(99, Z_BALCAO, -0.25),
+        "Papel/bilhete sobre o balcão (documentos)", elevacao=Z_BALCAO, sobre="balcao", solido=False)
+    obj("balcao_recepcao", 1, 1, 1, Z_RECEPCAO, balcao_recepcao_boxes(), "Balcão da recepção do motel (módulo)",
+        ("x", "y"))
+    obj("livro_hospedes", 1, 1, 1, Z_RECEPCAO + 2, livro_hospedes_boxes(), "Livro de hóspedes aberto, com caneta",
+        elevacao=Z_RECEPCAO, sobre="balcao_recepcao", solido=False)
+    obj("placa_trilha_ashford", 1, 5, 1, 48, placa_trilha_ashford_boxes,
+        "Placa TRILHA DE SERVIÇO / ASHFORD 9 KM", ("x", "y"))
 
     # natureza (2D)
     def nat(nome, prio, nl, fn, desc, solido=True, h=0, camada="objeto"):
@@ -2305,6 +2496,35 @@ def scene_deslizamento(manifest, imgs, repo):
     return s
 
 
+def scene_interacao(manifest, imgs, repo):
+    """Objetos de interação (T-060): lanchonete, recepção do motel e placa da trilha, com o protagonista."""
+    s = Scene(manifest, imgs, repo)
+    s.ground(["chao_grama", "chao_grama_b", "chao_terra"], 0, 0, 24, 16, 21, (0.5, 0.3, 0.2))
+    s.ground("chao_lanchonete", 0, 0, 11, 9)
+    s.ground("chao_motel_carpete", 12, 0, 22, 9)
+    s.wall("lanchonete_int", "x", 0, 0, 11)
+    s.wall("lanchonete_int", "y", 0, 0, 9)
+    s.wall("motel_int", "x", 0, 12, 22)
+    s.put("telefone_parede_x", 9, 0)
+    s.put("telefone_parede_y", 0, 6)
+    for i in range(2, 9):
+        s.put("balcao_x", i, 3)
+    s.put("radio", 2, 3)
+    s.put("caixa_registradora", 3, 3)
+    s.put("prato", 5, 3)
+    s.put("bilhete_balcao", 7, 3)
+    for i in (3, 5, 7):
+        s.put("banquinho", i, 4)
+    for i in range(14, 19):
+        s.put("balcao_recepcao_x", i, 3)
+    s.put("livro_hospedes", 16, 3)
+    s.put("placa_trilha_ashford_x", 4, 12)
+    s.put("bilhete", 15, 12)
+    s.put("bilhete", 6, 7)
+    s.actor(6.5, 5.5)
+    return s
+
+
 def sheet(manifest, imgs):
     """Folha com todas as peças e o nome embaixo (x2)."""
     pad, label, maxw = 6, 12, 900
@@ -2370,6 +2590,9 @@ def main():
         sd = scene_deslizamento(manifest, imgs, repo)
         img3, org3 = sd.render()
         save_preview(img3, org3, a.previa, "deslizamento", [(20, 16, 600, 360)])
+        si = scene_interacao(manifest, imgs, repo)
+        img4, org4 = si.render()
+        save_preview(img4, org4, a.previa, "interacao", [(5, 3, 300, 170), (15, 4, 200, 120)])
         sheet(manifest, imgs).save(os.path.join(a.previa, "folha_pecas_x2.png"))
         print(f"prévias em {a.previa}")
 
