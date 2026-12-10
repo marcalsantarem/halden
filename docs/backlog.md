@@ -26,7 +26,7 @@
 ## M2 — Combate completo (v0.2.0)
 | T-022 | Regras e dados: cura por itens (curativo +35, kit +75) dentro e fora do turno, com testes (tam. P) | M2 | AG04 | em andamento |
 | T-023 | Regras e dados: corpo a corpo com faca e pé de cabra (alcance, dano, ruído), com testes (tam. M) | M2 | AG04 | em andamento |
-| T-024 | Checkpoint automático: salvar estado ao trocar de região e antes de eventos; ao morrer, voltar a ele (tam. M) | M2 | AG01 | em andamento |
+| T-024 | Checkpoint automático: salvar estado ao trocar de região e antes de eventos; ao morrer, voltar a ele (tam. M) | M2 | AG01 | feita |
 | T-025 | Infectados contornam paredes (navegação na exploração e no turno) (tam. M) | M2 | AG01 | a fazer |
 | T-026 | Interface: cura, troca de arma corpo a corpo e tela de morte com "continuar do checkpoint" (tam. M; depois da T-022, T-023 e T-024) | M2 | AG02 | a fazer |
 | T-027 | Simulador de equilíbrio sem tela: roda muitos encontros e gera relatório (chance de vitória, munição e vida gastas) (tam. M; depois da T-022 e T-023) | M2 | AG04 | a fazer |

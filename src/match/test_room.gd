@@ -14,6 +14,8 @@ const BODY_OFFSET := Vector2(0, -20)  # meio do corpo do sprite 32×48 em relaç
 
 ## Modo de combate trocou (F3 ou set_combat_mode): &"simple" ou &"classic".
 signal combat_mode_changed(mode: StringName)
+## Checkpoint automático salvo (a interface mostra o aviso).
+signal checkpoint_reached(id: StringName)
 
 @onready var player: Player = $Actors/Player
 @onready var turn: TurnController = $TurnController
@@ -23,6 +25,8 @@ signal combat_mode_changed(mode: StringName)
 var data: Dictionary = {}
 var _grace := 0.0  # depois de fugir: sem novo gatilho
 var _no_ambush := 0.0  # depois de fugir: encontro reabre como contato, sem emboscada
+## Último checkpoint (SaveState.capture), só em memória; vazio se nenhum.
+var checkpoint: Dictionary = {}
 
 
 func _ready() -> void:
@@ -62,7 +66,10 @@ func set_debug(on: bool) -> void:
 func _physics_process(delta: float) -> void:
 	_grace = maxf(0.0, _grace - delta)
 	_no_ambush = maxf(0.0, _no_ambush - delta)
-	if turn.active or player.hp <= 0 or _grace > 0.0:
+	if turn.active or player.hp <= 0:
+		return
+	check_checkpoints()
+	if _grace > 0.0:
 		return
 	# Gatilho: infectado perseguindo, com linha de visão, a até trigger_px (180).
 	for e in infected_list():
@@ -97,9 +104,66 @@ func toggle_combat_mode() -> bool:
 	return set_combat_mode(TurnController.MODE_CLASSIC if turn.is_simple() else TurnController.MODE_SIMPLE)
 
 
-## Recomeça a sala (a interface chama depois que o jogador cai).
+## Recomeça a sala do zero (a interface chama depois que o jogador cai); some o checkpoint.
 func restart() -> void:
 	get_tree().reload_current_scene()
+
+
+# --- Checkpoint (decisão 22) ---
+
+## Salva ao entrar num checkpoint ainda não alcançado (fora da luta, vivo).
+func check_checkpoints() -> void:
+	if turn.active or player.hp <= 0:
+		return
+	for c in checkpoints():
+		if not c.reached and c.contains(player.global_position if player.is_inside_tree() else player.position):
+			save_checkpoint(c.get_id())
+
+
+## Salva o estado atual como último checkpoint e avisa a interface.
+func save_checkpoint(id: StringName) -> Dictionary:
+	for c in checkpoints():
+		if c.get_id() == id:
+			c.reached = true
+	checkpoint = SaveState.capture(self, id)
+	checkpoint_reached.emit(id)
+	return checkpoint
+
+
+func has_checkpoint() -> bool:
+	return not checkpoint.is_empty()
+
+
+## Morreu: volta ao último checkpoint. Sem checkpoint, retorna false (use restart()).
+func continue_from_checkpoint() -> bool:
+	if not has_checkpoint():
+		return false
+	turn.abort()
+	set_frozen(false)
+	_grace = 0.0
+	_no_ambush = 0.0
+	SaveState.apply(self, checkpoint)
+	return true
+
+
+func checkpoints() -> Array:
+	return get_tree().get_nodes_in_group(&"checkpoints") if is_inside_tree() else []
+
+
+## Recria um infectado do retrato que morreu depois do checkpoint.
+func respawn_infected(info: Dictionary) -> Infected:
+	var old := $Actors.get_node_or_null(NodePath(String(info["id"])))
+	if old:
+		old.name = String(old.name) + "_down"  # ainda saindo da árvore
+	var e := Infected.new()
+	e.name = String(info["id"])
+	e.kind = StringName(info.get("kind", "common"))
+	e.position = SaveState.to_vec(info["pos"])
+	$Actors.add_child(e)
+	e.room = self
+	e.setup(data.get("enemies", {}).get(String(e.kind), {}))
+	e.spacing_px = float(data.get("encounter", {}).get("spacing_px", e.spacing_px))
+	return e
 
 
 ## Começa o encontro a partir do infectado e (opcional) da ação do jogador que o provocou.
