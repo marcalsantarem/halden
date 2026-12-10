@@ -68,7 +68,7 @@
 | T-062 | Abertura em tela curta; dormir na cama: save manual, fade, "12h", mapa de dia com neblina e placa da trilha liberada (tam. M) | M4 | AG01 + AG07 | feita |
 | T-063 | Montar o prólogo na CAMPANHA: posição dos objetos, documentos e gatilhos (tam. M; depois da T-057 a T-062) | M4 | AG07 | feita |
 | T-064 | Validação do M4 e roteiro de teste para o dono (tam. P; última) | M4 | AG03 | cancelada (decisão 42; validação única na T-074) |
-| T-069 | Textos da floresta: falas, 2 a 3 documentos, placas (cerca da Halden, estrada de serviço), a partir do roteiro 7.3 (decisão 41) (tam. P) | M4 | AG06 | em andamento |
+| T-069 | Textos da floresta: falas, 2 a 3 documentos, placas (cerca da Halden, estrada de serviço), a partir do roteiro 7.3 (decisão 41) (tam. P) | M4 | AG06 | feita |
 | T-070 | Kit da floresta por script: mata densa, trilha de terra, madeireira (máquinas, toras, marcas de pneu), cervo morto, cerca e placa da Halden, casa de manutenção, portão com cadeado, estrada de serviço com portões, terra soterrada (tam. G) | M4 | AG08 | em andamento |
 | T-071 | Pé de cabra: pegar na casa de manutenção e forçar passagens (cadeado/portão) com interação; vira arma corpo a corpo (GDD 4.7) (tam. M) | M4 | AG01 | em andamento |
 | T-072 | Troca de mapa: a trilha carrega a floresta sem tela de fim; save por mapa; mapa `data/mundo/floresta.json` com o kit (tam. M; depois da T-070) | M4 | AG07 | em andamento |
