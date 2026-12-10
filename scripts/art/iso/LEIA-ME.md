@@ -1,37 +1,37 @@
-# Sprites isométricos de teste (T-046, T-050, decisões 30 e 33)
+# Personagens isométricos por script (T-046, T-050, T-053; decisões 33 e 35)
 
-`gerar_iso.py` gera, só por código (Python + Pillow + numpy), o protagonista e o infectado comum para o protótipo isométrico. Qualidade de rascunho; o 2D (`scripts/art/aseprite/`) não muda.
+`gerar_iso.py` gera, só por código (Python + Pillow + numpy), a arte final do protagonista e do infectado comum, com todas as animações de `docs/arte.md` (seção "Isométrico", 4). O dono não desenha: só roda o modelo no Aseprite e exporta.
 
 ## Como rodar
-`python3 -I scripts/art/iso/gerar_iso.py [--saida <pasta>] [--previa <pasta>]`
-- Sem `--saida`, grava em `assets/sprites/iso/`: `protagonista_iso_48x48.png/.json` e `infectado_comum_iso_48x48.png/.json`.
-- `--previa <pasta>`: folhas ×6, as 8 direções lado a lado (×6, PNG do 1º quadro e GIF) para idle e walk.
-- Determinístico: mesma entrada, mesma saída.
+`python3 -I scripts/art/iso/gerar_iso.py [--saida <pasta>] [--modelos <pasta>|nao] [--previa <pasta>]`
+- Grava `assets/sprites/iso/protagonista_iso_48x48.png/.json` e `infectado_comum_iso_48x48.png/.json` (o jogo já usa) e, em seguida, os modelos `art-source/iso/protagonista_iso.lua` e `infectado_comum_iso.lua` (chama `gerar_modelos_iso.py`).
+- `--previa <pasta>`: folha ×4, um GIF ×4 por animação e direção, e as 8 direções por animação (PNG e GIF).
+- Determinístico: mesma entrada, mesma saída (~30 s).
+- Avisa se um quadro encosta na borda e para se algum quadro cobrir a sombra do pé.
 
-## Formato
-- Quadro 48×48, personagem centrado, pé em (24, 46), gravado no slice `pe` do JSON (o jogo lê ali, `SpriteSheet.foot_of`); faixa horizontal RGBA com 40 quadros.
-- **Sem sombra**: o jogo desenha a elipse no pé, sob o corpo (`IsoActorView`, decisão 33).
-- JSON no formato "json-array" do Aseprite (`frames` com `duration` em ms e `meta.frameTags`), lido por `src/match/sprite_sheet.gd` (`SpriteSheet.load_frames`); testado na Godot 4.7.2 headless.
-- Tags (4 quadros cada): `idle_<d>` e `walk_<d>`, com `d` em `s, se, e, ne, n` (nesta ordem na folha).
-- Tempos: protagonista idle 260 ms, walk 140 ms; infectado idle 340 ms, walk 220/160/300/180 ms (como no 2D).
+## Formato (igual ao do `exportar_iso.lua`)
+- Quadro 48×48, pé em (24, 46), no slice `pe` do JSON (o jogo lê ali, `SpriteSheet.foot_of`); faixa horizontal.
+- PNG indexado com a paleta do modelo (0 transparente, contorno, rampas, cores extras, 3 cores de guia).
+- JSON "json-array" do Aseprite, texto idêntico ao exportado pelo dono (mesma versão no `meta`); tags `<anim>_<d>`, `d` em `s, se, e, ne, n`, na ordem do modelo; `"repeat": "1"` nas que tocam uma vez.
+- **Sem sombra**: o jogo desenha a elipse no pé (`IsoActorView`, decisão 33).
+- Protagonista: 11 animações, 170 quadros. Infectado: 8 animações, 125 quadros. Lista e tempos em `PROTAGONIST_ANIMS` e `INFECTED_ANIMS`.
 
 ## Direções e espelho
-- `d` é a direção da tela para onde o personagem olha: `s` de frente para a câmera, `e` perfil direito, `n` de costas; `se` e `ne` a 45° no chão, que na tela ficam na inclinação 2:1 do piso isométrico.
-- `sw`, `w` e `nw` **não estão na folha**: o jogo usa `se`, `e` e `ne` com `flip_h = true`. No espelho a lanterna troca de mão (aceito no teste).
+- `d` é a direção da tela para onde o personagem olha: `s` de frente para a câmera, `e` perfil direito, `n` de costas; `se` e `ne` a 45° no chão (inclinação 2:1 na tela).
+- `sw`, `w` e `nw` **não estão na folha**: o jogo usa `se`, `e` e `ne` com `flip_h = true` (a lanterna troca de mão; o corpo morto cai para o outro lado).
 
 ## Como é feito
-- Câmera ortográfica elevada 30° do chão; personagem montado com elipsoides, cápsulas e caixas arredondadas (funções `protagonist` e `infected`), girado para cada direção e renderizado por ray marching.
-- Cores só das rampas das paletas do 2D (`protagonista.lua` e `infectado_comum.lua`), escolhidas pela luz (vinda do alto à esquerda). Contorno externo e bordas internas em `1a1814`.
-- Detalhes pequenos (olhos, sangue) são decalques: pontos 3D que só aparecem se visíveis.
-- Protagonista: lanterna na mão direita apontada para a frente, mochila nas costas, alça de couro no peito. Infectado: tronco inclinado, cabeça caída, braços à frente, perna direita arrastada; olhos nas cores `a3201a`/`ef4a3a` (`Infected.EYE_COLORS`, para o brilho no jogo); vermelho só em sangue e olhos.
-- Para ajustar pose ou proporção, mexa nas coordenadas das funções do personagem (x direita, y frente, z cima, em pixels) e rode de novo.
+- Câmera ortográfica elevada 30°; personagem de elipsoides, cápsulas e caixas arredondadas presos a um esqueleto: quadril, tronco (inclina, torce, tomba), cabeça (acena), braços e pernas com IK de dois ossos. Renderizado por ray marching.
+- Cada animação é uma lista de poses (`protagonist_pose`, `infected_pose`): passo, inclinação, mãos, item na mão. Inclinado para o fundo da cena, o personagem dobra os joelhos até a cabeça caber no quadro (`DIPS`).
+- Itens: lanterna (sempre), pistola (`aim`, `shoot`, `reload`), pé de cabra (`melee`). O clarão do tiro é luz do jogo.
+- Morte: o corpo tomba para uma diagonal do chão (`FALL_DIR`) e fica deitado na diagonal da tela, dentro do quadro.
+- Cores só das rampas das paletas do 2D, pela luz (alto à esquerda). Luz de borda: a silhueta do lado da luz sobe um tom (lê no chão escuro); o lado oposto desce um. Contorno externo e bordas internas em `1a1814`.
+- Decalques (olhos, sangue, boca) só aparecem se visíveis. Olhos do infectado em `a3201a`/`ef4a3a` (`Infected.EYE_COLORS`); vermelho só em sangue e olhos.
+- Para ajustar, mude as poses ou as medidas do personagem (x direita, y frente, z cima, em pixels) e rode de novo.
 
-## Modelos para o Aseprite (T-049)
-- `gerar_modelos_iso.py`: lê as folhas acima (só leitura) e gera `art-source/iso/protagonista_iso.lua` e `infectado_comum_iso.lua`. Rodados no Aseprite, eles criam o sprite 48×48 (pé em 24,46, sem camada de sombra) com guia, tags, slice `pe` e grade. É determinístico. Uso: `python3 -I scripts/art/iso/gerar_modelos_iso.py [--saida <pasta>]`.
-- `exportar_iso.lua`: exporta o sprite aberto (48×48, sem as camadas `_*`) como PNG e JSON para `assets/sprites/iso/`, com `meta.image` só com o nome do PNG.
-
-## Troca automática (arte do dono)
-1. Salve o sprite como `art-source/iso/protagonista_iso_48x48.aseprite` (ou `infectado_comum_iso_48x48`).
-2. Rode `exportar_iso` no Aseprite: grava `assets/sprites/iso/<nome>.png/.json` por cima dos provisórios.
-3. O jogo usa a arte nova sem mudar código (pé do slice `pe`; tags com Repetir = 1 tocam uma vez). Rodar `gerar_iso.py` de novo apaga a arte do dono: não rode depois de exportar.
+## Modelos e exportação (passo do dono)
+- `gerar_modelos_iso.py`: lê as folhas de `assets/sprites/iso/` (só leitura) e gera os `.lua`; já é chamado por `gerar_iso.py`. Rodado no Aseprite, o `.lua` cria o sprite 48×48 com a arte pronta, guia, tags, tempos, slice `pe` e grade.
+- `exportar_iso.lua`: exporta o sprite aberto (sem as camadas `_*`) para `assets/sprites/iso/`. Dá a mesma folha que `gerar_iso.py` gravou.
+1. No Aseprite, rode `protagonista_iso` (ou `infectado_comum_iso`) e salve em `art-source/iso/protagonista_iso_48x48.aseprite`.
+2. Rode `exportar_iso`.
 - Guia: `docs/arte.md`, seção "Isométrico".

@@ -1,17 +1,18 @@
-"""Modelos de partida iso para o Aseprite (T-049, T-050): protagonista e infectado comum.
+"""Modelos iso para o Aseprite (T-049, T-050, T-053): protagonista e infectado comum.
 
-Lê as folhas provisórias (assets/sprites/iso/*_iso_48x48.png/.json, só leitura) e gera um
-script Lua por personagem em art-source/iso/. Rodado no Aseprite 1.3.x, cada script cria
-um sprite novo (modo indexado, paleta do personagem) com:
+Lê as folhas prontas (assets/sprites/iso/*_iso_48x48.png/.json, geradas por gerar_iso.py;
+só leitura) e gera um script Lua por personagem em art-source/iso/. Rodado no Aseprite 1.3.x,
+cada script cria um sprite novo (modo indexado, paleta do personagem) com:
   - quadro 48×48 com o pé em (24, 46) (decisão 33); sem sombra (o jogo desenha);
   - camadas `_guia` (losango do chão, pé e altura; travada, não exportar) e `corpo`;
-  - tags `<anim>_<d>` para todas as animações propostas em docs/arte.md, d em s, se, e, ne, n;
-    idle e walk trazem os quadros da T-046; as outras começam como cópia (pose de partida);
+  - tags `<anim>_<d>` de todas as animações de docs/arte.md, d em s, se, e, ne, n, com os
+    quadros prontos, os tempos e Repetir = 1 nas que tocam uma vez;
   - slice `pe` com o pivô no ponto do pé; grade do Aseprite alinhada ao losango.
+Exportado com exportar_iso.lua, dá a mesma folha (pixels, paleta e JSON) de gerar_iso.py.
 
-Determinístico: mesma entrada, mesma saída. Não altera gerar_iso.py nem assets/.
+Determinístico: mesma entrada, mesma saída. gerar_iso.py já chama este script no fim.
 
-Uso: python3 -I gerar_modelos_iso.py [--saida <pasta>]
+Uso: python3 -I gerar_modelos_iso.py [--saida <pasta>] [--folhas <pasta>]
 """
 import argparse
 import json
@@ -24,61 +25,14 @@ from PIL import Image  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import gerar_iso as iso  # noqa: E402  (só constantes: paletas, quadro, pé)
+import gerar_iso as iso  # noqa: E402  (constantes: paletas, animações, quadro, pé)
 
 W, H = iso.W, iso.H
 FOOT = iso.FOOT
 DIRS = [d for d, _ in iso.DIRS]
 KEYS = ".#abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
-# Cores só da camada _guia (nunca vão para a arte exportada)
-GUIDE = [("3fc8d0", "guia: losango do chão"), ("ff40ff", "guia: pé"),
-         ("e0c040", "guia: altura")]
-
-# Animações propostas (docs/arte.md, "Animações"): nome, ms por quadro, origem da pose de
-# partida (tag da T-046), proposta (cópia a redesenhar), repete (False = toca uma vez).
-PROTAGONIST_ANIMS = [
-    ("idle", [260] * 4, "idle", False, True),
-    ("walk", [140] * 4, "walk", False, True),
-    ("run", [100] * 4, "walk", True, True),
-    ("aim", [200], "idle", True, True),
-    ("shoot", [60, 140], "idle", True, False),
-    ("reload", [150] * 4, "idle", True, False),
-    ("melee", [120, 80, 80, 200], "idle", True, False),
-    ("push", [120, 100, 200], "idle", True, False),
-    ("use", [150, 250], "idle", True, False),
-    ("hit", [80, 160], "idle", True, False),
-    ("death", [120, 120, 160, 1000], "idle", True, False),
-]
-INFECTED_ANIMS = [
-    ("idle", [340] * 4, "idle", False, True),
-    ("walk", [220, 160, 300, 180], "walk", False, True),
-    ("alert", [200, 400], "idle", True, False),
-    ("attack", [300, 120, 120, 250], "idle", True, False),
-    ("grab", [250, 250], "idle", True, True),
-    ("hit", [80, 200], "idle", True, False),
-    ("stun", [150, 250, 300], "idle", True, False),
-    ("death", [150, 150, 200, 1000], "idle", True, False),
-]
-CHARS = [
-    ("protagonista_iso", iso.PROTAGONIST, PROTAGONIST_ANIMS, []),
-    ("infectado_comum_iso", iso.INFECTED, INFECTED_ANIMS,
-     [(iso.EYE_DARK, "olhos (o jogo faz brilhar)"), (iso.EYE_LIGHT, "olhos (o jogo faz brilhar)")]
-     + [(c, "sangue") for c in iso.BLOOD]),
-]
-
-
-def palette_for(char, extra):
-    """[(cor, rótulo)] sem repetir: contorno, rampas do personagem, cores extras."""
-    cols = [(iso.OUTLINE, "contorno")]
-    for part, ramp in char["ramps"].items():
-        cols += [(c, part) for c in ramp]
-    cols += extra
-    seen, out = set(), []
-    for c, label in cols:
-        if c not in seen:
-            seen.add(c)
-            out.append((c, label))
-    return out
+GUIDE = iso.GUIDE
+CHARS = [("protagonista_iso", iso.PROTAGONIST), ("infectado_comum_iso", iso.INFECTED)]
 
 
 def body_of(im):
@@ -98,21 +52,22 @@ def rows_of(pixels, key):
                              for x in range(W)) for y in range(H)]
 
 
-def lua_for(name, char, anims, extra, root):
-    sheet_json = os.path.join(root, "assets", "sprites", "iso", char["name"] + ".json")
+def lua_for(name, char, assets):
+    anims = char["anims"]
+    sheet_json = os.path.join(assets, char["name"] + ".json")
     with open(sheet_json, encoding="utf-8") as fh:
         data = json.load(fh)
     sheet = Image.open(os.path.join(os.path.dirname(sheet_json), data["meta"]["image"])).convert("RGBA")
-    labels = palette_for(char, extra)
+    labels = iso.palette_for(char)
     pal = [c for c, _ in labels]
     if len(pal) + len(GUIDE) + 1 > len(KEYS):
         raise SystemExit("paleta grande demais")
     key = {c: KEYS[i + 1] for i, c in enumerate(pal)}
     out = []
     w = out.append
-    w("-- Ashford: modelo iso de %s para o Aseprite 1.3.x (T-049, T-050)." % name.replace("_iso", ""))
-    w("-- GERADO por scripts/art/iso/gerar_modelos_iso.py a partir dos provisórios: não edite à mão;")
-    w("-- retoque o sprite no Aseprite e salve o .aseprite (este script só cria um sprite novo).")
+    w("-- Ashford: modelo iso de %s para o Aseprite 1.3.x (T-049, T-050, T-053)." % name.replace("_iso", ""))
+    w("-- GERADO por scripts/art/iso/gerar_iso.py (gerar_modelos_iso.py): arte pronta, todas as")
+    w("-- animações. Não edite à mão: rode, salve o .aseprite e exporte com exportar_iso.")
     w("-- Rodar: Arquivo > Scripts > Abrir pasta de scripts, copiar este arquivo para lá,")
     w("-- Arquivo > Scripts > Atualizar scripts e depois Arquivo > Scripts > %s." % name)
     w("-- Guia completo: docs/arte.md, seção \"Isométrico\".")
@@ -136,14 +91,14 @@ def lua_for(name, char, anims, extra, root):
         w("  \"%s\", -- %s" % (c, label))
     w("}")
     w("local DIRS = { %s }" % ", ".join('"%s"' % d for d in DIRS))
-    w("-- { nome, ms por quadro, pose de partida, proposta (cópia a redesenhar), repete }")
+    w("-- { nome, ms por quadro, repete }")
     w("local ANIMS = {")
-    for an, ms, src, prop, loop in anims:
-        w("  { name = \"%s\", ms = { %s }, from = \"%s\", proposta = %s, loop = %s }," % (
-            an, ", ".join(str(m) for m in ms), src, str(prop).lower(), str(loop).lower()))
+    for an, ms, loop in anims:
+        w("  { name = \"%s\", ms = { %s }, loop = %s }," % (
+            an, ", ".join(str(m) for m in ms), str(loop).lower()))
     w("}")
     w("")
-    w("-- Quadros provisórios (camada corpo, sem sombra), %dx%d com o pé em (%d, %d)" % (W, H, *FOOT))
+    w("-- Quadros (camada corpo, sem sombra), %dx%d com o pé em (%d, %d)" % (W, H, *FOOT))
     w("local BASE = {")
     for tag in data["meta"]["frameTags"]:
         w("  %s = {" % tag["name"])
@@ -269,24 +224,22 @@ app.transaction(function()
   for _, d in ipairs(DIRS) do
     for _, anim in ipairs(ANIMS) do
       local first = frameNo + 1
-      local src = BASE[anim.from .. "_" .. d]
+      local src = BASE[anim.name .. "_" .. d]
       if src == nil then
-        error("pose de partida inexistente: " .. anim.from .. "_" .. d)
+        error("quadros inexistentes: " .. anim.name .. "_" .. d)
       end
       for i, ms in ipairs(anim.ms) do
         frameNo = frameNo + 1
         spr.frames[frameNo].duration = ms / 1000
         local img = Image(LARGURA, ALTURA, ColorMode.INDEXED)
         img:clear(0)
-        drawRows(img, src[(i - 1) % #src + 1], anim.from .. "_" .. d)
+        drawRows(img, src[(i - 1) % #src + 1], anim.name .. "_" .. d)
         spr:newCel(body, frameNo, img, Point(0, 0))
         spr:newCel(guide, frameNo, guideImg:clone(), Point(0, 0))
       end
       local tag = spr:newTag(first, frameNo)
       tag.name = anim.name .. "_" .. d
-      -- cinza: quadros provisórios; amarelo: proposta (cópia de partida, redesenhar)
-      tag.color = anim.proposta and Color { r = 230, g = 190, b = 40 }
-        or Color { r = 120, g = 120, b = 120 }
+      tag.color = Color { r = 120, g = 120, b = 120 } -- cinza: arte pronta
       if not anim.loop then
         pcall(function() tag.repeats = 1 end) -- JSON: "repeat": "1" (toca uma vez)
       end
@@ -308,18 +261,23 @@ app.refresh()
 """
 
 
+def write_all(saida, assets):
+    os.makedirs(saida, exist_ok=True)
+    for name, char in CHARS:
+        path = os.path.join(saida, name + ".lua")
+        with open(path, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(lua_for(name, char, assets))
+        frames = sum(len(m) for _, m, _ in char["anims"]) * len(DIRS)
+        print(path, "%d tags, %d quadros" % (len(char["anims"]) * len(DIRS), frames))
+
+
 def main():
     root = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
     ap = argparse.ArgumentParser()
     ap.add_argument("--saida", default=os.path.join(root, "art-source", "iso"))
+    ap.add_argument("--folhas", default=os.path.join(root, "assets", "sprites", "iso"))
     a = ap.parse_args()
-    os.makedirs(a.saida, exist_ok=True)
-    for name, char, anims, extra in CHARS:
-        path = os.path.join(a.saida, name + ".lua")
-        with open(path, "w", encoding="utf-8", newline="\n") as fh:
-            fh.write(lua_for(name, char, anims, extra, root))
-        frames = sum(len(m) for _, m, _, _, _ in anims) * len(DIRS)
-        print(path, "%d tags, %d quadros" % (len(anims) * len(DIRS), frames))
+    write_all(a.saida, a.folhas)
 
 
 if __name__ == "__main__":

@@ -3,13 +3,13 @@
 -- o formato que src/match/sprite_sheet.gd lê (pé = pivô do slice "pe"; tag com repetir 1
 -- toca uma vez). Camadas com nome começando em "_" (ex.: _guia) ficam de fora.
 -- O nome sai do .aseprite: protagonista_iso_48x48.aseprite -> protagonista_iso_48x48.png/.json,
--- que substituem os provisórios e o jogo passa a usar sem mudar código.
+-- que o jogo usa sem mudar código (iguais aos que gerar_iso.py grava).
 -- Guia: docs/arte.md, seção "Isométrico".
 --
 -- Rodar: copie para a pasta de scripts do Aseprite e, com o .aseprite salvo e aberto,
 -- Arquivo > Scripts > exportar_iso.
 -- Destino: se o .aseprite estiver em art-source/iso/ do repositório, grava em
--- assets/sprites/iso/ (substitui o provisório de mesmo nome); senão, na pasta do .aseprite.
+-- assets/sprites/iso/ (substitui a folha de mesmo nome); senão, na pasta do .aseprite.
 
 local spr = app.activeSprite
 if spr == nil then

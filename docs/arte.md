@@ -4,7 +4,7 @@ Guia de arte para o dono. Direção de arte: `docs/gdd.md` seção 8. Tiles e ob
 
 ## Isométrico
 
-Guia dos personagens iso (T-049, T-050, decisões 18, 32 e 33). Itens marcados **[PROPOSTA]** aguardam aprovação do dono; o resto descreve o que o jogo já usa.
+Guia dos personagens iso (T-049, T-050, T-053, decisões 18, 32, 33 e 35). A arte sai pronta do script (decisão 35): o dono não desenha, só roda o modelo no Aseprite e exporta (seções 9 e 10). Itens marcados **[PROPOSTA]** aguardam aprovação do dono; o resto descreve o que o jogo já usa.
 
 ### 1. Projeção
 
@@ -36,7 +36,7 @@ São 5 direções desenhadas e 3 espelhadas pelo jogo (`flip_h`):
 
 ### 4. Animações e quadros [PROPOSTA B]
 
-A tag cinza já tem os quadros da T-046. Na amarela, os quadros são cópias de partida e precisam ser redesenhados. Em "Repete", "1×" quer dizer que a animação toca uma vez e para no último quadro.
+Todas as animações abaixo já estão desenhadas por script (T-053), nas 5 direções, e gravadas em `assets/sprites/iso/`. Em "Repete", "1×" quer dizer que a animação toca uma vez e para no último quadro.
 
 **Protagonista** (34 quadros por direção; 170 no total):
 
@@ -67,7 +67,8 @@ A tag cinza já tem os quadros da T-046. Na amarela, os quadros são cópias de 
 | `stun` | 3 | 150, 250, 300 | 1× | empurrado ou atordoado: cambaleia | M3 |
 | `death` | 4 | 150, 150, 200, 1000 | 1× | cair | M4 |
 
-- Os tempos de idle e walk são os da T-046 e do 2D. Os outros são sugestão: ajuste no Aseprite em Propriedades do quadro.
+- Os tempos de idle e walk são os da T-046 e do 2D. Os outros são sugestão: para mudar, peça ao AG08 (vêm de `gerar_iso.py`).
+- Itens: lanterna sempre na mão; pistola em `aim`, `shoot` e `reload`; pé de cabra em `melee`. Na morte, o corpo fica deitado na diagonal da tela, dentro do quadro.
 - Armas do Ato II em diante (faca, rifle) e o infectado agachado ficam para depois, com tags próprias (ex.: `aim_rifle`).
 
 ### 5. Nomes de tags
@@ -108,7 +109,7 @@ A tag cinza já tem os quadros da T-046. Na amarela, os quadros são cópias de 
 
 ### 9. Modelos de partida (Aseprite)
 
-- **Arquivos:** `art-source/iso/protagonista_iso.lua` e `art-source/iso/infectado_comum_iso.lua`. São gerados por `scripts/art/iso/gerar_modelos_iso.py` a partir dos provisórios 48 × 48.
+- **Arquivos:** `art-source/iso/protagonista_iso.lua` e `art-source/iso/infectado_comum_iso.lua`. São gerados por `scripts/art/iso/gerar_iso.py` (com `gerar_modelos_iso.py`), junto com a folha do jogo.
 - **Rodar:**
   1. No Aseprite 1.3.x, abra Arquivo → Scripts → Abrir pasta de scripts e copie os `.lua` para lá.
   2. Clique em Atualizar scripts e rode `protagonista_iso` ou `infectado_comum_iso`.
@@ -116,19 +117,17 @@ A tag cinza já tem os quadros da T-046. Na amarela, os quadros são cópias de 
 - **Conteúdo:**
   - Quadro 48 × 48, pé em (24, 46), camadas `_guia` e `corpo` (sem camada de sombra).
     - `_guia` é travada e semitransparente: tem o losango do chão, o pé e marcas de altura a cada 8 px.
-  - Todas as tags da seção 4, na ordem `s`, `se`, `e`, `ne`, `n`, com os tempos por quadro e Repetir = 1 nas que tocam uma vez.
+  - Todas as tags da seção 4, já desenhadas, na ordem `s`, `se`, `e`, `ne`, `n`, com os tempos por quadro e Repetir = 1 nas que tocam uma vez (tags cinza).
   - O slice `pe` e a grade 16 × 8 alinhada ao pé.
-- **Quadros:**
-  - `idle` e `walk` são os provisórios, pixel a pixel.
-  - `run` começa como cópia de `walk`; as outras animações, como cópia de `idle`. É só uma pose de partida para redesenhar.
+- **Quadros:** a arte final, pixel a pixel igual à folha que o jogo já usa. Não há nada para desenhar.
 - O script só cria sprite novo. Nunca altera um `.aseprite` salvo.
 
 ### 10. Exportar para o jogo
 
-**Passo a passo (troca automática):**
-1. Abra o `.aseprite` salvo em `art-source/iso/` (ex.: `protagonista_iso_48x48.aseprite`).
+**Passo a passo (troca automática):** a folha já está em `assets/sprites/iso/`; exportar dá o mesmo resultado (pixels, paleta e JSON).
+1. Abra o `.aseprite` salvo em `art-source/iso/` (ex.: `protagonista_iso_48x48.aseprite`), criado pelo modelo da seção 9.
 2. Rode Arquivo → Scripts → `exportar_iso` e confirme.
-3. Ele grava `assets/sprites/iso/protagonista_iso_48x48.png` e `.json` por cima dos provisórios.
+3. Ele grava `assets/sprites/iso/protagonista_iso_48x48.png` e `.json`.
 4. Abra o jogo no modo isométrico: a arte nova já aparece, sem mudar código. Rode `./scripts/test.sh` para conferir as tags.
 
 - **O script** (`scripts/art/iso/exportar_iso.lua`): recusa quadro que não seja 48 × 48; esconde as camadas que começam com `_`; exporta a faixa horizontal no formato *Array*, com tags e slices; deixa `meta.image` só com o nome do PNG; mostra as camadas de novo. Fora de `art-source/iso/`, grava ao lado do `.aseprite`.
