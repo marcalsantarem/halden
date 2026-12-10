@@ -60,7 +60,7 @@
 | T-068 | Remover a mecânica de fôlego: exploração, combate, HUD, save, dados, testes e GDD (decisão 39) (tam. M) | M3 | AG01 | feita |
 
 ## M4 — Prólogo (v0.4.0)
-| T-057 | Textos do prólogo: abertura, falas do protagonista e 3 a 4 documentos, a partir do roteiro (decisão 36) (tam. P) | M4 | AG00 | feita |
+| T-057 | Textos do prólogo: abertura, falas do protagonista e 3 a 4 documentos, a partir do roteiro (decisão 36) (tam. P) | M4 | AG06 | em andamento |
 | T-058 | Interação: chegar perto e apertar o botão (porta-luvas, telefone, rádio, cama, documentos), no PC e no toque (tam. M) | M4 | AG01 | em andamento |
 | T-059 | Caixa de diálogo com retrato e tela de leitura de documentos com contador (tam. M) | M4 | AG02 | em andamento |
 | T-060 | Retrato do protagonista e objetos de interação por script (tam. P) | M4 | AG08 | em andamento |
