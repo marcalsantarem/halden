@@ -34,6 +34,8 @@
 | T-039 | QA F1: erro no console ao reiniciar com Enter após a morte (`game_ui.gd:519-521`) (tam. P) | M2 | AG02 | feita |
 | T-040 | QA F2: com gatilho a 180 px e zoom 0.8, infectado vindo de cima/baixo começa fora da tela; linha de ajuda cobre o sprite (tam. P) | M2 | AG01 + AG02 | feita |
 | T-041 | Botão REINICIAR a sala no lugar do MODO (pedido do dono) (tam. P) | M2 | AG02 | feita |
+| T-042 | Metas de equilíbrio por arma (dano, golpes para derrubar, rodadas contra 1 e 2, vida perdida) e simulador por arma (decisão 28) (tam. P) | M2 | AG04 | a fazer |
+| T-043 | Revólver vira pistola; faca sai do Ato I (começa sem arma; pé de cabra e pistola no Ato I); dados, código e textos (decisão 28) (tam. P) | M2 | AG04 + AG02 | a fazer |
 | T-029 | GDD atualizado com o combate híbrido, cura, corpo a corpo e checkpoint (tam. P; depois da aprovação do combate, decisão 11) | M2 | AG04 | a fazer |
 | T-030 | Validação do M2 e roteiro de teste para o dono (tam. P; última) | M2 | AG03 | a fazer |
 
