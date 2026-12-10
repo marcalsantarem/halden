@@ -7,6 +7,10 @@ class FakeRoom extends RefCounted:
 	var player: Player
 	var infected: Array = []
 	var lit := true
+	var restarts := 0
+
+	func restart() -> void:
+		restarts += 1
 
 	func has_los(_a: Vector2, _b: Vector2) -> bool:
 		return true
@@ -122,7 +126,7 @@ func test_simple_buttons_inside_and_apart() -> void:
 			assert_true(rects[&"item"].position.x < size.x / 2.0, "Item à esquerda")
 			assert_true(rects[&"attack"].size.x > rects[&"push"].size.x, "ATACAR grande")
 			assert_true(rects[&"attack"].position.x > rects[&"flee"].position.x, "ATACAR na ponta direita")
-			assert_false(SimpleCombat.mode_button_rect(size, safe).intersects(rects[&"attack"]))
+			assert_false(SimpleCombat.restart_button_rect(size, safe).intersects(rects[&"attack"]))
 
 
 func test_reason_texts_fit_buttons() -> void:
@@ -142,8 +146,8 @@ func test_banners_and_mode_texts() -> void:
 	assert_eq(SimpleCombat.exit_banner(&"cleared").text, "SILÊNCIO")
 	assert_eq(SimpleCombat.exit_banner(&"lost").text, "PERDEU O RASTRO")
 	assert_true(SimpleCombat.exit_banner(&"dead").is_empty())
-	assert_eq(SimpleCombat.mode_label(&"simple"), "COMBATE: NOVO")
-	assert_eq(SimpleCombat.mode_label(&"classic"), "COMBATE: ATUAL")
+	assert_eq(UiText.t("restart.button"), "REINICIAR")
+	assert_true(PixelFont.measure(UiText.t("restart.button")) <= SimpleCombat.RESTART_BTN.x - 4, "cabe no botão")
 
 
 func test_popups_and_result_line() -> void:
@@ -188,17 +192,18 @@ func test_starts_simple_with_banner_and_queue() -> void:
 	_teardown()
 
 
-func test_mode_toggle_only_outside_fight() -> void:
+## T-041: o botão REINICIAR (no lugar do MODO) funciona fora e dentro da luta; o modo não muda.
+func test_restart_button_in_and_out_of_fight() -> void:
 	_setup()
-	assert_true(ui.toggle_combat_mode())
-	assert_eq(ui.combat_mode(), &"classic")
+	var r := SimpleCombat.restart_button_rect(Vector2(384, 216), ui.safe)
+	assert_false(ui.press_restart_button(Vector2(5, 200)), "fora do botão")
+	assert_true(ui.press_restart_button(r.get_center()), "fora da luta")
 	var e := _enemy(&"common", Vector2(80, 0))
 	room.turn.start(&"contact", [e])
-	assert_false(ui.toggle_combat_mode(), "na luta não troca")
-	assert_eq(ui.combat_mode(), &"classic")
+	assert_true(ui.press_restart_button(r.get_center()), "na luta (mesmo no banner)")
+	assert_eq(room.restarts, 0, "reinício adiado")
+	assert_true(ui.is_simple(), "o modo não troca pelo botão")
 	room.turn.abort()
-	assert_true(ui.toggle_combat_mode())
-	assert_true(ui.is_simple())
 	_teardown()
 
 

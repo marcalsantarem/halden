@@ -142,14 +142,15 @@ func is_simple() -> bool:
 	return combat_mode() == SimpleCombat.MODE_SIMPLE
 
 
-## Troca clássico <-> simples (botão MODO; só fora da luta). Retorna se trocou.
-func toggle_combat_mode() -> bool:
-	if not is_bound() or in_turn():
+## Botão REINICIAR (T-041; toque ou clique, dentro e fora da luta): recomeça a sala.
+## O modo de combate segue só no F3 (sala). Retorna se o ponto (px da tela) caiu no botão.
+func press_restart_button(pos: Vector2) -> bool:
+	if not is_bound() or is_dead():
 		return false
-	var next := SimpleCombat.other_mode(combat_mode())
-	if room.has_method(&"set_combat_mode"):
-		return room.set_combat_mode(next)
-	return turn.set_mode(next)
+	if not SimpleCombat.restart_button_rect(get_viewport().get_visible_rect().size if is_inside_tree() else Vector2(384, 216), safe).grow(2).has_point(pos):
+		return false
+	restart()
+	return true
 
 
 ## Banner de entrada na tela: nada responde ao toque/clique.
@@ -688,9 +689,7 @@ func _is_weapon_key(event: InputEvent) -> bool:
 
 func _explore_input(event: InputEvent) -> void:
 	var mouse: Vector2 = room.get_global_mouse_position()
-	if event.is_action_pressed(&"shoot") and event is InputEventMouseButton \
-			and SimpleCombat.mode_button_rect(get_viewport().get_visible_rect().size, safe).grow(2).has_point(event.position):
-		toggle_combat_mode()  # botão MODO também no PC
+	if event.is_action_pressed(&"shoot") and event is InputEventMouseButton and press_restart_button(event.position):
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"shoot"):
 		_explore_shot_message(room.explore_shoot(mouse))
@@ -720,6 +719,8 @@ func _turn_input(event: InputEvent) -> void:
 	if not event.is_pressed() or event.is_echo():
 		return
 	get_viewport().set_input_as_handled()
+	if event.is_action_pressed(&"shoot") and event is InputEventMouseButton and press_restart_button(event.position):
+		return
 	if input_locked():
 		return
 	if event.is_action_pressed(&"target_next"):

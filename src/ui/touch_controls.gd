@@ -4,7 +4,7 @@ extends Control
 ## (acende com algo por perto); tocar num infectado mira nele (abre o encontro). Turno: tocar no
 ## infectado escolhe o alvo; botões grandes que somem quando indisponíveis; o joystick
 ## esquerdo arrasta o fantasma do recuar e soltar confirma. Simples (T-033): 4 botões fixos (Item;
-## Empurrar, Fugir, ATACAR) apagados com o motivo quando indisponíveis; botão MODO fora da luta.
+## Empurrar, Fugir, ATACAR) apagados com o motivo quando indisponíveis; botão REINICIAR (T-041).
 ## T-026: CURA e ARMA na exploração, ARMA na luta, escolhedor curativo/kit e botões da tela de morte.
 ## Toques tratados direto (multitoque), sem depender do mouse sintético.
 
@@ -110,8 +110,7 @@ func _on_touch(ev: InputEventScreenTouch) -> void:
 		if ui.item_choice_open:
 			ui.close_item_choice()  # tocar fora do escolhedor fecha
 			return
-		if not ui.in_turn() and SimpleCombat.mode_button_rect(get_viewport_rect().size, ui.safe).grow(2).has_point(pos):
-			ui.toggle_combat_mode()
+		if ui.press_restart_button(pos):
 			return
 		if ui.input_locked():
 			return

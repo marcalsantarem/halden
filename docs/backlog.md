@@ -33,7 +33,7 @@
 | T-028 | Ajustes do protótipo pedidos pelo dono depois do teste (tam. a definir) | M2 | a definir | aguardando teste do dono |
 | T-039 | QA F1: erro no console ao reiniciar com Enter após a morte (`game_ui.gd:519-521`) (tam. P) | M2 | AG02 | feita |
 | T-040 | QA F2: com gatilho a 180 px e zoom 0.8, infectado vindo de cima/baixo começa fora da tela; linha de ajuda cobre o sprite (tam. P) | M2 | AG01 + AG02 | feita |
-| T-041 | Botão REINICIAR a sala no lugar do MODO (pedido do dono) (tam. P) | M2 | AG02 | em andamento |
+| T-041 | Botão REINICIAR a sala no lugar do MODO (pedido do dono) (tam. P) | M2 | AG02 | feita |
 | T-029 | GDD atualizado com o combate híbrido, cura, corpo a corpo e checkpoint (tam. P; depois da aprovação do combate, decisão 11) | M2 | AG04 | a fazer |
 | T-030 | Validação do M2 e roteiro de teste para o dono (tam. P; última) | M2 | AG03 | a fazer |
 
