@@ -1,0 +1,7 @@
+# BRF-057 — T-065 Correções da validação do M3
+**Leia:** `docs/qa/qa-M3.md` (H1–H10) e o perfil do seu agente. **Regra:** respostas curtas; sem commit/push/branches. Outros agentes trabalham em paralelo (AG08 em `scripts/art/`, `assets/tiles/`; outro agente desta task em outra área); não toque fora da sua parte. H2 já foi corrigida pelo líder.
+**AG01 (Gameplay) — `src/match/`, `tests/match/`:** H1 (morte do protagonista visível: no agarrão e na morte, o infectado não cobre o jogador — afastar/ordenar e garantir que `death` apareça na tela "VOCÊ CAIU"); H10 (no toque, sem joystick direito, a lanterna segue a direção da caminhada).
+**AG02 (UI) — `src/ui/`, `tests/ui/`, `data/i18n/`:** H3 (1º clique engolido; MENU com 1 clique); H4 ("AGORA NÃO" com motivo curto, ex.: "LONGE DEMAIS"; no toque, o botão mostra o motivo em vez de sumir); H6 (números de cura e dano não sobrepostos); H7 (pistola com pente, não tambor: ícone e texto "+{n} NO PENTE"); H8 (texto do botão ARMA cabe); H9 (rótulo LONGE não cai no MENU; faixa CONTATO não cobre o jogador).
+**AG04 (Sistemas) — só `docs/gdd.md`:** H5 (sem 2D no menu — decisão 34, menu SALA DE TESTE/CAMPANHA; troca de arma com X; sem botão MODO, só F3; sem teclas numéricas na luta se não existirem; arte por script — decisão 35; cenário v2 — decisão 37).
+**Pronto quando:** `./scripts/test.sh` passa (AG01/AG02); capturas 844×390 do que mudou em `/tmp/claude-0/s/096661945774/scratchpad/t065/`.
+**Entrega:** até 5 linhas.
