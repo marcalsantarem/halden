@@ -5,20 +5,24 @@ extends CanvasLayer
 ##   (prologo_pt_BR.json) aparecendo uma a uma; clique/toque/E pula; depois a fala `inicio`.
 ## - Dormir (cama, à noite): espera a fala `cama` fechar, escurece, vira dia, salva em arquivo
 ##   (save manual), mostra "12H", clareia e diz `acordar`.
-## - Fim (trilha, de dia): espera a fala `placa_trilha` fechar, escurece, "FIM DO PRÓLOGO",
-##   apaga o save e volta ao menu.
-## A sala (`world`) dá: is_reading(), show_line(key), set_phase(fase), save_game().
+## - Viagem (T-072, trilha com destino): espera a fala fechar, escurece e chama
+##   world.travel(mapa, entrada) no escuro (a cena nova clareia na entrada, sem tela de fim).
+## - Fim (trilha sem destino / "fim", hoje a saída da floresta: fim provisório): espera a fala
+##   fechar, escurece, "FIM DO PRÓLOGO", apaga o save e volta ao menu.
+## A sala (`world`) dá: is_reading(), show_line(key), set_phase(fase), save_game(), travel().
 ## Sem tela própria de input: enquanto escuro, come a entrada (o jogador fica travado).
 
 signal opening_finished
 signal woke_up
 signal prologue_ended
+## Escureceu e pediu a troca de mapa.
+signal travel_started(map_id: String, entry: String)
 
 const SAVE_PATH := "user://campanha.save"
 const MENU_SCENE := "res://src/ui/menu.tscn"
 const LAYER := 20  # acima da GameUi (10)
 
-enum Step { IDLE, OPENING, OPENING_OUT, SLEEP_WAIT, SLEEP_OUT, NOON, FADE_IN, END_WAIT, END_OUT, END_SCREEN }
+enum Step { IDLE, OPENING, OPENING_OUT, SLEEP_WAIT, SLEEP_OUT, NOON, FADE_IN, END_WAIT, END_OUT, END_SCREEN, TRAVEL_WAIT, TRAVEL_OUT, TRAVEL_DARK }
 
 const HOUR_IN_S := 0.8
 const FIRST_LINE_S := 1.2  # quando entra a 1ª linha
@@ -44,6 +48,8 @@ var opening_lines: Array[String] = []
 ## Testes: não troca de cena no fim.
 var change_scene := true
 var touch_mode := false
+var travel_map := ""
+var travel_entry := ""
 
 var _screen: Node2D
 
@@ -95,6 +101,13 @@ func start_end() -> void:
 		_go(Step.END_WAIT)
 
 
+func start_travel(map_id: String, entry: String) -> void:
+	if step == Step.IDLE:
+		travel_map = map_id
+		travel_entry = entry
+		_go(Step.TRAVEL_WAIT)
+
+
 func is_idle() -> bool:
 	return step == Step.IDLE
 
@@ -106,7 +119,7 @@ func locks_player() -> bool:
 
 ## Come a entrada (tela escura ou escurecendo); nas esperas a fala na tela é que trata.
 func eats_input() -> bool:
-	return step != Step.IDLE and step != Step.SLEEP_WAIT and step != Step.END_WAIT
+	return step != Step.IDLE and step != Step.SLEEP_WAIT and step != Step.END_WAIT and step != Step.TRAVEL_WAIT
 
 
 ## Clique/toque/E: pula a abertura ou fecha o FIM.
@@ -166,6 +179,15 @@ func tick(delta: float) -> void:
 		Step.END_SCREEN:
 			if t >= END_AUTO_S:
 				_finish()
+		Step.TRAVEL_WAIT:
+			if not _reading():
+				_go(Step.TRAVEL_OUT)
+		Step.TRAVEL_OUT:
+			if t >= FADE_S:
+				_go(Step.TRAVEL_DARK)  # fica no escuro até a cena nova
+				if world and world.has_method(&"travel"):
+					world.travel(travel_map, travel_entry)
+				travel_started.emit(travel_map, travel_entry)
 	if _screen:
 		_screen.queue_redraw()
 
@@ -182,11 +204,11 @@ func line_start(i: int) -> float:
 ## Opacidade do preto agora (0–1).
 func black_alpha() -> float:
 	match step:
-		Step.OPENING, Step.NOON, Step.END_SCREEN:
+		Step.OPENING, Step.NOON, Step.END_SCREEN, Step.TRAVEL_DARK:
 			return 1.0
 		Step.OPENING_OUT, Step.FADE_IN:
 			return clampf(1.0 - t / FADE_S, 0.0, 1.0)
-		Step.SLEEP_OUT, Step.END_OUT:
+		Step.SLEEP_OUT, Step.END_OUT, Step.TRAVEL_OUT:
 			return clampf(t / FADE_S, 0.0, 1.0)
 	return 0.0
 

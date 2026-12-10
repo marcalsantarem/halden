@@ -20,9 +20,18 @@ extends RefCounted
 ## - "predios": [{"id", "area"}]: dentro da área, as fachadas (`_ext`/canto) do prédio somem.
 ## - "jogador": [x, y] em células (fração aceita).
 ## - "interacoes": [{"id", "celula", "tipo", ...}] (T-058): guardadas como vêm; a CAMPANHA cria
-##   um Interactable por item.
+##   um Interactable por item. T-072: "trilha" com "destino": "<mapa>" e "entrada": "<nome>"
+##   troca de mapa; "destino": "fim" (ou sem destino) é o fim provisório.
+## - "entradas" (T-072): {"nome": [x, y] | {"celula": [x, y], "fala"?}}: onde o jogador chega
+##   vindo de outro mapa (e a fala ao chegar).
+## - "textos" (T-072): falas e documentos extras (data/i18n/<textos>_pt_BR.json).
+## - "fase" (T-072): "dia"/"noite" fixa a fase do mapa (vazio: a da campanha).
+## - Objetos com "bloqueio" (T-071, contrato em interactions.gd): passagens forçáveis; os ids em
+##   `opened` (load_file) saem do mapa ou viram "peca_aberta".
 
 const DEFAULT_PATH := "res://data/mundo/prologo.json"
+const DIR := "res://data/mundo/"
+const DEFAULT_ID := "prologo"
 const BORDER := 16.0  # espessura das bordas invisíveis em volta do mundo
 
 var cell := 16.0
@@ -47,13 +56,41 @@ var interactions: Array = []
 ## "marcos": nome -> célula (Vector2i), pontos de referência do roteiro (T-062).
 var marks: Dictionary = {}
 var errors: PackedStringArray = []
+## T-072: id (nome do arquivo), entradas (nome -> {"pos": Vector2, "fala"}) e fase fixa.
+var id := ""
+var entries: Dictionary = {}
+var phase := ""
+## Textos extras do mapa ("textos": "floresta" -> data/i18n/floresta_pt_BR.json).
+var texts := ""
+## Bloqueios abertos usados na montagem.
+var opened: Array = []
 
 
-static func load_file(path := DEFAULT_PATH, kit: IsoKit = null) -> WorldMap:
+## Caminho do mapa pelo id ("floresta" -> res://data/mundo/floresta.json).
+static func path_for(map_id: String) -> String:
+	return DIR + map_id + ".json"
+
+
+static func id_from_path(path: String) -> String:
+	return path.get_file().get_basename()
+
+
+## Ponto de chegada da entrada (sem ela: o "jogador" do mapa).
+func entry_point(name: String) -> Vector2:
+	return entries[name]["pos"] if entries.has(name) else spawn
+
+
+func entry_line(name: String) -> String:
+	return String(entries[name]["fala"]) if entries.has(name) else ""
+
+
+static func load_file(path := DEFAULT_PATH, kit: IsoKit = null, open_ids: Array = []) -> WorldMap:
 	var parsed: Variant = null
 	if FileAccess.file_exists(path):
 		parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
 	var m := WorldMap.new()
+	m.id = id_from_path(path)
+	m.opened = open_ids.duplicate()
 	if typeof(parsed) != TYPE_DICTIONARY:
 		m.errors.append("mapa inválido: %s" % path)
 		return m
@@ -68,7 +105,10 @@ func build(data: Dictionary, kit: IsoKit) -> void:
 	_build_floor(data.get("chao", []), kit)
 	for w in data.get("paredes", []):
 		_build_wall(w, kit)
-	for o in data.get("objetos", []):
+	var objects: Array = data.get("objetos", [])
+	if not opened.is_empty():
+		objects = Interactions.open_objects(objects, opened)
+	for o in objects:
 		var c: Array = o.get("celula", [0, 0])
 		_add_piece(kit, String(o.get("peca", "")), Vector2i(int(c[0]), int(c[1])), String(o.get("predio", "")))
 	decals.sort_custom(func(a: Dictionary, b: Dictionary): return IsoMath.depth(a["pos"]) < IsoMath.depth(b["pos"]))
@@ -88,6 +128,16 @@ func build(data: Dictionary, kit: IsoKit) -> void:
 			var a: Variant = mk[k]
 			if a is Array and a.size() >= 2:
 				marks[String(k)] = Vector2i(int(a[0]), int(a[1]))
+	var en: Variant = data.get("entradas", {})
+	if en is Dictionary:
+		for k in en:
+			var e: Variant = en[k]
+			var c: Variant = e.get("celula") if e is Dictionary else e
+			if c is Array and c.size() >= 2:
+				entries[String(k)] = {"pos": Vector2(float(c[0]), float(c[1])) * cell,
+						"fala": String(e.get("fala", "")) if e is Dictionary else ""}
+	phase = String(data.get("fase", ""))
+	texts = String(data.get("textos", ""))
 
 
 func _cells_rect(a: Array) -> Rect2:

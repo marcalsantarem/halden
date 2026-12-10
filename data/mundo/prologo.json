@@ -586,6 +586,6 @@
     {"id": "porta_quarto_5", "celula": [27, 10], "tipo": "fala", "fala": "porta_trancada"},
     {"id": "porta_quarto_6", "celula": [31, 10], "tipo": "fala", "fala": "porta_trancada"},
     {"id": "cama", "celula": [12, 6], "tipo": "cama", "fala": "cama", "so_noite": true},
-    {"id": "trilha", "celula": [54, 18], "tipo": "trilha", "fala": "placa_trilha"}
+    {"id": "trilha", "celula": [54, 18], "tipo": "trilha", "fala": "placa_trilha", "destino": "floresta", "entrada": "trilha"}
   ]
 }

@@ -2,7 +2,7 @@ extends "res://tests/test_case.gd"
 ## Percurso completo do prólogo (T-063) na CAMPANHA: jogo novo, abertura e fala de início,
 ## escuro sem lanterna, porta-luvas, lanchonete (aviso, caixa, bilhete, rádio, pratos, telefone,
 ## panfleto), motel (portas trancadas, livro de hóspedes, cama), dormir até o meio-dia e a placa
-## da trilha até o FIM DO PRÓLOGO. Teleporta o jogador para um ponto livre ao lado de cada
+## da trilha, que (T-072) escurece e leva à floresta. Teleporta o jogador para um ponto livre ao lado de cada
 ## objeto, mas confere que dá para chegar lá andando (navegação com o raio do jogador) e que o
 ## USAR acharia aquele objeto (o mais perto, dentro do alcance).
 
@@ -25,6 +25,7 @@ func _run_for(flow: PrologueFlow, seconds: float, dt := 0.05) -> void:
 
 ## CAMPANHA fora da árvore (o runner não roda _ready): os passos do _ready um a um.
 func _campaign() -> Node:
+	CampaignWorld.pending = {}
 	var main: Node = load("res://src/core/campanha.tscn").instantiate()
 	var world: CampaignWorld = main.get_node("Campaign")
 	world.save_path = TEST_SAVE
@@ -193,20 +194,18 @@ func test_full_prologue_walk() -> void:
 	_close(world)
 	assert_true(CampaignWorld.has_save(TEST_SAVE), "salvou ao dormir")
 
-	# Dia: placa da trilha a nordeste e FIM DO PRÓLOGO.
-	world.flow.change_scene = false
-	var ended := [0]
-	world.flow.prologue_ended.connect(func(): ended[0] += 1)
+	# Dia: placa da trilha a nordeste leva à floresta (T-072).
+	world.change_scene = false
 	assert_true(_by_id(world, "trilha").can_interact(), "de dia a placa libera")
 	var r := _visit(world, "trilha")
 	assert_eq(r.get("event"), &"trail")
 	assert_eq(_plain(world.ui.reading.lines), _plain(inter.lines("placa_trilha")))
 	_close(world)
 	_run_for(world.flow, 0.1 + PrologueFlow.FADE_S + 0.2)
-	assert_eq(world.flow.step, PrologueFlow.Step.END_SCREEN, "FIM DO PRÓLOGO")
-	_run_for(world.flow, PrologueFlow.END_AUTO_S + 0.2)
-	assert_eq(ended[0], 1, "prólogo terminou")
-	assert_false(CampaignWorld.has_save(TEST_SAVE), "save apagado")
+	assert_eq(world.flow.step, PrologueFlow.Step.TRAVEL_DARK, "escuro, sem tela de fim")
+	assert_eq(CampaignWorld.pending.get("mapa"), "floresta")
+	assert_eq(SaveState.read_file(TEST_SAVE).get("mapa"), "floresta", "salvou já na floresta")
+	CampaignWorld.pending = {}
 	for it: Interactable in world.interactable_list():
 		assert_true(it.used, "usou " + String(it.id))
 	_free_campaign(main)

@@ -71,8 +71,9 @@
 | T-069 | Textos da floresta: falas, 2 a 3 documentos, placas (cerca da Halden, estrada de serviço), a partir do roteiro 7.3 (decisão 41) (tam. P) | M4 | AG06 | feita |
 | T-070 | Kit da floresta por script: mata densa, trilha de terra, madeireira (máquinas, toras, marcas de pneu), cervo morto, cerca e placa da Halden, casa de manutenção, portão com cadeado, estrada de serviço com portões, terra soterrada (tam. G) | M4 | AG08 | em andamento |
 | T-071 | Pé de cabra: pegar na casa de manutenção e forçar passagens (cadeado/portão) com interação; vira arma corpo a corpo (GDD 4.7) (tam. M) | M4 | AG01 | feita |
-| T-072 | Troca de mapa: a trilha carrega a floresta sem tela de fim; save por mapa; mapa `data/mundo/floresta.json` com o kit (tam. M; depois da T-070) | M4 | AG07 | em andamento |
+| T-072 | Troca de mapa: a trilha carrega a floresta sem tela de fim; save por mapa; mapa `data/mundo/floresta.json` com o kit (tam. M; depois da T-070) | M4 | AG07 | feita |
 | T-073 | Eventos da floresta: sons sem origem (anéis de som), deslizamento como cena (tremor, fade, trilha soterrada atrás), chegada à estrada de serviço = fim do M4 (tam. M; depois da T-072) | M4 | AG01 | a fazer |
+| T-075 | Tela de documento lê os textos do mapa atual (floresta_pt_BR.json), não só os do prólogo; contador por campanha (tam. P) | M4 | AG02 | a fazer |
 | T-074 | Validação do M4 (prólogo e floresta) e roteiro de teste para o dono (tam. P; última) | M4 | AG03 | a fazer |
 
 ## Fora de marco

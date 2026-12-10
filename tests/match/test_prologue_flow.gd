@@ -202,6 +202,7 @@ func test_trail_end_screen_clears_save() -> void:
 
 ## CAMPANHA fora da árvore (o runner não roda _ready): os passos do _ready um a um.
 func _campaign() -> Node:
+	CampaignWorld.pending = {}
 	var main: Node = load("res://src/core/campanha.tscn").instantiate()
 	var world: CampaignWorld = main.get_node("Campaign")
 	world.save_path = TEST_SAVE
@@ -309,12 +310,14 @@ func test_campaign_new_sleep_continue() -> void:
 	_run_for(world.flow, PrologueFlow.FADE_S + 0.1)
 	assert_true(world.flow.is_idle())
 	assert_false(world.is_reading(), "continuar não repete fala")
-	world.flow.change_scene = false
+	world.change_scene = false
 	r = world.run_interaction(_find(world, &"trilha"))
-	assert_eq(r.event, &"trail", "de dia: placa e fim")
-	assert_eq(world.flow.step, PrologueFlow.Step.END_WAIT)
+	assert_eq(r.event, &"trail", "de dia: placa e viagem")
+	assert_eq(world.flow.step, PrologueFlow.Step.TRAVEL_WAIT, "T-072: trilha leva à floresta")
 	_close_dialogue(world)
-	_run_for(world.flow, PrologueFlow.FADE_S + PrologueFlow.END_AUTO_S + 0.3)
-	assert_false(CampaignWorld.has_save(TEST_SAVE), "fim do prólogo apaga o save")
+	_run_for(world.flow, PrologueFlow.FADE_S + 0.3)
+	assert_eq(world.flow.step, PrologueFlow.Step.TRAVEL_DARK)
+	assert_true(CampaignWorld.has_save(TEST_SAVE), "viagem salva")
+	CampaignWorld.pending = {}
 	_free_campaign(main)
 	SaveState.delete_file(TEST_SAVE)
