@@ -150,8 +150,8 @@
   "death.hint_pc": "A/D ESCOLHE · ENTER CONFIRMA",
   "death.hint_touch": "TOQUE PARA ESCOLHER",
   "menu.title": "ASHFORD",
-  "menu.mode_2d": "2D",
-  "menu.mode_iso": "ISOMÉTRICO",
+  "menu.test_room": "SALA DE TESTE",
+  "menu.campaign": "CAMPANHA",
   "menu.soon": "EM BREVE",
   "menu.hint_pc": "SETAS ESCOLHEM · ENTER CONFIRMA",
   "menu.hint_touch": "TOQUE PARA ESCOLHER"

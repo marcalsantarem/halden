@@ -42,29 +42,3 @@ func test_player_uses_config() -> void:
 	assert_false(p.flashlight_lights(Vector2(p.flashlight_range + 5.0, 0)))
 	p.free()
 
-
-func test_flashlight_hand_offsets_per_face() -> void:
-	var cfg := LightConfig.load_file(LightConfig.DEFAULT_PATH)
-	var down := LightConfig.hand_offset(cfg, &"down")
-	var up := LightConfig.hand_offset(cfg, &"up")
-	var right := LightConfig.hand_offset(cfg, &"right")
-	var left := LightConfig.hand_offset(cfg, &"left")
-	for o in [down, up, right, left]:
-		assert_true(o.y < -8.0, "acima do pé (na mão)")
-	assert_true(down.x > 0.0 and up.x < 0.0, "frente: mão à direita da tela; costas: à esquerda")
-	assert_true(right.x > 0.0 and left.x < 0.0, "perfil: à frente do corpo")
-	var custom := LightConfig.merge({"origem_lanterna": {"frente": [3, -7], "costas": "x"}})
-	assert_eq(LightConfig.hand_offset(custom, &"down"), Vector2(3, -7), "ajuste pelo JSON")
-	assert_eq(LightConfig.hand_offset(custom, &"up"), LightConfig.hand_offset(LightConfig.merge({}), &"up"), "inválido: padrão")
-
-
-func test_player_flashlight_follows_hand() -> void:
-	var p := Player.new()
-	p._ready()
-	var cfg := LightConfig.get_default()
-	assert_eq(p.flashlight.position, LightConfig.hand_offset(cfg, &"down"), "começa de frente")
-	for dir in [[Vector2.RIGHT, &"right"], [Vector2.UP, &"up"], [Vector2.LEFT, &"left"], [Vector2.DOWN, &"down"]]:
-		p.update_facing(dir[0])
-		assert_eq(p.face, dir[1])
-		assert_eq(p.flashlight.position, LightConfig.hand_offset(cfg, dir[1]), "facho na mão: %s" % dir[1])
-	p.free()

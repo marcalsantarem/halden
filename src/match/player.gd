@@ -59,11 +59,9 @@ var _last_pos := Vector2.ZERO
 var _tween_speed := 0.0
 var _tween_hold := 0.0
 var _tween_step := Vector2.ZERO
-## Para onde o sprite olha: &"down", &"up", &"left" ou &"right".
-var face: StringName = &"down"
-## Sala iso (T-048): direção em 8 sentidos (IsoMath.dir8) que a IsoActorView escolhe; -1 = 2D.
-var dir8 := -1
-## Folha do sprite (a sala iso troca pela folha iso).
+## Direção em 8 sentidos (IsoMath.dir8: 0 = e ... 2 = s ... 6 = n) que a IsoActorView escolhe.
+var dir8 := 2
+## Folha do sprite (a silhueta e a vista usam a mesma).
 var sheet := SpriteSheet.PROTAGONIST
 ## Para onde o corpo olha no mundo (mira ou movimento; último não nulo): a vista iso usa.
 var look := Vector2.DOWN
@@ -81,7 +79,6 @@ func _ready() -> void:
 	shape.shape = circle
 	add_child(shape)
 	sprite = SpriteSheet.make_sprite(sheet)
-	sprite.show_behind_parent = true  # a mira (_draw) fica por cima
 	add_child(sprite)
 	_last_pos = position
 	var cfg := LightConfig.get_default()
@@ -106,7 +103,6 @@ func _ready() -> void:
 	glow.range_item_cull_mask = 3
 	add_child(glow)
 	_apply_flashlight()
-	_place_flashlight()
 
 
 ## Lê vida, fôlego, munição, itens e armas do CombatData.
@@ -252,8 +248,7 @@ func _process(delta: float) -> void:
 
 ## Morte: o sprite tomba de lado em volta do pé e escurece (sem arte nova).
 func fall() -> void:
-	fallen = true
-	queue_redraw()  # some a mira
+	fallen = true  # a vista para de desenhar a mira
 	if sprite == null:
 		return
 	var side := -1.0 if sprite.flip_h else 1.0
@@ -279,24 +274,12 @@ func update_facing(move: Vector2) -> void:
 	var v := Vector2.from_angle(aim_angle) if is_aiming() else move
 	if v.length_squared() >= 0.0001:
 		look = v
-	var f := SpriteSheet.face_dir(v, face)
-	if f != face:
-		face = f
-		_place_flashlight()
 
 
-## Facho sai da mão com a lanterna (offset por direção em data/luz.json), não do pé.
-func _place_flashlight() -> void:
-	if flashlight:
-		flashlight.position = flashlight_origin()
-
-
-## Origem do facho relativa ao pé para a direção atual. Na sala iso (dir8 ≥ 0), em px de
-## TELA (a IsoActorView leva ao mundo).
+## Origem do facho relativa ao pé para a direção atual (mão com a lanterna, data/luz.json),
+## em px de TELA: a IsoActorView leva ao mundo e posiciona o facho.
 func flashlight_origin() -> Vector2:
-	if dir8 >= 0:
-		return LightConfig.hand_offset_iso(LightConfig.get_default(), dir8)
-	return LightConfig.hand_offset(LightConfig.get_default(), face)
+	return LightConfig.hand_offset(LightConfig.get_default(), dir8)
 
 
 ## Parado: idle_<direção>; andando: walk_<direção> no ritmo da velocidade.
@@ -304,10 +287,7 @@ func update_animation(speed: float) -> void:
 	if sprite == null or fallen:
 		return
 	var walking := speed > 4.0 and hp > 0
-	if dir8 >= 0:
-		SpriteSheet.apply_iso(sprite, walking, dir8)
-	else:
-		SpriteSheet.apply(sprite, walking, face)
+	SpriteSheet.apply(sprite, walking, dir8)
 	sprite.speed_scale = clampf(speed / WALK_SPEED, 0.4, 2.0) if walking else 1.0
 
 
@@ -349,8 +329,8 @@ func aim_external_dir(dir: Vector2) -> void:
 	aim_at(global_position + _ext_dir)
 
 
-## Vetor de entrada (na tela) → direção no mundo pela sala (TestRoom.input_to_world: no 2D é
-## igual; a sala iso projeta). Sem sala, igual.
+## Vetor de entrada (na tela) → direção no mundo pela sala (TestRoom.input_to_world, projeção
+## iso). Sem sala, igual.
 func input_to_world(v: Vector2) -> Vector2:
 	return room.input_to_world(v) if room != null and room.has_method(&"input_to_world") else v
 
@@ -401,11 +381,3 @@ func _apply_flashlight() -> void:
 		flashlight.enabled = flashlight_on
 		flashlight.rotation = aim_angle
 
-
-func _draw() -> void:
-	if fallen:
-		return
-	# Mira: tracinho na altura do peito, por cima do sprite.
-	var dir := Vector2.from_angle(aim_angle)
-	var chest := Vector2(0, -20)
-	draw_line(chest + dir * 8.0, chest + dir * 13.0, Color(0.12, 0.12, 0.14), 1.0)

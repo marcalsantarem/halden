@@ -1,10 +1,10 @@
 extends "res://tests/test_case.gd"
 ## Personagens na sala iso (T-048): 8 direções pela tela com histerese e espelho, controle
 ## relativo à tela, lanterna saindo da mão por direção, mira do peito, anéis projetados,
-## vagas e enquadramento no turno. O 2D segue igual.
+## vagas e enquadramento no turno.
 
 
-class Room extends "res://src/match/iso/test_room_iso.gd":
+class Room extends "res://src/match/test_room.gd":
 	var infected: Array = []
 	var wall_at := INF  # x da parede dublê (move_actor para antes dela); INF = sem parede
 
@@ -88,16 +88,16 @@ func test_dir8_hysteresis() -> void:
 
 
 func test_iso_sheet_tags_and_mirror() -> void:
-	for path in [SpriteSheet.PROTAGONIST_ISO, SpriteSheet.INFECTED_ISO]:
+	for path in [SpriteSheet.PROTAGONIST, SpriteSheet.INFECTED]:
 		var sf := SpriteSheet.load_frames(path)
 		for d in 8:
 			for walking in [false, true]:
-				assert_true(sf.has_animation(SpriteSheet.iso_anim_for(walking, d)), "%s %d" % [path, d])
-	var s := SpriteSheet.make_sprite(SpriteSheet.PROTAGONIST_ISO)
+				assert_true(sf.has_animation(SpriteSheet.anim_for(walking, d)), "%s %d" % [path, d])
+	var s := SpriteSheet.make_sprite(SpriteSheet.PROTAGONIST)
 	var want := {0: ["walk_e", false], 1: ["walk_se", false], 2: ["walk_s", false], 3: ["walk_se", true],
 		4: ["walk_e", true], 5: ["walk_ne", true], 6: ["walk_n", false], 7: ["walk_ne", false]}
 	for d in want:
-		SpriteSheet.apply_iso(s, true, d)
+		SpriteSheet.apply(s, true, d)
 		assert_eq(String(s.animation), want[d][0], "dir %d" % d)
 		assert_eq(s.flip_h, want[d][1], "espelho dir %d" % d)
 	s.free()
@@ -108,10 +108,10 @@ func test_attach_uses_iso_sheet_and_8_directions() -> void:
 	var e := _enemy(Vector2(200, 100))
 	var pv := IsoActorView.attach(p)
 	var ev := IsoActorView.attach(e)
-	assert_eq(p.sheet, SpriteSheet.PROTAGONIST_ISO)
-	assert_eq(e.sheet, SpriteSheet.INFECTED_ISO)
+	assert_eq(p.sheet, SpriteSheet.PROTAGONIST)
+	assert_eq(e.sheet, SpriteSheet.INFECTED)
 	assert_true(p.dir8 >= 0 and e.dir8 >= 0, "8 direções ligadas")
-	assert_eq(p.sprite.sprite_frames, SpriteSheet.load_frames(SpriteSheet.PROTAGONIST_ISO))
+	assert_eq(p.sprite.sprite_frames, SpriteSheet.load_frames(SpriteSheet.PROTAGONIST))
 	assert_eq(p.sprite.get_parent(), pv, "sprite desenhado na tela")
 	# Olhar para oeste na tela (mundo -X-Y... = w): perfil espelhado, andando.
 	p.look = IsoMath.input_to_world(Vector2(-1, 0))
@@ -144,22 +144,22 @@ func test_flashlight_from_hand_per_iso_direction() -> void:
 	var cfg := LightConfig.get_default()
 	assert_true(cfg.has("origem_lanterna_iso"), "seção nova em data/luz.json")
 	for d in 8:
-		assert_true(LightConfig.hand_offset_iso(cfg, d) != Vector2.ZERO, "dir %d" % d)
+		assert_true(LightConfig.hand_offset(cfg, d) != Vector2.ZERO, "dir %d" % d)
 	# Espelho: sw/w/nw = se/e/ne com x trocado (a lanterna troca de mão).
 	for pair in [[1, 3], [0, 4], [7, 5]]:
-		var a := LightConfig.hand_offset_iso(cfg, pair[0])
-		var b := LightConfig.hand_offset_iso(cfg, pair[1])
+		var a := LightConfig.hand_offset(cfg, pair[0])
+		var b := LightConfig.hand_offset(cfg, pair[1])
 		assert_eq(b, Vector2(-a.x, a.y), "espelho %s" % [pair])
 	var custom := LightConfig.merge({"origem_lanterna_iso": {"n": [1, -40], "s": "x"}})
-	assert_eq(LightConfig.hand_offset_iso(custom, 6), Vector2(1, -40))
-	assert_eq(LightConfig.hand_offset_iso(custom, 2), Vector2(-7, -19), "inválido: padrão")
+	assert_eq(LightConfig.hand_offset(custom, 6), Vector2(1, -40))
+	assert_eq(LightConfig.hand_offset(custom, 2), Vector2(-7, -19), "inválido: padrão")
 	# Na vista: o facho fica no ponto do mundo que a projeção leva à lente desenhada.
 	var p := _player()
 	var v := IsoActorView.attach(p)
 	for d in 8:
 		v.apply_direction(d)
 		v.place_flashlight()
-		assert_true(IsoMath.to_screen(p.flashlight.position).distance_to(LightConfig.hand_offset_iso(cfg, d)) < 0.01, "dir %d" % d)
+		assert_true(IsoMath.to_screen(p.flashlight.position).distance_to(LightConfig.hand_offset(cfg, d)) < 0.01, "dir %d" % d)
 	_teardown()
 
 
@@ -238,20 +238,4 @@ func test_iso_turn_spots_and_framing() -> void:
 	assert_true(off.x > 0.0, "câmera vai para o grupo (%s)" % off)
 	assert_eq(room.iso_cam.offset, off, "fora da árvore: offset direto")
 	room.free()
-	_teardown()
-
-
-func test_2d_unchanged() -> void:
-	var p := _player()
-	assert_eq(p.dir8, -1, "2D: 4 direções")
-	assert_eq(p.sheet, SpriteSheet.PROTAGONIST)
-	assert_eq(p.flashlight_origin(), LightConfig.hand_offset(LightConfig.get_default(), p.face))
-	p.update_facing(Vector2(-1, 0))
-	p.update_animation(Player.WALK_SPEED)
-	assert_eq(String(p.sprite.animation), "walk_side")
-	var base: Node = load("res://src/match/test_room.gd").new()
-	assert_eq(base.input_to_world(Vector2(0.7, -0.7)), Vector2(0.7, -0.7))
-	assert_eq(base.mouse_aim_point(Vector2(5, 6)), Vector2(5, 6))
-	assert_false(base.has_method(&"ring_points"), "anéis do 2D seguem círculos")
-	base.free()
 	_teardown()

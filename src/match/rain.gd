@@ -1,11 +1,12 @@
 extends Node2D
-## Chuva leve sobre a tela; continua no modo turno (o mundo não para).
+## Chuva leve sobre a tela (numa CanvasLayer, acima do mundo e abaixo da GameUi); continua
+## no modo turno (o mundo não para).
 
 @export var drops := 70
 
 var _p: PackedVector2Array = []
 var _rng := RandomNumberGenerator.new()
-var _size := Vector2(600, 280)  # até a 1ª pintura (zoom 0.8 em 468×216)
+var _size := Vector2(468, 216)  # até a 1ª pintura
 
 
 func _ready() -> void:
@@ -30,13 +31,8 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	var vp := get_viewport()
-	if vp == null:
-		return
-	var cam := vp.get_camera_2d()
-	# Área visível no mundo: a tela dividida pelo zoom (zoom 0.8 mostra mais mundo).
-	_size = get_viewport_rect().size / (cam.zoom if cam else Vector2.ONE)
-	var origin := (cam.get_screen_center_position() if cam else _size * 0.5) - _size * 0.5
+	# Camada de tela (ScreenFx): a área é a própria tela, sem câmera.
+	_size = get_viewport_rect().size
 	var col := Color(0.62, 0.68, 0.82, 0.22)
 	for v in _p:
-		draw_line(origin + v, origin + v + Vector2(-1, 5), col, 1.0)
+		draw_line(v, v + Vector2(-1, 5), col, 1.0)

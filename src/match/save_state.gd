@@ -7,7 +7,7 @@ extends RefCounted
 ## restaurar voltam calmos (o estado da IA não é guardado).
 
 const VERSION := 1
-const PLAYER_PROPS := ["hp", "max_hp", "stamina", "tired", "mag", "reserve", "flashlight_on", "face"]
+const PLAYER_PROPS := ["hp", "max_hp", "stamina", "tired", "mag", "reserve", "flashlight_on", "dir8"]
 ## Itens: os campos que existirem no jogador (o inventário é do AG04 e pode crescer).
 const ITEM_PROPS := ["bandages", "medkits", "weapons", "equipped", "inventory", "items", "keys"]
 

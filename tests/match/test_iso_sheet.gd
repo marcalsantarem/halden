@@ -1,6 +1,6 @@
 extends "res://tests/test_case.gd"
 ## Esteira de arte iso (T-050, decisão 33): folhas 48×48 com o pé no slice "pe", sem sombra
-## no sprite (o jogo desenha), tags de uma vez (repeat 1). O 2D segue em 32×48 com FOOT.
+## no sprite (o jogo desenha), tags de uma vez (repeat 1). Folhas 2D 32×48 removidas (T-055).
 
 const ISO_FOOT := Vector2(24, 46)
 
@@ -29,7 +29,7 @@ func _sheet(w: int, h: int, n: int, tags: Array, slices := []) -> Dictionary:
 
 
 func test_iso_sheets_are_48x48_with_foot_slice() -> void:
-	for path in [SpriteSheet.PROTAGONIST_ISO, SpriteSheet.INFECTED_ISO]:
+	for path in [SpriteSheet.PROTAGONIST, SpriteSheet.INFECTED]:
 		assert_true(path.ends_with("_iso_48x48.json"), path)
 		assert_eq(SpriteSheet.foot_of(path), ISO_FOOT, "pé do slice pe %s" % path)
 		var sf := SpriteSheet.load_frames(path)
@@ -39,16 +39,8 @@ func test_iso_sheets_are_48x48_with_foot_slice() -> void:
 		assert_eq(String(parsed["meta"]["image"]), path.get_file().get_basename() + ".png", "meta.image só o nome")
 	assert_false(FileAccess.file_exists("res://assets/sprites/iso/protagonista_iso_32x48.json"), "32×48 iso removido")
 	assert_false(FileAccess.file_exists("res://assets/sprites/iso/infectado_comum_iso_32x48.json"))
-
-
-func test_2d_keeps_foot_and_sheet() -> void:
-	assert_eq(SpriteSheet.foot_of(SpriteSheet.PROTAGONIST), SpriteSheet.FOOT)
-	assert_eq(SpriteSheet.foot_of(SpriteSheet.INFECTED), SpriteSheet.FOOT)
-	var s := SpriteSheet.make_sprite(SpriteSheet.PROTAGONIST)
-	assert_eq(s.offset, -SpriteSheet.FOOT)
-	assert_eq(s.sprite_frames.get_frame_texture(&"idle_down", 0).get_size(), Vector2(32, 48))
-	assert_true(s.sprite_frames.get_animation_loop(&"idle_down"), "2D repete")
-	s.free()
+	assert_false(FileAccess.file_exists("res://assets/sprites/protagonista_32x48.json"), "folha 2D removida")
+	assert_false(FileAccess.file_exists("res://assets/sprites/infectado_comum_32x48.json"))
 
 
 func test_foot_from_slice_or_bottom_center() -> void:
@@ -76,7 +68,7 @@ func test_repeat_one_plays_once() -> void:
 	s.animation = &"shoot_s"
 	s.frame = 1
 	s.stop()
-	SpriteSheet.apply_iso(s, false, 2)  # idle_s: troca e toca
+	SpriteSheet.apply(s, false, 2)  # idle_s: troca e toca
 	assert_eq(String(s.animation), "idle_s")
 	assert_true(s.is_playing())
 	s.free()
@@ -92,7 +84,7 @@ func test_iso_sprite_has_no_shadow() -> void:
 			if (gx / 7.5) ** 2 + (gy / 6.0) ** 2 <= 1.0:
 				old.append(Vector2i(x, y))
 	assert_true(old.size() > 20)
-	for path in [SpriteSheet.PROTAGONIST_ISO, SpriteSheet.INFECTED_ISO]:
+	for path in [SpriteSheet.PROTAGONIST, SpriteSheet.INFECTED]:
 		var sf := SpriteSheet.load_frames(path)
 		var tex: AtlasTexture = sf.get_frame_texture(&"idle_s", 0)
 		var img := tex.atlas.get_image()

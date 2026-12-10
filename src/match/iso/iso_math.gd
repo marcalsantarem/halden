@@ -1,5 +1,5 @@
 class_name IsoMath
-## Projeção isométrica 2:1 (T-045, decisão 30): mundo (o mesmo do 2D: colisão, navegação,
+## Projeção isométrica 2:1 (T-045, decisão 30): mundo (colisão, navegação,
 ## linha de visão, distâncias de combate) ↔ tela. Um passo de 1 px em +X no mundo anda
 ## (1, 0,5) na tela; em +Y, (-1, 0,5). Área preservada (determinante 1).
 ## Profundidade (ordem de desenho) = x + y do mundo, que é o "y da tela" × 2.

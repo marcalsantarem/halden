@@ -18,12 +18,6 @@
     "ativas": true,
     "web_movel": false
   },
-  "origem_lanterna": {
-    "frente": [12, -12],
-    "costas": [-13, -13],
-    "perfil_dir": [14, -21],
-    "perfil_esq": [-14, -21]
-  },
   "origem_lanterna_iso": {
     "s": [-7, -19],
     "se": [3, -18],

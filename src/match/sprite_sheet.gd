@@ -2,28 +2,20 @@ class_name SpriteSheet
 extends RefCounted
 ## Folhas de sprite exportadas do Aseprite (PNG em faixa + JSON "json-array" com tags):
 ## monta um SpriteFrames com uma animação por tag e o tempo (ms) de cada quadro.
-## Tags: idle/walk × down/up/side (side = perfil direito; esquerda = flip_h). Tag com
-## "repeat": "1" toca uma vez. Pé: pivô do slice "pe" do JSON (foot_of).
-
-const PROTAGONIST := "res://assets/sprites/protagonista_32x48.json"
-const INFECTED := "res://assets/sprites/infectado_comum_32x48.json"
+## Tag com "repeat": "1" toca uma vez. Pé: pivô do slice "pe" do JSON (foot_of).
+##
 ## Folhas iso (T-050, decisão 33): quadro 48×48, pé no slice "pe" (24, 46), sem sombra (o
 ## jogo desenha). Tags idle/walk × s, se, e, ne, n; sw, w e nw = se, e e ne com flip_h.
 ## Exportar do Aseprite por cima destes arquivos troca a arte sem mudar código.
-const PROTAGONIST_ISO := "res://assets/sprites/iso/protagonista_iso_48x48.json"
-const INFECTED_ISO := "res://assets/sprites/iso/infectado_comum_iso_48x48.json"
-## Folha 2D → folha iso do mesmo personagem.
-const ISO_SHEETS := {PROTAGONIST: PROTAGONIST_ISO, INFECTED: INFECTED_ISO}
-## dir8 (IsoMath: 0 = e ... 2 = s ... 6 = n) → [tag da folha iso, espelhar].
-const ISO_DIRS := [["e", false], ["se", false], ["s", false], ["se", true], ["e", true],
+
+const PROTAGONIST := "res://assets/sprites/iso/protagonista_iso_48x48.json"
+const INFECTED := "res://assets/sprites/iso/infectado_comum_iso_48x48.json"
+## dir8 (IsoMath: 0 = e ... 2 = s ... 6 = n) → [tag da folha, espelhar].
+const DIRS := [["e", false], ["se", false], ["s", false], ["se", true], ["e", true],
 	["ne", true], ["n", false], ["ne", false]]
-## Pé do personagem (centro da sombra) no quadro 32×48 das folhas 2D: fica no ponto de
-## colisão. Folhas com slice "pe" usam o pivô dele; outras sem slice, o centro-baixo do quadro.
-const FOOT := Vector2(16, 46)
+## Pé padrão (folha sem JSON válido): centro-baixo do quadro 48×48.
+const FOOT := Vector2(24, 48)
 const FOOT_SLICE := "pe"
-## Histerese na diagonal: para trocar entre lado e cima/baixo, o novo eixo precisa
-## vencer o atual por esta fração (evita piscar a 45°).
-const DIR_HYSTERESIS := 0.25
 
 static var _cache := {}
 static var _foot_cache := {}
@@ -72,8 +64,7 @@ static func frames_from(parsed: Dictionary, tex: Texture2D) -> SpriteFrames:
 
 
 ## Pé (ponto de colisão) dentro do quadro da folha: pivô do slice "pe" (bounds + pivot do
-## 1º key, como o Aseprite exporta); sem slice, centro-baixo do quadro. As folhas 2D (sem
-## slice) mantêm FOOT.
+## 1º key, como o Aseprite exporta); sem slice, centro-baixo do quadro.
 static func foot_of(json_path: String) -> Vector2:
 	if not _foot_cache.has(json_path):
 		load_frames(json_path)
@@ -90,8 +81,6 @@ static func read_foot(json_path: String, meta: Dictionary, frames: Array) -> Vec
 		var b: Dictionary = keys[0].get("bounds", {})
 		var pv: Dictionary = keys[0].get("pivot", {})
 		return Vector2(float(b.get("x", 0)) + float(pv.get("x", 0)), float(b.get("y", 0)) + float(pv.get("y", 0)))
-	if ISO_SHEETS.has(json_path):
-		return FOOT
 	if frames.is_empty() or not (frames[0] is Dictionary):
 		return FOOT
 	var r: Dictionary = frames[0].get("frame", {})
@@ -104,49 +93,15 @@ static func set_sheet(s: AnimatedSprite2D, json_path: String) -> void:
 	s.offset = -foot_of(json_path)
 
 
-## Direção (&"down", &"up", &"left", &"right") para o vetor v, partindo da atual:
-## |x| > |y| → lado; senão cima/baixo, com histerese. Vetor nulo mantém a atual.
-static func face_dir(v: Vector2, current: StringName = &"down") -> StringName:
-	if v.length_squared() < 0.0001:
-		return current
-	var ax := absf(v.x)
-	var ay := absf(v.y)
-	var side_now := current == &"left" or current == &"right"
-	var side: bool
-	if side_now:
-		side = ay <= ax * (1.0 + DIR_HYSTERESIS)
-	else:
-		side = ax > ay * (1.0 + DIR_HYSTERESIS)
-	if side:
-		if ax < 0.0001:
-			return current
-		return &"left" if v.x < 0.0 else &"right"
-	if ay < 0.0001:
-		return current
-	return &"up" if v.y < 0.0 else &"down"
+## Nome da animação para a direção dir8: idle_/walk_ + s/se/e/ne/n.
+static func anim_for(walking: bool, dir8: int) -> StringName:
+	return StringName(("walk_" if walking else "idle_") + String(DIRS[posmod(dir8, 8)][0]))
 
 
-## Nome da animação para a direção: idle_/walk_ + down/up/side.
-static func anim_for(walking: bool, dir: StringName) -> StringName:
-	var d := "side" if dir == &"left" or dir == &"right" else String(dir)
-	return StringName(("walk_" if walking else "idle_") + d)
-
-
-## Toca a animação da direção no sprite (esquerda = perfil direito espelhado).
-static func apply(s: AnimatedSprite2D, walking: bool, dir: StringName) -> void:
-	s.play(anim_for(walking, dir))
-	s.flip_h = dir == &"left"
-
-
-## Nome da animação iso para a direção dir8: idle_/walk_ + s/se/e/ne/n.
-static func iso_anim_for(walking: bool, dir8: int) -> StringName:
-	return StringName(("walk_" if walking else "idle_") + String(ISO_DIRS[posmod(dir8, 8)][0]))
-
-
-## Toca a animação iso da direção (sw, w e nw espelham se, e e ne), mantendo o quadro ao
+## Toca a animação da direção (sw, w e nw espelham se, e e ne), mantendo o quadro ao
 ## trocar só de direção (o passo não recomeça).
-static func apply_iso(s: AnimatedSprite2D, walking: bool, dir8: int) -> void:
-	var anim := iso_anim_for(walking, dir8)
+static func apply(s: AnimatedSprite2D, walking: bool, dir8: int) -> void:
+	var anim := anim_for(walking, dir8)
 	if s.animation != anim:
 		var same_kind := String(s.animation).begins_with("walk_") == walking
 		var frame := s.frame
@@ -157,18 +112,17 @@ static func apply_iso(s: AnimatedSprite2D, walking: bool, dir8: int) -> void:
 	elif not s.is_playing() and s.sprite_frames and s.sprite_frames.has_animation(anim) \
 			and s.sprite_frames.get_animation_loop(anim):
 		s.play(anim)  # animação de uma vez (repeat 1) que terminou fica no último quadro
-	s.flip_h = bool(ISO_DIRS[posmod(dir8, 8)][1])
+	s.flip_h = bool(DIRS[posmod(dir8, 8)][1])
 
 
-## Sprite animado da folha, com o pé em (0, 0) e filtro nearest. Começa em idle_down (folha
-## iso: idle_s).
+## Sprite animado da folha, com o pé em (0, 0) e filtro nearest. Começa em idle_s.
 static func make_sprite(json_path: String) -> AnimatedSprite2D:
 	var s := AnimatedSprite2D.new()
 	s.name = &"Sprite"
 	set_sheet(s, json_path)
 	s.centered = false
 	s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	var first := &"idle_down" if s.sprite_frames.has_animation(&"idle_down") else iso_anim_for(false, 2)
+	var first := anim_for(false, 2)
 	s.animation = first
 	s.play(first)
 	return s

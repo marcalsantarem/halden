@@ -1,12 +1,14 @@
 class_name MainMenu
 extends Control
-## Menu inicial (T-047, decisão 30): título ASHFORD e dois botões grandes, 2D e ISOMÉTRICO.
-## Toque, clique, teclado (setas/WASD + Enter/Espaço) e controle (direcional + A).
-## Sem a cena isométrica no projeto, o botão mostra EM BREVE e não faz nada.
+## Menu inicial (T-047, T-055): título ASHFORD e dois botões grandes, SALA DE TESTE (combate e
+## sistemas) e CAMPANHA (o mundo do M3). Toque, clique, teclado (setas/WASD + Enter/Espaço) e
+## controle (direcional + A). Sem a cena da campanha no projeto, o botão mostra EM BREVE e não
+## faz nada.
 
-const SCENE_2D := "res://src/core/main.tscn"
-const SCENE_ISO := "res://src/core/main_iso.tscn"
-const OPTIONS: Array[StringName] = [&"2d", &"iso"]
+const SCENE_TEST_ROOM := "res://src/core/sala_teste.tscn"
+const SCENE_CAMPAIGN := "res://src/core/campanha.tscn"
+const OPTIONS: Array[StringName] = [&"test_room", &"campaign"]
+const LABELS := {&"test_room": "menu.test_room", &"campaign": "menu.campaign"}
 const BG := Color(0.03, 0.03, 0.04)
 const TEXT := Color(0.92, 0.9, 0.82)
 const DIM := Color(0.55, 0.55, 0.57)
@@ -16,7 +18,7 @@ const BTN_GAP := 16.0
 const SIDE_PAD := 12.0
 const SOON_FLASH_S := 1.2
 
-var iso_scene := SCENE_ISO  # trocável nos testes
+var campaign_scene := SCENE_CAMPAIGN  # trocável nos testes
 var selected := 0
 var pending_scene := ""  # cena pedida (troca adiada)
 var safe := Vector4.ZERO
@@ -44,19 +46,19 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
-func iso_available() -> bool:
-	return ResourceLoader.exists(iso_scene)
+func campaign_available() -> bool:
+	return ResourceLoader.exists(campaign_scene)
 
 
 func scene_for(option: StringName) -> String:
-	if option == &"2d":
-		return SCENE_2D
-	if option == &"iso" and iso_available():
-		return iso_scene
+	if option == &"test_room":
+		return SCENE_TEST_ROOM
+	if option == &"campaign" and campaign_available():
+		return campaign_scene
 	return ""
 
 
-## Escolhe a opção: troca de cena (adiada). Isométrico ausente: pisca EM BREVE e fica.
+## Escolhe a opção: troca de cena (adiada). Campanha ausente: pisca EM BREVE e fica.
 func choose(option: StringName) -> bool:
 	if pending_scene != "":
 		return false
@@ -85,8 +87,8 @@ static func button_rects(size: Vector2, p_safe := Vector4.ZERO) -> Dictionary:
 	var cx := (left + right) / 2.0
 	var y := roundf(top + (bottom - top) * 0.52 - h / 2.0)
 	return {
-		&"2d": Rect2(roundf(cx - BTN_GAP / 2.0 - w), y, roundf(w), roundf(h)),
-		&"iso": Rect2(roundf(cx + BTN_GAP / 2.0), y, roundf(w), roundf(h)),
+		&"test_room": Rect2(roundf(cx - BTN_GAP / 2.0 - w), y, roundf(w), roundf(h)),
+		&"campaign": Rect2(roundf(cx + BTN_GAP / 2.0), y, roundf(w), roundf(h)),
 	}
 
 
@@ -162,7 +164,7 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, s), BG)
 	var cx := (safe.x + s.x - safe.z) / 2.0
 	var rects := button_rects(s, safe)
-	var title_y := maxf(safe.y + 8.0, (rects[&"2d"] as Rect2).position.y - 58.0)
+	var title_y := maxf(safe.y + 8.0, (rects[OPTIONS[0]] as Rect2).position.y - 58.0)
 	PixelFont.draw_centered(self, cx, title_y, UiText.t("menu.title"), TITLE_COLOR, 4)
 	for i in OPTIONS.size():
 		_draw_button(OPTIONS[i], rects[OPTIONS[i]], i == selected and not touch_mode)
@@ -175,12 +177,13 @@ func _draw_button(option: StringName, r: Rect2, focused: bool) -> void:
 	draw_rect(r, Color(0.12, 0.11, 0.1) if focused else Color(0.07, 0.07, 0.08))
 	var edge := TEXT if focused else Color(TEXT, 0.55)
 	draw_rect(r, edge if on else Color(DIM, 0.6), false, 2.0 if focused else 1.0)
-	var label := UiText.t("menu.mode_2d") if option == &"2d" else UiText.t("menu.mode_iso")
+	var label := UiText.t(LABELS[option])
 	var color := TEXT if on else DIM
 	var cx := r.get_center().x
+	var sc := 2 if PixelFont.measure(label, 2) <= r.size.x - 8.0 else 1  # tela estreita: menor
 	if on:
-		PixelFont.draw_centered(self, cx, r.get_center().y - 9.0, label, color, 2)
+		PixelFont.draw_centered(self, cx, r.get_center().y - 4.5 * sc, label, color, sc)
 		return
-	PixelFont.draw_centered(self, cx, r.get_center().y - 13.0, label, color, 2)
+	PixelFont.draw_centered(self, cx, r.get_center().y - 13.0, label, color, sc)
 	var soon_color := TEXT if soon_t > 0.0 and int(soon_t * 6.0) % 2 == 0 else DIM
 	PixelFont.draw_centered(self, cx, r.get_center().y + 4.0, UiText.t("menu.soon"), soon_color)

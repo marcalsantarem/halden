@@ -206,11 +206,11 @@ func test_snapshot_survives_json() -> void:
 		var back = JSON.parse_string(JSON.stringify(snap))
 		assert_true(back is Dictionary)
 		room.player.hp = 1
-		room.player.face = &"up"
+		room.player.dir8 = 6
 		room.checkpoint = back
 		room.continue_from_checkpoint()
 		assert_eq(room.player.hp, 55)
-		assert_true(room.player.face is StringName)
+		assert_true(room.player.dir8 is int and room.player.dir8 == 2, "direção volta como int")
 		if "weapons" in room.player:
 			assert_eq(typeof(room.player.weapons), TYPE_ARRAY)
 			assert_true(room.player.weapons.is_empty() or room.player.weapons[0] is StringName)

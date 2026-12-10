@@ -1,9 +1,9 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://src/match/iso/test_room_iso.tscn" id="1_room"]
+[ext_resource type="PackedScene" path="res://src/match/test_room.tscn" id="1_room"]
 [ext_resource type="PackedScene" path="res://src/ui/game_ui.tscn" id="2_ui"]
 
-[node name="Main" type="Node2D"]
+[node name="SalaTeste" type="Node2D"]
 
 [node name="TestRoom" parent="." instance=ExtResource("1_room")]
 

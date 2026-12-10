@@ -34,15 +34,10 @@ static func zoom_from(data: Dictionary) -> float:
 	return f if f >= ZOOM_MIN and f <= ZOOM_MAX else DEFAULT_ZOOM
 
 
-## Aplica o zoom na câmera.
-static func apply(cam: Camera2D, z := zoom()) -> void:
-	cam.zoom = Vector2(z, z)
-
-
 ## Deslocamento da câmera (offset) que centraliza o jogador e os infectados (pés em points)
 ## sem mudar o zoom. half_view: meia área visível em px do mundo (viewport / zoom / 2). O
 ## jogador inteiro fica sempre na tela (a margem): se o grupo não cabe, a câmera vai até onde
-## dá na direção dele. bounds: limites da câmera (o Camera2D soma o offset depois de prender
+## dá na direção dele. bounds: limites da câmera (a IsoCamera soma o offset depois de prender
 ## o centro nos limites, então o cálculo parte do centro já preso); vazio = sem limites.
 static func frame_offset(player_pos: Vector2, points: Array, half_view: Vector2, margin := FRAME_MARGIN_PX, bounds := Rect2()) -> Vector2:
 	var box := _sprite_box(player_pos)
@@ -60,7 +55,7 @@ static func frame_offset(player_pos: Vector2, points: Array, half_view: Vector2,
 	return c - base
 
 
-## Centro da câmera preso nos limites (como o Camera2D faz).
+## Centro da câmera preso nos limites.
 static func clamp_center(c: Vector2, bounds: Rect2, half_view: Vector2) -> Vector2:
 	var lo := bounds.position + half_view
 	var hi := bounds.end - half_view

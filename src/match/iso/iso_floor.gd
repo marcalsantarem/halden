@@ -1,5 +1,5 @@
 extends Node2D
-## Chão da sala iso (T-045): as mesmas áreas e cores do chão 2D, em ladrilhos de `tile` px do
+## Chão da sala de teste (T-045): áreas coloridas do mundo em ladrilhos de `tile` px do
 ## mundo que a projeção vira losangos; xadrez leve, variação por ladrilho e rejunte de 1 px
 ## (pixel art por código). Desenho estático no mundo (a câmera projeta).
 

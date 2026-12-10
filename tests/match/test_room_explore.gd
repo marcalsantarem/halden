@@ -96,7 +96,8 @@ func test_stick_shot_at_infected_opens_encounter_and_fires() -> void:
 	_setup()
 	var e := _enemy(Vector2(170, 104))
 	var mag: int = room.player.mag
-	assert_eq(room.explore_shoot_dir(Vector2(1, 0.02)), &"encounter")
+	# O joystick dá a direção na tela: a do infectado (+X no mundo) é a projetada.
+	assert_eq(room.explore_shoot_dir(IsoMath.to_screen(Vector2(1, 0.02))), &"encounter")
 	assert_true(room.turn.active)
 	assert_eq(room.player.mag, mag - 1, "o tiro saiu já no turno")
 	assert_true(e.shot_by_player, "no infectado da ajuda de mira")

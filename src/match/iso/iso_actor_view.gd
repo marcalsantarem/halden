@@ -1,14 +1,13 @@
 class_name IsoActorView
 extends Node2D
-## Desenho do ator (jogador/infectado) na sala iso (T-045), separado do corpo lógico: é filho
+## Desenho do ator (jogador/infectado) na sala de teste (T-045), separado do corpo lógico: é filho
 ## do corpo (que fica no mundo) com a inversa da base da projeção, então tudo aqui desenha em
 ## px de TELA com o pé em (0, 0), sem distorção. attach() traz para cá o sprite e outros
 ## desenhos do corpo (ex.: silhueta do gemido); luzes e colisão ficam no corpo (projetados).
 ##
-## 8 direções (T-048): attach() troca a folha do corpo pela folha iso (SpriteSheet.ISO_SHEETS)
-## e liga actor.dir8; a vista escolhe a direção pelo olhar do corpo (actor.look: mira ou
+## 8 direções (T-048): a vista escolhe actor.dir8 pelo olhar do corpo (actor.look: mira ou
 ## movimento, no mundo) projetado na tela, em setores do chão com histerese
-## (IsoMath.dir8_ground), e o corpo anima com SpriteSheet.apply_iso (sw/w/nw espelhados).
+## (IsoMath.dir8_ground), e o corpo anima com SpriteSheet.apply (sw/w/nw espelhados).
 ## - dir8 (0 = direita ... 2 = baixo ... 6 = cima), sinal direction_changed e apply_direction().
 ## - z_index do corpo = profundidade iso (IsoMath.z_for), atualizado a cada quadro.
 ## - Lanterna: sai da lente desenhada (offset de tela por direção, data/luz.json
@@ -19,7 +18,7 @@ extends Node2D
 signal direction_changed(dir8: int)
 
 const NODE_NAME := &"IsoView"
-const CHEST := Vector2(0, -20)  # tracinho da mira na altura do peito (como o 2D)
+const CHEST := Vector2(0, -20)  # tracinho da mira na altura do peito
 const AIM_COLOR := Color(0.12, 0.12, 0.14)
 const SHADOW_COLOR := Color(0.102, 0.094, 0.078, 0.8)  # 1a1814 (contorno), quase opaca
 const SHADOW_RADII := Vector2(7.5, 3.0)  # semieixos na tela (chão 2:1), centro no pé
@@ -31,8 +30,7 @@ var dir8 := 2
 var _last_pos := Vector2.INF
 
 
-## Põe a vista no ator (uma só) e traz os desenhos dele para a tela. O próprio desenho do
-## corpo (_draw, ex.: mira do 2D) fica invisível.
+## Põe a vista no ator (uma só) e traz os desenhos dele para a tela.
 static func attach(a: Node2D) -> IsoActorView:
 	var old := a.get_node_or_null(NodePath(NODE_NAME))
 	if old is IsoActorView:
@@ -46,27 +44,20 @@ static func attach(a: Node2D) -> IsoActorView:
 		if c != v and c is CanvasItem and not (c is Light2D) and not (c is CollisionShape2D) \
 				and not (c is CollisionPolygon2D):
 			c.reparent(v, false)
-	a.self_modulate.a = 0.0
 	a.z_index = IsoMath.z_for(a.global_position if a.is_inside_tree() else a.position)
-	v.use_iso_sheet()
+	v.sync_direction()
 	return v
 
 
-## Troca a folha 2D do corpo pela iso e liga as 8 direções (dir8 do corpo ≥ 0).
-func use_iso_sheet() -> void:
-	if not (&"dir8" in actor) or not (&"sheet" in actor):
+## Direção inicial pelo olhar do corpo (actor.look), já aplicada no sprite.
+func sync_direction() -> void:
+	if not (&"dir8" in actor):
 		return
-	var iso: String = SpriteSheet.ISO_SHEETS.get(actor.sheet, actor.sheet)
-	actor.sheet = iso
+	dir8 = int(actor.dir8)
 	var look: Variant = actor.get(&"look")
 	if look is Vector2:
 		dir8 = IsoMath.dir8_ground(IsoMath.to_screen(look), dir8)
-	actor.dir8 = dir8
-	var s: Variant = actor.get(&"sprite")
-	if s is AnimatedSprite2D:
-		SpriteSheet.set_sheet(s, iso)
-		s.animation = SpriteSheet.iso_anim_for(false, dir8)
-		SpriteSheet.apply_iso(s, false, dir8)
+	apply_direction(dir8)
 
 
 func _process(_delta: float) -> void:
@@ -120,8 +111,8 @@ func apply_direction(d: int) -> void:
 		return
 	actor.dir8 = d
 	var s: Variant = actor.get(&"sprite")
-	if s is AnimatedSprite2D and s.sprite_frames and s.sprite_frames.has_animation(SpriteSheet.iso_anim_for(false, d)):
-		SpriteSheet.apply_iso(s, String(s.animation).begins_with("walk_"), d)
+	if s is AnimatedSprite2D and s.sprite_frames and s.sprite_frames.has_animation(SpriteSheet.anim_for(false, d)):
+		SpriteSheet.apply(s, String(s.animation).begins_with("walk_"), d)
 
 
 ## Linhas de pixels da elipse da sombra, relativas ao pé (pixel dentro se o centro cai nela).
