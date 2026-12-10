@@ -37,7 +37,7 @@
 | T-042 | Metas de equilíbrio por arma (dano, golpes para derrubar, rodadas contra 1 e 2, vida perdida) e simulador por arma; pé de cabra fraco que empurra, faca forte que expõe (decisões 28 e 29) (tam. P) | M2 | AG04 | feita (aguarda respostas do dono) |
 | T-043 | Revólver vira pistola; faca sai do Ato I (começa sem arma; pé de cabra e pistola no Ato I); dados, código e textos (decisão 28) (tam. P) | M2 | AG04 + AG02 | feita |
 | T-044 | HUD sem arma: ícone vazio/"SEM ARMA" em vez do ícone da faca (tam. P) | M2 | AG02 | a fazer |
-| T-045 | Teste isométrico: sala de teste iso gerada por código, projeção, profundidade, paredes transparentes, câmera e luz (decisão 30) (tam. M) | M2 | AG07 | em andamento |
+| T-045 | Teste isométrico: sala de teste iso gerada por código, projeção, profundidade, paredes transparentes, câmera e luz (decisão 30) (tam. M) | M2 | AG07 | feita |
 | T-046 | Teste isométrico: sprites do protagonista e do infectado em 8 direções gerados por código (tam. M) | M2 | AG08 | feita |
 | T-047 | Menu inicial 2D/Isométrico; REINICIAR volta ao menu (tam. P) | M2 | AG02 | feita |
 | T-048 | Teste isométrico: personagens em 8 direções, controle em relação à tela, lanterna e combate projetados (tam. M; depois da T-045 e T-046) | M2 | AG01 | a fazer |

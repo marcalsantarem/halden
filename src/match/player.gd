@@ -208,7 +208,7 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector2.ZERO
 		running = false
 		return
-	var dir := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
+	var dir := input_to_world(Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down"))
 	var want_run := Input.is_action_pressed(&"run") and dir != Vector2.ZERO
 	running = want_run and not tired and stamina > 0.0
 	update_stamina(delta, running)
@@ -331,8 +331,14 @@ func aim_external_dir(dir: Vector2) -> void:
 	if dir == Vector2.ZERO:
 		return
 	external_aim = true
-	_ext_dir = dir.normalized()
+	_ext_dir = input_to_world(dir).normalized()
 	aim_at(global_position + _ext_dir)
+
+
+## Vetor de entrada (na tela) → direção no mundo pela sala (TestRoom.input_to_world: no 2D é
+## igual; a sala iso projeta). Sem sala, igual.
+func input_to_world(v: Vector2) -> Vector2:
+	return room.input_to_world(v) if room != null and room.has_method(&"input_to_world") else v
 
 
 ## Volta a mirar pelo mouse.

@@ -398,6 +398,12 @@ func nav_route(from: Vector2, to: Vector2) -> PackedVector2Array:
 	return nav.path(from, to)
 
 
+## Vetor de entrada (teclas/joysticks, na tela) → direção no mundo. No 2D é igual; a sala
+## iso sobrescreve (ponto único de conversão).
+func input_to_world(v: Vector2) -> Vector2:
+	return v
+
+
 func set_frozen(frozen: bool) -> void:
 	for e in infected_list():
 		e.in_turn = frozen

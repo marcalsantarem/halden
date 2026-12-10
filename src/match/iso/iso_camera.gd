@@ -1,0 +1,60 @@
+class_name IsoCamera
+extends Node
+## Câmera da sala iso (T-045): segue o alvo projetado e põe a projeção iso na transformação do
+## canvas (o Camera2D não faz inclinação). Assim o mundo segue em coordenadas do 2D e o mouse
+## (get_global_mouse_position) e a GameUi (world_to_screen/screen_to_world pela transformação
+## do canvas) já convertem certo. Zoom de data/camera.json; offset em px de tela (enquadramento
+## do encontro, T-040); limites = retângulo na tela do mundo projetado.
+
+var target: Node2D = null
+var zoom := CameraConfig.zoom()
+var offset := Vector2.ZERO
+var bounds := Rect2()  # em px de tela (sem câmera); vazio = sem limites
+var _tween: Tween
+
+
+func _ready() -> void:
+	process_priority = -100  # antes da interface: marcas e mira usam a câmera deste quadro
+
+
+func _process(_delta: float) -> void:
+	apply()
+
+
+func view_size() -> Vector2:
+	return get_viewport().get_visible_rect().size if is_inside_tree() else Vector2(384, 216)
+
+
+## Meia área visível em px de tela sem zoom.
+func half_view() -> Vector2:
+	return view_size() / zoom / 2.0
+
+
+## Centro da tela (px de tela sem câmera): alvo projetado preso nos limites, mais o offset.
+func center() -> Vector2:
+	var c := IsoMath.to_screen(target.global_position if target and target.is_inside_tree() else (target.position if target else Vector2.ZERO))
+	if bounds.has_area():
+		c = CameraConfig.clamp_center(c, bounds, half_view())
+	return c + offset
+
+
+## Transformação do canvas: projeção iso, depois câmera (centro no meio da tela, zoom).
+static func canvas_xform(p_center: Vector2, p_zoom: float, p_view: Vector2) -> Transform2D:
+	var origin := (p_view * 0.5 - p_center * p_zoom).round()
+	return Transform2D(Vector2(p_zoom, 0), Vector2(0, p_zoom), origin) * IsoMath.transform()
+
+
+func apply() -> void:
+	if is_inside_tree():
+		get_viewport().canvas_transform = canvas_xform(center(), zoom, view_size())
+
+
+## Desliza o offset até off (como o Camera2D do 2D no encontro).
+func slide_to(off: Vector2) -> void:
+	if _tween:
+		_tween.kill()
+	if not is_inside_tree():
+		offset = off
+		return
+	_tween = create_tween()
+	_tween.tween_property(self, ^"offset", off, CameraConfig.FRAME_TWEEN_S).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
