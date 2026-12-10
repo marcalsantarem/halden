@@ -89,14 +89,40 @@ static func roll_hit(chance: int, rng: RandomNumberGenerator) -> bool:
 	return rng.randi_range(1, 100) <= chance
 
 
-## Dano fixo da arma; a Perto multiplica por near_multiplier (revólver: 10 → 15). Fora de alcance: 0.
+## Dano fixo da arma; a Perto multiplica por near_multiplier (revólver: 10 → 15).
+## Fora do alcance da arma (range_px; arma branca só Perto): 0.
 static func damage(weapon: Dictionary, band: int) -> int:
-	if band < BAND_NEAR or band > BAND_FAR:
+	if not in_reach(weapon, band):
 		return 0
 	var base := float(weapon.get("damage", 0))
 	if band == BAND_NEAR:
 		base *= float(weapon.get("near_multiplier", 1.0))
 	return roundi(base)
+
+
+## Arma branca (sem munição): tem "melee": true no JSON.
+static func is_melee(weapon: Dictionary) -> bool:
+	return bool(weapon.get("melee", false))
+
+
+## Faixa máxima que a arma alcança (range_px): faca e pé de cabra só Perto; revólver até Longe.
+static func reach_band(weapon: Dictionary) -> int:
+	return band(float(weapon.get("range_px", FAR_PX)))
+
+
+## A arma alcança um alvo nessa faixa.
+static func in_reach(weapon: Dictionary, band_value: int) -> bool:
+	return band_value >= BAND_NEAR and band_value <= reach_band(weapon)
+
+
+## Vida depois de curar: soma e não passa do máximo (decisão 21).
+static func heal(hp: int, max_hp: int, amount: int) -> int:
+	return clampi(hp + maxi(0, amount), 0, max_hp)
+
+
+## Quanto o item cura (items[id].heal em data/combate_ato1.json); 0 se não for cura.
+static func heal_amount(items: Dictionary, item: StringName) -> int:
+	return int(items.get(String(item), {}).get("heal", 0))
 
 
 ## Próxima ação do inimigo. Retorna {action, move_px, target, damage}.

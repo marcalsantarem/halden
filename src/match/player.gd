@@ -27,6 +27,15 @@ var mag_capacity := 6
 var reserve := 18
 var bandages := 2
 var medkits := 1
+## Armas que o jogador tem (ids de CombatData.weapons) e a arma em mãos (decisão 25).
+var weapons: Array[StringName] = [&"revolver", &"knife"]
+var equipped: StringName = &"revolver"
+var heal_amounts := {&"bandage": 35, &"medkit": 75}  # CombatData.items[id].heal
+
+## Curou fora da luta (use_item): item e quanto subiu.
+signal healed(item: StringName, amount: int)
+## Trocou a arma em mãos (equip).
+signal weapon_changed(weapon_id: StringName)
 
 var tired := false
 var running := false
@@ -94,8 +103,9 @@ func _ready() -> void:
 	_place_flashlight()
 
 
-## Lê vida, fôlego, munição e itens do CombatData.
-func setup(data: Dictionary) -> void:
+## Lê vida, fôlego, munição, itens e armas do CombatData.
+## loadout: bloco de inventário inicial ("resources" = sala de teste; "start_act1" = começo do Ato I).
+func setup(data: Dictionary, loadout := "resources") -> void:
 	var p: Dictionary = data.get("player", {})
 	max_hp = int(p.get("hp", max_hp))
 	hp = max_hp
@@ -103,11 +113,89 @@ func setup(data: Dictionary) -> void:
 	aim_level = int(p.get("aim_level", 0))
 	var rev: Dictionary = data.get("weapons", {}).get("revolver", {})
 	mag_capacity = int(rev.get("capacity", mag_capacity))
-	var res: Dictionary = data.get("resources", {})
+	var res: Dictionary = data.get(loadout, {})
 	mag = mini(int(res.get("loaded", mag)), mag_capacity)
 	reserve = int(res.get("reserve", reserve))
 	bandages = int(res.get("bandage", bandages))
 	medkits = int(res.get("medkit", medkits))
+	if res.has("weapons"):
+		weapons.clear()
+		for w in res["weapons"]:
+			weapons.append(StringName(w))
+	equipped = StringName(res.get("equipped", weapons[0] if not weapons.is_empty() else &""))
+	var items: Dictionary = data.get("items", {})
+	for it in heal_amounts.keys():
+		if items.has(String(it)):
+			heal_amounts[it] = CombatRules.heal_amount(items, it)
+
+
+# --- Inventário e arma em mãos ---
+
+## Quantos tem do item de cura (&"bandage" ou &"medkit").
+func item_count(item: StringName) -> int:
+	match item:
+		&"bandage":
+			return bandages
+		&"medkit":
+			return medkits
+	return 0
+
+
+## Itens de cura que dá para usar agora (vida abaixo do máximo), curativo antes de kit.
+func usable_heals() -> Array[StringName]:
+	var out: Array[StringName] = []
+	if hp <= 0 or hp >= max_hp:
+		return out
+	for it: StringName in [&"bandage", &"medkit"]:
+		if item_count(it) > 0:
+			out.append(it)
+	return out
+
+
+## Gasta 1 do item e cura (sem passar do máximo). Retorna quanto subiu; 0 se não deu.
+## Não checa a vez: na luta use TurnController.do_action(&"item"); fora dela, use_item.
+func consume_heal(item: StringName) -> int:
+	if not usable_heals().has(item):
+		return 0
+	if item == &"medkit":
+		medkits -= 1
+	else:
+		bandages -= 1
+	var before := hp
+	hp = CombatRules.heal(hp, max_hp, int(heal_amounts.get(item, 0)))
+	return hp - before
+
+
+## Cura fora da luta (exploração, tecla Q). item vazio = padrão (curativo antes de kit).
+## Retorna quanto subiu (0: na luta, morto, vida cheia ou sem o item).
+func use_item(item: StringName = &"") -> int:
+	if in_turn:
+		return 0
+	var usable := usable_heals()
+	if usable.is_empty():
+		return 0
+	if item == &"":
+		item = usable[0]
+	var amount := consume_heal(item)
+	if amount > 0:
+		healed.emit(item, amount)
+	return amount
+
+
+## Põe a arma em mãos (só uma que o jogador tem). Troca livre: não gasta a vez.
+func equip(weapon_id: StringName) -> bool:
+	if hp <= 0 or not weapons.has(weapon_id):
+		return false
+	if equipped != weapon_id:
+		equipped = weapon_id
+		weapon_changed.emit(weapon_id)
+	return true
+
+
+## Ganha uma arma (ex.: pé de cabra achado na floresta). Não troca a arma em mãos.
+func add_weapon(weapon_id: StringName) -> void:
+	if not weapons.has(weapon_id):
+		weapons.append(weapon_id)
 
 
 func _physics_process(delta: float) -> void:
@@ -207,8 +295,12 @@ func update_animation(speed: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not in_turn and hp > 0 and event.is_action_pressed(&"flashlight"):
+	if in_turn or hp <= 0:
+		return
+	if event.is_action_pressed(&"flashlight"):
 		toggle_flashlight()
+	elif event.is_action_pressed(&"heal"):
+		use_item()
 
 
 ## Gasta fôlego correndo; recupera parado ou andando. Zerado: cansado até 35%.

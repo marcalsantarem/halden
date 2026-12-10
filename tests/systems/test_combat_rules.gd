@@ -272,3 +272,31 @@ func test_data_act1_numbers() -> void:
 	assert_eq(d["enemies"]["collapsed"]["step_options"], [0, 40, 90])
 	assert_false(d["enemies"]["collapsed"]["shows_intent"])
 	assert_eq(d["enemies"]["runner"]["push_stun"], 2)
+
+
+func test_heal_caps_at_max() -> void:
+	var items: Dictionary = CombatData.load_default()["items"]
+	assert_eq(CombatRules.heal_amount(items, &"bandage"), 35)
+	assert_eq(CombatRules.heal_amount(items, &"medkit"), 75)
+	assert_eq(CombatRules.heal_amount(items, &"flare"), 0)
+	assert_eq(CombatRules.heal(50, 100, 35), 85)
+	assert_eq(CombatRules.heal(90, 100, 75), 100)
+	assert_eq(CombatRules.heal(100, 100, 35), 100)
+
+
+func test_melee_reach_and_damage() -> void:
+	var w: Dictionary = CombatData.load_default()["weapons"]
+	var knife: Dictionary = w["knife"]
+	var bar: Dictionary = w["crowbar"]
+	assert_true(CombatRules.is_melee(knife))
+	assert_false(CombatRules.is_melee(w["revolver"]))
+	assert_eq(CombatRules.reach_band(knife), CombatRules.BAND_NEAR)
+	assert_eq(CombatRules.reach_band(w["revolver"]), CombatRules.BAND_FAR)
+	assert_eq(CombatRules.damage(knife, CombatRules.BAND_NEAR), 8)
+	assert_eq(CombatRules.damage(knife, CombatRules.BAND_MID), 0, "faca não alcança Médio")
+	assert_eq(CombatRules.damage(bar, CombatRules.BAND_NEAR), 15)
+	assert_true(CombatRules.damage(bar, CombatRules.BAND_NEAR) > CombatRules.damage(knife, CombatRules.BAND_NEAR))
+	assert_eq(bar["stamina_cost"], 1)
+	assert_eq(knife.get("ammo_cost", 0), 0)
+	assert_eq(CombatRules.damage(w["revolver"], CombatRules.BAND_FAR), 10, "tiro segue igual")
+

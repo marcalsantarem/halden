@@ -227,3 +227,23 @@ Código: `src/systems/combat_rules.gd` (regras), `src/systems/combat_data.gd` + 
 - **Corredor:** depois de atacar, salta 60 px para trás; o ciclo segue pela distância.
 - **Colapsado:** o espasmo "1 em 3" é o sorteio de passo 0 (hesita). Salta e ataca a Médio só quando o sorteio dá 90.
 - **Agarrão:** penalidade de +10 fica em `GRAB_PENALTY`; aplicar é do código da luta.
+
+## 14. Cura e corpo a corpo (M2: T-022, T-023; decisões 21, 23, 25)
+
+**Cura (decisão 21):** só por itens. Curativo +35, kit médico +75, sem passar de 100 (`CombatRules.heal`).
+- **Na luta:** ação Item gasta a vez; agarrado, leva os +10 da penalidade (a cura vem antes, então curar agarrado rende 25 líquidos com curativo). Padrão: curativo antes do kit.
+- **Fora da luta:** tecla Q (`heal`) cura na hora, sem custo de tempo (`Player.use_item`). Porquê: a tensão está em ter o item, não em achar uma hora segura para usá-lo.
+- **Inventário:** `resources` é a sala de teste (2 curativos, 1 kit). O Ato I começa vazio (`start_act1`: 0 curativos, 0 kit, só a faca); os 3 curativos e o kit do Ato I (seção 11) ficam espalhados pelo mapa (`supply_act1`).
+
+**Corpo a corpo (decisão 23; o GDD 4.5/4.7 "sem corpo a corpo / pé de cabra não é arma" muda no M2):**
+
+| Arma | Dano | Alcance | Barulho | Fôlego | Munição | Empurra |
+|---|---|---|---|---|---|---|
+| Faca (desde o início) | 8 | Perto (40 px) | 20 px | 0 | — | 0 |
+| Pé de cabra (floresta; segue ferramenta) | 15 | Perto (40 px) | 40 px | 1 | — | 16 px |
+| Revólver (referência) | 10 (15 a Perto) | 200 px | 200 px | 0 | 1 | 16 px |
+
+- **Porquê:** faca é recurso de desespero de uma pessoa comum: derruba um comum (30) em 4 golpes, levando o agarrão no meio; serve para poupar bala em incubação (20, 3 golpes) e é quase silenciosa. Pé de cabra iguala o revólver a Perto (2 golpes no comum) sem bala e com pouco barulho, mas cobra 1 fôlego por golpe e não deixa recuperar fôlego na rodada: 4 golpes seguidos e o jogador fica sem fugir nem recuar.
+- **Acerto:** mesma tabela do tiro a Perto (85%, escuro −25, tremendo −15, Mirar +20 no clássico).
+- **Arma em mãos (decisão 25):** Atacar (`shoot`) usa `Player.equipped`. Trocar (`Player.equip`) é livre: não gasta a vez, vale na luta e fora dela. Com arma branca em mãos, Atacar só a Perto (motivo `nobody_near`/`far`), não recarrega nem dá clique seco; o tiro segue igual.
+- **Agarrado:** golpear quem agarra não leva penalidade (como atirar à queima-roupa). Golpe conta como ataque: estágio 1 golpeado não aceita mais Falar.

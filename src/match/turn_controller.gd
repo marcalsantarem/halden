@@ -17,6 +17,10 @@ extends Node
 ## sozinha para o alvo do tiro; "falar" automático no fim da rodada (incubação não atacada nem
 ## iluminada: agitação −1). Nos dois modos: actor_started(actor) a cada vez (jogador ou infectado),
 ## turn_order() e action_resolved(info) sempre com target, hit, damage e text_key.
+##
+## Arma em mãos (T-023, decisões 23 e 25): shoot é "Atacar" com player.equipped. Arma de fogo:
+## como sempre. Arma branca (faca, pé de cabra): só alvo a Perto, sem munição, pode custar fôlego;
+## info.weapon e info.melee. Troca com player.equip(id), livre (não gasta a vez).
 
 signal encounter_started(kind: StringName)
 signal turn_changed(whose: StringName)
@@ -123,7 +127,7 @@ func available_actions() -> Array[StringName]:
 		return out
 	var near := _near_count()
 	var stamina := int(player.stamina)
-	if not participants.is_empty():
+	if unavailable_reason(&"shoot") == &"":
 		out.append(&"shoot")
 	if not player.aimed:
 		out.append(&"aim")
@@ -161,10 +165,19 @@ func unavailable_reason(action: StringName, target: Node = null) -> StringName:
 		&"shoot":
 			if participants.is_empty():
 				return &"no_target"
-			if target is Node2D and CombatRules.band(_dist(target)) < 0:
-				return &"far"
-			if is_simple() and player.mag <= 0 and player.reserve > 0:
-				return &"empty"
+			var w := weapon()
+			if CombatRules.is_melee(w):
+				if near == 0:
+					return &"nobody_near"
+				if target is Node2D and participants.has(target) and not CombatRules.in_reach(w, CombatRules.band(_dist(target))):
+					return &"far"
+				if stamina < int(w.get("stamina_cost", 0)):
+					return &"no_stamina"
+			else:
+				if target is Node2D and CombatRules.band(_dist(target)) < 0:
+					return &"far"
+				if is_simple() and player.mag <= 0 and player.reserve > 0:
+					return &"empty"
 		&"aim":
 			if player.aimed:
 				return &"aimed"
@@ -248,7 +261,7 @@ func intent_for(e: Node) -> Dictionary:
 func do_action(action: StringName, target: Node = null, point := Vector2.ZERO, item: StringName = &"") -> Dictionary:
 	# Atirar com o tambor vazio e bala na reserva recarrega (T-034); clique seco só sem nada.
 	var auto_reload: bool = action == &"shoot" and active and whose == &"player" \
-		and player.mag <= 0 and player.reserve > 0
+		and not CombatRules.is_melee(weapon()) and player.mag <= 0 and player.reserve > 0
 	if auto_reload:
 		action = &"reload"
 	var info := {actor = &"player", action = action, ok = false, target = null, hit = false, damage = 0,
@@ -269,7 +282,10 @@ func do_action(action: StringName, target: Node = null, point := Vector2.ZERO, i
 	var grabber: Node2D = player.grabbed_by if is_instance_valid(player.grabbed_by) else null
 	match action:
 		&"shoot":
-			_do_shoot(_pick_target(target), info)
+			if CombatRules.is_melee(weapon()):
+				_do_melee(_pick_near(target), info)
+			else:
+				_do_shoot(_pick_target(target), info)
 		&"aim":
 			player.aimed = true
 		&"reload":
@@ -353,6 +369,7 @@ func abort() -> void:
 func _do_shoot(target: Node2D, info: Dictionary) -> void:
 	var rev := _revolver()
 	info.target = target
+	info.weapon = &"revolver"
 	if player.mag <= 0:
 		info.dry = true  # clique seco: gasta a rodada
 		return
@@ -380,6 +397,37 @@ func _do_shoot(target: Node2D, info: Dictionary) -> void:
 		info.downed = true
 	elif bool(target.stats.get("shot_knockback", true)):
 		_shove(target, player.global_position, float(rev.get("knockback_px", 16)))
+
+
+## Arma branca a Perto: mesma chance de acerto do tiro, sem munição; fôlego e barulho da arma.
+func _do_melee(target: Node2D, info: Dictionary) -> void:
+	var w := weapon()
+	info.target = target
+	info.weapon = player.equipped
+	info.melee = true
+	var cost := float(w.get("stamina_cost", 0))
+	if cost > 0.0:
+		player.stamina = maxf(0.0, player.stamina - cost)
+		_spent_stamina = true
+	var chance := hit_chance_for(target)
+	var b := CombatRules.band(_dist(target))
+	info.chance = chance
+	info.tier = CombatRules.hit_tier(chance)
+	info.band = b
+	info.hit = CombatRules.roll_hit(chance, rng)
+	player.aimed = false
+	target.shot_by_player = true  # atacado: não dá mais para falar com ele
+	_noise(player.global_position, float(w.get("noise_px", 0)), player)
+	if not info.hit:
+		return
+	var dmg := CombatRules.damage(w, b)
+	info.damage = dmg
+	target.hp -= dmg
+	if target.hp <= 0:
+		_knock_down(target)
+		info.downed = true
+	elif float(w.get("knockback_px", 0)) > 0.0 and bool(target.stats.get("shot_knockback", true)):
+		_shove(target, player.global_position, float(w.get("knockback_px", 0)))
 
 
 func _do_push(target: Node2D, info: Dictionary) -> void:
@@ -410,18 +458,10 @@ func _do_retreat(point: Vector2, grabber: Node2D, info: Dictionary) -> void:
 	_move(player, dest)
 
 
+## Cura (decisão 21): gasta 1 do item e a vez; não passa do máximo. info.heal = quanto subiu.
 func _do_item(item: StringName, info: Dictionary) -> void:
-	var items: Dictionary = data.get("items", {})
-	var heal := 0
-	if item == &"medkit":
-		player.medkits -= 1
-		heal = int(items.get("medkit", {}).get("heal", 75))
-	else:
-		player.bandages -= 1
-		heal = int(items.get("bandage", {}).get("heal", 35))
 	info.item = item
-	player.hp = mini(player.max_hp, player.hp + heal)
-	info.heal = heal
+	info.heal = player.consume_heal(item)
 
 
 func _do_quiet(info: Dictionary) -> void:
@@ -841,17 +881,18 @@ func _dist(e: Node2D) -> float:
 
 
 func _usable_items() -> Array[StringName]:
-	var out: Array[StringName] = []
-	if player.hp >= player.max_hp:
-		return out
-	for it in ITEMS:
-		if int(player.bandages if it == &"bandage" else player.medkits) > 0:
-			out.append(it)
-	return out
+	return player.usable_heals()
 
 
 func _player_lit() -> bool:
 	return world.player_lit() if world else player.flashlight_on
+
+
+## Números da arma em mãos (CombatData.weapons[player.equipped]); revólver se não houver.
+func weapon() -> Dictionary:
+	var all: Dictionary = data.get("weapons", {})
+	var id := String(player.equipped)
+	return all.get(id, {}) if all.has(id) and id != "push" else _revolver()
 
 
 func _revolver() -> Dictionary:
