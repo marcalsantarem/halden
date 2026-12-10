@@ -5,20 +5,47 @@ extends Node
 ## (get_global_mouse_position) e a GameUi (world_to_screen/screen_to_world pela transformação
 ## do canvas) já convertem certo. Zoom de data/camera.json; offset em px de tela (enquadramento
 ## do encontro, T-040); limites = retângulo na tela do mundo projetado.
+## T-073: tremor (shake): deslocamento aleatório em px de tela que diminui até parar.
 
 var target: Node2D = null
 var zoom := CameraConfig.zoom()
 var offset := Vector2.ZERO
 var bounds := Rect2()  # em px de tela (sem câmera); vazio = sem limites
 var _tween: Tween
+## Tremor (T-073): tempo restante, duração, força (px de tela sem zoom) e deslocamento atual.
+var shake_left := 0.0
+var shake_time := 0.0
+var shake_strength := 0.0
+var shake_offset := Vector2.ZERO
 
 
 func _ready() -> void:
 	process_priority = -100  # antes da interface: marcas e mira usam a câmera deste quadro
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	update_shake(delta)
 	apply()
+
+
+## Treme a câmera por duration s (força em px de tela sem zoom, caindo até 0).
+func shake(duration: float, strength := 3.0) -> void:
+	shake_time = maxf(duration, 0.01)
+	shake_left = shake_time
+	shake_strength = strength
+
+
+func is_shaking() -> bool:
+	return shake_left > 0.0
+
+
+func update_shake(delta: float) -> void:
+	if shake_left <= 0.0:
+		shake_offset = Vector2.ZERO
+		return
+	shake_left = maxf(0.0, shake_left - delta)
+	var k := shake_left / shake_time
+	shake_offset = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * shake_strength * k
 
 
 func view_size() -> Vector2:
@@ -35,7 +62,7 @@ func center() -> Vector2:
 	var c := IsoMath.to_screen(target.global_position if target and target.is_inside_tree() else (target.position if target else Vector2.ZERO))
 	if bounds.has_area():
 		c = CameraConfig.clamp_center(c, bounds, half_view())
-	return c + offset
+	return c + offset + shake_offset
 
 
 ## Transformação do canvas: projeção iso, depois câmera (centro no meio da tela, zoom).

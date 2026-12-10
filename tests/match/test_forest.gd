@@ -308,13 +308,14 @@ func test_forest_walk_crowbar_gates_and_end() -> void:
 	# Save com as passagens abertas: recarrega o mapa aberto.
 	var snap := SaveState.capture(world, &"teste")
 	snap["mapa"] = world.map_id()
-	assert_eq((snap["world"]["mapas"]["floresta"]["opened"] as Array).size(), 2)
+	var op: Array = snap["world"]["mapas"]["floresta"]["opened"]
+	assert_true(op.has("portao_cerca") and op.has("portao_captacao"), "dois portões abertos no save")
 	SaveState.write_file(TEST_SAVE, snap)
 	var pos := world.player.position
 	_free(main)
 	main = _campaign()
 	world = main.get_node("Campaign")
-	assert_eq(world.map.opened.size(), 2, "passagens abertas ao continuar")
+	assert_true(world.map.opened.has(&"portao_cerca") and world.map.opened.has(&"portao_captacao"), "passagens abertas ao continuar")
 	assert_true(world.player.position.distance_to(pos) < 1.0)
 	assert_true(Interactions.has_crowbar(world.player))
 	assert_false(_by_id(world, "portao_cerca").can_interact(), "portão já forçado")

@@ -22,6 +22,7 @@ extends TestRoom
 ## interações usadas e passagens abertas); CONTINUAR abre no mapa do save. Passagens forçadas
 ## (T-071): open_passage refaz o mapa com os bloqueios abertos (colisão, navegação e desenho).
 ## Textos extras do mapa ("textos") entram nas falas/documentos das Interactions.
+## T-073: eventos por marco (ForestEvents: sons, deslizamento, fim), estado em mapas.<id>.eventos.
 
 ## Pediu para dormir (cama) / seguir a trilha (T-062 liga o efeito).
 signal sleep_requested
@@ -61,6 +62,8 @@ var _start_resolved := false
 var map_states: Dictionary = {}
 ## Destino da trilha usada ({"destino", "entrada"}).
 var trail_target: Dictionary = {}
+## T-073: eventos por marco do mapa (nulo se o mapa não tem).
+var events: ForestEvents = null
 
 const SCENE := "res://src/core/campanha.tscn"
 const TEXTS_FMT := "res://data/i18n/%s_pt_BR.json"
@@ -84,6 +87,7 @@ func _ready() -> void:
 	loadout = "start_act1"  # sem arma, munição nem cura (decisão 28)
 	add_scene_lights()
 	add_interactables()
+	add_events()
 	super._ready()
 	start_without_items(player)
 	player.flashlight_missing.connect(_on_flashlight_missing)
@@ -298,7 +302,7 @@ func is_reading() -> bool:
 
 
 func _process(_delta: float) -> void:
-	player.locked = is_reading() or (flow != null and flow.locks_player())
+	player.locked = is_reading() or (flow != null and flow.locks_player()) or (events != null and events.locks_player())
 	check_dark()
 
 
@@ -390,6 +394,8 @@ func world_state() -> Dictionary:
 	s["used"] = used
 	s["fase"] = String(phase)
 	map_states[map_id()] = {"used": used.duplicate(), "opened": (s.get("opened", []) as Array).duplicate()}
+	if events != null:
+		map_states[map_id()]["eventos"] = events.state()
 	s["mapas"] = map_states.duplicate(true)
 	return s
 
@@ -406,6 +412,8 @@ func apply_world_state(s: Dictionary) -> void:
 	for it in interactable_list():
 		it.used = used.has(String(it.id))
 	refresh_map()
+	if events != null:
+		events.apply_state(map_states.get(map_id(), {}).get("eventos", []))
 	if map != null and map.phase != "":
 		set_phase(StringName(map.phase))
 	elif s.has("fase"):
@@ -431,12 +439,28 @@ func refresh_map() -> void:
 	if map == null or kit == null or _names(map.opened) == _names(interactions.opened):
 		return
 	map = WorldMap.load_file(map_path, kit, interactions.opened)
+	if events != null:
+		events.decorate(map)
+	apply_map_view()
+
+
+## Colisão, navegação e desenho do mapa atual (refresh_map e o soterramento da T-073).
+func apply_map_view() -> void:
 	if has_node(^"Walls"):
 		$Walls.rects = map.solid_rects()
 		if nav != null:
 			build_nav()
 	if tiles != null and tiles.map != null:
 		tiles.setup(map, kit, player)
+
+
+## T-073: eventos por marco (só se o mapa tem gatilhos).
+func add_events() -> void:
+	if events != null or ForestEvents.triggers_for(map).is_empty():
+		return
+	events = ForestEvents.new()
+	events.world = self
+	add_child(events)
 
 
 ## Luzes de cenário do mapa, com os valores do tipo em data/luz.json "cenario".

@@ -14,6 +14,8 @@ extends RefCounted
 ##   barulho médio (FORCE_NOISE_PX), falas de "fala", "abre" entra em `opened` (vai no save via
 ##   state()), event &"force" e "opens" no resultado; a sala com open_passage(id) é chamada.
 ##   Depois de aberto o ponto não é mais usável (Interactable.can_interact).
+## - T-073: {"tipo": "item", ..., "abre": "<bloqueio>"}: ao pegar, o bloqueio abre (open_block) e a
+##   peça do item no mapa (ex.: "pe_de_cabra_bancada_x" com "bloqueio") some; vai no save.
 ## - Contrato do bloqueio no mapa (lado da sala/WorldMap): objetos de "objetos" com
 ##   "bloqueio": "<id>" formam a passagem fechada; opcional "peca_aberta": "<peça do kit>".
 ##   Aberto: o objeto some (colisão e desenho) ou vira "peca_aberta" (sólida ou não pelo kit).
@@ -89,6 +91,9 @@ func run(obj: Interactable, player: Node) -> Dictionary:
 			if not obj.used:
 				give_item(obj.item, player)
 				out.lines = lines(obj.line_key)
+				if obj.opens != &"":  # T-073: a peça do item some do mapa (bloqueio)
+					open_block(obj.opens, player)
+					out.opens = obj.opens
 			else:
 				out.lines = lines(obj.line_after if obj.line_after != "" else obj.line_key)
 		&"documento":
@@ -146,17 +151,23 @@ func is_open(block: StringName) -> bool:
 
 ## Força a passagem: animação de uso, barulho médio, marca aberta e avisa a sala.
 func force(obj: Interactable, player: Node) -> void:
-	if obj.opens != &"" and not opened.has(obj.opens):
-		opened.append(obj.opens)
-	if player == null:
-		return
-	if player.has_method(&"play_action"):
+	if player != null and player.has_method(&"play_action"):
 		player.play_action(&"use")
 	if player is Node2D and player.is_inside_tree():
 		NoiseEmitter.broadcast(player, player.global_position, FORCE_NOISE_PX, player)
+	open_block(obj.opens, player)
+
+
+## Marca o bloqueio como aberto (vai no save) e avisa a sala para refazer o mapa. T-073: também
+## no "item" com "abre" (a peça do item, ex. pé de cabra na bancada, some ao pegar).
+func open_block(block: StringName, player: Node) -> void:
+	if block != &"" and not opened.has(block):
+		opened.append(block)
+	if player == null:
+		return
 	var room: Variant = player.get(&"room")
 	if room is Object and is_instance_valid(room) and room.has_method(&"open_passage"):
-		room.open_passage(obj.opens)
+		room.open_passage(block)
 
 
 ## Aplica os bloqueios abertos à lista crua de "objetos" do mapa (contrato no topo): o objeto
