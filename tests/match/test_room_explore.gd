@@ -128,6 +128,7 @@ func test_explore_shoot_empty_reloads_then_dry() -> void:
 
 func test_tap_aim_surprise_only_in_range() -> void:
 	_setup()
+	room.set_combat_mode(TurnController.MODE_SIMPLE)
 	var e := _enemy(Vector2(330, 100))
 	assert_false(room.explore_aim(e.position, 18.0), "além de 200 px não mira")
 	e.position = Vector2(160, 100)
@@ -153,16 +154,16 @@ func test_combat_mode_switch_only_outside_fight() -> void:
 	_setup()
 	var got: Array = []
 	room.combat_mode_changed.connect(func(m): got.append(m))
-	assert_eq(room.turn.mode, TurnController.MODE_SIMPLE, "começa no simples")
+	assert_eq(room.turn.mode, TurnController.MODE_CLASSIC, "começa no clássico (decisão 26)")
 	assert_true(room.toggle_combat_mode())
-	assert_eq(room.turn.mode, TurnController.MODE_CLASSIC)
+	assert_eq(room.turn.mode, TurnController.MODE_SIMPLE)
 	assert_false(room.set_combat_mode(&"bogus"))
 	var e := _enemy(Vector2(160, 100))
 	room.explore_aim(e.position, 18.0)
 	assert_true(room.turn.active)
-	assert_false(room.set_combat_mode(TurnController.MODE_SIMPLE), "na luta não troca")
-	assert_eq(room.turn.mode, TurnController.MODE_CLASSIC)
-	assert_eq(got, [TurnController.MODE_CLASSIC])
+	assert_false(room.set_combat_mode(TurnController.MODE_CLASSIC), "na luta não troca")
+	assert_eq(room.turn.mode, TurnController.MODE_SIMPLE)
+	assert_eq(got, [TurnController.MODE_SIMPLE])
 	_teardown()
 
 

@@ -492,9 +492,9 @@ func test_player_falls_on_death() -> void:
 
 # --- Modo simples (T-033, combate-simplificado.md 8) ---
 
-func test_default_mode_is_simple_and_switch_only_outside() -> void:
+func test_default_mode_is_classic_and_switch_only_outside() -> void:
 	var t := TurnController.new()
-	assert_eq(t.mode, TurnController.MODE_SIMPLE)
+	assert_eq(t.mode, TurnController.MODE_CLASSIC, "decisão 26")
 	t.free()
 	_setup(1, TurnController.MODE_SIMPLE)
 	assert_true(tc.set_mode(TurnController.MODE_CLASSIC))

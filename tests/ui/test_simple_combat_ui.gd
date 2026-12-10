@@ -52,6 +52,7 @@ func _setup() -> void:
 	room.player = p
 	var tc := TurnController.new()
 	tc.animate = false
+	tc.mode = &"simple"  # padrão é o clássico (decisão 26)
 	tc.rng.seed = 3
 	tc.setup(room, p, data)
 	room.turn = tc

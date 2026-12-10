@@ -45,7 +45,7 @@ var data: Dictionary = {}
 var rng := RandomNumberGenerator.new()
 var animate := true  # falso nos testes: tudo síncrono
 ## &"simple" ou &"classic" (troque com set_mode, fora da luta).
-var mode: StringName = MODE_SIMPLE
+var mode: StringName = MODE_CLASSIC
 
 var active := false
 var kind: StringName = &""
