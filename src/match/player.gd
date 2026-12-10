@@ -1,0 +1,295 @@
+class_name Player
+extends CharacterBody2D
+## Protagonista na exploração: andar/correr com fôlego (GDD 4.1), mira pelo mouse ou de fora
+## (aim_external/aim_external_dir: joystick, alvo do toque),
+## lanterna em cone (GDD 4.2) e passos de corrida que fazem barulho (GDD 4.3).
+## No modo turno (in_turn) fica parado; o TurnController mexe nos números.
+
+const WALK_SPEED := 72.0
+const RUN_SPEED := 114.0
+const STAMINA_MAX := 4.0  # 4 tracinhos
+const RUN_DRAIN_PER_S := 0.5
+const STAMINA_REGEN_PER_S := 0.4
+const TIRED_RECOVER := STAMINA_MAX * 0.35  # cansado só corre de novo com 35%
+const STEP_INTERVAL_S := 0.32
+const RADIUS := 5.0
+const FALL_S := 0.45  # queda na morte (QA A5)
+const FALL_ANGLE := PI / 2.0
+const FALL_TINT := Color(0.45, 0.4, 0.4)
+
+# Números do combate (CombatData sobrescreve em setup).
+var max_hp := 100
+var hp := 100
+var stamina := STAMINA_MAX
+var aim_level := 0
+var mag := 6
+var mag_capacity := 6
+var reserve := 18
+var bandages := 2
+var medkits := 1
+
+var tired := false
+var running := false
+var flashlight_on := true
+var flashlight_range := Perception.FLASHLIGHT_RANGE_PX  # alcance do facho (data/luz.json)
+var aim_angle := 0.0
+var in_turn := false
+var aimed := false  # bônus de Mirar guardado para o próximo tiro
+var grabbed_by: Node2D = null
+## Mira vinda de fora (toque): enquanto ligada, o mouse não mexe na mira.
+var external_aim := false
+var _ext_point := Vector2.ZERO
+var _ext_dir := Vector2.ZERO  # se não zero, mira nesta direção (vale mesmo andando)
+var room: Node = null  # mundo (has_los etc.); pode ser nulo em teste
+
+var flashlight: PointLight2D
+var glow: PointLight2D
+var sprite: AnimatedSprite2D
+var _step_t := 0.0
+var _last_pos := Vector2.ZERO
+var _tween_speed := 0.0
+var _tween_hold := 0.0
+var _tween_step := Vector2.ZERO
+## Para onde o sprite olha: &"down", &"up", &"left" ou &"right".
+var face: StringName = &"down"
+var fallen := false  # caído (morte)
+
+
+func _ready() -> void:
+	add_to_group(&"player")
+	collision_layer = 2
+	collision_mask = 1 | 4
+	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
+	var shape := CollisionShape2D.new()
+	var circle := CircleShape2D.new()
+	circle.radius = RADIUS
+	shape.shape = circle
+	add_child(shape)
+	sprite = SpriteSheet.make_sprite(SpriteSheet.PROTAGONIST)
+	sprite.show_behind_parent = true  # a mira (_draw) fica por cima
+	add_child(sprite)
+	_last_pos = position
+	var cfg := LightConfig.get_default()
+	var lan: Dictionary = cfg["lanterna"]
+	var pen: Dictionary = cfg["penumbra"]
+	var shadows := LightConfig.shadows(cfg)
+	flashlight_range = float(lan["alcance_px"])
+	flashlight = PointLight2D.new()
+	flashlight.texture = LightTextures.cone(Perception.FLASHLIGHT_HALF_ANGLE, float(lan["queda"]))
+	flashlight.texture_scale = flashlight_range * 2.0 / LightTextures.SIZE
+	flashlight.color = LightConfig.color(lan["cor"])
+	flashlight.energy = float(lan["energia"])
+	flashlight.shadow_enabled = shadows
+	flashlight.range_item_cull_mask = 3  # 2: paredes, iluminadas sem sombra
+	add_child(flashlight)
+	glow = PointLight2D.new()  # penumbra em volta do jogador: ele sempre visível
+	glow.texture = LightTextures.radial()
+	glow.texture_scale = float(pen["raio_px"]) * 2.0 / 128.0
+	glow.color = LightConfig.color(pen["cor"])
+	glow.energy = float(pen["energia"])
+	glow.shadow_enabled = shadows
+	glow.range_item_cull_mask = 3
+	add_child(glow)
+	_apply_flashlight()
+	_place_flashlight()
+
+
+## Lê vida, fôlego, munição e itens do CombatData.
+func setup(data: Dictionary) -> void:
+	var p: Dictionary = data.get("player", {})
+	max_hp = int(p.get("hp", max_hp))
+	hp = max_hp
+	stamina = float(p.get("stamina", STAMINA_MAX))
+	aim_level = int(p.get("aim_level", 0))
+	var rev: Dictionary = data.get("weapons", {}).get("revolver", {})
+	mag_capacity = int(rev.get("capacity", mag_capacity))
+	var res: Dictionary = data.get("resources", {})
+	mag = mini(int(res.get("loaded", mag)), mag_capacity)
+	reserve = int(res.get("reserve", reserve))
+	bandages = int(res.get("bandage", bandages))
+	medkits = int(res.get("medkit", medkits))
+
+
+func _physics_process(delta: float) -> void:
+	if hp > 0:
+		aim_at(_aim_point())
+	if in_turn or hp <= 0:
+		velocity = Vector2.ZERO
+		running = false
+		return
+	var dir := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
+	var want_run := Input.is_action_pressed(&"run") and dir != Vector2.ZERO
+	running = want_run and not tired and stamina > 0.0
+	update_stamina(delta, running)
+	velocity = dir * (RUN_SPEED if running else WALK_SPEED)
+	move_and_slide()
+	if running:
+		_step_t -= delta
+		if _step_t <= 0.0:
+			_step_t = STEP_INTERVAL_S
+			NoiseEmitter.broadcast(self, global_position, NoiseEmitter.RUN_STEP_PX, self)
+	else:
+		_step_t = 0.0
+
+
+func _process(delta: float) -> void:
+	if hp <= 0 and not fallen:
+		fall()
+	# Velocidade da física; no modo turno, o deslocamento da animação do TurnController.
+	var step := position - _last_pos
+	_last_pos = position
+	if step.length() > 0.01 and delta > 0.0:
+		_tween_speed = step.length() / delta
+		_tween_step = step
+		_tween_hold = 0.12
+	else:
+		_tween_hold = maxf(0.0, _tween_hold - delta)
+	var speed := velocity.length()
+	var move := velocity
+	if speed <= 0.0 and _tween_hold > 0.0:
+		speed = _tween_speed
+		move = _tween_step
+	update_facing(move)
+	update_animation(speed)
+
+
+## Morte: o sprite tomba de lado em volta do pé e escurece (sem arte nova).
+func fall() -> void:
+	fallen = true
+	queue_redraw()  # some a mira
+	if sprite == null:
+		return
+	var side := -1.0 if sprite.flip_h else 1.0
+	sprite.stop()
+	if is_inside_tree():
+		var tw := sprite.create_tween().set_parallel()
+		tw.tween_property(sprite, ^"rotation", FALL_ANGLE * side, FALL_S).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_property(sprite, ^"self_modulate", FALL_TINT, FALL_S)
+	else:
+		sprite.rotation = FALL_ANGLE * side
+		sprite.self_modulate = FALL_TINT
+
+
+## Mirando (turno, mira de fora ou Mirar guardado) a mira manda; senão o movimento.
+## Parado e sem mirar, mantém a última direção.
+func is_aiming() -> bool:
+	return in_turn or external_aim or aimed
+
+
+func update_facing(move: Vector2) -> void:
+	if hp <= 0:
+		return
+	var v := Vector2.from_angle(aim_angle) if is_aiming() else move
+	var f := SpriteSheet.face_dir(v, face)
+	if f != face:
+		face = f
+		_place_flashlight()
+
+
+## Facho sai da mão com a lanterna (offset por direção em data/luz.json), não do pé.
+func _place_flashlight() -> void:
+	if flashlight:
+		flashlight.position = flashlight_origin()
+
+
+## Origem do facho relativa ao pé para a direção atual.
+func flashlight_origin() -> Vector2:
+	return LightConfig.hand_offset(LightConfig.get_default(), face)
+
+
+## Parado: idle_<direção>; andando: walk_<direção> no ritmo da velocidade.
+func update_animation(speed: float) -> void:
+	if sprite == null or fallen:
+		return
+	var walking := speed > 4.0 and hp > 0
+	SpriteSheet.apply(sprite, walking, face)
+	sprite.speed_scale = clampf(speed / WALK_SPEED, 0.4, 2.0) if walking else 1.0
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not in_turn and hp > 0 and event.is_action_pressed(&"flashlight"):
+		toggle_flashlight()
+
+
+## Gasta fôlego correndo; recupera parado ou andando. Zerado: cansado até 35%.
+func update_stamina(delta: float, is_running: bool) -> void:
+	if is_running:
+		stamina = maxf(0.0, stamina - RUN_DRAIN_PER_S * delta)
+		if stamina <= 0.0:
+			tired = true
+	else:
+		stamina = minf(STAMINA_MAX, stamina + STAMINA_REGEN_PER_S * delta)
+		if tired and stamina >= TIRED_RECOVER:
+			tired = false
+
+
+## Mira num ponto do mundo até release_external_aim().
+func aim_external(point: Vector2) -> void:
+	external_aim = true
+	_ext_point = point
+	_ext_dir = Vector2.ZERO
+	aim_at(point)
+
+
+## Mira numa direção (ex.: joystick direito) até release_external_aim().
+func aim_external_dir(dir: Vector2) -> void:
+	if dir == Vector2.ZERO:
+		return
+	external_aim = true
+	_ext_dir = dir.normalized()
+	aim_at(global_position + _ext_dir)
+
+
+## Volta a mirar pelo mouse.
+func release_external_aim() -> void:
+	external_aim = false
+	_ext_dir = Vector2.ZERO
+
+
+func _aim_point() -> Vector2:
+	if not external_aim:
+		return get_global_mouse_position()
+	return global_position + _ext_dir if _ext_dir != Vector2.ZERO else _ext_point
+
+
+func aim_at(point: Vector2) -> void:
+	var a := (point - global_position).angle()
+	if not is_equal_approx(a, aim_angle):
+		aim_angle = a
+		if flashlight:
+			flashlight.rotation = a
+		queue_redraw()
+
+
+func toggle_flashlight() -> void:
+	flashlight_on = not flashlight_on
+	_apply_flashlight()
+
+
+func set_flashlight(on: bool) -> void:
+	flashlight_on = on
+	_apply_flashlight()
+
+
+## A lanterna ilumina o ponto (cone, alcance e sem parede no meio).
+func flashlight_lights(point: Vector2) -> bool:
+	if not flashlight_on:
+		return false
+	if not Perception.in_cone(global_position, aim_angle, point, flashlight_range):
+		return false
+	return room == null or room.has_los(global_position, point)
+
+
+func _apply_flashlight() -> void:
+	if flashlight:
+		flashlight.enabled = flashlight_on
+		flashlight.rotation = aim_angle
+
+
+func _draw() -> void:
+	if fallen:
+		return
+	# Mira: tracinho na altura do peito, por cima do sprite.
+	var dir := Vector2.from_angle(aim_angle)
+	var chest := Vector2(0, -20)
+	draw_line(chest + dir * 8.0, chest + dir * 13.0, Color(0.12, 0.12, 0.14), 1.0)

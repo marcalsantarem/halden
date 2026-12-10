@@ -1,0 +1,49 @@
+# Backlog
+
+| Id | Descrição | Marco | Agente | Estado |
+|---|---|---|---|---|
+| T-001 | Proposta do sistema de combate por turnos (decisão 10) (tam. P) | Pré-produção | AG04 | feita |
+| T-002 | Projeto Godot base: instalação, estrutura, testes sem tela, export web, CI + Netlify (tam. M) | M1 | AG07 | feita |
+| T-003 | Regras do combate por turnos em GDScript puro, dados do Ato I e testes (tam. M; depois da T-002) | M1 | AG04 | feita |
+| T-004 | Sala de teste: movimento, fôlego, lanterna e luz, ondas de som, infectados (comum e corredor), gatilho do modo turno (tam. M; depois da T-002) | M1 | AG01 | feita |
+| T-005 | Interface do combate e controles PC + toque: botões contextuais, anéis de distância, mira em 3 cores, HUD (tam. M; depois da T-003 e T-004) | M1 | AG02 | feita |
+| T-011 | Pedidos da UI à partida: `intent_for(e)` no TurnController, escolha do item, aviso de algo para interagir perto, mira vinda da UI no Player; tiro pelo joystick direito e toque no infectado na exploração (tam. P) | M1 | AG01 | feita |
+| T-012 | Sprites 32×48 do protagonista e do infectado no protótipo (tam. P) | M1 | AG01 | feita |
+| T-014 | QA A1: tela com faixas pretas ao girar o celular de retrato para paisagem (display.gd) (tam. P) | M1 | AG07 | feita |
+| T-015 | QA A2, A3, A5: fugir vira emboscada logo depois; infectados empilhados a 24 px; protagonista de pé ao morrer (tam. P) | M1 | AG01 + AG04 | feita |
+| T-016 | QA A4 e fonte: 1º clique para focar a página atira; "M" da fonte 3×5 parece "N" (tam. P) | M1 | AG02 | feita |
+| T-019 | Protagonista e infectado usando as 3 direções (frente, costas, perfil) no jogo (tam. P) | M1 | AG01 | feita |
+| T-020 | Iluminação legível: luz ambiente, luz no protagonista, lanterna mais forte (feedback do dono) (tam. P) | M1 | AG01 | feita |
+| T-021 | Tela cheia no celular deitado, sem faixas pretas (pedido do dono) (tam. P) | M1 | AG07 | feita |
+| T-032 | Proposta de combate simplificado (feedback do dono: combate confuso) (tam. P) | M1 | AG04 | feita |
+| T-033 | Protótipo do combate simplificado com alternância para comparar (tam. M; depois da T-032) | M1 | AG01 + AG02 | feita (aguarda comparação do dono) |
+| T-034 | Recarga automática ao atirar com tambor vazio; lanterna sai da mão (pedido do dono) (tam. P) | M1 | AG01 | feita |
+| T-035 | Combate começa mais longe (~180 px) e câmera mais afastada (zoom ~0.8) (pedido do dono) (tam. P) | M1 | AG01 + AG04 | feita |
+| T-036 | Aviso "RECARREGANDO" na recarga automática (tam. P) | M1 | AG02 | feita |
+| T-038 | Validação final do M1 (fechamento do marco) (tam. P; última) | M1 | AG03 | feita (passa com ressalvas, docs/qa/qa-M1.md) |
+| T-006 | Validação do protótipo e roteiro de teste para o dono (tam. P; última, depois da T-012) | M1 | AG03 | feita (passa com ressalvas, docs/qa/qa-M1.md) |
+
+## M2 — Combate completo (v0.2.0)
+| T-022 | Regras e dados: cura por itens (curativo +35, kit +75) dentro e fora do turno, com testes (tam. P) | M2 | AG04 | a fazer |
+| T-023 | Regras e dados: corpo a corpo com faca e pé de cabra (alcance, dano, ruído), com testes (tam. M) | M2 | AG04 | a fazer |
+| T-024 | Checkpoint automático: salvar estado ao trocar de região e antes de eventos; ao morrer, voltar a ele (tam. M) | M2 | AG01 | a fazer |
+| T-025 | Infectados contornam paredes (navegação na exploração e no turno) (tam. M) | M2 | AG01 | a fazer |
+| T-026 | Interface: cura, troca de arma corpo a corpo e tela de morte com "continuar do checkpoint" (tam. M; depois da T-022, T-023 e T-024) | M2 | AG02 | a fazer |
+| T-027 | Simulador de equilíbrio sem tela: roda muitos encontros e gera relatório (chance de vitória, munição e vida gastas) (tam. M; depois da T-022 e T-023) | M2 | AG04 | a fazer |
+| T-028 | Ajustes do protótipo pedidos pelo dono depois do teste (tam. a definir) | M2 | a definir | aguardando teste do dono |
+| T-039 | QA F1: erro no console ao reiniciar com Enter após a morte (`game_ui.gd:519-521`) (tam. P) | M2 | AG02 | a fazer |
+| T-040 | QA F2: com gatilho a 180 px e zoom 0.8, infectado vindo de cima/baixo começa fora da tela; linha de ajuda cobre o sprite (tam. P) | M2 | AG01 + AG02 | a fazer |
+| T-029 | GDD atualizado com o combate híbrido, cura, corpo a corpo e checkpoint (tam. P; depois da aprovação do combate, decisão 11) | M2 | AG04 | a fazer |
+| T-030 | Validação do M2 e roteiro de teste para o dono (tam. P; última) | M2 | AG03 | a fazer |
+
+## Fora de marco
+| T-037 | Tela deslocada no iPhone com o app instalado (PWA): faixa em cima e botões cortados (tam. P) | Fora de marco | AG07 | feita (confirmar no iPhone) |
+| T-031 | Jogo instalável como PWA no celular: tela cheia, paisagem, offline, ícones (pedido do dono) (tam. P) | Fora de marco | AG07 | feita |
+| T-018 | Infectado comum: vistas de costas e lado no script Lua (32×48) (tam. P; depois da T-017) | Fora de marco | AG08 | feito |
+| T-017 | Protagonista: vistas de costas e lado no script Lua (32×48) (tam. P) | Fora de marco | AG08 | feito |
+| T-013 | Prompts de IA das vistas de costas e lado do protagonista e do infectado (tam. P) | Fora de marco | AG08 | feita |
+| T-010 | Script Lua do infectado comum para o Aseprite a partir da referência do dono (tam. P; depois da T-009) | Fora de marco | AG08 | feita |
+| T-009 | Script Lua do protagonista para o Aseprite a partir da referência do dono (tam. M) | Fora de marco | AG08 | feita |
+| T-008 | Amostra de sprites e tiles gerados por script para o dono avaliar o formato (tam. P) | Fora de marco | AG08 | feita |
+| T-007 | Adaptar o protótipo HTML/JS do dono ao combate por turnos, só para testar a mecânica; descartável, fora do repositório (tam. M) | Fora de marco | AG01 | feita |
+- Perguntas 4 (Sarah com vida zerada) e 5 (como o protagonista aprende) da proposta de combate: decidir antes do Ato II.

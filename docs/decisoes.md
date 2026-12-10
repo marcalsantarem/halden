@@ -1,0 +1,32 @@
+# Decisões do dono
+
+Regras do método (`modo_trabalho/`) mantêm a numeração do RuneSling e são citadas como "regra N do método". As decisões abaixo são do Ashford.
+
+| Nº | Tema | Estado | Decisão | Origem |
+|---|---|---|---|---|
+| 1 | Bíblia do projeto | Decidido | `docs/roteiro.md` (rev. 2) e `docs/gdd.md` (1.0) são o documento principal. | Dono, 2026-12-08 |
+| 2 | Produção de arte | Substituída pela 16 | O AG08 (Arte) gera sprites e tiles em pixel art por script; o dono aprova pelas capturas e pode retocar. | Dono, 2026-12-09 |
+| 3 | Teste das versões | Substituída pela 19 | Build web da Godot publicado automaticamente a cada push na `dev`; o dono testa pelo link no PC e no celular. | Dono, 2026-12-09 |
+| 4 | Linguagem | Decidido | GDScript na Godot 4. | Dono, 2026-12-09 |
+| 5 | Time inicial | Decidido | Ativos: AG00, AG01 Gameplay, AG02 UI, AG03 QA, AG04 Sistemas, AG06 Narrativa, AG07 Arquiteto, AG08 Arte, AG11 Áudio. Reservados: AG05, AG09, AG10, AG12, AG13. | Dono, 2026-12-09 |
+| 6 | Hospedagem do build web | Substituída pela 19 | Netlify, publicado a cada push na `dev`. O dono cria a conta e fornece o token. | Dono, 2026-12-09 |
+| 7 | Cenário do M1 | Decidido | Sala de teste genérica com formas simples, sem esperar arte. | Dono, 2026-12-09 |
+| 8 | Toque no M1 | Decidido | Controles de toque básicos (joysticks flutuantes) já no M1. | Dono, 2026-12-09 |
+| 9 | Roadmap | Decidido | Roadmap de 9 marcos em `docs/roadmap.md` (M1 Base técnica e protótipo do combate até M9 Demo do Ato I) aprovado. | Dono, 2026-12-09 |
+| 10 | Combate | Decidido | Híbrido: exploração em tempo real (luz, som, furtividade) e combate por turnos no próprio cenário. O AG04 propõe o sistema (T-001) para aprovação antes de alterar o GDD. | Dono, 2026-12-09 |
+| 11 | Aprovação do combate | Decidido | A proposta `docs/design/combate-turnos.md` só será aprovada depois de o dono jogar um protótipo. O GDD não muda até lá. | Dono, 2026-12-09 |
+| 12 | Tempo da rodada | Decidido | Sem tempo por padrão; "rodada com tempo" opcional nos ajustes. | Dono, 2026-12-09 |
+| 13 | Chance de acerto | Decidido | Mostrada em 3 cores na mira (firme, incerto, difícil), sem número. | Dono, 2026-12-09 |
+| 14 | Infectado derrubado | Decidido | O corpo some (substitui a recomendação do AG04 de deixar o corpo com detalhe pessoal). | Dono, 2026-12-09 |
+| 15 | Protótipo HTML/JS do dono | Decidido | O protótipo em HTML/JS enviado pelo dono é adaptado ao combate por turnos só para testar a mecânica. É descartável: não entra no projeto Godot nem no repositório. | Dono, 2026-12-09 |
+| 16 | Produção de arte | Decidido | Substitui a 2. O AG08 escreve scripts Lua para o Aseprite; o dono roda no Aseprite compilado na máquina dele, retoca e envia os arquivos (PNG/JSON ou .aseprite) no chat. Motivo: amostra por Python/Pillow reprovada (personagens, animação e estilo geral). | Dono, 2026-12-09 |
+| 17 | Tamanho nos scripts de arte | Decidido | Só a T-009 (protagonista) gera prévias em 3 tamanhos para comparação. Depois que o dono escolher o tamanho, os scripts seguintes geram só esse tamanho. | Dono, 2026-12-09 |
+| 18 | Tamanho dos personagens | Decidido | Personagens em 32×48 px (substitui os 24×32 do GDD 8.2, já atualizado). Scripts de arte seguintes geram só esse tamanho (decisão 17). | Dono, 2026-12-09 |
+| 19 | Publicação por branch | Decidido | Substitui a 3 e a 6. Push na `dev` publica em https://dev--halden-game.netlify.app (teste); merge na `main` publica em https://halden-game.netlify.app (produção), como no método (Deploy.md). | Dono, 2026-12-09 |
+| 20 | Tela cheia no celular deitado | Decidido | Largura interna acompanha a tela (mín. 320 px, sem máximo), escala fracionária com filtro nearest; telas mais estreitas que 320:216 ficam com faixas em cima e embaixo. | Dono, 2026-12-09 |
+| 21 | Cura no M2 | Decidido | Só por itens, como no GDD 4.6: curativo +35 e kit médico +75. | Dono, 2026-12-09 |
+| 22 | Morte no M2 | Decidido | Checkpoint automático (GDD 5): ao morrer, volta ao último checkpoint, antes de eventos importantes ou ao trocar de região. | Dono, 2026-12-09 |
+| 23 | Corpo a corpo | Decidido | Faca desde o início; pé de cabra vira também arma, mais forte, sem deixar de ser ferramenta. Muda o GDD 4.7 no M2. | Dono, 2026-12-09 |
+| 24 | Escopo do M2 | Decidido | Ajustes do protótipo (após o teste do dono), simulador de equilíbrio, cura, morte e checkpoint, infectados contornam paredes, corpo a corpo, GDD atualizado. | Dono, 2026-12-09 |
+| 25 | Combate simplificado (T-032) | Decidido | Para o protótipo T-033: ações indisponíveis apagadas com o motivo; Atacar usa a arma em mãos (troca fora da vez); HP do infectado visível também no escuro; acerto a Longe sem Mirar fica ~40%. Aprovação final só depois de o dono comparar os dois modos. | Dono, 2026-12-09 |
+| 26 | Combate padrão | Decidido | Depois de comparar, o dono prefere o combate anterior (clássico) como padrão; o simplificado fica disponível pelo botão MODO/F3 para refinar no futuro. Decisão 11 (aprovação do combate) segue aberta para refino. | Dono, 2026-12-10 |

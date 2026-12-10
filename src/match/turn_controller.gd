@@ -1,0 +1,866 @@
+class_name TurnController
+extends Node
+## Encontro por turnos no próprio cenário (combate-turnos.md 1, 2, 4, 5; decisões 12–14).
+## Guarda participantes, rodada e vez; aplica as ações do jogador e as intenções dos
+## infectados no mundo usando CombatRules. A UI (T-005) usa available_actions, available_items,
+## do_action, intent_for, hit_tier_for e os sinais.
+## Intenção: planejada uma vez no começo da vez do jogador (um sorteio por infectado por rodada);
+## a mesma serve para mostrar (intent_for) e para agir. Só muda se a ação do jogador mudar a
+## situação do infectado (distância, atordoado, agitação); aí é refeita com o mesmo sorteio.
+##
+## world: objeto com has_los(a, b), is_lit(pos), player_lit(), emit_noise(origin, radius, source),
+## move_actor(actor, to) -> Vector2 (ponto alcançável), infected_list() e set_frozen(bool).
+##
+## Modo (combate-simplificado.md 8, decisão 25): &"simple" (padrão) ou &"classic"; só troca fora
+## da luta (set_mode). No simples: ações shoot/push/item/flee (reload no lugar de shoot com tambor
+## vazio), sem Mirar; infectados agem um de cada vez (ENEMY_STEP_S cada); lanterna acesa aponta
+## sozinha para o alvo do tiro; "falar" automático no fim da rodada (incubação não atacada nem
+## iluminada: agitação −1). Nos dois modos: actor_started(actor) a cada vez (jogador ou infectado),
+## turn_order() e action_resolved(info) sempre com target, hit, damage e text_key.
+
+signal encounter_started(kind: StringName)
+signal turn_changed(whose: StringName)
+signal action_resolved(info: Dictionary)
+signal encounter_ended(result: StringName)
+## Começa a vez de um ator: o jogador ou um infectado (no simples, um de cada vez).
+signal actor_started(actor: Node)
+
+const MODE_CLASSIC := &"classic"
+const MODE_SIMPLE := &"simple"
+const MODES: Array[StringName] = [&"classic", &"simple"]
+## Ações do modo simples (reload só aparece no lugar de shoot, com tambor vazio).
+const SIMPLE_ACTIONS: Array[StringName] = [&"shoot", &"reload", &"push", &"item", &"flee"]
+
+const ACTIONS: Array[StringName] = [&"shoot", &"aim", &"reload", &"push", &"retreat",
+	&"item", &"flashlight", &"quiet", &"talk", &"flee"]
+## Itens de cura, na ordem do padrão (curativo antes de kit).
+const ITEMS: Array[StringName] = [&"bandage", &"medkit"]
+const ENEMY_PHASE_S := 0.6  # clássico: infectados agem juntos em até 0,6 s
+const ENEMY_STEP_S := 0.35  # simples: cada infectado age em ~0,35 s
+const MOVE_ANIM_S := 0.22
+
+var world: Object
+var player: Node2D
+var data: Dictionary = {}
+var rng := RandomNumberGenerator.new()
+var animate := true  # falso nos testes: tudo síncrono
+## &"simple" ou &"classic" (troque com set_mode, fora da luta).
+var mode: StringName = MODE_CLASSIC
+
+var active := false
+var kind: StringName = &""
+var round_num := 0
+var whose: StringName = &"none"  # &"player", &"enemies" ou &"none"
+var participants: Array[Node2D] = []
+var last_noise := Vector2.ZERO
+var _spent_stamina := false
+var _last_noise_by_player := false
+var _phase_id := 0
+var _plans := {}  # infectado -> {intent, seed, dist, ctx}
+var _order: Array = []  # ordem da rodada (jogador e infectados)
+var _hostile := {}  # simples: infectados atacados/iluminados pelo jogador nesta rodada
+
+
+func _init() -> void:
+	rng.randomize()
+
+
+func setup(p_world: Object, p_player: Node2D, p_data: Dictionary) -> void:
+	world = p_world
+	player = p_player
+	data = p_data
+
+
+## Troca o modo (&"classic" / &"simple"). Só fora da luta; retorna se trocou.
+func set_mode(m: StringName) -> bool:
+	if active or not MODES.has(m):
+		return false
+	mode = m
+	return true
+
+
+func is_simple() -> bool:
+	return mode == MODE_SIMPLE
+
+
+## Começa o encontro com os infectados dados (kind: contact, ambush ou surprise).
+func start(p_kind: StringName, enemies: Array) -> void:
+	if active:
+		return
+	active = true
+	kind = p_kind
+	round_num = 1
+	participants.clear()
+	_hostile.clear()
+	for e in enemies:
+		_join(e)
+	if kind == &"surprise" and not is_simple():
+		player.aimed = true  # 1º tiro já conta como Mirar
+	player.in_turn = true
+	player.running = false
+	if world:
+		world.set_frozen(true)
+	encounter_started.emit(kind)
+	if kind == &"ambush":
+		_enemy_phase(true)
+	else:
+		_set_turn(&"player")
+
+
+func is_participant(e: Node) -> bool:
+	return participants.has(e)
+
+
+## Ações possíveis agora (vazio fora da vez do jogador). Talk só com estágio 1 por perto.
+func available_actions() -> Array[StringName]:
+	var out: Array[StringName] = []
+	if not active or whose != &"player":
+		return out
+	if is_simple():
+		for a in SIMPLE_ACTIONS:
+			if unavailable_reason(a) == &"":
+				out.append(a)
+		return out
+	var near := _near_count()
+	var stamina := int(player.stamina)
+	if not participants.is_empty():
+		out.append(&"shoot")
+	if not player.aimed:
+		out.append(&"aim")
+	if player.mag < player.mag_capacity and player.reserve > 0:
+		out.append(&"reload")
+	if near > 0 and stamina >= int(_push().get("stamina_cost", 1)):
+		out.append(&"push")
+	if stamina >= 1:
+		out.append(&"retreat")
+	if not _usable_items().is_empty():
+		out.append(&"item")
+	out.append(&"flashlight")
+	if near == 0 and not _player_lit():
+		out.append(&"quiet")
+	for e in participants:
+		if int(e.stats.get("stage", 2)) == 1 and not e.shot_by_player:
+			out.append(&"talk")
+			break
+	if CombatRules.can_flee(near, stamina):
+		out.append(&"flee")
+	return out
+
+
+## Por que a ação não dá agora (&"" = dá). target (opcional): alvo de shoot/push.
+## Motivos: wait (fora da vez), not_in_mode, no_target, far, empty (tambor vazio: recarregue),
+## full_mag, no_ammo, nobody_near, no_stamina, someone_near, no_item, full_hp, aimed, lit, no_listener.
+func unavailable_reason(action: StringName, target: Node = null) -> StringName:
+	if not active or whose != &"player":
+		return &"wait"
+	if not ACTIONS.has(action) or (is_simple() and not SIMPLE_ACTIONS.has(action)):
+		return &"not_in_mode"
+	var near := _near_count()
+	var stamina := int(player.stamina)
+	match action:
+		&"shoot":
+			if participants.is_empty():
+				return &"no_target"
+			if target is Node2D and CombatRules.band(_dist(target)) < 0:
+				return &"far"
+			if is_simple() and player.mag <= 0 and player.reserve > 0:
+				return &"empty"
+		&"aim":
+			if player.aimed:
+				return &"aimed"
+		&"reload":
+			if player.reserve <= 0:
+				return &"no_ammo"
+			if is_simple() and player.mag > 0:
+				return &"full_mag"
+			if player.mag >= player.mag_capacity:
+				return &"full_mag"
+		&"push":
+			if near == 0:
+				return &"nobody_near"
+			if target is Node2D and participants.has(target) and CombatRules.band(_dist(target)) != CombatRules.BAND_NEAR:
+				return &"far"
+			if stamina < int(_push().get("stamina_cost", 1)):
+				return &"no_stamina"
+		&"retreat":
+			if stamina < 1:
+				return &"no_stamina"
+		&"item":
+			if player.bandages <= 0 and player.medkits <= 0:
+				return &"no_item"
+			if player.hp >= player.max_hp:
+				return &"full_hp"
+		&"quiet":
+			if near > 0:
+				return &"someone_near"
+			if _player_lit():
+				return &"lit"
+		&"talk":
+			var ok := false
+			for e in participants:
+				if int(e.stats.get("stage", 2)) == 1 and not e.shot_by_player:
+					ok = true
+			if not ok:
+				return &"no_listener"
+		&"flee":
+			if near > 0:
+				return &"someone_near"
+			if stamina < 1:
+				return &"no_stamina"
+	return &""
+
+
+## Ordem da rodada: jogador e infectados (emboscada: infectados antes; depois, do mais perto ao
+## mais longe). Só quem ainda está na luta; reforço entra no fim. Vazio fora da luta.
+func turn_order() -> Array:
+	var out: Array = []
+	if not active:
+		return out
+	for a in _order:
+		if a == player or (is_instance_valid(a) and participants.has(a)):
+			out.append(a)
+	for e in participants:
+		if is_instance_valid(e) and not out.has(e):
+			out.append(e)
+	if not out.has(player):
+		out.push_front(player)
+	return out
+
+
+## Itens que dá para usar agora (&"bandage", &"medkit"), na ordem do padrão. Vazio fora da vez.
+func available_items() -> Array[StringName]:
+	if not active or whose != &"player":
+		return [] as Array[StringName]
+	return _usable_items()
+
+
+## Próxima ação planejada do infectado nesta rodada ({action, move_px, target, damage});
+## vazio se ele não está na luta. É a mesma que ele fará se o jogador não mudar a situação dele.
+func intent_for(e: Node) -> Dictionary:
+	if not active or not participants.has(e) or not _plans.has(e):
+		return {}
+	return (_plans[e].intent as Dictionary).duplicate()
+
+
+## Faz a ação do jogador. target: infectado (atirar, empurrar, lanterna); point: destino de recuar;
+## item: &"bandage" ou &"medkit" (vazio = padrão, curativo antes de kit).
+## Retorna o info também emitido em action_resolved.
+func do_action(action: StringName, target: Node = null, point := Vector2.ZERO, item: StringName = &"") -> Dictionary:
+	# Atirar com o tambor vazio e bala na reserva recarrega (T-034); clique seco só sem nada.
+	var auto_reload: bool = action == &"shoot" and active and whose == &"player" \
+		and player.mag <= 0 and player.reserve > 0
+	if auto_reload:
+		action = &"reload"
+	var info := {actor = &"player", action = action, ok = false, target = null, hit = false, damage = 0,
+		text_key = &"turn.unavailable"}
+	if auto_reload:
+		info.auto_reload = true
+	if not available_actions().has(action):
+		info.reason = &"unavailable"
+		info.why = unavailable_reason(action, target)
+		return info
+	if action == &"item" and item != &"" and not available_items().has(item):
+		info.reason = &"unavailable"
+		info.why = &"no_item"
+		info.item = item
+		return info
+	info.ok = true
+	_spent_stamina = false
+	var grabber: Node2D = player.grabbed_by if is_instance_valid(player.grabbed_by) else null
+	match action:
+		&"shoot":
+			_do_shoot(_pick_target(target), info)
+		&"aim":
+			player.aimed = true
+		&"reload":
+			var rev := _revolver()
+			var n := mini(int(rev.get("reload_per_round", 3)), mini(player.mag_capacity - player.mag, player.reserve))
+			player.mag += n
+			player.reserve -= n
+			info.loaded = n
+		&"push":
+			_do_push(_pick_near(target), info)
+		&"retreat":
+			_do_retreat(point, grabber, info)
+		&"item":
+			_do_item(item if item != &"" else available_items()[0], info)
+		&"flashlight":
+			if target is Node2D:
+				player.aim_at((target as Node2D).global_position)
+				player.set_flashlight(true)
+				info.target = target
+			else:
+				player.toggle_flashlight()
+			info.on = player.flashlight_on
+		&"quiet":
+			_do_quiet(info)
+		&"talk":
+			_do_talk(target, info)
+		&"flee":
+			player.stamina = 0.0
+			player.tired = true
+			_noise(player.global_position, 85.0, player)
+			# Fuga dá carência real: quem estava na luta perde o rastro por um tempo (QA A2).
+			var grace := float(_encounter().get("flee_grace_s", 3))
+			for e in participants:
+				if is_instance_valid(e):
+					e.lose_track(e.global_position, grace)
+	# Agarrado: qualquer escolha que não seja empurrar ou atirar nele custa +10.
+	if grabber and action != &"push" and not (action == &"shoot" and info.get("target") == grabber):
+		_hurt_player(CombatRules.GRAB_PENALTY)
+		info.grab_penalty = CombatRules.GRAB_PENALTY
+	if action in [&"shoot", &"push"] and info.target is Node2D:
+		_hostile[info.target] = true
+	info.text_key = _text_key(info)
+	action_resolved.emit(info)
+	if action == &"flee":
+		_end(&"fled")
+		return info
+	if player.hp <= 0:
+		_end(&"dead")
+		return info
+	_regen_stamina()
+	_drop_far()
+	if participants.is_empty():
+		_end(&"cleared" if info.get("downed", false) else &"lost")
+		return info
+	_enemy_phase(false)
+	return info
+
+
+## Cor da mira para o alvo: firm, uncertain ou hard (decisão 13).
+func hit_tier_for(target: Node) -> StringName:
+	return CombatRules.hit_tier(hit_chance_for(target))
+
+
+func hit_chance_for(target: Node) -> int:
+	if not (target is Node2D) or not is_instance_valid(target):
+		return 0
+	var t := target as Node2D
+	var b := CombatRules.band(player.global_position.distance_to(t.global_position))
+	var dark: bool = world != null and not world.is_lit(t.global_position)
+	return CombatRules.hit_chance(b, player.aimed and not is_simple(), player.aim_level, dark, CombatRules.shaky(player.hp))
+
+
+## Termina à força (ex.: reinício da sala).
+func abort() -> void:
+	if active:
+		_end(&"aborted")
+
+
+# --- Ações do jogador ---
+
+func _do_shoot(target: Node2D, info: Dictionary) -> void:
+	var rev := _revolver()
+	info.target = target
+	if player.mag <= 0:
+		info.dry = true  # clique seco: gasta a rodada
+		return
+	player.mag -= int(rev.get("ammo_cost", 1))
+	if is_simple() and player.flashlight_on:
+		# Lanterna automática: acesa, aponta sozinha para o alvo (ilumina e irrita).
+		player.aim_at(target.global_position)
+		info.lit = true
+	var chance := hit_chance_for(target)
+	var b := CombatRules.band(player.global_position.distance_to(target.global_position))
+	info.chance = chance
+	info.tier = CombatRules.hit_tier(chance)
+	info.band = b
+	info.hit = CombatRules.roll_hit(chance, rng)
+	player.aimed = false
+	target.shot_by_player = true
+	_noise(player.global_position, float(rev.get("noise_px", 200)), player)
+	if not info.hit:
+		return
+	var dmg := CombatRules.damage(rev, b)
+	info.damage = dmg
+	target.hp -= dmg
+	if target.hp <= 0:
+		_knock_down(target)
+		info.downed = true
+	elif bool(target.stats.get("shot_knockback", true)):
+		_shove(target, player.global_position, float(rev.get("knockback_px", 16)))
+
+
+func _do_push(target: Node2D, info: Dictionary) -> void:
+	var push := _push()
+	info.target = target
+	player.stamina = maxf(0.0, player.stamina - float(push.get("stamina_cost", 1)))
+	_spent_stamina = true
+	_shove(target, player.global_position, float(push.get("push_px", 56)))
+	target.stunned = int(target.stats.get("push_stun", 1))
+	if player.grabbed_by == target:
+		player.grabbed_by = null
+	_noise(player.global_position, float(push.get("noise_px", 40)), player)
+
+
+func _do_retreat(point: Vector2, grabber: Node2D, info: Dictionary) -> void:
+	player.stamina = maxf(0.0, player.stamina - 1.0)
+	_spent_stamina = true
+	if grabber:
+		info.blocked = true  # agarrado não sai do lugar
+		return
+	var max_px := float(data.get("player", {}).get("retreat_px", 48))
+	var v := point - player.global_position
+	var dest := player.global_position + v.limit_length(max_px)
+	if world:
+		dest = world.move_actor(player, dest)
+	info.from = player.global_position
+	info.to = dest
+	_move(player, dest)
+
+
+func _do_item(item: StringName, info: Dictionary) -> void:
+	var items: Dictionary = data.get("items", {})
+	var heal := 0
+	if item == &"medkit":
+		player.medkits -= 1
+		heal = int(items.get("medkit", {}).get("heal", 75))
+	else:
+		player.bandages -= 1
+		heal = int(items.get("bandage", {}).get("heal", 35))
+	info.item = item
+	player.hp = mini(player.max_hp, player.hp + heal)
+	info.heal = heal
+
+
+func _do_quiet(info: Dictionary) -> void:
+	var lost: Array = []
+	for e in participants.duplicate():
+		var b := CombatRules.band(player.global_position.distance_to(e.global_position))
+		if CombatRules.quiet_lose_track(b, rng):
+			lost.append(e)
+			_leave(e)
+			# Vai ao último barulho; se foi do próprio jogador, fica onde está.
+			e.lose_track(e.global_position if _last_noise_by_player else last_noise)
+	info.lost = lost
+
+
+func _do_talk(target: Node, info: Dictionary) -> void:
+	for e in participants:
+		if (target == null or e == target) and int(e.stats.get("stage", 2)) == 1:
+			e.set_meta(&"agitation", CombatRules.calm_step(int(e.get_meta(&"agitation", 2)), &"talk"))
+			info.target = e
+			break
+	_noise(player.global_position, 30.0, player)
+
+
+# --- Fase dos infectados ---
+
+func _enemy_phase(ambush: bool) -> void:
+	var order := _by_distance()
+	_order = order + [player] if ambush else [player] + order
+	_set_turn(&"enemies")
+	_phase_id += 1
+	var id := _phase_id
+	var seq := is_simple()
+	var moves: Array = []  # [nó, de, para]
+	for e in order:
+		if not is_instance_valid(e) or not participants.has(e):
+			continue
+		actor_started.emit(e)
+		var intent := _intent_now(e, ambush)
+		e.turn_round += 1
+		if e.stunned > 0:
+			e.stunned -= 1
+		_apply_intent(e, intent, moves)
+		e.last_action = intent.action
+		if seq:
+			# Simples: um de cada vez (~0,35 s), para a ordem ficar legível.
+			_animate_moves(moves, ENEMY_STEP_S)
+			moves.clear()
+			if animate and is_inside_tree() and player.hp > 0:
+				await get_tree().create_timer(ENEMY_STEP_S).timeout
+				if id != _phase_id or not active:
+					return
+		if player.hp <= 0:
+			break
+	_plans.clear()
+	_advance_reinforcements(moves)
+	_animate_moves(moves, ENEMY_STEP_S if seq else ENEMY_PHASE_S)
+	var wait := ENEMY_STEP_S if seq else ENEMY_PHASE_S
+	if player.hp <= 0:
+		_finish_phase(&"dead", wait)
+		return
+	if seq and not ambush:
+		_auto_talk()
+	_hostile.clear()
+	if not ambush:
+		round_num += 1
+	_drop_far()
+	if participants.is_empty():
+		_finish_phase(&"lost", wait)
+		return
+	_finish_phase(&"", wait)
+
+
+## Simples: "falar" automático no fim da rodada. Incubação que o jogador não atacou nem iluminou
+## nesta rodada (e nunca levou tiro dele) perde 1 de agitação.
+func _auto_talk() -> void:
+	for e in participants:
+		if not is_instance_valid(e) or _hostile.has(e) or e.shot_by_player:
+			continue
+		if int(e.stats.get("stage", 2)) == 1:
+			e.set_meta(&"agitation", CombatRules.calm_step(int(e.get_meta(&"agitation", 2)), &"talk"))
+
+
+func _apply_intent(e: Node2D, intent: Dictionary, moves: Array) -> void:
+	var action: StringName = intent.action
+	var move_px := float(intent.get("move_px", 0.0))
+	var to_player := (player.global_position - e.global_position)
+	match action:
+		&"advance", &"attack", &"grab":
+			if move_px > 0.0:
+				_queue_move(e, _free_spot(e, e.global_position + to_player.limit_length(move_px), move_px), moves)
+			if action != &"advance":
+				_hurt_player(int(intent.get("damage", 0)))
+				if action == &"grab" and player.hp > 0:
+					player.grabbed_by = e
+		&"leap_back":
+			_queue_move(e, e.global_position - to_player.normalized() * move_px, moves)
+		&"scream":
+			e.screamed = true
+			_noise(e.global_position, float(e.stats.get("scream_px", 200)), e)
+		&"sit":
+			_leave(e)
+	e.facing = to_player.normalized() if to_player.length() > 0.5 else e.facing
+	var hits := action in [&"attack", &"grab"]
+	action_resolved.emit({actor = e, action = action, target = player if hits else null, hit = hits,
+		damage = int(intent.get("damage", 0)) if hits else 0, text_key = StringName("enemy.%s" % action)})
+
+
+## Alertas fora da luta andam no ritmo deles até o barulho; entram ao cruzar 200 px.
+func _advance_reinforcements(moves: Array) -> void:
+	if world == null:
+		return
+	for e in world.infected_list():
+		if participants.has(e) or not is_instance_valid(e) or e.hp <= 0 or not e.is_alert() or e.lost_track:
+			continue
+		var goal: Vector2 = player.global_position if e.is_chasing() else e.target_point
+		var step := float(e.stats.get("step_px", 40))
+		var v: Vector2 = goal - e.global_position
+		if v.length() > 2.0:
+			_queue_move(e, e.global_position + v.limit_length(step), moves)
+		if Perception.joins_encounter(true, _dist(e)):
+			_join(e)
+
+
+func _finish_phase(end_result: StringName, wait := ENEMY_PHASE_S) -> void:
+	_phase_id += 1
+	var id := _phase_id
+	if animate and is_inside_tree():
+		await get_tree().create_timer(wait).timeout
+		if id != _phase_id or not active:
+			return
+	if end_result != &"":
+		_end(end_result)
+	else:
+		_set_turn(&"player")
+
+
+# --- Intenção (uma por rodada) ---
+
+func _intent_ctx(e: Node2D, ambush: bool) -> Dictionary:
+	return {
+		round = e.turn_round + 1, ambush = ambush, stunned = e.stunned,
+		last_action = e.last_action, agitation = int(e.get_meta(&"agitation", 2)),
+	}
+
+
+## Planeja a intenção de cada participante para a rodada (um sorteio por infectado).
+func _plan_intents() -> void:
+	_plans.clear()
+	for e in participants:
+		if is_instance_valid(e):
+			_plans[e] = _make_plan(e, false, rng.randi())
+
+
+func _make_plan(e: Node2D, ambush: bool, seed_value: int) -> Dictionary:
+	var ctx := _intent_ctx(e, ambush)
+	var r := RandomNumberGenerator.new()
+	r.seed = seed_value
+	var d := _dist(e)
+	return {intent = CombatRules.enemy_intent(e.stats, d, ctx, r), seed = seed_value, dist = d, ctx = ctx}
+
+
+## Intenção que o infectado executa agora: a planejada, ou refeita (mesmo sorteio) se a
+## ação do jogador mudou a situação dele.
+func _intent_now(e: Node2D, ambush: bool) -> Dictionary:
+	var plan: Dictionary = _plans.get(e, {})
+	if plan.is_empty():
+		return _make_plan(e, ambush, rng.randi()).intent
+	if is_equal_approx(plan.dist, _dist(e)) and plan.ctx == _intent_ctx(e, ambush):
+		return plan.intent
+	return _make_plan(e, ambush, plan.seed).intent
+
+
+# --- Utilidades ---
+
+func _join(e: Node2D) -> void:
+	if participants.has(e):
+		return
+	participants.append(e)
+	e.in_encounter = true
+	e.in_turn = true
+	e.turn_round = 1 if e.screamed else 0  # corredor que já gritou não grita de novo
+	e.stunned = 0
+	e.last_action = &""
+	e.chase(player.global_position)
+
+
+func _leave(e: Node2D) -> void:
+	participants.erase(e)
+	if is_instance_valid(e):
+		e.in_encounter = false
+
+
+## Sai da luta quem passou de 200 px (continua perseguindo em tempo real).
+func _drop_far() -> void:
+	for e in participants.duplicate():
+		if not is_instance_valid(e) or e.hp <= 0:
+			participants.erase(e)
+		elif CombatRules.band(_dist(e)) < 0:
+			_leave(e)
+
+
+func _knock_down(e: Node2D) -> void:
+	_leave(e)
+	if player.grabbed_by == e:
+		player.grabbed_by = null
+	e.knock_down()
+
+
+func _end(result: StringName) -> void:
+	if not active:
+		return
+	active = false
+	_phase_id += 1
+	for e in participants:
+		if is_instance_valid(e):
+			e.in_encounter = false
+	participants.clear()
+	_plans.clear()
+	_order.clear()
+	_hostile.clear()
+	player.in_turn = false
+	player.grabbed_by = null
+	player.aimed = false
+	if world:
+		world.set_frozen(false)
+	_set_turn(&"none")
+	encounter_ended.emit(result)
+
+
+func _set_turn(w: StringName) -> void:
+	whose = w
+	if w == &"player":
+		_order = [player] + _by_distance()
+		_plan_intents()
+	turn_changed.emit(w)
+	if w == &"player":
+		actor_started.emit(player)
+
+
+func _regen_stamina() -> void:
+	if not _spent_stamina:
+		var regen := float(data.get("player", {}).get("stamina_regen", 1))
+		player.stamina = minf(float(data.get("player", {}).get("stamina", 4)), floorf(player.stamina) + regen)
+
+
+func _hurt_player(amount: int) -> void:
+	if amount <= 0:
+		return
+	player.hp = maxi(0, player.hp - amount)
+	player.aimed = false  # Mirar se perde ao levar dano
+
+
+func _noise(origin: Vector2, radius: float, source: Node) -> void:
+	last_noise = origin
+	_last_noise_by_player = source == player
+	if world and radius > 0.0:
+		world.emit_noise(origin, radius, source)
+
+
+## Empurra o alvo para longe de from (tiro ou empurrão), respeitando paredes.
+func _shove(target: Node2D, from: Vector2, px: float) -> void:
+	var dir := (target.global_position - from).normalized()
+	if dir == Vector2.ZERO:
+		dir = Vector2.RIGHT
+	var dest := target.global_position + dir * px
+	if world:
+		dest = world.move_actor(target, dest)
+	_move(target, dest)
+
+
+## Vaga para o infectado perto do destino: longe spacing_px dos outros e alcançável (sem
+## parede no meio). Se o destino está ocupado ou bloqueado, procura outra vaga em volta do
+## jogador (girando para os dois lados e, se preciso, um pouco mais longe), a até max_px dele;
+## fica com a mais perto do jogador (QA A3). Sem vaga, fica onde está.
+func _free_spot(e: Node2D, desired: Vector2, max_px: float) -> Vector2:
+	var from := e.global_position
+	var center := player.global_position
+	var gap := spacing_px()
+	if _spot_ok(e, desired, gap):
+		return desired
+	var r0 := maxf(CombatRules.CONTACT_PX, center.distance_to(desired))
+	var step := 2.0 * asin(minf(1.0, gap / (2.0 * r0)))
+	var tries := int(ceil(PI / step))
+	var base := (desired - center).angle()
+	var best := from
+	var best_score := INF
+	var r := r0
+	while r <= center.distance_to(from) + 0.5:
+		for k in range(-tries, tries + 1):
+			var cand := center + Vector2.from_angle(base + k * step) * r
+			cand = from + (cand - from).limit_length(max_px)
+			var score := cand.distance_to(center) + absf(k) * 0.5
+			if score < best_score and _spot_ok(e, cand, gap):
+				best = cand
+				best_score = score
+		r += gap * 0.5
+	return best
+
+
+## Ponto livre (spacing_px dos outros), fora do jogador e sem parede no caminho.
+func _spot_ok(e: Node2D, p: Vector2, gap: float) -> bool:
+	if p.distance_to(player.global_position) < CombatRules.CONTACT_PX - 1.0:
+		return false
+	if world and world.move_actor(e, p).distance_to(p) > 1.0:
+		return false
+	return _spot_free(e, p, gap)
+
+
+func _spot_free(e: Node2D, p: Vector2, gap: float) -> bool:
+	var others: Array = world.infected_list() if world else participants
+	for o in others:
+		if o != e and is_instance_valid(o) and o.hp > 0 and o.global_position.distance_to(p) < gap:
+			return false
+	return true
+
+
+## Espaço mínimo entre infectados (data: encounter.spacing_px).
+func spacing_px() -> float:
+	return float(_encounter().get("spacing_px", 20))
+
+
+func _queue_move(node: Node2D, to: Vector2, moves: Array) -> void:
+	if world:
+		to = world.move_actor(node, to)
+	moves.append([node, node.global_position, to])
+	node.global_position = to
+
+
+func _move(node: Node2D, to: Vector2) -> void:
+	_animate_moves([[node, node.global_position, to]])
+	node.global_position = to
+
+
+func _animate_moves(moves: Array, span := ENEMY_PHASE_S) -> void:
+	if not animate or not is_inside_tree() or moves.is_empty():
+		return
+	var gap := maxf(0.0, span - MOVE_ANIM_S) / maxf(1.0, moves.size())
+	for i in moves.size():
+		var m: Array = moves[i]
+		var node: Node2D = m[0]
+		if not is_instance_valid(node):
+			continue
+		node.global_position = m[1]
+		var tw := node.create_tween()
+		tw.tween_interval(gap * i)
+		tw.tween_property(node, ^"global_position", m[2], MOVE_ANIM_S).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+
+func _pick_target(target: Node) -> Node2D:
+	if target is Node2D and participants.has(target):
+		return target
+	return _nearest()
+
+
+func _pick_near(target: Node) -> Node2D:
+	if target is Node2D and participants.has(target) and CombatRules.band(_dist(target)) == CombatRules.BAND_NEAR:
+		return target
+	if is_instance_valid(player.grabbed_by) and participants.has(player.grabbed_by):
+		return player.grabbed_by
+	return _nearest()
+
+
+func _by_distance() -> Array:
+	var out := participants.filter(func(e): return is_instance_valid(e))
+	out.sort_custom(func(a, b): return _dist(a) < _dist(b))
+	return out
+
+
+## Chave de texto (data/i18n) do resultado da ação do jogador.
+func _text_key(info: Dictionary) -> StringName:
+	match info.action:
+		&"shoot":
+			if info.get("dry", false):
+				return &"msg.dry"
+			if info.get("downed", false):
+				return &"msg.downed"
+			return &"msg.hit" if info.hit else &"msg.miss"
+		&"aim":
+			return &"msg.aim"
+		&"reload":
+			return &"msg.reload"
+		&"push":
+			return &"msg.push"
+		&"retreat":
+			return &"msg.retreat_blocked" if info.get("blocked", false) else &"msg.retreat"
+		&"item":
+			return &"msg.item_medkit" if info.get("item") == &"medkit" else &"msg.item_bandage"
+		&"flashlight":
+			return &"msg.light_on" if info.get("on", false) else &"msg.light_off"
+		&"quiet":
+			return &"msg.quiet" if not (info.get("lost", []) as Array).is_empty() else &"msg.quiet_none"
+		&"talk":
+			return &"msg.talk"
+		&"flee":
+			return &"msg.flee"
+	return &""
+
+
+func _nearest() -> Node2D:
+	var best: Node2D = null
+	for e in participants:
+		if best == null or _dist(e) < _dist(best):
+			best = e
+	return best
+
+
+func _near_count() -> int:
+	var n := 0
+	for e in participants:
+		if CombatRules.band(_dist(e)) == CombatRules.BAND_NEAR:
+			n += 1
+	return n
+
+
+func _dist(e: Node2D) -> float:
+	return player.global_position.distance_to(e.global_position)
+
+
+func _usable_items() -> Array[StringName]:
+	var out: Array[StringName] = []
+	if player.hp >= player.max_hp:
+		return out
+	for it in ITEMS:
+		if int(player.bandages if it == &"bandage" else player.medkits) > 0:
+			out.append(it)
+	return out
+
+
+func _player_lit() -> bool:
+	return world.player_lit() if world else player.flashlight_on
+
+
+func _revolver() -> Dictionary:
+	return data.get("weapons", {}).get("revolver", {})
+
+
+func _encounter() -> Dictionary:
+	return data.get("encounter", {})
+
+
+func _push() -> Dictionary:
+	return data.get("weapons", {}).get("push", {})

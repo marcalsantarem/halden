@@ -1,0 +1,29 @@
+# Build feito no GitHub Actions (.github/workflows/web.yml); o Netlify só recebe build/web.
+# Desative os builds automáticos do Netlify no painel (Build settings > Stop builds).
+[build]
+  publish = "build/web"
+  command = "echo 'build feito no GitHub Actions'"
+
+# O export usa a variante sem threads (não exige SharedArrayBuffer).
+# Os cabeçalhos de isolamento abaixo deixam o caminho pronto caso as threads sejam ligadas.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Cross-Origin-Opener-Policy = "same-origin"
+    Cross-Origin-Embedder-Policy = "require-corp"
+    Cross-Origin-Resource-Policy = "same-origin"
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/*.wasm"
+  [headers.values]
+    Content-Type = "application/wasm"

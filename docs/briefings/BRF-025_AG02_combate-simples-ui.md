@@ -1,0 +1,6 @@
+# BRF-025 — AG02 — T-033 (parte UI) Combate simplificado com alternância
+**Leia:** `docs/agentes/AG02_ui.md`; `docs/design/combate-simplificado.md` (todo, em especial os itens 1–7, 9 e o contrato do item 8); decisão 25 em `docs/decisoes.md`. **Regra:** respostas curtas; sem commit/push/branches. Outro agente trabalha em paralelo (veja o contrato); não toque fora do permitido.
+**Fazer:** a parte **AG02** do plano da T-033: banners COMBATE!/EMBOSCADA!/saída; fila de retratos (`turn_order()`, `actor_started`); HP em gomos sobre cada infectado, visível também no escuro; intenção com 1 palavra; números de dano subindo e linha de resultado; 4 botões (Item à esquerda; Empurrar, Fugir e ATACAR grande à direita) apagados com o motivo quando indisponíveis (use `unavailable_reason(action)` do AG01; até ele entregar, use um dublê); botão MODO e rótulo "COMBATE: NOVO/ATUAL"; sem anéis/fantasma no simples. Modo clássico continua igual. Textos em `data/i18n/`.
+**Permitido:** `src/ui/`, `tests/ui/`, `data/i18n/`. **Proibido:** `src/match/`, `src/systems/`, o resto de `data/`.
+**Pronto quando:** `./scripts/test.sh` passa (o que depender do AG01 pode usar dublê); captura de um turno simples em 844×390 em `/tmp/claude-0/s/096661945774/scratchpad/t033/` se já der.
+**Entrega:** até 5 linhas.

@@ -1,0 +1,294 @@
+extends Node2D
+## Sala de teste do M1 (decisão 7): exploração com luz e som e entrada no modo turno.
+## É também o "mundo" do TurnController (has_los, is_lit, emit_noise, move_actor...).
+
+const WALL_MASK := 1
+const INTERACT_PX := 24.0  # USAR acende com algo do grupo "interactable" até aqui
+const AIM_ASSIST_DEG := 15.0  # ajuda de mira do joystick direito (GDD 3)
+const BODY_OFFSET := Vector2(0, -20)  # meio do corpo do sprite 32×48 em relação ao pé
+
+@export var night := true
+@export var world_rect := Rect2(0, 0, 960, 480)
+## HUD e marcas de depuração da T-004 (Shift+F3 liga/desliga). A interface é a GameUi (src/ui/).
+@export var debug_overlay := false
+
+## Modo de combate trocou (F3 ou set_combat_mode): &"simple" ou &"classic".
+signal combat_mode_changed(mode: StringName)
+
+@onready var player: Player = $Actors/Player
+@onready var turn: TurnController = $TurnController
+@onready var hud = $DebugHud
+@onready var overlay = $TurnOverlay
+
+var data: Dictionary = {}
+var _grace := 0.0  # depois de fugir: sem novo gatilho
+var _no_ambush := 0.0  # depois de fugir: encontro reabre como contato, sem emboscada
+
+
+func _ready() -> void:
+	data = CombatData.load_default()
+	Perception.configure(data.get("encounter", {}))
+	$CanvasModulate.color = LightConfig.ambient(LightConfig.get_default(), night)
+	player.room = self
+	player.setup(data)
+	for lamp in get_tree().get_nodes_in_group(&"scene_lights"):
+		lamp.room = self
+	var enemies: Dictionary = data.get("enemies", {})
+	for e in infected_list():
+		e.room = self
+		e.setup(enemies.get(String(e.kind), {}))
+		e.spacing_px = float(data.get("encounter", {}).get("spacing_px", e.spacing_px))
+	var cam: Camera2D = $Actors/Player/Camera2D
+	CameraConfig.apply(cam)
+	cam.limit_left = int(world_rect.position.x)
+	cam.limit_top = int(world_rect.position.y)
+	cam.limit_right = int(world_rect.end.x)
+	cam.limit_bottom = int(world_rect.end.y)
+	turn.setup(self, player, data)
+	turn.encounter_ended.connect(_on_encounter_ended)
+	hud.setup(self)
+	overlay.setup(self)
+	hud.set_process_unhandled_input(false)  # teclas de depuração 0–9/Tab/clique desligadas
+	set_debug(debug_overlay)
+
+
+func set_debug(on: bool) -> void:
+	debug_overlay = on
+	hud.visible = on
+	hud.set_process(on)
+	overlay.visible = on
+
+
+func _physics_process(delta: float) -> void:
+	_grace = maxf(0.0, _grace - delta)
+	_no_ambush = maxf(0.0, _no_ambush - delta)
+	if turn.active or player.hp <= 0 or _grace > 0.0:
+		return
+	# Gatilho: infectado perseguindo, com linha de visão, a até trigger_px (180).
+	for e in infected_list():
+		var d := player.global_position.distance_to(e.global_position)
+		if e.is_chasing() and d <= Perception.trigger_px and Perception.triggers_turn(true, d, has_los(e.global_position, player.global_position)):
+			begin_encounter(e)
+			return
+
+
+## F3 alterna o modo de combate (fora da luta); Shift+F3 liga/desliga a depuração.
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"debug_toggle"):
+		if (event as InputEventKey).shift_pressed:
+			set_debug(not debug_overlay)
+		else:
+			toggle_combat_mode()
+		get_viewport().set_input_as_handled()
+
+
+## Troca o modo de combate (&"simple" / &"classic"). Só fora da luta; retorna se trocou.
+func set_combat_mode(mode: StringName) -> bool:
+	if turn.mode == mode:
+		return not turn.active
+	if not turn.set_mode(mode):
+		return false
+	combat_mode_changed.emit(mode)
+	return true
+
+
+## Alterna clássico ↔ simples (F3 / botão MODO). Retorna se trocou.
+func toggle_combat_mode() -> bool:
+	return set_combat_mode(TurnController.MODE_CLASSIC if turn.is_simple() else TurnController.MODE_SIMPLE)
+
+
+## Recomeça a sala (a interface chama depois que o jogador cai).
+func restart() -> void:
+	get_tree().reload_current_scene()
+
+
+## Começa o encontro a partir do infectado e (opcional) da ação do jogador que o provocou.
+func begin_encounter(trigger: Infected, by: StringName = &"") -> void:
+	var others: Array = []
+	for e in infected_list():
+		if e != trigger and Perception.joins_encounter(e.is_alert() and not e.lost_track, player.global_position.distance_to(e.global_position)):
+			others.append(e)
+	var kind := CombatRules.encounter_start(player_lit(), player.running, not seen_by_player(trigger), trigger.is_alert())
+	if kind == &"ambush" and _no_ambush > 0.0:
+		kind = &"contact"  # logo depois de fugir não há emboscada (QA A2)
+	turn.start(kind, [trigger] + others)
+	if hud:
+		hud.select(trigger)
+	if by == &"shoot" and turn.whose == &"player":
+		turn.do_action(&"shoot", trigger)
+
+
+## Tiro na exploração (a interface chama com o ponto mirado): em um infectado, abre o
+## encontro e atira (se agir primeiro); no vazio, é um tiro no mundo (barulho de 200 px chama
+## a luta). Tambor vazio com reserva: recarrega (enche o tambor). Retorna &"encounter",
+## &"reload", &"dry" (clique seco: tambor e reserva vazios) ou &"shot".
+func explore_shoot(point: Vector2) -> StringName:
+	return _explore_shoot(infected_at(point))
+
+
+## Tiro na exploração pelo joystick direito: vai no infectado da ajuda de mira, ou no vazio.
+func explore_shoot_dir(dir: Vector2) -> StringName:
+	if dir == Vector2.ZERO:
+		return &""
+	return _explore_shoot(aim_assist(dir))
+
+
+func _explore_shoot(t: Infected) -> StringName:
+	if turn.active or player.hp <= 0:
+		return &""
+	if t and player.global_position.distance_to(t.global_position) <= Perception.join_px:
+		begin_encounter(t, &"shoot")
+		return &"encounter"
+	if player.mag <= 0:
+		if player.reserve <= 0:
+			return &"dry"
+		var n := mini(player.mag_capacity - player.mag, player.reserve)
+		player.mag += n
+		player.reserve -= n
+		return &"reload"
+	player.mag -= 1
+	emit_noise(player.global_position, NoiseEmitter.SHOT_PX, player)
+	# Atirar chama a luta: o alerta mais próximo a até 200 px abre o encontro.
+	var near: Infected = null
+	for e in infected_list():
+		var d := player.global_position.distance_to(e.global_position)
+		if e.is_alert() and d <= Perception.join_px and (near == null or d < player.global_position.distance_to(near.global_position)):
+			near = e
+	if near:
+		begin_encounter(near)
+		return &"encounter"
+	return &"shot"
+
+
+## Mirar um infectado na exploração (botão direito; toque no infectado): abre o encontro
+## (ataque surpresa se não alerta). Só dentro das faixas (até 200 px).
+func explore_aim(point: Vector2, pick_px := 12.0) -> bool:
+	if turn.active or player.hp <= 0:
+		return false
+	var t := infected_at(point, pick_px)
+	if t and player.global_position.distance_to(t.global_position) <= Perception.join_px:
+		begin_encounter(t, &"aim")
+		return true
+	return false
+
+
+## Infectado mais perto da direção dada (cone de AIM_ASSIST_DEG, até 200 px, com linha de visão).
+func aim_assist(dir: Vector2) -> Infected:
+	var best: Infected = null
+	var best_d := INF
+	for e in infected_list():
+		var v: Vector2 = e.global_position - player.global_position
+		var d := v.length()
+		if d > Perception.join_px or d < 0.5 or absf(rad_to_deg(dir.angle_to(v))) > AIM_ASSIST_DEG:
+			continue
+		if d < best_d and has_los(player.global_position, e.global_position):
+			best = e
+			best_d = d
+	return best
+
+
+## Algo para interagir por perto (nó do grupo "interactable" com interact(player)); nulo se não há.
+func interactable_near() -> Node2D:
+	var best: Node2D = null
+	if turn.active or player.hp <= 0:
+		return best
+	for n in interactables():
+		if not (n is Node2D) or not n.has_method(&"interact"):
+			continue
+		if n.has_method(&"can_interact") and not n.can_interact():
+			continue
+		var d := player.global_position.distance_to(n.global_position)
+		if d <= INTERACT_PX and (best == null or d < player.global_position.distance_to(best.global_position)):
+			best = n
+	return best
+
+
+## USAR na exploração: interage com o que estiver por perto. Retorna se havia algo.
+func interact() -> bool:
+	var n := interactable_near()
+	if n == null:
+		return false
+	n.interact(player)
+	return true
+
+
+func _on_encounter_ended(result: StringName) -> void:
+	if result == &"fled":
+		var enc: Dictionary = data.get("encounter", {})
+		_grace = float(enc.get("flee_grace_s", 3))
+		_no_ambush = float(enc.get("flee_no_ambush_s", 6))
+
+
+# --- Mundo (usado por TurnController e infectados) ---
+
+func infected_list() -> Array:
+	return get_tree().get_nodes_in_group(&"infected")
+
+
+func interactables() -> Array:
+	return get_tree().get_nodes_in_group(&"interactable")
+
+
+## Infectado no ponto: perto do pé (ponto de colisão) ou do corpo do sprite.
+func infected_at(point: Vector2, pick_px := 12.0) -> Infected:
+	var best: Infected = null
+	var best_d := INF
+	for e in infected_list():
+		var d: float = minf(e.global_position.distance_to(point), (e.global_position + BODY_OFFSET).distance_to(point))
+		if d <= pick_px and d < best_d:
+			best = e
+			best_d = d
+	return best
+
+
+func has_los(a: Vector2, b: Vector2) -> bool:
+	var q := PhysicsRayQueryParameters2D.create(a, b, WALL_MASK)
+	return get_world_2d().direct_space_state.intersect_ray(q).is_empty()
+
+
+## Ponto iluminado pela lanterna ou por luz de cenário.
+func is_lit(point: Vector2) -> bool:
+	if player.flashlight_lights(point):
+		return true
+	for lamp in get_tree().get_nodes_in_group(&"scene_lights"):
+		if lamp.lights(point):
+			return true
+	return false
+
+
+## Jogador com luz: lanterna ligada ou sob luz de cenário.
+func player_lit() -> bool:
+	if player.flashlight_on:
+		return true
+	for lamp in get_tree().get_nodes_in_group(&"scene_lights"):
+		if lamp.lights(player.global_position):
+			return true
+	return false
+
+
+## O jogador vê o infectado: linha de visão e (luz nele ou penumbra bem perto).
+func seen_by_player(e: Node2D) -> bool:
+	if not has_los(player.global_position, e.global_position):
+		return false
+	return is_lit(e.global_position) or player.global_position.distance_to(e.global_position) <= 40.0
+
+
+func emit_noise(origin: Vector2, radius: float, source: Node) -> void:
+	NoiseEmitter.broadcast(self, origin, radius, source)
+
+
+## Até onde o ator chega em linha reta antes de bater numa parede.
+func move_actor(actor: Node2D, to: Vector2) -> Vector2:
+	var from := actor.global_position
+	var q := PhysicsRayQueryParameters2D.create(from, to, WALL_MASK)
+	var hit := get_world_2d().direct_space_state.intersect_ray(q)
+	if hit.is_empty():
+		return to
+	var back := (from - to).normalized() * 6.0
+	var p: Vector2 = hit.position + back
+	return p if from.distance_to(p) < from.distance_to(to) else from
+
+
+func set_frozen(frozen: bool) -> void:
+	for e in infected_list():
+		e.in_turn = frozen
