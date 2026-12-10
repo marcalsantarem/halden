@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c3bx3wgx1c8nv"
-path="res://.godot/imported/protagonista_iso_32x48.png-aeb5d29e79411ea79ea5af73139eed04.ctex"
+uid="uid://dc8mnepekk554"
+path="res://.godot/imported/infectado_comum_iso_48x48.png-d130bd2b76354685f2372d0b6b504473.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/iso/protagonista_iso_32x48.png"
-dest_files=["res://.godot/imported/protagonista_iso_32x48.png-aeb5d29e79411ea79ea5af73139eed04.ctex"]
+source_file="res://assets/sprites/iso/infectado_comum_iso_48x48.png"
+dest_files=["res://.godot/imported/infectado_comum_iso_48x48.png-d130bd2b76354685f2372d0b6b504473.ctex"]
 
 [params]
 

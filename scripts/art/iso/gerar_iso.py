@@ -4,11 +4,13 @@ Modela o protagonista e o infectado comum com sólidos simples (elipsoides, cáp
 caixas arredondadas) e os renderiza por ray marching (numpy) com câmera ortográfica
 elevada 30° acima do chão. Com 30°, uma direção diagonal do chão aparece com inclinação
 2:1 na tela, a mesma do losango do piso isométrico. Cada pixel recebe uma cor das rampas
-da paleta do sprite 2D (sem cor nova), conforme a luz; depois vêm contorno e sombra.
+da paleta do sprite 2D (sem cor nova), conforme a luz; depois vem o contorno. Sem sombra:
+o jogo desenha a sombra no pé (decisão 33).
 
 Saída, no formato "json-array" do Aseprite (o mesmo que src/match/sprite_sheet.gd lê):
-  assets/sprites/iso/protagonista_iso_32x48.png/.json
-  assets/sprites/iso/infectado_comum_iso_32x48.png/.json
+  assets/sprites/iso/protagonista_iso_48x48.png/.json
+  assets/sprites/iso/infectado_comum_iso_48x48.png/.json
+Quadro 48×48 com o pé em (24, 46) (decisão 33), marcado no slice `pe` do JSON.
 Tags idle_<d> e walk_<d>, 4 quadros cada, para d em s, se, e, ne, n. As direções
 sw, w e nw saem no jogo espelhando se, e e ne (flip_h).
 
@@ -29,8 +31,8 @@ sys.dont_write_bytecode = True
 import numpy as np  # noqa: E402
 from PIL import Image  # noqa: E402
 
-W, H = 32, 48
-FOOT = (16, 46)  # pé (origem do modelo) dentro do quadro; igual a SpriteSheet.FOOT
+W, H = 48, 48
+FOOT = (24, 46)  # pé (origem do modelo) dentro do quadro; vai no slice `pe` do JSON
 THETA = math.radians(30)  # elevação da câmera
 VIEW = np.array([0.0, math.cos(THETA), -math.sin(THETA)])  # direção do olhar
 RIGHT = np.array([1.0, 0.0, 0.0])
@@ -53,7 +55,7 @@ OUTLINE = "1a1814"
 
 # Rampas (escuro -> claro) tiradas das paletas de scripts/art/aseprite/*.lua
 PROTAGONIST = {
-    "name": "protagonista_iso_32x48",
+    "name": "protagonista_iso_48x48",
     "ms": {"idle": [260] * 4, "walk": [140] * 4},
     "ramps": {
         "skin": ["875641", "ab765a", "cb9674", "dda884"],
@@ -69,7 +71,7 @@ PROTAGONIST = {
     },
 }
 INFECTED = {
-    "name": "infectado_comum_iso_32x48",
+    "name": "infectado_comum_iso_48x48",
     "ms": {"idle": [340] * 4, "walk": [220, 160, 300, 180]},
     "ramps": {
         "skin": ["62594c", "7f7c69", "9d9a85", "b9b6a0"],
@@ -350,17 +352,7 @@ def render(rig, f, ramps):
             if any(0 <= x + dx < W and 0 <= y + dy < H and mask[y + dy][x + dx]
                    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
                 px[x, y] = rgb(OUTLINE) + (255,)
-    # sombra no chão (opaca na cor do contorno, como na folha 2D), por baixo de tudo
-    out = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    sp = out.load()
-    for y in range(H):
-        for x in range(W):
-            gx = x + 0.5 - FOOT[0]
-            gy = (FOOT[1] - (y + 0.5)) / math.sin(THETA)
-            if (gx / 7.5) ** 2 + (gy / 6.0) ** 2 <= 1.0:
-                sp[x, y] = rgb(OUTLINE) + (255,)
-    out.alpha_composite(img)
-    return out
+    return img
 
 
 # ---------------------------------------------------------------- folha
@@ -396,6 +388,9 @@ def build(char, rig_fn):
             "size": {"w": sheet.width, "h": H},
             "scale": "1",
             "frameTags": tags,
+            "slices": [{"name": "pe", "color": "#0000ffff", "keys": [{
+                "frame": 0, "bounds": {"x": 0, "y": 0, "w": W, "h": H},
+                "pivot": {"x": FOOT[0], "y": FOOT[1]}}]}],
         },
     }
     return sheet, data

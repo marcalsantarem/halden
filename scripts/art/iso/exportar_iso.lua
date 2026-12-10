@@ -1,7 +1,10 @@
--- Ashford: exporta o sprite iso aberto no Aseprite 1.3.x para o jogo (T-049).
+-- Ashford: exporta o sprite iso aberto no Aseprite 1.3.x para o jogo (T-049, T-050).
 -- Gera <nome>.png (faixa horizontal) + <nome>.json ("json-array", com tags e slices),
--- o formato que src/match/sprite_sheet.gd lê. Camadas com nome começando em "_"
--- (ex.: _guia) ficam de fora. Guia: docs/arte.md, seção "Isométrico".
+-- o formato que src/match/sprite_sheet.gd lê (pé = pivô do slice "pe"; tag com repetir 1
+-- toca uma vez). Camadas com nome começando em "_" (ex.: _guia) ficam de fora.
+-- O nome sai do .aseprite: protagonista_iso_48x48.aseprite -> protagonista_iso_48x48.png/.json,
+-- que substituem os provisórios e o jogo passa a usar sem mudar código.
+-- Guia: docs/arte.md, seção "Isométrico".
 --
 -- Rodar: copie para a pasta de scripts do Aseprite e, com o .aseprite salvo e aberto,
 -- Arquivo > Scripts > exportar_iso.
@@ -15,6 +18,11 @@ if spr == nil then
 end
 if spr.filename == "" or not app.fs.isFile(spr.filename) then
   app.alert("Salve o .aseprite antes de exportar.")
+  return
+end
+
+if spr.width ~= 48 or spr.height ~= 48 then
+  app.alert("O quadro iso é 48x48 (pé em 24,46); este sprite é " .. spr.width .. "x" .. spr.height .. ".")
   return
 end
 
@@ -71,7 +79,26 @@ for _, layer in ipairs(hidden) do
   layer.isVisible = true
 end
 
+-- meta.image só com o nome do arquivo (o jogo procura o PNG ao lado do JSON)
+local function fixImageName()
+  local f = io.open(json, "r")
+  if f == nil then
+    return
+  end
+  local text = f:read("a")
+  f:close()
+  local fixed = text:gsub('"image": "[^"]*"', '"image": "' .. name .. '.png"', 1)
+  if fixed ~= text then
+    f = io.open(json, "w")
+    if f then
+      f:write(fixed)
+      f:close()
+    end
+  end
+end
+
 if okExport then
+  pcall(fixImageName)
   app.alert("Exportado: " .. png)
 else
   app.alert("Falha ao exportar: " .. tostring(err))

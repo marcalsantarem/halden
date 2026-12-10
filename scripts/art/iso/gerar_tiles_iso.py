@@ -982,11 +982,11 @@ def montage(manifest, imgs, corte, repo):
         put("deslizamento_a" if j % 4 == 1 else "deslizamento_b", 28, j)
         put("deslizamento_b" if j % 4 == 1 else "deslizamento_a", 30, j)
 
-    # protagonista para escala (1º quadro, pé em (16, 46))
+    # protagonista para escala (1º quadro 48×48, pé em (24, 46))
     prota = None
-    path = os.path.join(repo, "assets", "sprites", "iso", "protagonista_iso_32x48.png")
+    path = os.path.join(repo, "assets", "sprites", "iso", "protagonista_iso_48x48.png")
     if os.path.exists(path):
-        prota = Image.open(path).convert("RGBA").crop((0, 0, 32, 48))
+        prota = Image.open(path).convert("RGBA").crop((0, 0, 48, 48))
         spots = [(11.5, 12.0)] + ([(7.5, 7.5)] if corte else [])  # na rua; dentro da lanchonete
         for ci, cj in spots:
             items.append(((ci + cj) * CELL, None, ci * CELL, cj * CELL))
@@ -997,7 +997,7 @@ def montage(manifest, imgs, corte, repo):
     for key, nome, wx, wy in floors + items:
         sx, sy = to_screen(wx, wy)
         if nome is None:
-            blits.append((prota, int(sx) - 16, int(sy) - 46))
+            blits.append((prota, int(sx) - 24, int(sy) - 46))
         else:
             ax, ay = info[nome]["ancora"]
             blits.append((imgs[nome], int(sx) - ax, int(sy) - ay))

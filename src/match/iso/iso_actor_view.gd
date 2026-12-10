@@ -13,12 +13,18 @@ extends Node2D
 ## - z_index do corpo = profundidade iso (IsoMath.z_for), atualizado a cada quadro.
 ## - Lanterna: sai da lente desenhada (offset de tela por direção, data/luz.json
 ##   "origem_lanterna_iso"), levada ao mundo; se uma parede ficar no meio, vem até ela.
+## - Sombra (T-050, decisão 33): elipse no pé desenhada aqui, sob o corpo (o sprite iso não
+##   traz sombra); mesma pegada da sombra dos provisórios antigos (14×6 px na tela).
 
 signal direction_changed(dir8: int)
 
 const NODE_NAME := &"IsoView"
 const CHEST := Vector2(0, -20)  # tracinho da mira na altura do peito (como o 2D)
 const AIM_COLOR := Color(0.12, 0.12, 0.14)
+const SHADOW_COLOR := Color(0.102, 0.094, 0.078, 0.8)  # 1a1814 (contorno), quase opaca
+const SHADOW_RADII := Vector2(7.5, 3.0)  # semieixos na tela (chão 2:1), centro no pé
+
+static var _shadow_rects: Array = []
 
 var actor: Node2D
 var dir8 := 2
@@ -58,7 +64,7 @@ func use_iso_sheet() -> void:
 	actor.dir8 = dir8
 	var s: Variant = actor.get(&"sprite")
 	if s is AnimatedSprite2D:
-		s.sprite_frames = SpriteSheet.load_frames(iso)
+		SpriteSheet.set_sheet(s, iso)
 		s.animation = SpriteSheet.iso_anim_for(false, dir8)
 		SpriteSheet.apply_iso(s, false, dir8)
 
@@ -118,7 +124,29 @@ func apply_direction(d: int) -> void:
 		SpriteSheet.apply_iso(s, String(s.animation).begins_with("walk_"), d)
 
 
+## Linhas de pixels da elipse da sombra, relativas ao pé (pixel dentro se o centro cai nela).
+static func shadow_rects() -> Array:
+	if _shadow_rects.is_empty():
+		var rx := ceili(SHADOW_RADII.x)
+		var ry := ceili(SHADOW_RADII.y)
+		for y in range(-ry, ry):
+			var cy := (y + 0.5) / SHADOW_RADII.y
+			var x0 := 999
+			var x1 := -999
+			for x in range(-rx, rx):
+				var cx := (x + 0.5) / SHADOW_RADII.x
+				if cx * cx + cy * cy <= 1.0:
+					x0 = mini(x0, x)
+					x1 = maxi(x1, x)
+			if x1 >= x0:
+				_shadow_rects.append(Rect2(x0, y, x1 - x0 + 1, 1))
+	return _shadow_rects
+
+
 func _draw() -> void:
+	# Sombra primeiro: os filhos (sprite) desenham por cima.
+	for r in shadow_rects():
+		draw_rect(r, SHADOW_COLOR)
 	if not (&"aim_angle" in actor) or actor.get(&"fallen") or actor.get(&"hp") <= 0:
 		return
 	# Mira do jogador em px de tela: direção do mundo projetada.
