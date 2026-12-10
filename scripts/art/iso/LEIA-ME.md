@@ -35,3 +35,6 @@
 1. No Aseprite, rode `protagonista_iso` (ou `infectado_comum_iso`) e salve em `art-source/iso/protagonista_iso_48x48.aseprite`.
 2. Rode `exportar_iso`.
 - Guia: `docs/arte.md`, seção "Isométrico".
+
+## Cenário (T-066)
+`gerar_cenario_iso.py` gera o kit de cenário iso v2 (chão, decalques, paredes, telhados, objetos, vegetação) em `assets/tiles/iso/` + `kit_iso.json`, a paleta `.gpl` em `art-source/iso/tiles/` e, com `--previa <pasta>`, as montagens. Escala, convenções e lista de peças: `docs/arte-kit-iso.md`.
