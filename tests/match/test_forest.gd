@@ -145,10 +145,18 @@ func test_forest_map_data() -> void:
 	assert_eq(kinds.get("forcar"), 2, "duas passagens forçáveis")
 	assert_eq(kinds.get("item"), 1, "pé de cabra")
 	assert_eq(kinds.get("trilha"), 1, "saída: fim provisório")
-	# Bloqueios abertos saem do mapa (colisão e peça).
+	# Bloqueios abertos viram a peça aberta (T-076: portão de tela aberto, não sólido).
 	var open := WorldMap.load_file(FOREST, null, ["portao_cerca", "portao_captacao"])
-	assert_true(open.pieces.size() < m.pieces.size())
-	assert_true(open.solid_rects().size() < m.solid_rects().size() or open.pieces.size() == m.pieces.size() - 2)
+	assert_eq(open.pieces.size(), m.pieces.size(), "portão trocado, não removido")
+	var gates := {}
+	for p in open.pieces:
+		if String(p["peca"]).begins_with("portao_tela"):
+			gates[String(p["peca"])] = int(gates.get(String(p["peca"]), 0)) + 1
+			assert_false(p["solid"], "portão aberto não é sólido")
+	assert_eq(gates, {"portao_tela_aberto_x": 1, "portao_tela_aberto_y": 1})
+	for p in m.pieces:
+		if String(p["peca"]).begins_with("portao_tela"):
+			assert_true(p["solid"], "portão fechado é sólido")
 
 
 func test_flow_travel_steps() -> void:

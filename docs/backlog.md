@@ -74,7 +74,7 @@
 | T-072 | Troca de mapa: a trilha carrega a floresta sem tela de fim; save por mapa; mapa `data/mundo/floresta.json` com o kit (tam. M; depois da T-070) | M4 | AG07 | feita |
 | T-073 | Eventos da floresta: sons sem origem (anéis de som), deslizamento como cena (tremor, fade, trilha soterrada atrás), chegada à estrada de serviço = fim do M4 (tam. M; depois da T-072) | M4 | AG01 | em andamento |
 | T-075 | Tela de documento lê os textos do mapa atual (floresta_pt_BR.json), não só os do prólogo; contador por campanha (tam. P) | M4 | AG02 | feita |
-| T-076 | Floresta com as peças reais da T-070: rodar `scripts/mundo/gerar_floresta.py`, conferir nomes e capturas (tam. P) | M4 | AG07 | em andamento |
+| T-076 | Floresta com as peças reais da T-070: rodar `scripts/mundo/gerar_floresta.py`, conferir nomes e capturas (tam. P) | M4 | AG07 | feita |
 | T-074 | Validação do M4 (prólogo e floresta) e roteiro de teste para o dono (tam. P; última) | M4 | AG03 | a fazer |
 
 ## Fora de marco
