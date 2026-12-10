@@ -40,7 +40,7 @@
 | T-045 | Teste isométrico: sala de teste iso gerada por código, projeção, profundidade, paredes transparentes, câmera e luz (decisão 30) (tam. M) | M2 | AG07 | feita |
 | T-046 | Teste isométrico: sprites do protagonista e do infectado em 8 direções gerados por código (tam. M) | M2 | AG08 | feita |
 | T-047 | Menu inicial 2D/Isométrico; REINICIAR volta ao menu (tam. P) | M2 | AG02 | feita |
-| T-048 | Teste isométrico: personagens em 8 direções, controle em relação à tela, lanterna e combate projetados (tam. M; depois da T-045 e T-046) | M2 | AG01 | a fazer |
+| T-048 | Teste isométrico: personagens em 8 direções, controle em relação à tela, lanterna e combate projetados (tam. M; depois da T-045 e T-046) | M2 | AG01 | em andamento |
 | T-029 | GDD atualizado com o combate híbrido, cura, corpo a corpo e checkpoint (tam. P; depois da aprovação do combate, decisão 11) | M2 | AG04 | a fazer |
 | T-030 | Validação do M2 e roteiro de teste para o dono (tam. P; última) | M2 | AG03 | a fazer |
 

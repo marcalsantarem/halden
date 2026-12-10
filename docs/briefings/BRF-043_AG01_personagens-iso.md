@@ -9,3 +9,8 @@
 **Permitido:** `src/match/` (sem quebrar o 2D), `data/luz.json`, `tests/match/`. **Proibido:** `src/ui/` (se a UI desenhar algo em coordenada de mundo que precise projetar, descreva no relatório), `assets/`, `project.godot`.
 **Pronto quando:** `./scripts/test.sh` passa; capturas 844×390 do iso (andando nas 8 direções, lanterna, um turno de combate) em `/tmp/claude-0/s/096661945774/scratchpad/t048/`.
 **Entrega:** até 5 linhas.
+
+**Notas das entregas (AG00):**
+- T-045: a projeção 2:1 está na transformação do canvas (`IsoCamera`); `GameUi.world_to_screen/screen_to_world` já convertem. O corpo é desenhado por `IsoActorView` (px de tela, recebe o sprite), com `dir8`, `direction_changed` e `apply_direction()`. A entrada passa só por `IsoMath.input_to_world` (usada por `TestRoom.input_to_world` e `Player.input_to_world`).
+- T-046: `face_dir`/`anim_for` só tratam 4 direções; a escolha da direção iso e o `flip_h` (sw/w/nw) ficam com você. No espelho, a lanterna troca de mão.
+- **Exceção em `src/ui/`** (só estes 2 pontos, sem mudar o 2D): o fantasma do recuo deve ler `room.input_to_world` em vez da entrada crua; os anéis perto/médio/longe viram elipses no iso.
