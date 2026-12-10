@@ -66,7 +66,7 @@
 | T-060 | Retrato do protagonista e objetos de interação por script (tam. P) | M4 | AG08 | feita |
 | T-061 | Itens: lanterna no porta-luvas; começa sem lanterna e sem arma (tam. P) | M4 | AG01 | feita |
 | T-062 | Abertura em tela curta; dormir na cama: save manual, fade, "12h", mapa de dia com neblina e placa da trilha liberada (tam. M) | M4 | AG01 + AG07 | feita |
-| T-063 | Montar o prólogo na CAMPANHA: posição dos objetos, documentos e gatilhos (tam. M; depois da T-057 a T-062) | M4 | AG07 | em andamento |
+| T-063 | Montar o prólogo na CAMPANHA: posição dos objetos, documentos e gatilhos (tam. M; depois da T-057 a T-062) | M4 | AG07 | feita |
 | T-064 | Validação do M4 e roteiro de teste para o dono (tam. P; última) | M4 | AG03 | a fazer |
 
 ## Fora de marco

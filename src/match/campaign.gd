@@ -12,8 +12,10 @@ extends TestRoom
 ## (inventário "start_act1"); documentos lidos e lanterna entram no checkpoint (SaveState).
 ## T-062: fase "noite"/"dia" (set_phase: luz, chuva, neblina, luzes de cenário), abertura,
 ## dormir e fim do prólogo (PrologueFlow) e save em arquivo (save_game; sem save: jogo novo
-## com abertura; com save: abre na fase salva). Sem cama/trilha em "interacoes", entram pelos
-## "marcos" quarto_motel e placa_trilha do mapa.
+## com abertura; com save: abre na fase salva). T-063: todas as interações (cama e trilha
+## inclusive) vêm de "interacoes"; só se faltarem cama/trilha, entram pelos "marcos" quarto_motel
+## e placa_trilha. A fala "sem_lanterna" sai no F sem lanterna ou ao entrar num prédio escuro
+## (noite) sem ela; o contador de documentos já começa com o total.
 
 ## Pediu para dormir (cama) / seguir a trilha (T-062 liga o efeito).
 signal sleep_requested
@@ -73,6 +75,7 @@ func _ready() -> void:
 		ui = get_parent().get_node_or_null(^"GameUi")
 	add_fog()
 	set_phase(PHASE_NIGHT)
+	update_doc_counter()
 	if prologue:
 		start_prologue()
 
@@ -199,6 +202,23 @@ func is_reading() -> bool:
 
 func _process(_delta: float) -> void:
 	player.locked = is_reading() or (flow != null and flow.locks_player())
+	check_dark()
+
+
+## Noite, sem lanterna e dentro de um prédio (sem energia): fala "sem_lanterna" (uma vez,
+## como no F). Não fala por cima de outra fala nem durante abertura/fade.
+func check_dark() -> bool:
+	if not in_dark() or interactions.no_light_said or is_reading():
+		return false
+	if flow != null and not flow.is_idle():
+		return false
+	_on_flashlight_missing()
+	return true
+
+
+func in_dark() -> bool:
+	return night and player != null and not player.has_flashlight and map != null \
+		and map.building_at(player.position) != ""
 
 
 ## Alvo da dica "E USAR" (PC): o do USAR; nulo no toque ou lendo.
@@ -236,9 +256,14 @@ func _show_dialogue(lines: Array[String]) -> void:
 		print("[fala] ", " / ".join(lines))
 
 
-func _show_document(id: StringName) -> void:
+## Contador "DOCUMENTOS n/total" da interface (total = documentos de prologo_pt_BR.json).
+func update_doc_counter() -> void:
 	if ui != null and ui.has_method(&"set_documents_read"):
 		ui.set_documents_read(interactions.docs_read.size(), interactions.documents_total())
+
+
+func _show_document(id: StringName) -> void:
+	update_doc_counter()
 	if ui != null and ui.has_method(&"show_document"):
 		ui.show_document(id)
 	else:
@@ -265,8 +290,7 @@ func apply_world_state(s: Dictionary) -> void:
 		it.used = used.has(String(it.id))
 	if s.has("fase"):
 		set_phase(StringName(String(s["fase"])))
-	if ui != null and ui.has_method(&"set_documents_read"):
-		ui.set_documents_read(interactions.docs_read.size(), interactions.documents_total())
+	update_doc_counter()
 
 
 ## Luzes de cenário do mapa, com os valores do tipo em data/luz.json "cenario".

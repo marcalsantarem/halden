@@ -42,9 +42,10 @@ func test_walls_by_edge_doors_open() -> void:
 	assert_true(_solid_at(rects, Vector2(34.5 * 16, 32 * 16 + 2)), "parede ao lado da porta")
 	assert_true(_solid_at(rects, Vector2(35.5 * 16, 32 * 16 + 2)), "janela é sólida")
 	assert_false(_solid_at(rects, Vector2(38.5 * 16, 22 * 16 + 2)), "porta dos fundos")
-	# Motel: portas dos sete quartos na borda y = 10.
+	# Motel: portas na borda y = 10; abertas só a do quarto (11) e a da recepção (35) (T-063).
 	for x in range(11, 38, 4):
-		assert_false(_solid_at(rects, Vector2((x + 0.5) * 16, 10 * 16 + 2)), "porta do quarto %d" % x)
+		var open := x == 11 or x == 35
+		assert_eq(_solid_at(rects, Vector2((x + 0.5) * 16, 10 * 16 + 2)), not open, "porta do quarto %d" % x)
 		assert_true(_solid_at(rects, Vector2((x + 1.5) * 16, 10 * 16 + 2)), "parede ao lado do quarto %d" % x)
 	# Canto fecha o encontro da fachada com a lateral.
 	assert_true(_solid_at(rects, Vector2(42 * 16 + 1, 32 * 16 + 1)), "canto da lanchonete")
@@ -222,7 +223,9 @@ func test_m4_landmarks() -> void:
 	var found := {}
 	for p in m.pieces:
 		found[String(p["peca"])] = p["pos"]
-	assert_true(found.has("placa_trilha"), "placa da trilha")
+	assert_true(found.has("placa_trilha_ashford_x"), "placa da trilha")
+	for n in ["telefone_parede_y", "radio", "prato", "bilhete", "bilhete_balcao", "balcao_recepcao_x", "livro_hospedes"]:
+		assert_true(found.has(n), "peça nova da T-060 no mapa: " + n)
 	assert_true(found.has("carro_f_x"), "picape do protagonista")
 	assert_true(m.spawn.distance_to(found["carro_f_x"] + Vector2(56, 24)) < 10 * 16, "começa perto da picape")
 	assert_eq(m.building_at(Vector2(12.5, 8.5) * 16), "motel")
