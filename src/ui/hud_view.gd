@@ -1,5 +1,5 @@
 extends Control
-## HUD (GDD 8.5): vida com coração, 4 tracinhos de fôlego, pistola com pente e reserva,
+## HUD (GDD 8.5): vida com coração, pistola com pente e reserva,
 ## lanterna; aviso de vida baixa. No turno: faixa da rodada, aviso de início, mensagem
 ## num lugar fixo e dicas de teclado (PC). Simples (T-033): bordas escuras, banners COMBATE!/
 ## EMBOSCADA!/saída, fila de retratos, linha de resultado e o botão REINICIAR.
@@ -10,8 +10,6 @@ const TEXT := Color(0.92, 0.9, 0.82)
 const DIM := Color(0.55, 0.55, 0.58)
 const HP_COLOR := Color(0.78, 0.16, 0.14)
 const HP_BACK := Color(0.12, 0.1, 0.1, 0.85)
-const STAMINA := Color(0.88, 0.88, 0.82)
-const TIRED := Color(0.9, 0.5, 0.28)
 const PANEL := Color(0, 0, 0, 0.45)
 const LOW_HP := 35
 const HP_BAR_W := 40
@@ -69,7 +67,7 @@ func _draw() -> void:
 		_draw_hint_line(size_v, UiText.t("hud.hint_touch"), minf(1.0, ui.hint_t))
 
 
-# --- Canto esquerdo: vida e fôlego ---
+# --- Canto esquerdo: vida ---
 
 func _draw_health(p: Player, low: bool) -> void:
 	var o := Vector2(4 + ui.safe.x, 4 + ui.safe.y)
@@ -79,20 +77,10 @@ func _draw_health(p: Player, low: bool) -> void:
 	draw_rect(bar.grow(1), HP_BACK)
 	var frac := clampf(float(p.hp) / maxf(1.0, p.max_hp), 0.0, 1.0)
 	draw_rect(Rect2(bar.position, Vector2(roundf(bar.size.x * frac), bar.size.y)), HP_COLOR.lightened(0.2) if beat else HP_COLOR)
-	# Fôlego: 4 tracinhos (GDD 4.1).
-	for i in 4:
-		var r := Rect2(o + Vector2(8 + i * 10, 7), Vector2(9, 2))
-		draw_rect(r.grow(0.5), HP_BACK)
-		var fill := clampf(p.stamina - i, 0.0, 1.0)
-		if fill > 0.0:
-			draw_rect(Rect2(r.position, Vector2(roundf(r.size.x * fill), r.size.y)), TIRED if p.tired else STAMINA)
-	var y := o.y + 11
+	var y := o.y + 7
 	y = _draw_items(p, Vector2(o.x, y))
 	if low:
 		PixelFont.draw(self, Vector2(o.x, y), UiText.t("hud.low_hp"), HP_COLOR.lightened(0.3) if beat else HP_COLOR.lightened(0.15))
-		y += PixelFont.LINE_H
-	if p.tired:
-		PixelFont.draw(self, Vector2(o.x, y), UiText.t("hud.tired"), TIRED)
 
 
 func _draw_low_hp_vignette(size_v: Vector2) -> void:

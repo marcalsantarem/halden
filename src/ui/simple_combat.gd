@@ -73,7 +73,7 @@ static func button_label(button: StringName, mag: int, melee := false) -> String
 
 ## Motivo de o botão estar apagado (&"" = disponível), por turn.unavailable_reason.
 ## ATACAR com pente vazio vira recarregar: vale o motivo do recarregar. Com arma branca, vale o
-## do golpe (nobody_near, far, no_stamina).
+## do golpe (nobody_near, far).
 static func reason_id(turn: TurnController, button: StringName, target: Node = null) -> StringName:
 	if turn == null:
 		return &"wait"

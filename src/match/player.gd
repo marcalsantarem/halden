@@ -1,6 +1,6 @@
 class_name Player
 extends CharacterBody2D
-## Protagonista na exploração: andar/correr com fôlego (GDD 4.1), mira pelo mouse ou de fora
+## Protagonista na exploração: andar/correr (GDD 4.1), mira pelo mouse ou de fora
 ## (aim_external/aim_external_dir: joystick, alvo do toque),
 ## lanterna em cone (GDD 4.2) e passos de corrida que fazem barulho (GDD 4.3).
 ## No modo turno (in_turn) fica parado; o TurnController mexe nos números.
@@ -9,10 +9,6 @@ extends CharacterBody2D
 
 const WALK_SPEED := 72.0
 const RUN_SPEED := 114.0
-const STAMINA_MAX := 4.0  # 4 tracinhos
-const RUN_DRAIN_PER_S := 0.5
-const STAMINA_REGEN_PER_S := 0.4
-const TIRED_RECOVER := STAMINA_MAX * 0.35  # cansado só corre de novo com 35%
 const STEP_INTERVAL_S := 0.32
 const RADIUS := 5.0
 const FALL_S := 0.45  # queda na morte sem a animação death (QA A5)
@@ -25,7 +21,6 @@ const WALK_AIM_AFTER_S := 0.4
 # Números do combate (CombatData sobrescreve em setup).
 var max_hp := 100
 var hp := 100
-var stamina := STAMINA_MAX
 var aim_level := 0
 var mag := 6
 var mag_capacity := 6
@@ -42,7 +37,6 @@ signal healed(item: StringName, amount: int)
 ## Trocou a arma em mãos (equip).
 signal weapon_changed(weapon_id: StringName)
 
-var tired := false
 var running := false
 var flashlight_on := true
 var flashlight_range := Perception.FLASHLIGHT_RANGE_PX  # alcance do facho (data/luz.json)
@@ -114,13 +108,12 @@ func _ready() -> void:
 	_apply_flashlight()
 
 
-## Lê vida, fôlego, munição, itens e armas do CombatData.
+## Lê vida, munição, itens e armas do CombatData.
 ## loadout: bloco de inventário inicial ("resources" = sala de teste; "start_act1" = começo do Ato I).
 func setup(data: Dictionary, loadout := "resources") -> void:
 	var p: Dictionary = data.get("player", {})
 	max_hp = int(p.get("hp", max_hp))
 	hp = max_hp
-	stamina = float(p.get("stamina", STAMINA_MAX))
 	aim_level = int(p.get("aim_level", 0))
 	var rev: Dictionary = data.get("weapons", {}).get("pistol", {})
 	mag_capacity = int(rev.get("capacity", mag_capacity))
@@ -222,8 +215,7 @@ func _physics_process(delta: float) -> void:
 		return
 	var dir := input_to_world(Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down"))
 	var want_run := Input.is_action_pressed(&"run") and dir != Vector2.ZERO
-	running = want_run and not tired and stamina > 0.0
-	update_stamina(delta, running)
+	running = want_run
 	velocity = dir * (RUN_SPEED if running else WALK_SPEED)
 	follow_walk(dir, delta)
 	move_and_slide()
@@ -346,18 +338,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		toggle_flashlight()
 	elif event.is_action_pressed(&"heal"):
 		use_item()
-
-
-## Gasta fôlego correndo; recupera parado ou andando. Zerado: cansado até 35%.
-func update_stamina(delta: float, is_running: bool) -> void:
-	if is_running:
-		stamina = maxf(0.0, stamina - RUN_DRAIN_PER_S * delta)
-		if stamina <= 0.0:
-			tired = true
-	else:
-		stamina = minf(STAMINA_MAX, stamina + STAMINA_REGEN_PER_S * delta)
-		if tired and stamina >= TIRED_RECOVER:
-			tired = false
 
 
 ## Mira num ponto do mundo até release_external_aim().

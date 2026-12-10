@@ -1,6 +1,5 @@
 {
   "hud.low_hp": "VIDA BAIXA",
-  "hud.tired": "CANSADO",
   "hud.dead": "VOCÊ CAIU",
   "hud.restart_pc": "ENTER REINICIA",
   "hud.restart_touch": "TOQUE PARA REINICIAR",
@@ -123,7 +122,6 @@
   "reason.lit": "ILUMINADO",
   "reason.no_listener": "NINGUÉM OUVE",
   "reason.not_in_mode": "AGORA NÃO",
-  "reason.no_stamina": "SEM FÔLEGO",
   "reason.nobody_near": "NINGUÉM PERTO",
   "reason.someone_near": "ALGUÉM PERTO",
   "reason.no_target": "SEM ALVO",

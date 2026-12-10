@@ -5,11 +5,11 @@ extends RefCounted
 ## O jogador tem uma arma de fogo (gun, padrão "pistol"; "" = nenhuma) e uma branca (melee,
 ## padrão "knife"; "" = nenhuma). Pé de cabra: golpe que acerta empurra e solta o agarrão.
 ## Faca: o golpeado pode contra-atacar na hora (counter_pct).
-## Política "atira primeiro" (padrão): agarrado → golpe que solta (pé de cabra) ou empurra (sem
-## fôlego: ataca quem agarra); vida < heal_below → cura (curativo antes do kit); senão atira no
+## Política "atira primeiro" (padrão): agarrado → golpe que solta (pé de cabra) ou empurra;
+## vida < heal_below → cura (curativo antes do kit); senão atira no
 ## mais perto (recarga com tambor vazio); sem bala → arma branca a Perto; senão espera.
 ## Política "branca primeiro" (melee_first, Ato I com pé de cabra): golpeia quem está a Perto;
-## atira só com 2+ infectados na luta ou sem fôlego para golpear; senão espera ele chegar.
+## atira só com 2+ infectados na luta ou sem arma branca; senão espera ele chegar.
 ## Não ataca estágio 1 se spare_stage1 (deixa a calma automática agir).
 
 const MAX_ROUNDS := 40
@@ -28,7 +28,7 @@ func new_player(loaded: int, reserve: int, bandage: int, medkit: int, hp := -1, 
 		melee := "knife") -> Dictionary:
 	var p: Dictionary = data["player"]
 	return {
-		hp = int(p["hp"]) if hp < 0 else hp, max_hp = int(p["hp"]), stamina = int(p["stamina"]),
+		hp = int(p["hp"]) if hp < 0 else hp, max_hp = int(p["hp"]),
 		mag = loaded, reserve = reserve, bandage = bandage, medkit = medkit, gun = gun, melee = melee,
 	}
 
@@ -60,14 +60,11 @@ func run_encounter(player: Dictionary, enemy_ids: Array, opts := {}) -> Dictiona
 	for r in MAX_ROUNDS:
 		out.rounds = r + 1
 		# --- Vez do jogador ---
-		var spent_stamina := false
 		var hostile := {}  # uid → true
 		var act := _choose(player, enemies, grabber, heal_below, spare_stage1, shoot_grabber, melee_first)
 		match act.action:
 			&"push":
 				var t: Dictionary = act.target
-				player.stamina -= int(data["weapons"]["push"].get("stamina_cost", 1))
-				spent_stamina = true
 				t.dist += float(data["weapons"]["push"].get("push_px", 56))
 				t.stunned = int(t.stats.get("push_stun", 1))
 				hostile[t.uid] = true
@@ -84,10 +81,6 @@ func run_encounter(player: Dictionary, enemy_ids: Array, opts := {}) -> Dictiona
 				var w: Dictionary = data["weapons"][act.weapon]
 				var melee := CombatRules.is_melee(w)
 				if melee:
-					var cost := int(w.get("stamina_cost", 0))
-					if cost > 0:
-						player.stamina -= cost
-						spent_stamina = true
 					out.swings += 1
 				var b := CombatRules.band(t.dist)
 				var chance := CombatRules.hit_chance(b, false, int(data["player"].get("aim_level", 0)),
@@ -134,8 +127,6 @@ func run_encounter(player: Dictionary, enemy_ids: Array, opts := {}) -> Dictiona
 		if player.hp <= 0:
 			out.result = &"dead"
 			break
-		if not spent_stamina:
-			player.stamina = mini(int(data["player"]["stamina"]), player.stamina + int(data["player"].get("stamina_regen", 1)))
 		if enemies.is_empty():
 			out.result = &"win"
 			break
@@ -186,21 +177,14 @@ func _choose(player: Dictionary, enemies: Array, grabber: int, heal_below: int, 
 	var gun := String(player.gun)
 	var melee := String(player.melee)
 	var mw: Dictionary = data["weapons"].get(melee, {}) if melee != "" else {}
-	var can_swing: bool = not mw.is_empty() and player.stamina >= int(mw.get("stamina_cost", 0))
-	var push_cost := int(data["weapons"]["push"].get("stamina_cost", 1))
+	var can_swing: bool = not mw.is_empty()
 	if grabber >= 0:
 		var g: Dictionary = _find(enemies, grabber)
 		if shoot_grabber and gun != "" and player.mag > 0:
 			return {action = &"attack", weapon = gun, target = g}
 		if melee_first and can_swing:
 			return {action = &"attack", weapon = melee, target = g}
-		if player.stamina >= push_cost:
-			return {action = &"push", target = g}
-		if gun != "" and player.mag > 0:
-			return {action = &"attack", weapon = gun, target = g}
-		if can_swing:
-			return {action = &"attack", weapon = melee, target = g}
-		return {action = &"wait"}
+		return {action = &"push", target = g}
 	if player.hp < heal_below:
 		if player.bandage > 0:
 			return {action = &"heal", item = &"bandage"}
@@ -222,7 +206,7 @@ func _choose(player: Dictionary, enemies: Array, grabber: int, heal_below: int, 
 	if melee_first:
 		if near and can_swing:
 			return {action = &"attack", weapon = melee, target = t}
-		# Atira só se a arma branca não dá conta: 2+ na luta ou sem fôlego para golpear.
+		# Atira só se a arma branca não dá conta: 2+ na luta ou sem arma branca.
 		if enemies.size() >= 2 or not can_swing:
 			if can_shoot:
 				return {action = &"attack", weapon = gun, target = t}
@@ -277,7 +261,6 @@ func run_act(plan: Array, supply: Dictionary, heal_between := 65, extra := {}) -
 			p[item] -= 1
 			p.hp = CombatRules.heal(p.hp, p.max_hp, CombatRules.heal_amount(data["items"], item))
 			res.heals += 1
-		p.stamina = int(data["player"]["stamina"])
 		var o: Dictionary = step.get("opts", {}).duplicate()
 		o.merge(extra)
 		var r := run_encounter(p, step["enemies"], o)

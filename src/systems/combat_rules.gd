@@ -191,9 +191,9 @@ static func quiet_lose_track(band: int, rng: RandomNumberGenerator) -> bool:
 	return true
 
 
-## Fugir: ninguém a Perto e fôlego >= 1.
-static func can_flee(near_count: int, stamina: int) -> bool:
-	return near_count == 0 and stamina >= 1
+## Fugir: só exige ninguém a Perto (decisão 39).
+static func can_flee(near_count: int) -> bool:
+	return near_count == 0
 
 
 ## Nova agitação do estágio 1 após uma ação do jogador (0–3; 0 = acalmado e fica).

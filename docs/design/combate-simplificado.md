@@ -27,11 +27,11 @@
 | Ação | Faz | Quando aparece |
 |---|---|---|
 | **Atacar** | Tiro no alvo selecionado (regras atuais). **Tambor vazio:** o botão vira **"Recarregar"** e gasta a vez | Sempre (se há alvo) |
-| **Empurrar** | Igual ao atual: afasta 56 px, atordoa, solta agarrão, 1 fôlego | Só com alguém a Perto |
+| **Empurrar** | Igual ao atual: afasta 56 px, atordoa, solta agarrão, sem custo (decisão 39) | Só com alguém a Perto |
 | **Item** | Abre 2 ícones (curativo / kit). Toque usa e gasta a vez | Se há item e vida < máx. |
-| **Fugir** | Sai do turno correndo (regras atuais: ninguém a Perto, fôlego ≥ 1) | Só quando possível |
+| **Fugir** | Sai do turno correndo (só exige ninguém a Perto) | Só quando possível |
 
-Botões indisponíveis **não somem**: ficam apagados com 1 palavra do motivo ("longe", "sem fôlego", "ninguém perto"), para o jogador aprender a regra.
+Botões indisponíveis **não somem**: ficam apagados com 1 palavra do motivo ("longe", "sem balas", "ninguém perto"), para o jogador aprender a regra.
 
 **O que acontece com as outras:**
 
@@ -103,7 +103,7 @@ Regra atual mantida: só infectado **iluminado** mostra intenção; no escuro, "
 
 ```
 +--------------------------------------------------------------------------+
-| [♥■■■■■■■□□]  ...4 fôlego          [@]>[c]>[c]>[i]          COMBATE: NOVO |
+| [♥■■■■■■■□□]                       [@]>[c]>[c]>[i]          COMBATE: NOVO |
 |                                    VEZ  depois                  ●●●●●○ 30|
 |                                                                          |
 |                   ATACA                       ? (escuro)                 |

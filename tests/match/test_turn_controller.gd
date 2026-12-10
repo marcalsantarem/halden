@@ -189,7 +189,6 @@ func test_push_only_near_pushes_stuns_and_frees_grab() -> void:
 	var x0 := e.global_position.x
 	tc.do_action(&"push", e)
 	assert_eq(player.grabbed_by, null)
-	assert_eq(player.stamina, 3.0, "1 fôlego")
 	assert_eq(world.noises[0].radius, 40.0)
 	# Atordoado: não age na rodada; continua longe.
 	assert_true(is_equal_approx(e.global_position.x, x0 + 56.0), "afastou 56 px e ficou parado")
@@ -218,7 +217,6 @@ func test_flee_needs_nobody_near_and_ends() -> void:
 	tc.start(&"contact", [f])
 	var info := tc.do_action(&"flee")
 	assert_true(info.ok)
-	assert_eq(player.stamina, 0.0, "todo o fôlego")
 	assert_eq(ended.back(), &"fled")
 	assert_false(f.is_chasing(), "quem estava na luta perde o rastro (A2)")
 	assert_true(f.lost_track and f.is_blind(), "carência: não percebe o jogador por um tempo")
@@ -286,17 +284,15 @@ func test_reinforcement_joins_when_crossing_200() -> void:
 	_teardown()
 
 
-func test_stamina_regen_reload_and_heal() -> void:
+func test_reload_and_heal() -> void:
 	_setup()
 	var e := _enemy(&"common", Vector2(190, 0))
 	tc.start(&"contact", [e])
-	player.stamina = 2.0
 	player.mag = 2
 	player.reserve = 10
 	tc.do_action(&"reload")
 	assert_eq(player.mag, 5)
 	assert_eq(player.reserve, 7)
-	assert_eq(player.stamina, 3.0, "recupera 1 por rodada sem gastar")
 	player.hp = 50
 	tc.do_action(&"item")
 	assert_eq(player.hp, 85, "curativo +35")
@@ -372,7 +368,6 @@ func test_intent_redone_when_player_changes_situation() -> void:
 	assert_eq(tc.intent_for(e).get("action"), &"grab", "a Perto agarra")
 	var acted: Array = []
 	tc.action_resolved.connect(func(i): if i.actor is Node: acted.append(i.action))
-	player.stamina = 4.0
 	tc.do_action(&"push", e)
 	assert_eq(acted, [&"idle"], "empurrado e atordoado: não agarra")
 	_teardown()
@@ -383,7 +378,6 @@ func test_intent_empty_outside_encounter() -> void:
 	var e := _enemy(&"common", Vector2(80, 0))
 	assert_true(tc.intent_for(e).is_empty())
 	tc.start(&"contact", [e])
-	player.stamina = 4.0
 	tc.do_action(&"flee")
 	assert_true(tc.intent_for(e).is_empty(), "acabou: sem plano")
 	_teardown()
@@ -526,17 +520,16 @@ func test_simple_actions_filtered_with_reasons() -> void:
 	_teardown()
 
 
-func test_simple_near_enemy_blocks_flee_and_stamina() -> void:
+func test_simple_near_enemy_blocks_flee_push_is_free() -> void:
 	_setup(1, TurnController.MODE_SIMPLE)
 	var e := _enemy(&"common", Vector2(30, 0))
 	tc.start(&"contact", [e])
 	assert_eq(tc.unavailable_reason(&"flee"), &"someone_near")
 	assert_true(tc.available_actions().has(&"push"))
-	player.stamina = 0.0
-	assert_eq(tc.unavailable_reason(&"push"), &"no_stamina")
+	assert_eq(tc.unavailable_reason(&"push"), &"", "empurrar não custa nada (decisão 39)")
 	var stray := _enemy(&"common", Vector2(300, 0))
 	assert_eq(tc.unavailable_reason(&"shoot", stray), &"far")
-	assert_eq(tc.unavailable_reason(&"push", stray), &"no_stamina")
+	assert_eq(tc.unavailable_reason(&"push", stray), &"", "fora da luta: vale quem está a Perto")
 	_teardown()
 
 
@@ -805,7 +798,6 @@ func test_crowbar_damage_pushes_and_frees_grab() -> void:
 		var hp0 := player.hp
 		var info := tc.do_action(&"shoot", e)
 		assert_true(info.ok)
-		assert_eq(player.stamina, 4.0, "pé de cabra: sem fôlego (decisão 29)")
 		assert_false(info.has("grab_penalty"), "atacar quem agarra não tem penalidade")
 		assert_false(info.has("counter"), "pé de cabra não expõe")
 		if info.hit:

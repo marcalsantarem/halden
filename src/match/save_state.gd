@@ -2,12 +2,12 @@ class_name SaveState
 extends RefCounted
 ## Retrato do estado da sala para checkpoint (decisão 22). Só tipos de JSON (vetores
 ## como [x, y]), para gravar em arquivo depois sem mudar a estrutura.
-## Jogador: vida, fôlego, munição (tambor e reserva), itens, lanterna e posição.
+## Jogador: vida, munição (tambor e reserva), itens, lanterna e posição.
 ## Infectados: os vivos no momento (mortos ficam mortos), com posição e vida; ao
 ## restaurar voltam calmos (o estado da IA não é guardado).
 
 const VERSION := 1
-const PLAYER_PROPS := ["hp", "max_hp", "stamina", "tired", "mag", "reserve", "flashlight_on", "dir8"]
+const PLAYER_PROPS := ["hp", "max_hp", "mag", "reserve", "flashlight_on", "dir8"]
 ## Itens: os campos que existirem no jogador (o inventário é do AG04 e pode crescer).
 const ITEM_PROPS := ["bandages", "medkits", "weapons", "equipped", "inventory", "items", "keys"]
 

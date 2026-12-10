@@ -1,6 +1,6 @@
 extends CanvasLayer
 ## HUD de depuração do T-004 (será trocado pela UI do AG02 na T-005).
-## Mostra vida, fôlego, munição; no turno: rodada, vez, alvo e cor do acerto.
+## Mostra vida, munição; no turno: rodada, vez, alvo e cor do acerto.
 ## Teclas 1–9 (e 0) fazem as ações do turno; clique ou Tab escolhem o alvo.
 
 const KEY_ACTIONS: Array[StringName] = [&"shoot", &"aim", &"reload", &"push", &"retreat",
@@ -21,7 +21,6 @@ var _log := ""
 var _flash := ""
 var _flash_t := 0.0
 var _label: RichTextLabel
-var _bars: Control
 
 
 func setup(p_room: Node) -> void:
@@ -46,10 +45,6 @@ func _ready() -> void:
 	_label.add_theme_color_override(&"font_outline_color", Color.BLACK)
 	_label.add_theme_constant_override(&"outline_size", 2)
 	add_child(_label)
-	_bars = Control.new()
-	_bars.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_bars.draw.connect(_draw_bars)
-	add_child(_bars)
 
 
 func select(t: Node2D) -> void:
@@ -130,9 +125,9 @@ func _process(delta: float) -> void:
 	var p: Player = room.player
 	var turn: TurnController = room.turn
 	var lines: PackedStringArray = []
-	lines.append("Vida %d   Tambor %d/%d  reserva %d   Curativo %d  Kit %d   Lanterna %s%s" % [
+	lines.append("Vida %d   Tambor %d/%d  reserva %d   Curativo %d  Kit %d   Lanterna %s" % [
 		p.hp, p.mag, p.mag_capacity, p.reserve, p.bandages, p.medkits,
-		"lig." if p.flashlight_on else "desl.", "   CANSADO" if p.tired else ""])
+		"lig." if p.flashlight_on else "desl."])
 	if turn.active:
 		var whose := "jogador" if turn.whose == &"player" else "infectados"
 		lines.append("[color=#e8d080]RODADA %d · vez: %s · %s%s%s[/color]" % [turn.round_num, whose,
@@ -164,17 +159,3 @@ func _process(delta: float) -> void:
 	if p.hp <= 0:
 		lines.append("[color=#ff5050]Você caiu. Enter reinicia.[/color]")
 	_label.text = "\n".join(lines)
-	_bars.queue_redraw()
-
-
-## Fôlego em 4 tracinhos (GDD 4.1), no canto de cima.
-func _draw_bars() -> void:
-	var p: Player = room.player if room else null
-	if p == null:
-		return
-	for i in 4:
-		var fill := clampf(p.stamina - i, 0.0, 1.0)
-		var r := Rect2(4 + i * 9, 4, 8, 3)
-		_bars.draw_rect(r, Color(0.15, 0.15, 0.15))
-		var c := Color(0.85, 0.5, 0.3) if p.tired else Color(0.85, 0.85, 0.8)
-		_bars.draw_rect(Rect2(r.position, Vector2(r.size.x * fill, r.size.y)), c)

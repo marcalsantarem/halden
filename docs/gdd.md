@@ -72,12 +72,11 @@ No celular, o jogo pede para girar o aparelho e entra em tela cheia. Os joystick
 
 # 4. Mecânicas
 
-## 4.1. Movimento e fôlego
+## 4.1. Movimento
 
 - Andar: 72 px/s. Correr: 114 px/s.
-- Correr gasta fôlego (4 tracinhos no HUD) e faz barulho a cada passo.
-- Com o fôlego zerado, o personagem fica cansado e não corre até recuperar 35%.
-- No combate, o fôlego paga empurrar, recuar e fugir e volta 1 tracinho por rodada sem gasto. Quem chega cansado luta pior.
+- Correr não cansa, mas faz barulho a cada passo (decisão 39: o jogo não tem fôlego).
+- No combate, empurrar, recuar e fugir não custam nada; fugir só exige ninguém a Perto.
 
 ## 4.2. Lanterna e luz
 
@@ -113,7 +112,7 @@ Detalhes e números: `docs/design/combate-turnos.md`, `docs/design/combate-simpl
 - **Corpo a corpo (decisões 23, 29 e 31):** a Perto, com arma branca.
   - **Pé de cabra:** menor dano, mas o golpe que acerta empurra o infectado (abre distância) e solta um agarrão.
   - **Faca:** maior dano, mas expõe: todo golpe, mesmo errado, dá ao infectado que sobrevive chance de contra-atacar na hora.
-- **Empurrão:** sempre disponível a Perto, sem arma. Afasta, atordoa 1 rodada e solta um agarrão. Sem dano; custa 1 de fôlego.
+- **Empurrão:** sempre disponível a Perto, sem arma. Afasta, atordoa 1 rodada e solta um agarrão. Sem dano e sem custo.
 - **Agarrão:** o infectado comum agarra ao atacar. Agarrado, o jogador só empurra ou ataca quem o agarra; outra escolha leva dano extra.
 - **Barulho:** cada ação gera a onda de som do 4.3; infectados próximos ficam alertas e chegam como reforço.
 - **Fim da luta:** nenhum infectado alerta por perto. O tempo real volta sem transição. O infectado derrubado some (decisão 14). Matar não dá pontos nem experiência.
@@ -187,7 +186,7 @@ Variações de roupa e cor a partir de um mesmo corpo aumentam a variedade sem n
 
 | Arma | Ato | Tipo | Números (Ato I) | Função |
 |---|---|---|---|---|
-| Pé de cabra | I (floresta) | Branca e ferramenta | Dano 10; empurra 56 px; sem fôlego | Golpe que abre distância e solta agarrão; força passagens (4.7) |
+| Pé de cabra | I (floresta) | Branca e ferramenta | Dano 10; empurra 56 px | Golpe que abre distância e solta agarrão; força passagens (4.7) |
 | Faca | II | Branca | Dano 15; contra-ataque 25%, mesmo errando | Mais dano, mais exposição |
 | Pistola | I (posto de gasolina) | Fogo | Dano 15 (×1,5 a Perto); 6 balas; recarga 3 por rodada; barulho 200 px | Primeira arma de fogo (substitui o revólver) |
 | Rifle | II | Fogo | A definir | Longa distância |
@@ -219,7 +218,7 @@ Duração estimada: 40 minutos. O Ato I vai das 3h da madrugada ao anoitecer do 
 | Manhã | 12h | 8–10 min | Acorda, neblina, placa da trilha de serviço | — | Nenhum |
 | Floresta | 12h–15h | 10–18 min | Madeireira, cervo morto, cerca da Halden, sons na mata | Ondas de som | Nenhum visível |
 | Casa de manutenção | — | 15–17 min | Pé de cabra, bilhete de madeireiro | Ferramentas | Nenhum |
-| Deslizamento | — | 18 min | Terreno cede atrás dele; precisa correr | Correr e fôlego | Nenhum |
+| Deslizamento | — | 18 min | Terreno cede atrás dele; precisa correr | Correr (e o barulho dos passos) | Nenhum |
 | Estrada de serviço | 15h | 18–22 min | Portões da Halden abertos, entrada da cidade | — | 1 ao longe |
 | Posto de gasolina | 15h–17h | 22–30 min | Homem ferido ataca (luta com pé de cabra, empurrão ou fuga); pistola no caixa; rádio oficial | Combate por turnos: empurrar, golpear, fugir; depois atirar, recarregar, barulho do tiro | 1 em incubação, 2 comuns |
 | Primeiras ruas | 17h–19h | 30–40 min | A luz cai, infectados mais ativos, documentos sobre a água | Furtividade, mapa da região | 4 a 6 comuns, 1 corredor |
@@ -267,7 +266,7 @@ Duração estimada: 40 minutos. O Ato I vai das 3h da madrugada ao anoitecer do 
 
 ## 8.5. Interface
 
-- HUD mínimo: coração e barra de vida, tracinhos de fôlego (canto superior esquerdo) e ícone da arma com munição (canto superior direito).
+- HUD mínimo: coração e barra de vida (canto superior esquerdo) e ícone da arma com munição (canto superior direito).
 - No combate: botões de ação, cor do acerto na mira (decisão 13) e intenção do infectado iluminado. No modo simplificado, também fila da rodada e HP do infectado em gomos (decisão 25).
 - Objetivo atual aparece no topo quando muda e depois some.
 - Dicas de tutorial em caixa curta, com textos diferentes para PC e celular.

@@ -21,7 +21,7 @@ extends Node
 ## turn_order() e action_resolved(info) sempre com target, hit, damage e text_key.
 ##
 ## Arma em mãos (T-023, decisões 23 e 25): shoot é "Atacar" com player.equipped. Arma de fogo:
-## como sempre. Arma branca (faca, pé de cabra): só alvo a Perto, sem munição, pode custar fôlego;
+## como sempre. Arma branca (faca, pé de cabra): só alvo a Perto, sem munição;
 ## info.weapon e info.melee. Troca com player.equip(id), livre (não gasta a vez).
 ##
 ## Animações (T-056): cada ação toca a animação do ator (play_action: shoot, melee, reload, push,
@@ -65,7 +65,6 @@ var round_num := 0
 var whose: StringName = &"none"  # &"player", &"enemies" ou &"none"
 var participants: Array[Node2D] = []
 var last_noise := Vector2.ZERO
-var _spent_stamina := false
 var _last_noise_by_player := false
 var _phase_id := 0
 var _plans := {}  # infectado -> {intent, seed, dist, ctx}
@@ -134,17 +133,15 @@ func available_actions() -> Array[StringName]:
 				out.append(a)
 		return out
 	var near := _near_count()
-	var stamina := int(player.stamina)
 	if unavailable_reason(&"shoot") == &"":
 		out.append(&"shoot")
 	if unavailable_reason(&"aim") == &"":
 		out.append(&"aim")
 	if unavailable_reason(&"reload") == &"":
 		out.append(&"reload")
-	if near > 0 and stamina >= int(_push().get("stamina_cost", 1)):
+	if near > 0:
 		out.append(&"push")
-	if stamina >= 1:
-		out.append(&"retreat")
+	out.append(&"retreat")
 	if not _usable_items().is_empty():
 		out.append(&"item")
 	out.append(&"flashlight")
@@ -154,21 +151,20 @@ func available_actions() -> Array[StringName]:
 		if int(e.stats.get("stage", 2)) == 1 and not e.shot_by_player:
 			out.append(&"talk")
 			break
-	if CombatRules.can_flee(near, stamina):
+	if CombatRules.can_flee(near):
 		out.append(&"flee")
 	return out
 
 
 ## Por que a ação não dá agora (&"" = dá). target (opcional): alvo de shoot/push.
 ## Motivos: wait (fora da vez), not_in_mode, no_target, far, empty (tambor vazio: recarregue),
-## full_mag, no_ammo, no_weapon (sem arma em mãos / sem a pistola), nobody_near, no_stamina, someone_near, no_item, full_hp, aimed, lit, no_listener.
+## full_mag, no_ammo, no_weapon (sem arma em mãos / sem a pistola), nobody_near, someone_near, no_item, full_hp, aimed, lit, no_listener.
 func unavailable_reason(action: StringName, target: Node = null) -> StringName:
 	if not active or whose != &"player":
 		return &"wait"
 	if not ACTIONS.has(action) or (is_simple() and not SIMPLE_ACTIONS.has(action)):
 		return &"not_in_mode"
 	var near := _near_count()
-	var stamina := int(player.stamina)
 	match action:
 		&"shoot":
 			if not has_weapon():
@@ -181,8 +177,6 @@ func unavailable_reason(action: StringName, target: Node = null) -> StringName:
 					return &"nobody_near"
 				if target is Node2D and participants.has(target) and not CombatRules.in_reach(w, CombatRules.band(_dist(target))):
 					return &"far"
-				if stamina < int(w.get("stamina_cost", 0)):
-					return &"no_stamina"
 			else:
 				if target is Node2D and CombatRules.band(_dist(target)) < 0:
 					return &"far"
@@ -207,11 +201,6 @@ func unavailable_reason(action: StringName, target: Node = null) -> StringName:
 				return &"nobody_near"
 			if target is Node2D and participants.has(target) and CombatRules.band(_dist(target)) != CombatRules.BAND_NEAR:
 				return &"far"
-			if stamina < int(_push().get("stamina_cost", 1)):
-				return &"no_stamina"
-		&"retreat":
-			if stamina < 1:
-				return &"no_stamina"
 		&"item":
 			if player.bandages <= 0 and player.medkits <= 0:
 				return &"no_item"
@@ -232,8 +221,6 @@ func unavailable_reason(action: StringName, target: Node = null) -> StringName:
 		&"flee":
 			if near > 0:
 				return &"someone_near"
-			if stamina < 1:
-				return &"no_stamina"
 	return &""
 
 
@@ -292,7 +279,6 @@ func do_action(action: StringName, target: Node = null, point := Vector2.ZERO, i
 		info.item = item
 		return info
 	info.ok = true
-	_spent_stamina = false
 	var grabber: Node2D = player.grabbed_by if is_instance_valid(player.grabbed_by) else null
 	match action:
 		&"shoot":
@@ -327,8 +313,6 @@ func do_action(action: StringName, target: Node = null, point := Vector2.ZERO, i
 		&"talk":
 			_do_talk(target, info)
 		&"flee":
-			player.stamina = 0.0
-			player.tired = true
 			_noise(player.global_position, 85.0, player)
 			# Fuga dá carência real: quem estava na luta perde o rastro por um tempo (QA A2).
 			var grace := float(_encounter().get("flee_grace_s", 3))
@@ -350,7 +334,6 @@ func do_action(action: StringName, target: Node = null, point := Vector2.ZERO, i
 	if player.hp <= 0:
 		_end(&"dead")
 		return info
-	_regen_stamina()
 	_drop_far()
 	if participants.is_empty():
 		_end(&"cleared" if info.get("downed", false) else &"lost")
@@ -416,16 +399,12 @@ func _do_shoot(target: Node2D, info: Dictionary) -> void:
 		_shove(target, player.global_position, float(rev.get("knockback_px", 16)))
 
 
-## Arma branca a Perto: mesma chance de acerto do tiro, sem munição; fôlego e barulho da arma.
+## Arma branca a Perto: mesma chance de acerto do tiro, sem munição; barulho da arma.
 func _do_melee(target: Node2D, info: Dictionary) -> void:
 	var w := weapon()
 	info.target = target
 	info.weapon = player.equipped
 	info.melee = true
-	var cost := float(w.get("stamina_cost", 0))
-	if cost > 0.0:
-		player.stamina = maxf(0.0, player.stamina - cost)
-		_spent_stamina = true
 	var chance := hit_chance_for(target)
 	var b := CombatRules.band(_dist(target))
 	info.chance = chance
@@ -474,8 +453,6 @@ func _melee_counter(target: Node2D, w: Dictionary, info: Dictionary) -> void:
 func _do_push(target: Node2D, info: Dictionary) -> void:
 	var push := _push()
 	info.target = target
-	player.stamina = maxf(0.0, player.stamina - float(push.get("stamina_cost", 1)))
-	_spent_stamina = true
 	_shove(target, player.global_position, float(push.get("push_px", 56)))
 	target.stunned = int(target.stats.get("push_stun", 1))
 	_actor_anim(target, &"stun")
@@ -485,8 +462,6 @@ func _do_push(target: Node2D, info: Dictionary) -> void:
 
 
 func _do_retreat(point: Vector2, grabber: Node2D, info: Dictionary) -> void:
-	player.stamina = maxf(0.0, player.stamina - 1.0)
-	_spent_stamina = true
 	if grabber:
 		info.blocked = true  # agarrado não sai do lugar
 		return
@@ -760,12 +735,6 @@ func _set_turn(w: StringName) -> void:
 	turn_changed.emit(w)
 	if w == &"player":
 		actor_started.emit(player)
-
-
-func _regen_stamina() -> void:
-	if not _spent_stamina:
-		var regen := float(data.get("player", {}).get("stamina_regen", 1))
-		player.stamina = minf(float(data.get("player", {}).get("stamina", 4)), floorf(player.stamina) + regen)
 
 
 func _hurt_player(amount: int) -> void:

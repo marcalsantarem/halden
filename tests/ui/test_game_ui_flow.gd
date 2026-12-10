@@ -148,9 +148,7 @@ func test_use_pushes_near_enemy() -> void:
 	_setup()
 	var e := _enemy(&"common", Vector2(30, 0))
 	room.turn.start(&"contact", [e])
-	var stamina := room.player.stamina
 	ui.act(&"use")
-	assert_true(room.player.stamina < stamina, "empurrar gastou fôlego")
 	assert_true(e.global_position.x > 30.0, "afastou")
 	_teardown()
 
@@ -203,7 +201,6 @@ func test_end_clears_target_and_shows_result() -> void:
 	_setup()
 	var e := _enemy(&"common", Vector2(80, 0))
 	room.turn.start(&"contact", [e])
-	room.player.stamina = 4.0
 	ui.act(&"flee")
 	assert_false(room.turn.active)
 	assert_eq(ui.valid_target(), null)

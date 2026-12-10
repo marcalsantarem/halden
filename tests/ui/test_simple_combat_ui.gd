@@ -131,7 +131,7 @@ func test_simple_buttons_inside_and_apart() -> void:
 
 func test_reason_texts_fit_buttons() -> void:
 	for id in [&"wait", &"not_in_mode", &"no_target", &"far", &"empty", &"full_mag", &"no_ammo",
-			&"nobody_near", &"no_stamina", &"someone_near", &"no_item", &"full_hp"]:
+			&"nobody_near", &"someone_near", &"no_item", &"full_hp"]:
 		var s := SimpleCombat.reason_text(id)
 		assert_false(s.begins_with("reason."), "texto do motivo: %s" % id)
 		assert_true(PixelFont.measure(s) <= SimpleCombat.BTN_W - 2, "cabe no botão: " + s)
@@ -252,7 +252,6 @@ func test_flee_shows_exit_banner() -> void:
 	_setup()
 	var e := _enemy(&"common", Vector2(150, 0))
 	room.turn.start(&"contact", [e])
-	room.player.stamina = 4.0
 	ui.act(&"flee")
 	assert_false(room.turn.active)
 	assert_true(ui.exit_banner_t > 0.0)

@@ -57,7 +57,7 @@
 | T-065 | Correções da validação do M3: morte escondida (H1), fundo cinza (H2), GDD (H5) e ressalvas baixas (tam. P) | M3 | AG01 + AG02 + AG04 | feita |
 | T-066 | Kit de cenário v2 por script: peças detalhadas e realistas, escala maior, muitos objetos (decisão 37) (tam. G) | M3 | AG08 | feita |
 | T-067 | CAMPANHA v2: mapa maior e cheio com o kit v2, motel de 2 andares, lanchonete, estrada com deslizamento (decisão 37) (tam. M; depois da T-066) | M3 | AG07 | feita |
-| T-068 | Remover a mecânica de fôlego: exploração, combate, HUD, save, dados, testes e GDD (decisão 39) (tam. M) | M3 | AG01 | em andamento |
+| T-068 | Remover a mecânica de fôlego: exploração, combate, HUD, save, dados, testes e GDD (decisão 39) (tam. M) | M3 | AG01 | feita |
 
 ## M4 — Prólogo (v0.4.0)
 | T-057 | Textos do prólogo: abertura, falas do protagonista e 3 a 4 documentos, a partir do roteiro (decisão 36) (tam. P) | M4 | AG00 | a fazer |
