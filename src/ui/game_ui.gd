@@ -239,11 +239,12 @@ func show_dialogue(lines: Array[String]) -> void:
 		dialogue_closed.emit()
 
 
-## Abre a tela do documento documentos.<id> (prologo_<idioma>.json); fecha com clique fora/toque/E/Esc.
-func show_document(id: StringName) -> void:
+## Abre a tela do documento documentos.<id> (textos dos mapas; data, se vier, tem preferência);
+## fecha com clique fora/toque/E/Esc.
+func show_document(id: StringName, data := {}) -> void:
 	if reading.is_reading():
 		_close_reading()
-	if reading.open_document(id):
+	if reading.open_document(id, data):
 		_on_reading_opened()
 	else:
 		document_closed.emit()
@@ -254,10 +255,16 @@ func is_reading() -> bool:
 	return reading.is_reading()
 
 
-## Contador "DOCUMENTOS n/total" da tela de documento.
+## Mais um arquivo de textos (documentos.<id>) para show_document achar pelo id.
+func add_text_source(path: String) -> void:
+	ReadingState.add_source(path)
+
+
+## Contador "DOCUMENTOS n/total" da tela de documento; o total cobre a campanha inteira
+## (prólogo + floresta), mesmo que a partida só conheça os do mapa atual.
 func set_documents_read(n: int, total: int) -> void:
 	reading.docs_read = n
-	reading.docs_total = total
+	reading.docs_total = maxi(total, ReadingState.docs_known())
 
 
 ## Clique/toque/E/Espaço no diálogo: completa a fala ou passa à próxima (fecha na última).

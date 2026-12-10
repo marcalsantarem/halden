@@ -138,7 +138,7 @@ func test_full_prologue_walk() -> void:
 	for id in NIGHT_ORDER + ["trilha"]:
 		assert_true(ids.has(id), "interação " + id)
 	# Contador de documentos já com o total.
-	assert_eq(world.ui.reading.docs_total, 4, "DOCUMENTOS 0/4")
+	assert_eq(world.ui.reading.docs_total, 7, "DOCUMENTOS 0/7")
 	assert_eq(world.ui.reading.docs_read, 0)
 
 	# Abertura e fala de início.
@@ -176,7 +176,7 @@ func test_full_prologue_walk() -> void:
 				assert_eq(world.ui.reading.mode, ReadingState.Mode.DOCUMENT, id)
 				assert_eq(world.ui.reading.doc_id, it.document)
 				assert_eq(world.ui.reading.docs_read, inter.docs_read.size())
-				assert_eq(world.ui.reading.docs_total, 4)
+				assert_eq(world.ui.reading.docs_total, 7)
 			&"cama":
 				assert_eq(r.event, &"sleep")
 				assert_eq(_plain(world.ui.reading.lines), _plain(inter.lines("cama")))

@@ -364,7 +364,7 @@ func update_doc_counter() -> void:
 func _show_document(id: StringName) -> void:
 	update_doc_counter()
 	if ui != null and ui.has_method(&"show_document"):
-		ui.show_document(id)
+		ui.show_document(id, interactions.documents.get(String(id), {}))
 	else:
 		print("[documento] ", id)
 

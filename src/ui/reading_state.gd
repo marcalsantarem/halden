@@ -2,9 +2,11 @@ class_name ReadingState
 extends RefCounted
 ## Estado da leitura (T-059): caixa de diálogo (falas letra a letra) e tela de documento
 ## (papel com título, local e texto com rolagem). Sem nós: a GameUi guarda um destes e a
-## ReadingView desenha. Textos dos documentos em data/i18n/prologo_<idioma>.json (documentos.<id>).
+## ReadingView desenha. Textos dos documentos em data/i18n/<mapa>_<idioma>.json (documentos.<id>):
+## os mapas da campanha (CAMPAIGN_TEXTS) e outras fontes de add_source (T-075).
 
-const DOCS_PATH := "res://data/i18n/prologo_%s.json"
+const DOCS_PATH := "res://data/i18n/%s_%s.json"  # mapa, idioma
+const CAMPAIGN_TEXTS: Array[String] = ["prologo", "floresta"]
 const CHARS_PER_S := 45.0
 
 enum Mode { NONE, DIALOGUE, DOCUMENT }
@@ -21,21 +23,42 @@ var docs_total := 0
 
 static var _docs := {}
 static var _docs_locale := ""
+static var _extra_paths: Array[String] = []
 
 
+## Documentos de todos os mapas da campanha + fontes extras, num só dicionário (id -> dados).
 static func load_docs(locale := UiText.DEFAULT_LOCALE) -> Dictionary:
 	if _docs_locale == locale:
 		return _docs
 	_docs_locale = locale
 	_docs = {}
-	var f := FileAccess.open(DOCS_PATH % locale, FileAccess.READ)
-	if f == null:
-		push_warning("ReadingState: sem %s" % (DOCS_PATH % locale))
-		return _docs
-	var parsed = JSON.parse_string(f.get_as_text())
-	if parsed is Dictionary and parsed.get("documentos") is Dictionary:
-		_docs = parsed.documentos
+	for m in CAMPAIGN_TEXTS:
+		_merge_file(DOCS_PATH % [m, locale])
+	for p in _extra_paths:
+		_merge_file(p)
 	return _docs
+
+
+## Junta os documentos de outro arquivo de textos (ex.: de um mapa novo).
+static func add_source(path: String) -> void:
+	if not _extra_paths.has(path):
+		_extra_paths.append(path)
+	if _docs_locale != "":
+		_merge_file(path)
+
+
+## Total de documentos conhecidos (campanha inteira), para o contador.
+static func docs_known() -> int:
+	return load_docs().size()
+
+
+static func _merge_file(path: String) -> void:
+	if not FileAccess.file_exists(path):
+		push_warning("ReadingState: sem %s" % path)
+		return
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if parsed is Dictionary and parsed.get("documentos") is Dictionary:
+		_docs.merge(parsed.documentos, true)
 
 
 ## Troca o que a fonte 3×5 não tem (travessão, reticências) por equivalentes.
@@ -103,8 +126,9 @@ func open_dialogue(p_lines: Array) -> bool:
 	return true
 
 
-func open_document(id: StringName) -> bool:
-	var d = load_docs().get(String(id))
+## data: dados do documento ({titulo, local, texto}) vindos de quem chama; vazio = procura pelo id.
+func open_document(id: StringName, data := {}) -> bool:
+	var d = data if not data.is_empty() else load_docs().get(String(id))
 	if not (d is Dictionary):
 		return false  # id desconhecido: quem chamou recebe document_closed na hora
 	mode = Mode.DOCUMENT

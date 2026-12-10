@@ -55,12 +55,37 @@ func test_document_opens_and_closes() -> void:
 	assert_eq(ui.reading.mode, ReadingState.Mode.DOCUMENT)
 	assert_eq(ui.reading.doc.titulo, "BILHETE NO CAIXA")
 	assert_eq(ui.reading.doc.local, "Balcão da lanchonete")
-	assert_eq(UiText.t("read.counter", {n = ui.reading.docs_read, total = ui.reading.docs_total}), "DOCUMENTOS 2/4")
+	assert_eq(UiText.t("read.counter", {n = ui.reading.docs_read, total = ui.reading.docs_total}), "DOCUMENTOS 2/7")
 	ui.advance_dialogue()
 	assert_true(ui.is_reading(), "avançar diálogo não fecha documento")
 	ui.close_document()
 	assert_false(ui.is_reading())
 	assert_eq(_closed, [&"document"])
+	ui.free()
+
+
+func test_forest_document_opens() -> void:
+	var ui := _ui()
+	ui.set_documents_read(5, 3)
+	ui.show_document(&"ordem_servico")
+	assert_true(ui.is_reading(), "documento da floresta abre pelo id")
+	assert_eq(ui.reading.doc_id, &"ordem_servico")
+	assert_true(String(ui.reading.doc.titulo) != "")
+	assert_eq(ui.reading.docs_total, 7, "total = prólogo (4) + floresta (3)")
+	ui.close_document()
+	for id in [&"aviso_cerca", &"anotacao_trabalhador", &"aviso_agua"]:
+		ui.show_document(id)
+		assert_true(ui.is_reading(), String(id))
+		ui.close_document()
+	ui.free()
+
+
+func test_document_data_from_caller() -> void:
+	var ui := _ui()
+	ui.show_document(&"de_fora", {titulo = "Nota", local = "Ali", texto = "Oi."})
+	assert_true(ui.is_reading())
+	assert_eq(ui.reading.doc.titulo, "Nota")
+	ui.close_document()
 	ui.free()
 
 
