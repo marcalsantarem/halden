@@ -50,7 +50,7 @@
 | T-051 | Kit de tiles iso de estrada, lanchonete e motel: lista de peças, modelos e provisórios por código (tam. M) | M3 | AG08 | feita (aguarda respostas do dono) |
 | T-052 | Cena CAMPANHA (`src/core/campanha.tscn`): layout de estrada, lanchonete e motel por dados com os tiles do kit (provisórios até a arte do dono) (tam. M; depois da T-055) | M3 | AG07 | feita |
 | T-055 | Fim da visão 2D; menu SALA DE TESTE / CAMPANHA (decisão 34) (tam. M) | M3 | AG07 | feita |
-| T-053 | Integrar a arte do dono (protagonista, infectado, tiles) quando exportada (tam. P; depende do dono) | M3 | AG08 + AG01 | a fazer |
+| T-053 | Arte final dos personagens por script: melhorar o desenho e gerar todas as animações (protagonista e infectado) nos modelos `.lua`, prontos para o dono só exportar (decisão 35) (tam. M) | M3 | AG08 | em andamento |
 | T-054 | Validação do M3 e roteiro de teste para o dono (tam. P; última) | M3 | AG03 | a fazer |
 
 ## Fora de marco
