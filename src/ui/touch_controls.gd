@@ -15,6 +15,9 @@ const RETREAT_MIN := 0.3  # soltar abaixo disso cancela o recuar
 const SHOOT_AT := 0.5  # joystick direito além disso (exploração): atira uma vez
 const MOVE_ACTIONS := [&"move_left", &"move_right", &"move_up", &"move_down"]
 
+## No turno clássico, ATIRAR/ATACAR e USAR ficam na tela mesmo indisponíveis, com o motivo (H4).
+const ALWAYS_TURN_BUTTONS: Array[StringName] = [&"shoot", &"use"]
+
 const BTN_BG := Color(0.05, 0.05, 0.07, 0.62)
 const BTN_EDGE := Color(0.85, 0.82, 0.72, 0.75)
 const BTN_TEXT := Color(0.95, 0.92, 0.84)
@@ -49,6 +52,8 @@ func visible_buttons() -> Dictionary:
 		else:
 			var rects := CombatUiLogic.button_rects(size_v, ui.safe, false)
 			for b in CombatUiLogic.turn_buttons(ui.actions()):
+				out[b] = rects[b]
+			for b in ALWAYS_TURN_BUTTONS:  # H4: não somem; apagados com o motivo
 				out[b] = rects[b]
 		if ui.can_swap_weapon():
 			out[&"weapon"] = LoadoutUi.weapon_rect_turn(size_v, ui.safe, ui.is_simple())
@@ -279,7 +284,7 @@ func _draw_extra_button(id: StringName, r: Rect2) -> void:
 		return
 	draw_rect(r, BTN_EDGE, false, 1.0)
 	var label := UiText.t("act.%s" % id)
-	var sub := LoadoutUi.weapon_name(p.equipped) if id == &"weapon" else "X%d" % (p.bandages + p.medkits)
+	var sub := LoadoutUi.weapon_fit_name(p.equipped, int(r.size.x) - 4) if id == &"weapon" else "X%d" % (p.bandages + p.medkits)
 	PixelFont.draw_centered(self, r.get_center().x, r.get_center().y - 8, label, BTN_TEXT)
 	PixelFont.draw_centered(self, r.get_center().x, r.get_center().y, sub, Color(BTN_TEXT, 0.7))
 
@@ -292,22 +297,48 @@ func _draw_button(id: StringName, r: Rect2, acts: Array) -> void:
 		_draw_simple_button(id, r)
 		return
 	var down := pressed.values().has(id)
-	var usable := ui.in_turn() or id == &"flashlight" or (id == &"use" and ui.can_interact())
+	var why := ui.turn_reason(id) if ui.in_turn() else ""
+	var usable := (ui.in_turn() and why == "") or id == &"flashlight" or (id == &"use" and not ui.in_turn() and ui.can_interact())
 	var edge := BTN_EDGE if usable else BTN_DIM
-	if id == &"shoot":
+	if id == &"shoot" and usable:
 		var t := ui.valid_target()
 		if t:
 			edge = CombatUiLogic.tier_color(ui.turn.hit_tier_for(t))
 	elif id == &"flashlight" and ui.player.flashlight_on:
 		edge = Color(1, 0.9, 0.55)
-	draw_rect(r, Color(0.25, 0.22, 0.18, 0.8) if down else BTN_BG)
+	draw_rect(r, Color(0.25, 0.22, 0.18, 0.8) if down and usable else (BTN_BG if usable else Color(0.03, 0.03, 0.04, 0.45)))
 	draw_rect(r, edge, false, 2.0 if id == &"shoot" else 1.0)
 	var label := CombatUiLogic.button_label(id, ui.melee())
-	var sub := CombatUiLogic.button_sub_label(id, acts) if ui.in_turn() else ""
 	var col := BTN_TEXT if usable else BTN_DIM
+	var cx := r.get_center().x
 	var cy := r.get_center().y
+	if ui.in_turn() and why != "":
+		var lines := wrap_words(why, int(r.size.x) - 4)
+		var y := cy - 5 - lines.size() * 4
+		PixelFont.draw_centered(self, cx, y, label, col)
+		for line in lines:
+			y += 8
+			PixelFont.draw_centered(self, cx, y, line, Color(1.0, 0.6, 0.45, 0.8))
+		return
+	var sub := CombatUiLogic.button_sub_label(id, acts) if ui.in_turn() else ""
 	if sub != "" and sub != label:
-		PixelFont.draw_centered(self, r.get_center().x, cy - 8, label, col)
-		PixelFont.draw_centered(self, r.get_center().x, cy, sub, Color(col, 0.7))
+		PixelFont.draw_centered(self, cx, cy - 8, label, col)
+		PixelFont.draw_centered(self, cx, cy, sub, Color(col, 0.7))
 	else:
-		PixelFont.draw_centered(self, r.get_center().x, cy - 5, label, col)
+		PixelFont.draw_centered(self, cx, cy - 5, label, col)
+
+
+## Quebra o texto em linhas de palavras que cabem em max_px (fonte pixel, escala 1).
+static func wrap_words(text: String, max_px: int) -> PackedStringArray:
+	var lines: PackedStringArray = []
+	var line := ""
+	for w in text.split(" ", false):
+		var next := w if line == "" else line + " " + w
+		if line != "" and PixelFont.measure(next) > max_px:
+			lines.append(line)
+			line = w
+		else:
+			line = next
+	if line != "":
+		lines.append(line)
+	return lines

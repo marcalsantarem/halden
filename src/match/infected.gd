@@ -4,6 +4,8 @@ extends CharacterBody2D
 ## corredor fica parado até ouvir/perceber, grita e corre. Gemido periódico revela a
 ## silhueta no escuro. Longe do jogador entra em modo econômico (GDD 10.4).
 ## No modo turno (in_turn) para; o TurnController move e aplica dano.
+## Animações (T-056): base idle/walk (grab enquanto agarra o jogador); ações de uma vez (alert,
+## attack, hit, stun) por play_action; derrubado toca death, some aos poucos e sai da árvore.
 
 signal downed(infected: Infected)
 
@@ -31,6 +33,11 @@ const RUNNER_MODULATE := Color(1.0, 0.74, 0.68)
 const EYE_COLORS := ["a3201a", "ef4a3a"]
 const PATH_REFRESH_S := 1.0  # refaz o caminho no máximo assim (custo baixo)
 const PATH_GOAL_MOVE_PX := 12.0  # ou quando o destino anda isso
+const DEATH_FADE_S := 0.5  # depois do último quadro de death, some (decisão 14)
+## Jogador caído (QA H1): quem está a menos disso se afasta, de lado na tela se estiver na
+## frente do corpo, para a queda (death) aparecer.
+const DEAD_GAP_PX := 44.0
+const STAND_OFF_SPEED := 36.0
 const SPEEDS := {&"common": [14.0, 32.0, 44.0], &"runner": [0.0, 96.0, 104.0]}
 
 var state := State.WANDER
@@ -73,14 +80,15 @@ var _tween_step := Vector2.ZERO
 var _path := PackedVector2Array()
 var _path_goal := Vector2.INF
 var _path_age := 0.0
-## Para onde o sprite olha: &"down", &"up", &"left" ou &"right".
-var face: StringName = &"down"
-## Sala iso (T-048): direção em 8 sentidos (IsoMath.dir8) que a IsoActorView escolhe; -1 = 2D.
-var dir8 := -1
-## Folha do sprite (a sala iso troca pela folha iso; a silhueta do gemido usa a mesma).
+## Direção em 8 sentidos (IsoMath.dir8: 0 = e ... 2 = s ... 6 = n) que a IsoActorView escolhe.
+var dir8 := 2
+## Folha do sprite (a silhueta do gemido usa a mesma).
 var sheet := SpriteSheet.INFECTED
 ## Para onde o corpo olha no mundo (jogador ao perseguir/no turno, senão o movimento).
 var look := Vector2.DOWN
+## Ação de uma vez tocando agora (base da tag, ex.: "attack"); vazio = animação base.
+var action_anim := ""
+var dying := false  # derrubado, tocando death antes de sumir
 
 
 func _ready() -> void:
@@ -97,7 +105,7 @@ func _ready() -> void:
 	sprite = SpriteSheet.make_sprite(sheet)
 	if kind == &"runner":
 		sprite.self_modulate = RUNNER_MODULATE
-	sprite.frame = _rng.randi() % maxi(1, sprite.sprite_frames.get_frame_count(&"idle_down"))
+	sprite.frame = _rng.randi() % maxi(1, sprite.sprite_frames.get_frame_count(sprite.animation))
 	add_child(sprite)
 	_last_pos = position
 	_reveal = _Reveal.new()
@@ -170,17 +178,54 @@ func is_blind() -> bool:
 	return _blind_t > 0.0
 
 
-## Derrubado: some (decisão 14).
-func knock_down() -> void:
+## Derrubado: sai da luta e do mundo na hora; na árvore toca death, fica no último quadro,
+## esmaece e some (decisão 14). animate falso (ex.: carregar checkpoint): some já.
+func knock_down(animate := true) -> void:
+	if dying:
+		return
 	hp = 0
 	in_encounter = false
 	remove_from_group(&"infected")
 	remove_from_group(NoiseEmitter.LISTENERS)
 	downed.emit(self)
-	queue_free()
+	dying = true
+	if _reveal:
+		_reveal.visible = false
+	if not animate or not is_inside_tree() or not SpriteSheet.has_anim(sprite, "death"):
+		queue_free()
+		return
+	collision_layer = 0
+	collision_mask = 0
+	velocity = Vector2.ZERO
+	action_anim = ""
+	sprite.speed_scale = 1.0
+	SpriteSheet.play_anim(sprite, "death", dir8, true)
+	var tw := create_tween()
+	tw.tween_interval(SpriteSheet.length_s(sprite, "death"))
+	tw.tween_property(self, ^"modulate:a", 0.0, DEATH_FADE_S)
+	tw.tween_callback(queue_free)
+
+
+## Toca uma ação de uma vez (alert, attack, hit, stun) na direção atual; ao terminar, volta à
+## base. Retorna a duração (s); 0 se não tocou (derrubado ou sem a animação).
+func play_action(anim: StringName) -> float:
+	if sprite == null or dying or hp <= 0 or not SpriteSheet.has_anim(sprite, anim):
+		return 0.0
+	action_anim = String(anim)
+	sprite.speed_scale = 1.0
+	SpriteSheet.play_anim(sprite, action_anim, dir8, true)
+	return SpriteSheet.length_s(sprite, action_anim)
+
+
+## Segurando o jogador (agarrão do modo turno).
+func is_grabbing() -> bool:
+	var p: Variant = room.get(&"player") if room else null
+	return p is Node2D and is_instance_valid(p) and p.get(&"grabbed_by") == self
 
 
 func _physics_process(delta: float) -> void:
+	if dying:
+		return
 	_moan_tick(delta)
 	if not in_turn:
 		_blind_t = maxf(0.0, _blind_t - delta)
@@ -188,6 +233,9 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector2.ZERO
 		return
 	var player: Node2D = room.player if room else null
+	if player != null and player.hp <= 0:
+		_stand_off(player)
+		return
 	economy = player != null and global_position.distance_to(player.global_position) > ECONOMY_PX
 	if economy:
 		_frame += 1
@@ -204,6 +252,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	if dying:
+		return
 	# Velocidade da física; no modo turno, o deslocamento da animação do TurnController.
 	var step := position - _last_pos
 	_last_pos = position
@@ -233,18 +283,24 @@ func update_facing(move: Vector2, player_pos: Variant = null) -> void:
 		v = player_pos - global_position
 	if v.length_squared() >= 0.0001:
 		look = v
-	face = SpriteSheet.face_dir(v, face)
 
 
-## Parado: idle_<direção>; andando: walk_<direção> no ritmo da velocidade.
+## Ação de uma vez até o fim (segue a direção); depois a base: grab agarrando, walk andando
+## (no ritmo da velocidade), senão idle.
 func update_animation(speed: float) -> void:
-	if sprite == null:
+	if sprite == null or dying:
 		return
+	if action_anim != "":
+		if SpriteSheet.base_of(sprite.animation) == action_anim and sprite.is_playing():
+			SpriteSheet.play_anim(sprite, action_anim, dir8)
+			return
+		action_anim = ""
 	var walking := speed > 2.0
-	if dir8 >= 0:
-		SpriteSheet.apply_iso(sprite, walking, dir8)
-	else:
-		SpriteSheet.apply(sprite, walking, face)
+	if is_grabbing() and SpriteSheet.has_anim(sprite, "grab"):
+		SpriteSheet.play_anim(sprite, "grab", dir8)
+		sprite.speed_scale = 1.0
+		return
+	SpriteSheet.apply(sprite, walking, dir8)
 	sprite.speed_scale = clampf(speed / WALK_ANIM_SPEED, 0.35, 2.6) if walking else 1.0
 
 
@@ -269,6 +325,7 @@ func _perceive(player: Node2D, delta: float) -> void:
 	var lit: bool = player.flashlight_lights(global_position)
 	if Perception.notices(dist, player.flashlight_on, lit, los, room.night):
 		target_point = player.global_position
+		play_action(&"alert")
 		if kind == &"runner" and not screamed:
 			_start_scream()
 		else:
@@ -358,6 +415,28 @@ func separation() -> Vector2:
 	return out.limit_length(1.0)
 
 
+## Jogador caído: para; perto dele (DEAD_GAP_PX), sai de cima (stand_off_dir).
+func _stand_off(player: Node2D) -> void:
+	var away := global_position - player.global_position
+	if away.length() >= DEAD_GAP_PX:
+		velocity = Vector2.ZERO
+		return
+	velocity = stand_off_dir(away) * STAND_OFF_SPEED
+	move_and_slide()
+
+
+## Direção (mundo) para sair de perto do corpo: para longe; se está na frente dele (mais
+## profundo na tela), de lado na tela, para não cobrir quem caiu.
+static func stand_off_dir(away: Vector2) -> Vector2:
+	var side := Vector2(1.0, -1.0).normalized()  # direita na tela
+	var d := away.normalized() if away.length() > 0.01 else side
+	var depth := (d.x + d.y) * 0.5
+	if depth > 0.0:
+		d -= Vector2(depth, depth)
+		d = d.normalized() if d.length() > 0.05 else side
+	return d
+
+
 func _give_up() -> void:
 	_lose_t = 0.0
 	_timer = 0.0
@@ -414,7 +493,7 @@ class _Reveal extends Node2D:
 		var s := owner_infected.sprite
 		if s == null:
 			return
-		if s.flip_h:  # perfil esquerdo: espelha em torno do pé
+		if s.flip_h:  # direções espelhadas (sw, w, nw): espelha em torno do pé
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1, 1))
 		var tex := s.sprite_frames.get_frame_texture(s.animation, s.frame)
 		if tex:

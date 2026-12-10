@@ -1,10 +1,10 @@
 extends "res://tests/test_case.gd"
 ## Personagens na sala iso (T-048): 8 direções pela tela com histerese e espelho, controle
 ## relativo à tela, lanterna saindo da mão por direção, mira do peito, anéis projetados,
-## vagas e enquadramento no turno. O 2D segue igual.
+## vagas e enquadramento no turno.
 
 
-class Room extends "res://src/match/iso/test_room_iso.gd":
+class Room extends "res://src/match/test_room.gd":
 	var infected: Array = []
 	var wall_at := INF  # x da parede dublê (move_actor para antes dela); INF = sem parede
 
@@ -88,16 +88,16 @@ func test_dir8_hysteresis() -> void:
 
 
 func test_iso_sheet_tags_and_mirror() -> void:
-	for path in [SpriteSheet.PROTAGONIST_ISO, SpriteSheet.INFECTED_ISO]:
+	for path in [SpriteSheet.PROTAGONIST, SpriteSheet.INFECTED]:
 		var sf := SpriteSheet.load_frames(path)
 		for d in 8:
 			for walking in [false, true]:
-				assert_true(sf.has_animation(SpriteSheet.iso_anim_for(walking, d)), "%s %d" % [path, d])
-	var s := SpriteSheet.make_sprite(SpriteSheet.PROTAGONIST_ISO)
+				assert_true(sf.has_animation(SpriteSheet.anim_for(walking, d)), "%s %d" % [path, d])
+	var s := SpriteSheet.make_sprite(SpriteSheet.PROTAGONIST)
 	var want := {0: ["walk_e", false], 1: ["walk_se", false], 2: ["walk_s", false], 3: ["walk_se", true],
 		4: ["walk_e", true], 5: ["walk_ne", true], 6: ["walk_n", false], 7: ["walk_ne", false]}
 	for d in want:
-		SpriteSheet.apply_iso(s, true, d)
+		SpriteSheet.apply(s, true, d)
 		assert_eq(String(s.animation), want[d][0], "dir %d" % d)
 		assert_eq(s.flip_h, want[d][1], "espelho dir %d" % d)
 	s.free()
@@ -108,10 +108,10 @@ func test_attach_uses_iso_sheet_and_8_directions() -> void:
 	var e := _enemy(Vector2(200, 100))
 	var pv := IsoActorView.attach(p)
 	var ev := IsoActorView.attach(e)
-	assert_eq(p.sheet, SpriteSheet.PROTAGONIST_ISO)
-	assert_eq(e.sheet, SpriteSheet.INFECTED_ISO)
+	assert_eq(p.sheet, SpriteSheet.PROTAGONIST)
+	assert_eq(e.sheet, SpriteSheet.INFECTED)
 	assert_true(p.dir8 >= 0 and e.dir8 >= 0, "8 direções ligadas")
-	assert_eq(p.sprite.sprite_frames, SpriteSheet.load_frames(SpriteSheet.PROTAGONIST_ISO))
+	assert_eq(p.sprite.sprite_frames, SpriteSheet.load_frames(SpriteSheet.PROTAGONIST))
 	assert_eq(p.sprite.get_parent(), pv, "sprite desenhado na tela")
 	# Olhar para oeste na tela (mundo -X-Y... = w): perfil espelhado, andando.
 	p.look = IsoMath.input_to_world(Vector2(-1, 0))
@@ -144,22 +144,22 @@ func test_flashlight_from_hand_per_iso_direction() -> void:
 	var cfg := LightConfig.get_default()
 	assert_true(cfg.has("origem_lanterna_iso"), "seção nova em data/luz.json")
 	for d in 8:
-		assert_true(LightConfig.hand_offset_iso(cfg, d) != Vector2.ZERO, "dir %d" % d)
+		assert_true(LightConfig.hand_offset(cfg, d) != Vector2.ZERO, "dir %d" % d)
 	# Espelho: sw/w/nw = se/e/ne com x trocado (a lanterna troca de mão).
 	for pair in [[1, 3], [0, 4], [7, 5]]:
-		var a := LightConfig.hand_offset_iso(cfg, pair[0])
-		var b := LightConfig.hand_offset_iso(cfg, pair[1])
+		var a := LightConfig.hand_offset(cfg, pair[0])
+		var b := LightConfig.hand_offset(cfg, pair[1])
 		assert_eq(b, Vector2(-a.x, a.y), "espelho %s" % [pair])
 	var custom := LightConfig.merge({"origem_lanterna_iso": {"n": [1, -40], "s": "x"}})
-	assert_eq(LightConfig.hand_offset_iso(custom, 6), Vector2(1, -40))
-	assert_eq(LightConfig.hand_offset_iso(custom, 2), Vector2(-7, -19), "inválido: padrão")
+	assert_eq(LightConfig.hand_offset(custom, 6), Vector2(1, -40))
+	assert_eq(LightConfig.hand_offset(custom, 2), Vector2(-7, -19), "inválido: padrão")
 	# Na vista: o facho fica no ponto do mundo que a projeção leva à lente desenhada.
 	var p := _player()
 	var v := IsoActorView.attach(p)
 	for d in 8:
 		v.apply_direction(d)
 		v.place_flashlight()
-		assert_true(IsoMath.to_screen(p.flashlight.position).distance_to(LightConfig.hand_offset_iso(cfg, d)) < 0.01, "dir %d" % d)
+		assert_true(IsoMath.to_screen(p.flashlight.position).distance_to(LightConfig.hand_offset(cfg, d)) < 0.01, "dir %d" % d)
 	_teardown()
 
 
@@ -241,17 +241,62 @@ func test_iso_turn_spots_and_framing() -> void:
 	_teardown()
 
 
-func test_2d_unchanged() -> void:
+class FakeRoom extends Node:
+	var player: Node2D
+
+
+## QA H1: infectado colado no jogador (agarrão, Perto) é desenhado de lado na tela.
+func test_contact_nudge_keeps_player_visible() -> void:
+	assert_eq(IsoActorView.contact_nudge(Vector2(0, 17), 24.0, 2), IsoActorView.NUDGE_MIN_DX, "bem na frente: de lado")
+	assert_eq(IsoActorView.contact_nudge(Vector2(0, 17), 24.0, 3), -IsoActorView.NUDGE_MIN_DX, "lado pelo id")
+	assert_eq(IsoActorView.contact_nudge(Vector2(-6, 10), 20.0), -(IsoActorView.NUDGE_MIN_DX - 6.0), "completa para o lado dele")
+	assert_eq(IsoActorView.contact_nudge(Vector2(30, 15), 24.0), 0.0, "já de lado: nada")
+	assert_eq(IsoActorView.contact_nudge(Vector2(0, 30), IsoActorView.NUDGE_RANGE_PX), 0.0, "longe: nada")
 	var p := _player()
-	assert_eq(p.dir8, -1, "2D: 4 direções")
-	assert_eq(p.sheet, SpriteSheet.PROTAGONIST)
-	assert_eq(p.flashlight_origin(), LightConfig.hand_offset(LightConfig.get_default(), p.face))
-	p.update_facing(Vector2(-1, 0))
-	p.update_animation(Player.WALK_SPEED)
-	assert_eq(String(p.sprite.animation), "walk_side")
-	var base: Node = load("res://src/match/test_room.gd").new()
-	assert_eq(base.input_to_world(Vector2(0.7, -0.7)), Vector2(0.7, -0.7))
-	assert_eq(base.mouse_aim_point(Vector2(5, 6)), Vector2(5, 6))
-	assert_false(base.has_method(&"ring_points"), "anéis do 2D seguem círculos")
-	base.free()
+	var e := _enemy(Vector2(116, 116))  # ~23 px na frente (embaixo na tela)
+	p.position = Vector2(100, 100)
+	var r := FakeRoom.new()
+	r.player = p
+	nodes.append(r)
+	e.room = r
+	var ev := IsoActorView.attach(e)
+	ev._process(1.0)
+	var off := IsoMath.to_screen(ev.position)
+	assert_true(absf(absf(off.x) - IsoActorView.NUDGE_MIN_DX) < 0.01 and absf(off.y) < 0.01, "desenho de lado %s" % off)
+	assert_eq(e.position, Vector2(116, 116), "o corpo não sai do lugar")
+	e.position = Vector2(200, 200)
+	ev._process(1.0)
+	assert_true(ev.position.length() < 0.01, "longe: volta")
+	_teardown()
+
+
+## QA H1: com o jogador caído, quem está na frente sai de lado na tela; atrás, para longe.
+func test_stand_off_from_fallen_player() -> void:
+	var front := Infected.stand_off_dir(Vector2(17, 17))
+	assert_true(absf(front.x + front.y) < 0.001 and front.length() > 0.99, "na frente: de lado %s" % front)
+	var behind := Infected.stand_off_dir(Vector2(-17, -10))
+	assert_true(behind.distance_to(Vector2(-17, -10).normalized()) < 0.001, "atrás: para longe")
+	var mixed := Infected.stand_off_dir(Vector2(24, 2))
+	assert_true(mixed.x + mixed.y <= 0.001 and mixed.x > 0.0, "não vai para a frente do corpo")
+
+
+## QA H10: no toque, sem o joystick direito (mesma direção repetida), a lanterna segue a caminhada.
+func test_touch_flashlight_follows_walk() -> void:
+	var p := _player()
+	var right := Vector2(1, 0)
+	p.aim_external_dir(right)
+	var walk := IsoMath.input_to_world(Vector2(0, 1))
+	p.follow_walk(walk, 0.1)
+	p.aim_external_dir(right)
+	assert_true(absf(angle_difference(p.aim_angle, p.input_to_world(right).angle())) < 0.001, "joystick acabou de mexer: mira manda")
+	p.follow_walk(walk, Player.WALK_AIM_AFTER_S)
+	p.aim_external_dir(right)
+	assert_true(absf(angle_difference(p.aim_angle, walk.angle())) < 0.001, "solto: segue a caminhada")
+	assert_true(absf(angle_difference(p.flashlight.rotation, walk.angle())) < 0.001, "facho junto")
+	p.follow_walk(Vector2.ZERO, 1.0)
+	assert_true(absf(angle_difference(p.aim_angle, walk.angle())) < 0.001, "parado: fica")
+	var left := Vector2(-1, 0)
+	p.aim_external_dir(left)
+	p.follow_walk(walk, 0.1)
+	assert_true(absf(angle_difference(p.aim_angle, p.input_to_world(left).angle())) < 0.001, "joystick de novo: mira manda")
 	_teardown()

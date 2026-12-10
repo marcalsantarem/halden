@@ -3,12 +3,19 @@ extends "res://tests/test_case.gd"
 const Display := preload("res://src/core/display.gd")
 
 
-func test_main_scene_loads() -> void:
-	var scene: PackedScene = load("res://src/core/main.tscn")
-	assert_not_null(scene, "main.tscn não carregou")
+func test_test_room_scene_loads() -> void:
+	var scene: PackedScene = load("res://src/core/sala_teste.tscn")
+	assert_not_null(scene, "sala_teste.tscn não carregou")
 	var node := scene.instantiate()
-	assert_eq(node.name, &"Main")
+	assert_eq(node.name, &"SalaTeste")
 	node.free()
+
+
+func test_no_2d_view_left() -> void:
+	for path in ["res://src/core/main.tscn", "res://src/core/main_iso.tscn",
+			"res://src/match/iso/test_room_iso.tscn", "res://src/match/floor.gd",
+			"res://assets/sprites/protagonista_32x48.json", "res://assets/sprites/infectado_comum_32x48.json"]:
+		assert_false(FileAccess.file_exists(path), "removido: %s" % path)
 
 
 func test_display_keeps_216_height_and_fills_wide_screens() -> void:

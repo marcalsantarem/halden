@@ -33,6 +33,16 @@ static func weapon_name(id: StringName) -> String:
 	return String(id).to_upper() if s == key else s
 
 
+## Nome que cabe em max_px (botão ARMA no toque, H8): o nome cheio ou a forma curta "weapon.<id>_short".
+static func weapon_fit_name(id: StringName, max_px: int) -> String:
+	var name := weapon_name(id)
+	if PixelFont.measure(name) <= max_px:
+		return name
+	var key := "weapon.%s_short" % id
+	var short := UiText.t(key)
+	return name if short == key else short
+
+
 ## Desenho da arma no HUD; vazio sem arma ou com id sem desenho (nunca cai na faca, T-044).
 static func weapon_icon(id: StringName) -> Dictionary:
 	return ICONS.get(id, {})

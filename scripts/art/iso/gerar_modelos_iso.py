@@ -1,16 +1,18 @@
-"""Modelos de partida iso para o Aseprite (T-049): protagonista e infectado comum.
+"""Modelos iso para o Aseprite (T-049, T-050, T-053): protagonista e infectado comum.
 
-Lê as folhas provisórias da T-046 (assets/sprites/iso/*.png/.json, só leitura) e gera um
-script Lua por personagem em art-source/iso/. Rodado no Aseprite 1.3.x, cada script cria
-um sprite novo (modo indexado, paleta do personagem) com:
-  - camadas `_guia` (losango do chão, pé e altura; travada, não exportar), `sombra`, `corpo`;
-  - tags `<anim>_<d>` para todas as animações propostas em docs/arte.md, d em s, se, e, ne, n;
-    idle e walk trazem os quadros da T-046; as outras começam como cópia (pose de partida);
+Lê as folhas prontas (assets/sprites/iso/*_iso_48x48.png/.json, geradas por gerar_iso.py;
+só leitura) e gera um script Lua por personagem em art-source/iso/. Rodado no Aseprite 1.3.x,
+cada script cria um sprite novo (modo indexado, paleta do personagem) com:
+  - quadro 48×48 com o pé em (24, 46) (decisão 33); sem sombra (o jogo desenha);
+  - camadas `_guia` (losango do chão, pé e altura; travada, não exportar) e `corpo`;
+  - tags `<anim>_<d>` de todas as animações de docs/arte.md, d em s, se, e, ne, n, com os
+    quadros prontos, os tempos e Repetir = 1 nas que tocam uma vez;
   - slice `pe` com o pivô no ponto do pé; grade do Aseprite alinhada ao losango.
+Exportado com exportar_iso.lua, dá a mesma folha (pixels, paleta e JSON) de gerar_iso.py.
 
-Determinístico: mesma entrada, mesma saída. Não altera gerar_iso.py nem assets/.
+Determinístico: mesma entrada, mesma saída. gerar_iso.py já chama este script no fim.
 
-Uso: python3 -I gerar_modelos_iso.py [--saida <pasta>]
+Uso: python3 -I gerar_modelos_iso.py [--saida <pasta>] [--folhas <pasta>]
 """
 import argparse
 import json
@@ -23,107 +25,26 @@ from PIL import Image  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import gerar_iso as iso  # noqa: E402  (só constantes: paletas, pé, sombra)
+import gerar_iso as iso  # noqa: E402  (constantes: paletas, animações, quadro, pé)
 
 W, H = iso.W, iso.H
 FOOT = iso.FOOT
 DIRS = [d for d, _ in iso.DIRS]
 KEYS = ".#abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
-# Cores só da camada _guia (nunca vão para a arte exportada)
-GUIDE = [("3fc8d0", "guia: losango do chão"), ("ff40ff", "guia: pé"),
-         ("e0c040", "guia: altura")]
-
-# Animações propostas (docs/arte.md, "Animações"): nome, ms por quadro, origem da pose de
-# partida (tag da T-046), proposta (cópia a redesenhar), repete (False = toca uma vez).
-PROTAGONIST_ANIMS = [
-    ("idle", [260] * 4, "idle", False, True),
-    ("walk", [140] * 4, "walk", False, True),
-    ("run", [100] * 4, "walk", True, True),
-    ("aim", [200], "idle", True, True),
-    ("shoot", [60, 140], "idle", True, False),
-    ("reload", [150] * 4, "idle", True, False),
-    ("melee", [120, 80, 80, 200], "idle", True, False),
-    ("push", [120, 100, 200], "idle", True, False),
-    ("use", [150, 250], "idle", True, False),
-    ("hit", [80, 160], "idle", True, False),
-    ("death", [120, 120, 160, 1000], "idle", True, False),
-]
-INFECTED_ANIMS = [
-    ("idle", [340] * 4, "idle", False, True),
-    ("walk", [220, 160, 300, 180], "walk", False, True),
-    ("alert", [200, 400], "idle", True, False),
-    ("attack", [300, 120, 120, 250], "idle", True, False),
-    ("grab", [250, 250], "idle", True, True),
-    ("hit", [80, 200], "idle", True, False),
-    ("stun", [150, 250, 300], "idle", True, False),
-    ("death", [150, 150, 200, 1000], "idle", True, False),
-]
-CHARS = [
-    ("protagonista_iso", iso.PROTAGONIST, PROTAGONIST_ANIMS, []),
-    ("infectado_comum_iso", iso.INFECTED, INFECTED_ANIMS,
-     [(iso.EYE_DARK, "olhos (o jogo faz brilhar)"), (iso.EYE_LIGHT, "olhos (o jogo faz brilhar)")]
-     + [(c, "sangue") for c in iso.BLOOD]),
-]
+GUIDE = iso.GUIDE
+CHARS = [("protagonista_iso", iso.PROTAGONIST), ("infectado_comum_iso", iso.INFECTED)]
 
 
-def shadow_mask():
-    """Elipse da sombra igual à de gerar_iso.render (pé no centro)."""
-    out = set()
-    for y in range(H):
-        for x in range(W):
-            gx = x + 0.5 - FOOT[0]
-            gy = (FOOT[1] - (y + 0.5)) / iso.math.sin(iso.THETA)
-            if (gx / 7.5) ** 2 + (gy / 6.0) ** 2 <= 1.0:
-                out.add((x, y))
-    return out
-
-
-def palette_for(char, extra):
-    """[(cor, rótulo)] sem repetir: contorno, rampas do personagem, cores extras."""
-    cols = [(iso.OUTLINE, "contorno e sombra")]
-    for part, ramp in char["ramps"].items():
-        cols += [(c, part) for c in ramp]
-    cols += extra
-    seen, out = set(), []
-    for c, label in cols:
-        if c not in seen:
-            seen.add(c)
-            out.append((c, label))
-    return out
-
-
-def split_frame(im, shadow, outline):
-    """Separa corpo e sombra; a sombra é a elipse inteira (igual em todos os quadros)."""
+def body_of(im):
+    """Pixels opacos do quadro: {(x, y): "rrggbb"}."""
     px = im.load()
-    body = {}
+    out = {}
     for y in range(H):
         for x in range(W):
             r, g, b, a = px[x, y]
-            if a == 0:
-                continue
-            c = "%02x%02x%02x" % (r, g, b)
-            if (x, y) in shadow and c == outline:
-                # contorno do corpo só se encostar num pixel de cor do corpo
-                near = False
-                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                    xx, yy = x + dx, y + dy
-                    if 0 <= xx < W and 0 <= yy < H:
-                        q = px[xx, yy]
-                        if q[3] and "%02x%02x%02x" % q[:3] != outline:
-                            near = True
-                            break
-                if not near:
-                    continue
-            body[(x, y)] = c
-    # conferência: corpo sobre a sombra reproduz o quadro da T-046
-    for y in range(H):
-        for x in range(W):
-            r, g, b, a = px[x, y]
-            want = "%02x%02x%02x" % (r, g, b) if a else None
-            got = body.get((x, y)) or (outline if (x, y) in shadow else None)
-            if want != got:
-                raise SystemExit("separação corpo/sombra falhou em (%d, %d)" % (x, y))
-    return body
+            if a:
+                out[(x, y)] = "%02x%02x%02x" % (r, g, b)
+    return out
 
 
 def rows_of(pixels, key):
@@ -131,29 +52,29 @@ def rows_of(pixels, key):
                              for x in range(W)) for y in range(H)]
 
 
-def lua_for(name, char, anims, extra, root):
-    sheet_json = os.path.join(root, "assets", "sprites", "iso", char["name"] + ".json")
+def lua_for(name, char, assets):
+    anims = char["anims"]
+    sheet_json = os.path.join(assets, char["name"] + ".json")
     with open(sheet_json, encoding="utf-8") as fh:
         data = json.load(fh)
     sheet = Image.open(os.path.join(os.path.dirname(sheet_json), data["meta"]["image"])).convert("RGBA")
-    labels = palette_for(char, extra)
+    labels = iso.palette_for(char)
     pal = [c for c, _ in labels]
     if len(pal) + len(GUIDE) + 1 > len(KEYS):
         raise SystemExit("paleta grande demais")
     key = {c: KEYS[i + 1] for i, c in enumerate(pal)}
-    shadow = shadow_mask()
     out = []
     w = out.append
-    w("-- Ashford: modelo iso de %s para o Aseprite 1.3.x (T-049)." % name.replace("_iso", ""))
-    w("-- GERADO por scripts/art/iso/gerar_modelos_iso.py a partir da T-046: não edite à mão;")
-    w("-- retoque o sprite no Aseprite e salve o .aseprite (este script só cria um sprite novo).")
+    w("-- Ashford: modelo iso de %s para o Aseprite 1.3.x (T-049, T-050, T-053)." % name.replace("_iso", ""))
+    w("-- GERADO por scripts/art/iso/gerar_iso.py (gerar_modelos_iso.py): arte pronta, todas as")
+    w("-- animações. Não edite à mão: rode, salve o .aseprite e exporte com exportar_iso.")
     w("-- Rodar: Arquivo > Scripts > Abrir pasta de scripts, copiar este arquivo para lá,")
     w("-- Arquivo > Scripts > Atualizar scripts e depois Arquivo > Scripts > %s." % name)
     w("-- Guia completo: docs/arte.md, seção \"Isométrico\".")
     w("")
     w("-- CONFIGURAÇÃO")
-    w("-- Largura do quadro: 32 (decidido; o jogo lê hoje) ou 48 (proposta do guia, aguarda o dono).")
-    w("local LARGURA = 32")
+    w("-- Quadro %dx%d com o pé em (%d, %d) (decisão 33). LARGURA = 32 só para comparar (corta as bordas)." % (W, H, *FOOT))
+    w("local LARGURA = %d" % W)
     w("local ALTURA = %d" % H)
     w("local PE_Y = %d -- linha do pé (o pé fica no canto entre os pixels, como no jogo)" % FOOT[1])
     w("")
@@ -170,26 +91,21 @@ def lua_for(name, char, anims, extra, root):
         w("  \"%s\", -- %s" % (c, label))
     w("}")
     w("local DIRS = { %s }" % ", ".join('"%s"' % d for d in DIRS))
-    w("-- { nome, ms por quadro, pose de partida, proposta (cópia a redesenhar), repete }")
+    w("-- { nome, ms por quadro, repete }")
     w("local ANIMS = {")
-    for an, ms, src, prop, loop in anims:
-        w("  { name = \"%s\", ms = { %s }, from = \"%s\", proposta = %s, loop = %s }," % (
-            an, ", ".join(str(m) for m in ms), src, str(prop).lower(), str(loop).lower()))
+    for an, ms, loop in anims:
+        w("  { name = \"%s\", ms = { %s }, loop = %s }," % (
+            an, ", ".join(str(m) for m in ms), str(loop).lower()))
     w("}")
     w("")
-    w("-- Sombra (camada sombra): elipse opaca centrada no pé, quadro de %dx%d" % (W, H))
-    w("local SHADOW = {")
-    w("  " + ",\n  ".join(rows_of({p: iso.OUTLINE for p in shadow}, key)) + ",")
-    w("}")
-    w("")
-    w("-- Quadros da T-046 (camada corpo), quadro de %dx%d com o pé em (%d, %d)" % (W, H, *FOOT))
+    w("-- Quadros (camada corpo, sem sombra), %dx%d com o pé em (%d, %d)" % (W, H, *FOOT))
     w("local BASE = {")
     for tag in data["meta"]["frameTags"]:
         w("  %s = {" % tag["name"])
         for k in range(tag["from"], tag["to"] + 1):
             fr = data["frames"][k]["frame"]
             im = sheet.crop((fr["x"], fr["y"], fr["x"] + fr["w"], fr["y"] + fr["h"]))
-            body = split_frame(im, shadow, iso.OUTLINE)
+            body = body_of(im)
             missing = set(body.values()) - set(key)
             if missing:
                 raise SystemExit("cor fora da paleta: %s" % sorted(missing))
@@ -205,12 +121,12 @@ def lua_for(name, char, anims, extra, root):
 BUILDER = r"""
 -- =====================================================================
 if LARGURA ~= 32 and LARGURA ~= 48 then
-  app.alert("LARGURA inválida: " .. tostring(LARGURA) .. " (use 32 ou 48)")
+  app.alert("LARGURA inválida: " .. tostring(LARGURA) .. " (use 48; 32 só para comparar)")
   return
 end
-local SRC_W = 32
+local SRC_W = 48
 local DX = (LARGURA - SRC_W) // 2
-local PE_X = 16 + DX
+local PE_X = 24 + DX
 
 local keyIndex = {}
 for i = 1, #KEYS do
@@ -229,6 +145,12 @@ local function hexColor(hex, alpha)
   }
 end
 
+local function put(img, x, y, idx)
+  if x >= 0 and y >= 0 and x < LARGURA and y < ALTURA then
+    img:drawPixel(x, y, idx)
+  end
+end
+
 local function drawRows(img, rows, where)
   for y = 1, #rows do
     local row = rows[y]
@@ -238,15 +160,9 @@ local function drawRows(img, rows, where)
         error("letra fora da paleta em " .. where .. " linha " .. y)
       end
       if idx ~= 0 then
-        img:drawPixel(x - 1 + DX, y - 1, idx)
+        put(img, x - 1 + DX, y - 1, idx)
       end
     end
-  end
-end
-
-local function put(img, x, y, idx)
-  if x >= 0 and y >= 0 and x < LARGURA and y < ALTURA then
-    img:drawPixel(x, y, idx)
   end
 end
 
@@ -290,8 +206,6 @@ app.transaction(function()
 
   local guide = spr.layers[1]
   guide.name = "_guia"
-  local shadowLayer = spr:newLayer()
-  shadowLayer.name = "sombra"
   local body = spr:newLayer()
   body.name = "corpo"
 
@@ -305,33 +219,27 @@ app.transaction(function()
   end
 
   local guideImg = guideImage()
-  local shadowImg = Image(LARGURA, ALTURA, ColorMode.INDEXED)
-  shadowImg:clear(0)
-  drawRows(shadowImg, SHADOW, "SHADOW")
 
   local frameNo = 0
   for _, d in ipairs(DIRS) do
     for _, anim in ipairs(ANIMS) do
       local first = frameNo + 1
-      local src = BASE[anim.from .. "_" .. d]
+      local src = BASE[anim.name .. "_" .. d]
       if src == nil then
-        error("pose de partida inexistente: " .. anim.from .. "_" .. d)
+        error("quadros inexistentes: " .. anim.name .. "_" .. d)
       end
       for i, ms in ipairs(anim.ms) do
         frameNo = frameNo + 1
         spr.frames[frameNo].duration = ms / 1000
         local img = Image(LARGURA, ALTURA, ColorMode.INDEXED)
         img:clear(0)
-        drawRows(img, src[(i - 1) % #src + 1], anim.from .. "_" .. d)
+        drawRows(img, src[(i - 1) % #src + 1], anim.name .. "_" .. d)
         spr:newCel(body, frameNo, img, Point(0, 0))
-        spr:newCel(shadowLayer, frameNo, shadowImg:clone(), Point(0, 0))
         spr:newCel(guide, frameNo, guideImg:clone(), Point(0, 0))
       end
       local tag = spr:newTag(first, frameNo)
       tag.name = anim.name .. "_" .. d
-      -- cinza: quadros da T-046; amarelo: proposta (cópia de partida, redesenhar)
-      tag.color = anim.proposta and Color { r = 230, g = 190, b = 40 }
-        or Color { r = 120, g = 120, b = 120 }
+      tag.color = Color { r = 120, g = 120, b = 120 } -- cinza: arte pronta
       if not anim.loop then
         pcall(function() tag.repeats = 1 end) -- JSON: "repeat": "1" (toca uma vez)
       end
@@ -353,18 +261,23 @@ app.refresh()
 """
 
 
+def write_all(saida, assets):
+    os.makedirs(saida, exist_ok=True)
+    for name, char in CHARS:
+        path = os.path.join(saida, name + ".lua")
+        with open(path, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(lua_for(name, char, assets))
+        frames = sum(len(m) for _, m, _ in char["anims"]) * len(DIRS)
+        print(path, "%d tags, %d quadros" % (len(char["anims"]) * len(DIRS), frames))
+
+
 def main():
     root = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
     ap = argparse.ArgumentParser()
     ap.add_argument("--saida", default=os.path.join(root, "art-source", "iso"))
+    ap.add_argument("--folhas", default=os.path.join(root, "assets", "sprites", "iso"))
     a = ap.parse_args()
-    os.makedirs(a.saida, exist_ok=True)
-    for name, char, anims, extra in CHARS:
-        path = os.path.join(a.saida, name + ".lua")
-        with open(path, "w", encoding="utf-8", newline="\n") as fh:
-            fh.write(lua_for(name, char, anims, extra, root))
-        frames = sum(len(m) for _, m, _, _, _ in anims) * len(DIRS)
-        print(path, "%d tags, %d quadros" % (len(anims) * len(DIRS), frames))
+    write_all(a.saida, a.folhas)
 
 
 if __name__ == "__main__":

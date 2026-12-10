@@ -16,8 +16,8 @@ const SPRITE_BOX := Rect2(-12, -46, 24, 50)  # sprite 32×48 com pé em (0, 0), 
 const BRICK_ROW := 7.0  # altura de uma fiada de tijolo (px de tela)
 const BRICK_LEN := 12.0  # comprimento do tijolo (px do mundo)
 
-@export var color := Color(0.34, 0.34, 0.38)  # face esquerda (como o 2D)
-@export var top_color := Color(0.46, 0.46, 0.5)  # tampa (aresta de cima do 2D)
+@export var color := Color(0.34, 0.34, 0.38)  # face esquerda
+@export var top_color := Color(0.46, 0.46, 0.5)  # tampa
 
 var cells: Array[Cell] = []
 var focus: Node2D = null  # quem as paredes não podem esconder
@@ -40,7 +40,7 @@ func setup(rects: Array, p_focus: Node2D = null) -> void:
 			c.front_edge = is_equal_approx(p.end.y, (r as Rect2).end.y)
 			c.colors = [top_color, color, right]
 			c.z_index = IsoMath.z_for(p.get_center())
-			c.light_mask = 2  # recebe luz, sem sombra (como o 2D, GDD 4.2)
+			c.light_mask = 2  # recebe luz, sem sombra (GDD 4.2)
 			c.screen_rect = screen_rect(p)
 			c.depth = IsoMath.depth(p.get_center())
 			cells.append(c)
@@ -69,8 +69,12 @@ static func screen_rect(r: Rect2, h := HEIGHT) -> Rect2:
 static func occludes(cell_rect: Rect2, foot: Vector2, h := HEIGHT) -> bool:
 	if IsoMath.depth(cell_rect.get_center()) <= IsoMath.depth(foot):
 		return false
-	var sprite := Rect2(IsoMath.to_screen(foot) + SPRITE_BOX.position, SPRITE_BOX.size).grow(FADE_GROW)
-	return screen_rect(cell_rect, h).intersects(sprite)
+	return screen_rect(cell_rect, h).intersects(focus_rect(foot))
+
+
+## Área na tela (sem câmera) do sprite do foco com o pé em foot, com a folga do esmaecer.
+static func focus_rect(foot: Vector2) -> Rect2:
+	return Rect2(IsoMath.to_screen(foot) + SPRITE_BOX.position, SPRITE_BOX.size).grow(FADE_GROW)
 
 
 func _process(delta: float) -> void:
@@ -78,7 +82,7 @@ func _process(delta: float) -> void:
 		return
 	var foot := focus.global_position
 	var d := IsoMath.depth(foot)
-	var sprite := Rect2(IsoMath.to_screen(foot) + SPRITE_BOX.position, SPRITE_BOX.size).grow(FADE_GROW)
+	var sprite := focus_rect(foot)
 	var step := FADE_PER_S * delta
 	for c in cells:
 		var want := FADE_ALPHA if c.depth > d and c.screen_rect.intersects(sprite) else 1.0

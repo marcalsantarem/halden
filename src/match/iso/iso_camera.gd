@@ -1,7 +1,7 @@
 class_name IsoCamera
 extends Node
 ## Câmera da sala iso (T-045): segue o alvo projetado e põe a projeção iso na transformação do
-## canvas (o Camera2D não faz inclinação). Assim o mundo segue em coordenadas do 2D e o mouse
+## canvas (o Camera2D não faz inclinação). Assim o mundo segue em coordenadas do mundo e o mouse
 ## (get_global_mouse_position) e a GameUi (world_to_screen/screen_to_world pela transformação
 ## do canvas) já convertem certo. Zoom de data/camera.json; offset em px de tela (enquadramento
 ## do encontro, T-040); limites = retângulo na tela do mundo projetado.
@@ -49,7 +49,7 @@ func apply() -> void:
 		get_viewport().canvas_transform = canvas_xform(center(), zoom, view_size())
 
 
-## Desliza o offset até off (como o Camera2D do 2D no encontro).
+## Desliza o offset até off (enquadramento do encontro).
 func slide_to(off: Vector2) -> void:
 	if _tween:
 		_tween.kill()

@@ -326,3 +326,26 @@ func test_death_continue_and_restart() -> void:
 	ui.choose_death(&"restart")
 	assert_eq(room.restarts, 0, "reinício adiado (call_deferred)")
 	_teardown()
+
+
+## H7/H8 (M3): pistola com pente; o nome da arma cabe no botão ARMA do toque.
+func test_pistol_magazine_and_weapon_name_fits() -> void:
+	assert_true(UiText.t("msg.reload", {n = 6}).contains("PENTE"))
+	for id in [&"pistol", &"knife", &"crowbar"]:
+		var s := LoadoutUi.weapon_fit_name(id, LoadoutUi.BTN_W - 4)
+		assert_true(PixelFont.measure(s) <= LoadoutUi.BTN_W - 4, "cabe: " + s)
+
+
+## H9 (M3): rótulo do anel fora do canto do MENU; faixa CONTATO não cobre o jogador.
+func test_ring_label_and_start_banner_avoid_overlap() -> void:
+	var marks: GDScript = load("res://src/ui/world_marks.gd")
+	var view := Rect2(0, 0, 384, 177)
+	var menu := SimpleCombat.menu_button_rect(view.size)
+	assert_false(marks.ring_label_fits(view, Rect2(menu.position + Vector2(4, 2), Vector2(20, 6))), "não cai no MENU")
+	assert_true(marks.ring_label_fits(view, Rect2(100, 100, 20, 6)))
+	var hud: GDScript = load("res://src/ui/hud_view.gd")
+	var actor: Rect2 = hud.actor_rect(Vector2(192, 88))
+	var lay: Dictionary = hud.start_banner_layout(192.0, "ATAQUE SURPRESA", "PRIMEIRO TIRO", actor, 177.0)
+	assert_false((lay.rect as Rect2).intersects(actor), "não cobre")
+	var far: Dictionary = hud.start_banner_layout(192.0, "CONTATO", "X", hud.actor_rect(Vector2(192, 160)), 177.0)
+	assert_eq(far.scale, 2, "longe: grande, no lugar")

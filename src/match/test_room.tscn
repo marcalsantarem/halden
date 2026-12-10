@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/match/test_room.gd" id="1_room"]
-[ext_resource type="Script" path="res://src/match/floor.gd" id="2_floor"]
+[ext_resource type="Script" path="res://src/match/iso/iso_floor.gd" id="2_floor"]
 [ext_resource type="Script" path="res://src/match/walls.gd" id="3_walls"]
 [ext_resource type="Script" path="res://src/match/scene_lamp.gd" id="4_lamp"]
 [ext_resource type="Script" path="res://src/match/infected.gd" id="5_inf"]
@@ -11,6 +11,8 @@
 [ext_resource type="Script" path="res://src/match/turn_controller.gd" id="9_turn"]
 [ext_resource type="Script" path="res://src/match/debug_hud.gd" id="10_hud"]
 [ext_resource type="Script" path="res://src/match/checkpoint.gd" id="11_cp"]
+[ext_resource type="Script" path="res://src/match/iso/iso_walls.gd" id="12_iso_walls"]
+[ext_resource type="Script" path="res://src/match/iso/iso_camera.gd" id="13_iso_cam"]
 
 [node name="TestRoom" type="Node2D"]
 script = ExtResource("1_room")
@@ -61,7 +63,6 @@ size = Vector2(40, 44)
 id = &"hall"
 
 [node name="Actors" type="Node2D" parent="."]
-y_sort_enabled = true
 
 [node name="CommonHall" type="CharacterBody2D" parent="Actors"]
 position = Vector2(300, 420)
@@ -84,9 +85,9 @@ kind = &"runner"
 position = Vector2(80, 170)
 script = ExtResource("6_player")
 
-[node name="Camera2D" type="Camera2D" parent="Actors/Player"]
+[node name="ScreenFx" type="CanvasLayer" parent="."]
 
-[node name="Rain" type="Node2D" parent="."]
+[node name="Rain" type="Node2D" parent="ScreenFx"]
 script = ExtResource("7_rain")
 
 [node name="TurnOverlay" type="Node2D" parent="."]
@@ -97,3 +98,9 @@ script = ExtResource("9_turn")
 
 [node name="DebugHud" type="CanvasLayer" parent="."]
 script = ExtResource("10_hud")
+
+[node name="IsoWalls" type="Node2D" parent="."]
+script = ExtResource("12_iso_walls")
+
+[node name="IsoCamera" type="Node" parent="."]
+script = ExtResource("13_iso_cam")

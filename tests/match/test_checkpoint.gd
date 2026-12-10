@@ -134,7 +134,6 @@ func test_continue_restores_player() -> void:
 		p.mag = 4
 		p.reserve = 10
 		p.bandages = 1
-		p.stamina = 2.5
 		p.flashlight_on = false
 		room.save_checkpoint(&"start")
 		p.hp = 0
@@ -143,7 +142,6 @@ func test_continue_restores_player() -> void:
 		p.reserve = 0
 		p.bandages = 0
 		p.medkits = 0
-		p.stamina = 0.0
 		p.flashlight_on = true
 		p.position = Vector2(300, 300)
 		assert_true(room.continue_from_checkpoint())
@@ -152,7 +150,6 @@ func test_continue_restores_player() -> void:
 		assert_eq(p.reserve, 10)
 		assert_eq(p.bandages, 1)
 		assert_eq(p.medkits, 1)
-		assert_eq(p.stamina, 2.5)
 		assert_false(p.flashlight_on)
 		assert_eq(p.position, Vector2(100, 100))
 		assert_false(p.fallen))
@@ -206,12 +203,26 @@ func test_snapshot_survives_json() -> void:
 		var back = JSON.parse_string(JSON.stringify(snap))
 		assert_true(back is Dictionary)
 		room.player.hp = 1
-		room.player.face = &"up"
+		room.player.dir8 = 6
 		room.checkpoint = back
 		room.continue_from_checkpoint()
 		assert_eq(room.player.hp, 55)
-		assert_true(room.player.face is StringName)
+		assert_true(room.player.dir8 is int and room.player.dir8 == 2, "direção volta como int")
 		if "weapons" in room.player:
 			assert_eq(typeof(room.player.weapons), TYPE_ARRAY)
 			assert_true(room.player.weapons.is_empty() or room.player.weapons[0] is StringName)
 		assert_eq(room.infected_list().size(), 1))
+
+
+func test_old_save_with_removed_fields_loads() -> void:
+	_run(func():
+		room.player.hp = 60
+		var snap := room.save_checkpoint(&"start")
+		assert_eq((snap["player"] as Dictionary).size(), SaveState.PLAYER_PROPS.size() + 2, "só os campos atuais (+ pos e items)")
+		# Save de antes da decisão 39: campos que saíram do jogador são ignorados.
+		snap["player"]["old_meter"] = 1.5
+		snap["player"]["old_flag"] = true
+		room.player.hp = 1
+		room.checkpoint = snap
+		assert_true(room.continue_from_checkpoint())
+		assert_eq(room.player.hp, 60))

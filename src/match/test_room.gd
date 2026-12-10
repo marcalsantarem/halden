@@ -1,12 +1,23 @@
+class_name TestRoom
 extends Node2D
-## Sala de teste do M1 (decisão 7): exploração com luz e som e entrada no modo turno.
-## É também o "mundo" do TurnController (has_los, is_lit, emit_noise, move_actor...).
+## Sala de teste (decisão 7; T-045, T-055): exploração com luz e som e entrada no modo turno,
+## em visão isométrica. É também o "mundo" do TurnController (has_los, is_lit, emit_noise,
+## move_actor...). Lógica em coordenadas do mundo; só a apresentação é projetada:
+## - IsoCamera põe a projeção 2:1 no canvas (mundo → tela); chão, luzes, sombras, ondas de som
+##   e marcas do turno saem projetados sozinhos; mouse e GameUi convertem pela mesma transformação.
+## - Paredes em blocos (IsoWalls), chão em losangos (iso_floor.gd); o Walls dá colisão,
+##   navegação e oclusores de luz, sem desenhar.
+## - Atores: IsoActorView (desenho em px de tela, separado do corpo) e z_index pela profundidade.
+## - Chuva em camada de tela (ScreenFx).
 
 const WALL_MASK := 1
 const INTERACT_PX := 24.0  # USAR acende com algo do grupo "interactable" até aqui
 const AIM_ASSIST_DEG := 15.0  # ajuda de mira do joystick direito (GDD 3)
-const BODY_OFFSET := Vector2(0, -20)  # meio do corpo do sprite 32×48 em relação ao pé
+const BODY_OFFSET := Vector2(0, -20)  # meio do corpo do sprite em relação ao pé (px de tela)
 const NAV_MARGIN_PX := 1.0  # folga extra da navegação além do raio do infectado
+const LIGHT_Z := 4096  # faixa z das luzes: cobre o chão e toda a profundidade iso
+const RINGS_Z := 3500
+const OVERLAY_Z := 3600
 
 @export var night := true
 @export var world_rect := Rect2(0, 0, 960, 480)
@@ -22,6 +33,8 @@ signal checkpoint_reached(id: StringName)
 @onready var turn: TurnController = $TurnController
 @onready var hud = $DebugHud
 @onready var overlay = $TurnOverlay
+@onready var iso_cam: IsoCamera = get_node_or_null(^"IsoCamera")
+@onready var iso_walls: IsoWalls = get_node_or_null(^"IsoWalls")
 
 var data: Dictionary = {}
 var _grace := 0.0  # depois de fugir: sem novo gatilho
@@ -30,7 +43,6 @@ var _no_ambush := 0.0  # depois de fugir: encontro reabre como contato, sem embo
 var checkpoint: Dictionary = {}
 ## Grade de navegação dos infectados (T-025); nula fora da cena (testes com mundo dublê).
 var nav: NavGrid = null
-var _cam_tween: Tween
 
 
 func _ready() -> void:
@@ -47,12 +59,7 @@ func _ready() -> void:
 		e.room = self
 		e.setup(enemies.get(String(e.kind), {}))
 		e.spacing_px = float(data.get("encounter", {}).get("spacing_px", e.spacing_px))
-	var cam: Camera2D = $Actors/Player/Camera2D
-	CameraConfig.apply(cam)
-	cam.limit_left = int(world_rect.position.x)
-	cam.limit_top = int(world_rect.position.y)
-	cam.limit_right = int(world_rect.end.x)
-	cam.limit_bottom = int(world_rect.end.y)
+	setup_view()
 	turn.setup(self, player, data)
 	turn.encounter_ended.connect(_on_encounter_ended)
 	turn.encounter_started.connect(func(_k): frame_encounter())
@@ -61,6 +68,30 @@ func _ready() -> void:
 	overlay.setup(self)
 	hud.set_process_unhandled_input(false)  # teclas de depuração 0–9/Tab/clique desligadas
 	set_debug(debug_overlay)
+
+
+## Apresentação iso: câmera, paredes em blocos, profundidade (z) e vista dos atores.
+func setup_view() -> void:
+	iso_cam.target = player
+	iso_cam.bounds = IsoMath.screen_bounds(world_rect)
+	if iso_walls:
+		iso_walls.setup($Walls.rects, player)
+	$Rings.z_index = RINGS_Z
+	overlay.z_index = OVERLAY_Z
+	for lamp in get_tree().get_nodes_in_group(&"scene_lights"):
+		lamp.z_index = IsoMath.z_for(lamp.global_position)
+	for a in $Actors.get_children():
+		if a is Node2D:
+			IsoActorView.attach(a)
+	fit_lights()
+	iso_cam.apply()
+
+
+## Luzes alcançam toda a faixa de z da profundidade iso (o padrão é ±1024).
+func fit_lights() -> void:
+	for l in find_children("*", "Light2D", true, false):
+		l.range_z_min = -LIGHT_Z
+		l.range_z_max = LIGHT_Z
 
 
 func set_debug(on: bool) -> void:
@@ -170,6 +201,7 @@ func respawn_infected(info: Dictionary) -> Infected:
 	e.room = self
 	e.setup(data.get("enemies", {}).get(String(e.kind), {}))
 	e.spacing_px = float(data.get("encounter", {}).get("spacing_px", e.spacing_px))
+	IsoActorView.attach(e)
 	return e
 
 
@@ -197,11 +229,12 @@ func explore_shoot(point: Vector2) -> StringName:
 	return _explore_shoot(infected_at(point))
 
 
-## Tiro na exploração pelo joystick direito: vai no infectado da ajuda de mira, ou no vazio.
+## Tiro na exploração pelo joystick direito (direção na tela): vai no infectado da ajuda de
+## mira, ou no vazio.
 func explore_shoot_dir(dir: Vector2) -> StringName:
 	if dir == Vector2.ZERO:
 		return &""
-	return _explore_shoot(aim_assist(dir))
+	return _explore_shoot(aim_assist(input_to_world(dir)))
 
 
 func _explore_shoot(t: Infected) -> StringName:
@@ -216,8 +249,10 @@ func _explore_shoot(t: Infected) -> StringName:
 		var n := mini(player.mag_capacity - player.mag, player.reserve)
 		player.mag += n
 		player.reserve -= n
+		player.play_action(&"reload")
 		return &"reload"
 	player.mag -= 1
+	player.play_action(&"shoot")
 	emit_noise(player.global_position, NoiseEmitter.SHOT_PX, player)
 	# Atirar chama a luta: o alerta mais próximo a até 200 px abre o encontro.
 	var near: Infected = null
@@ -279,28 +314,25 @@ func interact() -> bool:
 	var n := interactable_near()
 	if n == null:
 		return false
+	player.play_action(&"use")
 	n.interact(player)
 	return true
 
 
-## Câmera enquadra o jogador e os infectados do encontro (T-040), deslizando sem mudar o
-## zoom; fora da luta volta ao jogador. Retorna o deslocamento pedido.
+## Câmera enquadra o jogador e os infectados do encontro (T-040) na tela, deslizando sem
+## mudar o zoom; fora da luta volta ao jogador. Retorna o deslocamento pedido (px de tela).
 func frame_encounter() -> Vector2:
-	var cam: Camera2D = get_node_or_null(^"Actors/Player/Camera2D")
-	if cam == null:
+	if iso_cam == null:
 		return Vector2.ZERO
 	var off := Vector2.ZERO
 	if turn.active:
 		var pts: Array = []
 		for e in turn.participants:
 			if is_instance_valid(e):
-				pts.append(e.global_position)
-		var half := get_viewport_rect().size / cam.zoom / 2.0
-		off = CameraConfig.frame_offset(player.global_position, pts, half, CameraConfig.FRAME_MARGIN_PX, world_rect)
-	if _cam_tween:
-		_cam_tween.kill()
-	_cam_tween = create_tween()
-	_cam_tween.tween_property(cam, ^"offset", off, CameraConfig.FRAME_TWEEN_S).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+				pts.append(IsoMath.to_screen(e.global_position))
+		off = CameraConfig.frame_offset(IsoMath.to_screen(player.global_position), pts,
+			iso_cam.half_view(), CameraConfig.FRAME_MARGIN_PX, iso_cam.bounds)
+	iso_cam.slide_to(off)
 	return off
 
 
@@ -322,12 +354,15 @@ func interactables() -> Array:
 	return get_tree().get_nodes_in_group(&"interactable")
 
 
-## Infectado no ponto: perto do pé (ponto de colisão) ou do corpo do sprite.
+## Infectado no ponto: perto do pé ou do corpo do sprite, medido na tela (o corpo fica acima
+## do pé na tela, não no mundo).
 func infected_at(point: Vector2, pick_px := 12.0) -> Infected:
 	var best: Infected = null
 	var best_d := INF
+	var sp := IsoMath.to_screen(point)
 	for e in infected_list():
-		var d: float = minf(e.global_position.distance_to(point), (e.global_position + BODY_OFFSET).distance_to(point))
+		var foot := IsoMath.to_screen(e.global_position)
+		var d: float = minf(foot.distance_to(sp), (foot + BODY_OFFSET).distance_to(sp))
 		if d <= pick_px and d < best_d:
 			best = e
 			best_d = d
@@ -398,16 +433,25 @@ func nav_route(from: Vector2, to: Vector2) -> PackedVector2Array:
 	return nav.path(from, to)
 
 
-## Vetor de entrada (teclas/joysticks, na tela) → direção no mundo. No 2D é igual; a sala
-## iso sobrescreve (ponto único de conversão).
+## Vetor de entrada (teclas/joysticks, na tela) → direção no mundo (ponto único de
+## conversão; IsoMath.input_to_world).
 func input_to_world(v: Vector2) -> Vector2:
-	return v
+	return IsoMath.input_to_world(v)
 
 
-## Ponto do mundo para onde a mira do mouse aponta (mouse no mundo). No 2D é o próprio
-## ponto; a sala iso mede a partir do peito na tela.
+## Mira do mouse medida do peito do jogador na tela (como o tracinho da mira), não do pé:
+## apontar o corpo de um infectado mira nele. Volta como ponto do mundo para Player.aim_at.
 func mouse_aim_point(mouse: Vector2) -> Vector2:
-	return mouse
+	return mouse - IsoMath.to_world(IsoActorView.CHEST)
+
+
+## Pontos do mundo de um círculo de raio r em volta de center (a interface projeta cada um:
+## os anéis de distância e do recuo viram elipses).
+func ring_points(center: Vector2, r: float, segments := 48) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i in segments + 1:
+		out.append(center + Vector2.from_angle(TAU * i / segments) * r)
+	return out
 
 
 func set_frozen(frozen: bool) -> void:

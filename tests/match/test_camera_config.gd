@@ -13,9 +13,3 @@ func test_fallbacks() -> void:
 	assert_eq(CameraConfig.zoom_from({"zoom": 1}), 1.0)
 	assert_eq(CameraConfig.zoom_from_file("res://nao_existe.json"), CameraConfig.DEFAULT_ZOOM)
 
-
-func test_apply_sets_camera_zoom() -> void:
-	var cam := Camera2D.new()
-	CameraConfig.apply(cam, 0.8)
-	assert_eq(cam.zoom, Vector2(0.8, 0.8))
-	cam.free()

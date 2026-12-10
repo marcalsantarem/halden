@@ -1,53 +1,34 @@
 extends "res://tests/test_case.gd"
-## Sala iso (T-045): cena carrega com a mesma API e estrutura da 2D, ordenação das paredes,
+## Sala de teste iso (T-045, T-055): cena só iso, ordenação das paredes,
 ## parede semitransparente, vista separada do corpo e escolha do infectado pela tela.
 
 
-class Room extends "res://src/match/iso/test_room_iso.gd":
+class Room extends "res://src/match/test_room.gd":
 	var infected: Array = []
 
 	func infected_list() -> Array:
 		return infected
 
 
-func test_iso_scene_loads_with_same_structure() -> void:
-	var room: Node = load("res://src/match/iso/test_room_iso.tscn").instantiate()
-	var base: Node = load("res://src/match/test_room.tscn").instantiate()
-	for path in ["TurnController", "Actors/Player", "Actors/Player/Camera2D", "Walls", "Floor",
-			"Rings", "Checkpoints", "TurnOverlay", "DebugHud", "Rain", "IsoWalls", "IsoCamera"]:
+func test_room_scene_is_iso() -> void:
+	var room: Node = load("res://src/match/test_room.tscn").instantiate()
+	for path in ["TurnController", "Actors/Player", "Walls", "Floor", "Rings", "Checkpoints",
+			"TurnOverlay", "DebugHud", "ScreenFx/Rain", "IsoWalls", "IsoCamera"]:
 		assert_not_null(room.get_node_or_null(path), path)
-	assert_eq(room.get_node("Actors").get_child_count(), base.get_node("Actors").get_child_count(), "mesmos atores")
-	assert_eq(room.get_node("Walls").rects, base.get_node("Walls").rects, "mesmo layout")
-	assert_eq(room.get_node("Floor").areas, base.get_node("Floor").areas, "mesmo chão")
-	assert_false(room.get_node("Actors/Player/Camera2D").enabled, "câmera iso no lugar do Camera2D")
-	assert_true(room is TestRoomIso)
+	assert_true(room.get_node_or_null("Actors/Player/Camera2D") == null, "sem câmera 2D")
+	assert_eq(room.get_node("Floor").get_script().resource_path, "res://src/match/iso/iso_floor.gd")
+	assert_true(room is TestRoom)
 	room.free()
-	base.free()
 
 
-func test_iso_room_exposes_same_api() -> void:
-	var base: GDScript = load("res://src/match/test_room.gd")
-	var iso: GDScript = load("res://src/match/iso/test_room_iso.gd")
-	var names := {}
-	for m in iso.get_script_method_list():
-		names[m["name"]] = true
-	for m in base.get_script_method_list():
-		assert_true(names.has(m["name"]), "método %s" % m["name"])
-	var signals := {}
-	for s in iso.get_script_signal_list():
-		signals[s["name"]] = true
-	for s in base.get_script_signal_list():
-		assert_true(signals.has(s["name"]), "sinal %s" % s["name"])
-
-
-func test_main_iso_binds_ui_to_room() -> void:
-	var main: Node = load("res://src/core/main_iso.tscn").instantiate()
+func test_main_binds_ui_to_room() -> void:
+	var main: Node = load("res://src/core/sala_teste.tscn").instantiate()
 	var ui := main.get_node_or_null("GameUi")
 	assert_not_null(main.get_node_or_null("TestRoom"))
 	assert_not_null(ui)
 	if ui:
 		assert_eq(ui.get(&"room_path"), NodePath("../TestRoom"))
-	assert_true(main.get_node("TestRoom") is TestRoomIso)
+	assert_true(main.get_node("TestRoom") is TestRoom)
 	main.free()
 
 

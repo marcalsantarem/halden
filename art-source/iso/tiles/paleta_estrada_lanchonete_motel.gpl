@@ -1,36 +1,44 @@
 GIMP Palette
-Name: Ashford - estrada, lanchonete e motel (T-051)
+Name: Ashford - estrada, lanchonete e motel (T-066)
 Columns: 8
 #
- 26  24  20	contorno
- 34  34  32	asfalto 0
- 44  44  41	asfalto 1
- 54  54  50	asfalto 2
- 70  67  60	concreto 0
- 87  85  77	concreto 1
-127 124 105	concreto 2
-157 154 133	concreto 3
-185 182 160	concreto 4
- 44  38  32	terra 0
- 68  61  51	terra 1
- 98  89  76	terra 2
-139 130 112	terra 3
- 70  49  38	madeira 1
- 89  63  48	madeira 2
-110  76  54	madeira 3
- 45  46  33	oliva 0
- 57  58  42	oliva 1
- 72  71  52	oliva 2
- 95  93  70	oliva 3
- 39  45  49	azul 0
- 55  66  70	azul 1
- 74  87  91	azul 2
- 97 112 116	azul 3
- 63  75  73	teal 0
- 84  99  95	teal 1
-106 123 118	teal 2
-130 149 143	teal 3
-122  98  48	ambar 0*
-168 135  62	ambar 1*
-212 178  90	ambar 2*
-220 216 196	branco sujo*
+ 28  26  23	contorno
+ 46  47  45	asfalto 0
+ 58  59  56	asfalto 1
+ 71  72  68	asfalto 2
+ 85  86  81	asfalto 3
+100 100  94	asfalto 4
+119 116 106	concreto 0
+143 139 127	concreto 1
+168 163 149	concreto 2
+193 188 171	concreto 3
+ 59  43  32	terra 0
+ 84  64  46	terra 1
+110  86  61	terra 2
+138 111  80	terra 3
+ 27  34  20	verde 0
+ 38  48  27	verde 1
+ 52  65  35	verde 2
+ 69  85  44	verde 3
+ 90 107  54	verde 4
+114 129  74	verde 5
+125 113  90	creme 0
+156 143 112	creme 1
+184 171 136	creme 2
+210 198 162	creme 3
+ 47  34  28	marrom 0
+ 69  49  42	marrom 1
+ 92  66  52	marrom 2
+118  86  63	marrom 3
+ 44  61  82	azul 0
+ 63  86 112	azul 1
+ 88 117 148	azul 2
+ 31  40  46	vidro 0
+ 52  68  78	vidro 1
+108 130 144	vidro 2
+125  97  40	ambar 0
+179 143  58	ambar 1
+220 188  92	ambar 2
+166  90  38	laranja 0
+217 133  58	laranja 1
+236 232 218	branco

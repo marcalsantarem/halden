@@ -50,7 +50,7 @@ static func is_player_entry(entry: Variant) -> bool:
 	return entry is Player
 
 
-## Ação do TurnController que o botão faz ("" se nenhuma). ATACAR vira recarregar com tambor vazio,
+## Ação do TurnController que o botão faz ("" se nenhuma). ATACAR vira recarregar com pente vazio,
 ## só com arma de fogo: com arma branca ou sem arma (melee = sem arma de fogo) nunca recarrega (T-026, T-028).
 static func button_action(button: StringName, actions: Array, mag: int, melee := false) -> StringName:
 	if button == &"attack":
@@ -64,7 +64,7 @@ static func button_action(button: StringName, actions: Array, mag: int, melee :=
 	return button if actions.has(button) else &""
 
 
-## ATACAR mostra RECARREGAR com o tambor vazio (só com arma de fogo).
+## ATACAR mostra RECARREGAR com o pente vazio (só com arma de fogo).
 static func button_label(button: StringName, mag: int, melee := false) -> String:
 	if button == &"attack" and mag <= 0 and not melee:
 		return UiText.t("act.reload_full")
@@ -72,8 +72,8 @@ static func button_label(button: StringName, mag: int, melee := false) -> String
 
 
 ## Motivo de o botão estar apagado (&"" = disponível), por turn.unavailable_reason.
-## ATACAR com tambor vazio vira recarregar: vale o motivo do recarregar. Com arma branca, vale o
-## do golpe (nobody_near, far, no_stamina).
+## ATACAR com pente vazio vira recarregar: vale o motivo do recarregar. Com arma branca, vale o
+## do golpe (nobody_near, far).
 static func reason_id(turn: TurnController, button: StringName, target: Node = null) -> StringName:
 	if turn == null:
 		return &"wait"

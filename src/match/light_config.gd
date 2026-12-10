@@ -8,17 +8,18 @@ const DEFAULTS := {
 	"lanterna": {"alcance_px": 270.0, "energia": 1.5, "cor": [1.0, 0.92, 0.72], "queda": 0.45},
 	"penumbra": {"raio_px": 96.0, "energia": 0.85, "cor": [0.6, 0.65, 0.8]},
 	"sombras": {"ativas": true, "web_movel": false},
-	# Origem do facho: mão com a lanterna, relativa ao pé (px), por direção do sprite (T-034).
-	"origem_lanterna": {"frente": [12, -12], "costas": [-13, -13], "perfil_dir": [14, -21], "perfil_esq": [-14, -21]},
-	# Sala iso (T-048): lente da lanterna relativa ao pé, em px de TELA, por direção iso
+	# Origem do facho (T-048): lente da lanterna relativa ao pé, em px de TELA, por direção iso
 	# (folha iso da T-046; no espelho sw/w/nw a lanterna troca de mão).
 	"origem_lanterna_iso": {"s": [-7, -19], "se": [3, -18], "e": [11, -21], "ne": [13, -25], "n": [7, -30],
 		"nw": [-13, -25], "w": [-11, -21], "sw": [-3, -18]},
+	# Luzes de cenário da campanha (T-052), por tipo (data/mundo/*.json "luzes").
+	"cenario": {
+		"poste": {"cor": [1.0, 0.7, 0.36], "raio_px": 120.0, "energia": 0.9, "pisca": false, "luminaria": false},
+		"lampada": {"cor": [1.0, 0.85, 0.62], "raio_px": 80.0, "energia": 0.8, "pisca": true, "luminaria": true},
+	},
 }
 ## Direção iso (IsoMath.dir8: 0 = e ... 2 = s ... 6 = n) -> chave em origem_lanterna_iso.
 const DIR8_KEYS := ["e", "se", "s", "sw", "w", "nw", "n", "ne"]
-## Direção do sprite (Player.face) -> chave em origem_lanterna.
-const FACE_KEYS := {&"down": "frente", &"up": "costas", &"right": "perfil_dir", &"left": "perfil_esq"}
 
 static var _cached: Dictionary = {}
 
@@ -62,16 +63,8 @@ static func color(arr: Variant, fallback := Color.WHITE) -> Color:
 	return Color(float(arr[0]), float(arr[1]), float(arr[2]))
 
 
-## Offset da mão com a lanterna (relativo ao pé) para a direção face; sem dado válido: (0, 0).
-static func hand_offset(cfg: Dictionary, face: StringName) -> Vector2:
-	var arr: Variant = cfg.get("origem_lanterna", {}).get(FACE_KEYS.get(face, "frente"), [])
-	if typeof(arr) != TYPE_ARRAY or arr.size() < 2 or not _is_num(arr[0]) or not _is_num(arr[1]):
-		return Vector2.ZERO
-	return Vector2(float(arr[0]), float(arr[1]))
-
-
 ## Offset da lente (relativo ao pé, px de tela) para a direção iso dir8; sem dado válido: (0, 0).
-static func hand_offset_iso(cfg: Dictionary, dir8: int) -> Vector2:
+static func hand_offset(cfg: Dictionary, dir8: int) -> Vector2:
 	var arr: Variant = cfg.get("origem_lanterna_iso", {}).get(DIR8_KEYS[posmod(dir8, 8)], [])
 	if typeof(arr) != TYPE_ARRAY or arr.size() < 2 or not _is_num(arr[0]) or not _is_num(arr[1]):
 		return Vector2.ZERO

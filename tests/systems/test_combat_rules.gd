@@ -236,9 +236,8 @@ func test_quiet_lose_track() -> void:
 
 
 func test_can_flee() -> void:
-	assert_true(CombatRules.can_flee(0, 1))
-	assert_false(CombatRules.can_flee(0, 0), "sem fôlego")
-	assert_false(CombatRules.can_flee(1, 4), "alguém a Perto")
+	assert_true(CombatRules.can_flee(0))
+	assert_false(CombatRules.can_flee(1), "alguém a Perto")
 
 
 func test_calm_step() -> void:
@@ -256,7 +255,6 @@ func test_calm_step() -> void:
 func test_data_act1_numbers() -> void:
 	var d := CombatData.load_default()
 	assert_eq(d["player"]["hp"], 100)
-	assert_eq(d["player"]["stamina"], 4)
 	assert_eq(d["player"]["retreat_px"], 48)
 	var rev: Dictionary = d["weapons"]["pistol"]
 	assert_eq(rev["damage"], 15, "int, não float")
@@ -298,7 +296,6 @@ func test_melee_reach_and_damage() -> void:
 	# Decisão 29: pé de cabra é o mais fraco, mas empurra para fora do Perto; faca bate mais e expõe.
 	assert_true(CombatRules.damage(knife, CombatRules.BAND_NEAR) > CombatRules.damage(bar, CombatRules.BAND_NEAR))
 	assert_true(float(bar["knockback_px"]) + CombatRules.CONTACT_PX > CombatRules.NEAR_PX, "golpe tira do Perto")
-	assert_eq(bar["stamina_cost"], 0)
 	assert_eq(knife.get("ammo_cost", 0), 0)
 	assert_eq(CombatRules.damage(w["pistol"], CombatRules.BAND_FAR), 15, "tiro segue igual")
 

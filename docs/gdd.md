@@ -17,7 +17,7 @@ Ashford é um survival horror visto de cima, em pixel art isométrica (decisão 
 | Item | Definição |
 |---|---|
 | Gênero | Survival horror isométrico (decisão 32), campanha semiaberta |
-| Câmera | Isométrica em pixel art (estilo Project Zomboid), próxima do personagem (decisão 32). A visão 2D antiga fica só no menu, para comparação |
+| Câmera | Isométrica em pixel art (estilo Project Zomboid), próxima do personagem (decisão 32). A visão 2D saiu do jogo (decisão 34) |
 | Combate | Híbrido: exploração em tempo real, luta por turnos no mesmo cenário (decisões 10 e 26) |
 | Referências | Resident Evil 1 a 3, Silent Hill, Darkwood |
 | Plataformas | PC (Steam), navegador, celular (modo paisagem) |
@@ -53,28 +53,30 @@ Ashford é um survival horror visto de cima, em pixel art isométrica (decisão 
 | Correr | Shift | Joystick esquerdo até a borda |
 | Mirar | Mouse | Joystick direito (com leve ajuda de mira) |
 | Atacar (abre o combate) | Clique esquerdo | Empurrar o joystick direito além da metade |
-| Interagir | E, Espaço ou Enter | Botão USAR (acende quando há algo por perto) |
+| Interagir | E ou Espaço | Botão USAR (acende quando há algo por perto) |
 | Recarregar | R | Botão RECAR. |
-| Trocar arma | 1, 2 ou roda do mouse | Botão ARMA (livre, também na luta; decisão 27) |
+| Trocar arma | X ou roda do mouse | Botão ARMA (livre, também na luta; decisão 27) |
 | Lanterna | F | Botão LUZ |
 | Curar | Q | Botão CURA |
-| Mapa | M ou Tab | Botão MAPA |
-| Pausa | Esc ou P | Botão II |
+| Menu inicial | Botão MENU (canto superior direito) | Botão MENU |
+| Mapa (previsto, ainda não existe) | M | Botão MAPA |
+| Pausa (prevista, ainda não existe) | Esc ou P | Botão II |
+
+**Menu inicial (decisão 34):** SALA DE TESTE (sala iso para testar combate e sistemas) e CAMPANHA (estrada, lanchonete e motel, para testar mundo e arte). PC: setas e Enter, ou clique; celular: toque.
 
 No celular, o jogo pede para girar o aparelho e entra em tela cheia. Os joysticks aparecem onde o polegar toca.
 
-**No combate:** cada ação é um botão na tela (PC: clique ou teclas numéricas; celular: toque). Alvo: tocar ou clicar no infectado (Tab alterna no PC); sem escolha, vale o mais perto. Ações indisponíveis ficam apagadas com o motivo. F3 ou o botão MODO troca o modo de combate fora da luta (4.5, decisão 26).
+**No combate:** cada ação é um botão na tela (PC: clique ou atalhos de letra: clique esquerdo ataca, direito mira, R recarrega, E usa/empurra, Q cura, F lanterna, C quieto, Shift foge; WASD ou setas e Enter ou clique para recuar; 1 e 2 escolhem curativo ou kit; celular: toque). Não há teclas numéricas para as ações. Alvo: tocar ou clicar no infectado (Tab alterna no PC); sem escolha, vale o mais perto. Ações indisponíveis ficam apagadas com o motivo. F3 troca o modo de combate fora da luta (só no PC; não há botão MODO) (4.5, decisão 26).
 
 ---
 
 # 4. Mecânicas
 
-## 4.1. Movimento e fôlego
+## 4.1. Movimento
 
 - Andar: 72 px/s. Correr: 114 px/s.
-- Correr gasta fôlego (4 tracinhos no HUD) e faz barulho a cada passo.
-- Com o fôlego zerado, o personagem fica cansado e não corre até recuperar 35%.
-- No combate, o fôlego paga empurrar, recuar e fugir e volta 1 tracinho por rodada sem gasto. Quem chega cansado luta pior.
+- Correr não cansa, mas faz barulho a cada passo (decisão 39: o jogo não tem fôlego).
+- No combate, empurrar, recuar e fugir não custam nada; fugir só exige ninguém a Perto.
 
 ## 4.2. Lanterna e luz
 
@@ -104,13 +106,13 @@ Detalhes e números: `docs/design/combate-turnos.md`, `docs/design/combate-simpl
 - **Híbrido (decisão 10):** ao começar a luta, o mundo congela no mesmo cenário, sem trocar de tela. Cada rodada: o jogador faz 1 ação e depois os infectados agem. Sem tempo por rodada; "rodada com tempo" é opcional nos ajustes (decisão 12).
 - **Distância em 3 faixas:** Perto (até 40 px), Médio (até 110 px), Longe (até 200 px).
 - **Modo clássico (padrão, decisão 26):** Atacar, Mirar (+20 no próximo tiro), Recarregar, Empurrar, Recuar, Item, Lanterna, Ficar quieto, Falar (acalma o estágio 1) e Fugir.
-- **Modo simplificado (F3 / botão MODO, decisões 25 e 26):** só Atacar (vira Recarregar com a arma vazia), Empurrar, Item e Fugir; ordem da rodada e HP do infectado sempre visíveis, também no escuro. Fica disponível para refino futuro; a aprovação final do combate segue aberta (decisões 11 e 26).
+- **Modo simplificado (F3, decisões 25 e 26):** só Atacar (vira Recarregar com a arma vazia), Empurrar, Item e Fugir; ordem da rodada e HP do infectado sempre visíveis, também no escuro. Fica disponível para refino futuro; a aprovação final do combate segue aberta (decisões 11 e 26).
 - **Acerto:** base Perto 85%, Médio 65%, Longe 40%; −25 com o alvo no escuro; −15 com vida abaixo de 35. Mostrado em 3 cores na mira (firme, incerto, difícil), sem número (decisão 13). Dano fixo por arma (×1,5 a Perto com arma de fogo): só o acerto é sorteado.
 - **Atacar usa a arma em mãos.** Trocar de arma é livre: não gasta a vez, dentro e fora da luta (decisão 27).
 - **Corpo a corpo (decisões 23, 29 e 31):** a Perto, com arma branca.
   - **Pé de cabra:** menor dano, mas o golpe que acerta empurra o infectado (abre distância) e solta um agarrão.
   - **Faca:** maior dano, mas expõe: todo golpe, mesmo errado, dá ao infectado que sobrevive chance de contra-atacar na hora.
-- **Empurrão:** sempre disponível a Perto, sem arma. Afasta, atordoa 1 rodada e solta um agarrão. Sem dano; custa 1 de fôlego.
+- **Empurrão:** sempre disponível a Perto, sem arma. Afasta, atordoa 1 rodada e solta um agarrão. Sem dano e sem custo.
 - **Agarrão:** o infectado comum agarra ao atacar. Agarrado, o jogador só empurra ou ataca quem o agarra; outra escolha leva dano extra.
 - **Barulho:** cada ação gera a onda de som do 4.3; infectados próximos ficam alertas e chegam como reforço.
 - **Fim da luta:** nenhum infectado alerta por perto. O tempo real volta sem transição. O infectado derrubado some (decisão 14). Matar não dá pontos nem experiência.
@@ -184,7 +186,7 @@ Variações de roupa e cor a partir de um mesmo corpo aumentam a variedade sem n
 
 | Arma | Ato | Tipo | Números (Ato I) | Função |
 |---|---|---|---|---|
-| Pé de cabra | I (floresta) | Branca e ferramenta | Dano 10; empurra 56 px; sem fôlego | Golpe que abre distância e solta agarrão; força passagens (4.7) |
+| Pé de cabra | I (floresta) | Branca e ferramenta | Dano 10; empurra 56 px | Golpe que abre distância e solta agarrão; força passagens (4.7) |
 | Faca | II | Branca | Dano 15; contra-ataque 25%, mesmo errando | Mais dano, mais exposição |
 | Pistola | I (posto de gasolina) | Fogo | Dano 15 (×1,5 a Perto); 6 balas; recarga 3 por rodada; barulho 200 px | Primeira arma de fogo (substitui o revólver) |
 | Rifle | II | Fogo | A definir | Longa distância |
@@ -216,7 +218,7 @@ Duração estimada: 40 minutos. O Ato I vai das 3h da madrugada ao anoitecer do 
 | Manhã | 12h | 8–10 min | Acorda, neblina, placa da trilha de serviço | — | Nenhum |
 | Floresta | 12h–15h | 10–18 min | Madeireira, cervo morto, cerca da Halden, sons na mata | Ondas de som | Nenhum visível |
 | Casa de manutenção | — | 15–17 min | Pé de cabra, bilhete de madeireiro | Ferramentas | Nenhum |
-| Deslizamento | — | 18 min | Terreno cede atrás dele; precisa correr | Correr e fôlego | Nenhum |
+| Deslizamento | — | 18 min | Terreno cede atrás dele; precisa correr | Correr (e o barulho dos passos) | Nenhum |
 | Estrada de serviço | 15h | 18–22 min | Portões da Halden abertos, entrada da cidade | — | 1 ao longe |
 | Posto de gasolina | 15h–17h | 22–30 min | Homem ferido ataca (luta com pé de cabra, empurrão ou fuga); pistola no caixa; rádio oficial | Combate por turnos: empurrar, golpear, fugir; depois atirar, recarregar, barulho do tiro | 1 em incubação, 2 comuns |
 | Primeiras ruas | 17h–19h | 30–40 min | A luz cai, infectados mais ativos, documentos sobre a água | Furtividade, mapa da região | 4 a 6 comuns, 1 corredor |
@@ -232,8 +234,8 @@ Duração estimada: 40 minutos. O Ato I vai das 3h da madrugada ao anoitecer do 
 
 ## 8.1. Estilo
 
-- Pixel art isométrica, no estilo de Project Zomboid (decisão 32). A visão 2D em 3/4 do M1 fica no menu inicial só para comparação.
-- Arte final feita pelo dono no Aseprite; os agentes dão guias, modelos e importação (decisões 16 e 32).
+- Pixel art isométrica, no estilo de Project Zomboid (decisão 32). A visão 2D em 3/4 do M1 saiu do jogo (decisão 34).
+- Arte completa gerada pelos agentes por script (modelos `.lua` do Aseprite); o dono só roda o script e exporta (decisão 35).
 - Atmosfera fria e úmida: chuva, neblina e sujeira. Vermelho reservado para sangue e olhos dos infectados.
 - A imagem de referência original define o tom: câmera próxima, interiores sujos e iluminação pela lanterna.
 
@@ -250,6 +252,7 @@ Duração estimada: 40 minutos. O Ato I vai das 3h da madrugada ao anoitecer do 
 ## 8.3. Cenário
 
 - **Abordagem:** tiles isométricos, montando a cidade inteira com peças reaproveitáveis. Primeiros cenários (M3): estrada, lanchonete e motel (decisão 32).
+- **Cenário v2 (decisão 37):** o do M3 foi reprovado. Refazer no estilo de Project Zomboid (só referência; arte original): peças mais detalhadas e realistas, mapa maior e cheio de objetos, prédios e carros maiores em relação ao personagem (motel de 2 andares com passarela e escada, lanchonete maior); a luz fica como está.
 - **Camadas:** chão, decoração do chão (sangue, sujeira, objetos), paredes, objetos sólidos e sobreposições (copas de árvores, letreiros).
 - **Ordem de desenho:** objetos e personagens ordenados pela profundidade isométrica.
 - **Paredes:** paredes entre o jogador e a câmera ficam transparentes para não esconder o personagem.
@@ -263,7 +266,7 @@ Duração estimada: 40 minutos. O Ato I vai das 3h da madrugada ao anoitecer do 
 
 ## 8.5. Interface
 
-- HUD mínimo: coração e barra de vida, tracinhos de fôlego (canto superior esquerdo) e ícone da arma com munição (canto superior direito).
+- HUD mínimo: coração e barra de vida (canto superior esquerdo) e ícone da arma com munição (canto superior direito).
 - No combate: botões de ação, cor do acerto na mira (decisão 13) e intenção do infectado iluminado. No modo simplificado, também fila da rodada e HP do infectado em gomos (decisão 25).
 - Objetivo atual aparece no topo quando muda e depois some.
 - Dicas de tutorial em caixa curta, com textos diferentes para PC e celular.
@@ -298,7 +301,7 @@ Duração estimada: 40 minutos. O Ato I vai das 3h da madrugada ao anoitecer do 
 ## 10.2. Fluxo de arte
 
 1. Scripts em Lua geram a base de cada personagem, tile ou objeto no Aseprite, com animações e tags.
-2. Retoque manual no Aseprite das peças mais visíveis.
+2. O dono roda o script no Aseprite e exporta, sem retoque manual (decisão 35).
 3. Exportação de folhas de sprites (PNG + JSON) para a Godot.
 4. Normal maps no Laigter para as peças que recebem luz direta.
 

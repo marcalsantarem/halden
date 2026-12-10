@@ -6,6 +6,8 @@ extends PointLight2D
 @export var radius := 90.0
 @export var flicker := false
 @export var base_energy := 0.9
+## Quadradinho da lâmpada no chão (o poste da campanha já tem a luminária desenhada).
+@export var fixture := true
 
 var _rng := RandomNumberGenerator.new()
 var _t := 0.0
@@ -20,9 +22,10 @@ func _ready() -> void:
 	shadow_enabled = LightConfig.shadows(LightConfig.get_default())
 	range_item_cull_mask = 3  # 2: paredes, iluminadas sem sombra
 	_rng.randomize()
-	var fixture := _Fixture.new()
-	fixture.lamp = self
-	add_child(fixture)
+	if fixture:
+		var f := _Fixture.new()
+		f.lamp = self
+		add_child(f)
 
 
 func _process(delta: float) -> void:

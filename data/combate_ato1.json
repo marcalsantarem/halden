@@ -1,8 +1,6 @@
 {
   "player": {
     "hp": 100,
-    "stamina": 4,
-    "stamina_regen": 1,
     "aim_level": 0,
     "retreat_px": 48
   },
@@ -30,7 +28,6 @@
       "range_px": 40,
       "noise_px": 20,
       "knockback_px": 0,
-      "stamina_cost": 0,
       "counter_pct": 25
     },
     "crowbar": {
@@ -38,14 +35,12 @@
       "damage": 10,
       "range_px": 40,
       "noise_px": 40,
-      "knockback_px": 56,
-      "stamina_cost": 0
+      "knockback_px": 56
     },
     "push": {
       "damage": 0,
       "range_px": 40,
       "noise_px": 40,
-      "stamina_cost": 1,
       "push_px": 56
     }
   },

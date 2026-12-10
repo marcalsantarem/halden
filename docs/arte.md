@@ -4,7 +4,7 @@ Guia de arte para o dono. Direção de arte: `docs/gdd.md` seção 8. Tiles e ob
 
 ## Isométrico
 
-Guia dos personagens iso (T-049, decisões 18 e 32). Itens marcados **[PROPOSTA]** aguardam aprovação do dono; o resto descreve o que o jogo já usa.
+Guia dos personagens iso (T-049, T-050, T-053, decisões 18, 32, 33 e 35). A arte sai pronta do script (decisão 35): o dono não desenha, só roda o modelo no Aseprite e exporta (seções 9 e 10). Itens marcados **[PROPOSTA]** aguardam aprovação do dono; o resto descreve o que o jogo já usa.
 
 ### 1. Projeção
 
@@ -16,15 +16,9 @@ Guia dos personagens iso (T-049, decisões 18 e 32). Itens marcados **[PROPOSTA]
 ### 2. Tamanho do personagem
 
 - Personagem com **32 × 48 px** (decisão 18): do pé ao topo da cabeça são cerca de 45 px, e o corpo tem de 14 a 18 px de largura.
-- O quadro de hoje é 32 × 48, com o pé em (16, 46). O jogo lê esse formato sem ajuste.
-- **[PROPOSTA A] Quadro de 48 × 48, com o pé em (24, 46).** O personagem continua com 32 × 48. Os 8 px a mais de cada lado dão espaço para:
-  - os braços estendidos do infectado (já encostam na borda nas vistas `se` e `e`);
-  - o golpe com o pé de cabra;
-  - a morte deitada, com o corpo deitado centrado no pé, de uns 44 px de comprimento.
-
-  Custo: a T-050 precisa ler o pé no slice `pe` em vez da constante `FOOT`. Alternativa: manter 32 × 48 e desenhar a morte encolhida, sem deitar.
-  - Nos dois casos, o contorno da sola e a sombra ficam cortados na borda de baixo. Para resolver, seria preciso aumentar a altura do quadro (ex.: 52 px); os modelos ainda não têm essa opção.
-- Nos modelos, a largura é a primeira linha da configuração (`local LARGURA = 32` ou `48`).
+- **Quadro de 48 × 48, com o pé em (24, 46)** (decisão 33). O personagem continua com 32 × 48, centrado; os 8 px a mais de cada lado são para braços estendidos, golpe e morte deitada.
+- O jogo lê o pé no slice `pe` do JSON (seção 6), não numa constante.
+- O 2D continua com 32 × 48 e não muda.
 
 ### 3. Direções
 
@@ -42,7 +36,7 @@ São 5 direções desenhadas e 3 espelhadas pelo jogo (`flip_h`):
 
 ### 4. Animações e quadros [PROPOSTA B]
 
-A tag cinza já tem os quadros da T-046. Na amarela, os quadros são cópias de partida e precisam ser redesenhados. Em "Repete", "1×" quer dizer que a animação toca uma vez e para no último quadro.
+Todas as animações abaixo já estão desenhadas por script (T-053), nas 5 direções, e gravadas em `assets/sprites/iso/`. Em "Repete", "1×" quer dizer que a animação toca uma vez e para no último quadro.
 
 **Protagonista** (34 quadros por direção; 170 no total):
 
@@ -73,24 +67,24 @@ A tag cinza já tem os quadros da T-046. Na amarela, os quadros são cópias de 
 | `stun` | 3 | 150, 250, 300 | 1× | empurrado ou atordoado: cambaleia | M3 |
 | `death` | 4 | 150, 150, 200, 1000 | 1× | cair | M4 |
 
-- Os tempos de idle e walk são os da T-046 e do 2D. Os outros são sugestão: ajuste no Aseprite em Propriedades do quadro.
+- Os tempos de idle e walk são os da T-046 e do 2D. Os outros são sugestão: para mudar, peça ao AG08 (vêm de `gerar_iso.py`).
+- Itens: lanterna sempre na mão; pistola em `aim`, `shoot` e `reload`; pé de cabra em `melee`. Na morte, o corpo fica deitado na diagonal da tela, dentro do quadro.
 - Armas do Ato II em diante (faca, rifle) e o infectado agachado ficam para depois, com tags próprias (ex.: `aim_rifle`).
 
 ### 5. Nomes de tags
 
 - O formato é `<anim>_<dir>`: minúsculas, nome da animação em inglês, direção entre `s`, `se`, `e`, `ne` e `n`. Exemplos: `walk_se`, `death_n`.
 - O jogo monta o nome assim (`SpriteSheet.iso_anim_for`). Tag com outro nome não toca.
-- As animações que tocam uma vez levam **Repetir = 1** na tag (Aseprite 1.3, Propriedades da tag), e o JSON sai com `"repeat": "1"`.
-  - Hoje o jogo repete todas as tags; a T-050 deve tratar esse campo.
+- As animações que tocam uma vez levam **Repetir = 1** na tag (Aseprite 1.3, Propriedades da tag), e o JSON sai com `"repeat": "1"`. O jogo toca essas tags uma vez e para no último quadro; as outras repetem.
 - A ordem dos quadros na folha não importa: o jogo lê as tags.
 
 ### 6. Ponto do pé (âncora)
 
-- O pé fica em **(16, 46)** no quadro de 32 × 48, ou em (24, 46) no de 48 × 48.
-  - É o canto entre os pixels 15/16 e 45/46, o centro da sombra e o ponto de colisão no mundo.
+- O pé fica em **(24, 46)** no quadro de 48 × 48.
+  - É o canto entre os pixels 23/24 e 45/46, o centro da sombra e o ponto de colisão no mundo.
 - O ponto do pé é o centro da pegada, não a ponta da bota: na T-046, as botas apoiadas vão da linha 44 à 47, e a borda de baixo corta o contorno da sola. Não mova o personagem dentro do quadro entre direções.
 - Nos modelos, o pé tem marca 2 × 2 magenta na camada `_guia`.
-  - Também é o slice `pe`, com pivô no pé, que sai no JSON em `meta.slices`.
+  - Também é o slice `pe`, com pivô no pé, que sai no JSON em `meta.slices`. O jogo usa esse pivô (`SpriteSheet.foot_of`); sem o slice, usa o centro da borda de baixo do quadro (24, 48).
 - A grade do Aseprite (16 × 8) passa pelo pé, e os vértices do losango caem nos cruzamentos. Ligue a grade em Exibir → Grade.
 
 ### 7. Paleta
@@ -98,7 +92,7 @@ A tag cinza já tem os quadros da T-046. Na amarela, os quadros são cópias de 
 - Cada personagem tem sua paleta, tirada das rampas do 2D: o protagonista tem 34 cores e o infectado, 30.
   - Há cores em comum (contorno, cabelo, botas).
   - Os modelos vêm em modo indexado, com a paleta pronta e rotulada.
-- O contorno é `1a1814`, a mesma cor da sombra.
+- O contorno é `1a1814`.
 - O vermelho fica só para o sangue (`4a1a17`, `6e2520`, `963528`) e para os olhos dos infectados (`a3201a`, `ef4a3a`).
   - O jogo procura essas duas cores dos olhos para fazê-los brilhar (`Infected.EYE_COLORS`). Não troque sem avisar.
 - As 3 últimas cores da paleta (ciano, magenta e amarelo) são só da guia. Não use na arte.
@@ -110,35 +104,33 @@ A tag cinza já tem os quadros da T-046. Na amarela, os quadros são cópias de 
   - Ficam claras as faces viradas para a esquerda e para a câmera; o lado direito e as costas ficam escuros.
   - Use as rampas de 3 a 5 tons de cada material, sem cor nova.
 - Há contorno externo de 1 px em `1a1814`. As bordas internas, onde uma parte passa na frente de outra, ficam escurecidas com a mesma cor.
-- A sombra é uma elipse opaca de 14 × 6 px em `1a1814`, centrada no pé, na camada `sombra`. É igual em todos os quadros e direções.
-- **[PROPOSTA C]** Tirar a sombra do sprite e deixar o jogo desenhá-la, semitransparente e esmaecendo com a luz.
-  - Hoje a última linha dela fica fora do quadro (a borda de baixo a corta em 1 px).
-  - Com esta proposta, basta esconder a camada `sombra` antes de exportar.
+- **Sem sombra no sprite** (decisão 33). O jogo desenha a sombra: elipse de 14 × 6 px em `1a1814` quase opaca, centrada no pé, sob o corpo (`IsoActorView`). Não desenhe sombra no chão.
 - A escuridão, a lanterna e os normal maps (Laigter) são do jogo (GDD 8.4): o sprite fica com a luz neutra acima.
 
 ### 9. Modelos de partida (Aseprite)
 
-- **Arquivos:** `art-source/iso/protagonista_iso.lua` e `art-source/iso/infectado_comum_iso.lua`. São gerados por `scripts/art/iso/gerar_modelos_iso.py` a partir das folhas da T-046.
+- **Arquivos:** `art-source/iso/protagonista_iso.lua` e `art-source/iso/infectado_comum_iso.lua`. São gerados por `scripts/art/iso/gerar_iso.py` (com `gerar_modelos_iso.py`), junto com a folha do jogo.
 - **Rodar:**
   1. No Aseprite 1.3.x, abra Arquivo → Scripts → Abrir pasta de scripts e copie os `.lua` para lá.
   2. Clique em Atualizar scripts e rode `protagonista_iso` ou `infectado_comum_iso`.
-  3. O sprite abre sem salvar, como `protagonista_iso_32x48.aseprite`. Salve em `art-source/iso/`.
+  3. O sprite abre sem salvar, como `protagonista_iso_48x48.aseprite`. Salve em `art-source/iso/` com esse nome.
 - **Conteúdo:**
-  - Camadas `_guia`, `sombra` e `corpo`.
+  - Quadro 48 × 48, pé em (24, 46), camadas `_guia` e `corpo` (sem camada de sombra).
     - `_guia` é travada e semitransparente: tem o losango do chão, o pé e marcas de altura a cada 8 px.
-  - Todas as tags da seção 4, na ordem `s`, `se`, `e`, `ne`, `n`, com os tempos por quadro.
+  - Todas as tags da seção 4, já desenhadas, na ordem `s`, `se`, `e`, `ne`, `n`, com os tempos por quadro e Repetir = 1 nas que tocam uma vez (tags cinza).
   - O slice `pe` e a grade 16 × 8 alinhada ao pé.
-- **Quadros:**
-  - `idle` e `walk` são os da T-046, pixel a pixel.
-  - `run` começa como cópia de `walk`; as outras animações, como cópia de `idle`. É só uma pose de partida para redesenhar.
+- **Quadros:** a arte final, pixel a pixel igual à folha que o jogo já usa. Não há nada para desenhar.
 - O script só cria sprite novo. Nunca altera um `.aseprite` salvo.
 
 ### 10. Exportar para o jogo
 
-- **Script:** `scripts/art/iso/exportar_iso.lua`. Copie-o para a pasta de scripts e rode com o `.aseprite` salvo e aberto.
-  - Ele esconde as camadas que começam com `_` e exporta a faixa horizontal `<nome>.png` mais `<nome>.json`, no formato *Array*, com tags e slices.
-  - Depois mostra as camadas de novo.
-  - Se o arquivo estiver em `art-source/iso/`, a exportação vai para `assets/sprites/iso/`; antes, o script pede confirmação.
+**Passo a passo (troca automática):** a folha já está em `assets/sprites/iso/`; exportar dá o mesmo resultado (pixels, paleta e JSON).
+1. Abra o `.aseprite` salvo em `art-source/iso/` (ex.: `protagonista_iso_48x48.aseprite`), criado pelo modelo da seção 9.
+2. Rode Arquivo → Scripts → `exportar_iso` e confirme.
+3. Ele grava `assets/sprites/iso/protagonista_iso_48x48.png` e `.json`.
+4. Abra o jogo no modo isométrico: a arte nova já aparece, sem mudar código. Rode `./scripts/test.sh` para conferir as tags.
+
+- **O script** (`scripts/art/iso/exportar_iso.lua`): recusa quadro que não seja 48 × 48; esconde as camadas que começam com `_`; exporta a faixa horizontal no formato *Array*, com tags e slices; deixa `meta.image` só com o nome do PNG; mostra as camadas de novo. Fora de `art-source/iso/`, grava ao lado do `.aseprite`.
 - **Pelo menu:**
   1. Abra Arquivo → Exportar folha de sprites.
   2. Em *Layout*, escolha *Horizontal Strip*.
@@ -146,15 +138,14 @@ A tag cinza já tem os quadros da T-046. Na amarela, os quadros são cópias de 
   4. Em *Borders*, deixe tudo em 0 e sem *Trim*.
   5. Em *Output*, gere PNG e *JSON Data* no formato *Array*, com *Tags* e *Slices* marcados em *Meta*.
 - **Pela linha de comando** (`--ignore-layer` vem antes do arquivo):
-  `aseprite -b --ignore-layer _guia protagonista_iso_32x48.aseprite --sheet protagonista_iso_32x48.png --data protagonista_iso_32x48.json --format json-array --sheet-type horizontal --list-tags --list-slices`
-- **Nomes que o jogo lê hoje** (`SpriteSheet`): `assets/sprites/iso/protagonista_iso_32x48.json` e `infectado_comum_iso_32x48.json`. O PNG fica na mesma pasta, e `meta.image` deve ser só o nome do arquivo.
-  - Com o quadro de 32 × 48 e esses nomes, o jogo usa a arte nova sem mudar código.
-  - As tags novas só tocam quando o jogo passar a usá-las (T-050 e seguintes).
+  `aseprite -b --ignore-layer _guia protagonista_iso_48x48.aseprite --sheet protagonista_iso_48x48.png --data protagonista_iso_48x48.json --format json-array --sheet-type horizontal --list-tags --list-slices`
+- **Nomes que o jogo lê** (`SpriteSheet`): `assets/sprites/iso/protagonista_iso_48x48.json` e `infectado_comum_iso_48x48.json`, com o PNG na mesma pasta (o jogo usa só o nome do arquivo de `meta.image`).
+  - As tags novas só tocam quando o jogo passar a usá-las; hoje toca `idle` e `walk`.
 - A largura da faixa tem limite de 16 384 px: o protagonista em 48 × 48 dá 8 160 px.
 
 ### 11. Perguntas ao dono
 
-1. Quadro de 48 × 48 (proposta A) ou 32 × 48 com morte encolhida?
+1. ~~Quadro~~: 48 × 48 (decisão 33).
 2. A lista de animações e os quadros da seção 4 (proposta B) estão bons? O que corta ou adia?
-3. A sombra fica no sprite ou passa a ser do jogo (proposta C)?
+3. ~~Sombra~~: do jogo (decisão 33).
 4. A lanterna trocando de mão no espelho continua aceita na arte final?
