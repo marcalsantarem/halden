@@ -14,8 +14,8 @@
     "flee_no_ambush_s": 6
   },
   "weapons": {
-    "revolver": {
-      "damage": 10,
+    "pistol": {
+      "damage": 15,
       "near_multiplier": 1.5,
       "capacity": 6,
       "reload_per_round": 3,
@@ -23,6 +23,23 @@
       "noise_px": 200,
       "knockback_px": 16,
       "ammo_cost": 1
+    },
+    "knife": {
+      "melee": true,
+      "damage": 15,
+      "range_px": 40,
+      "noise_px": 20,
+      "knockback_px": 0,
+      "stamina_cost": 0,
+      "counter_pct": 25
+    },
+    "crowbar": {
+      "melee": true,
+      "damage": 10,
+      "range_px": 40,
+      "noise_px": 40,
+      "knockback_px": 56,
+      "stamina_cost": 0
     },
     "push": {
       "damage": 0,
@@ -39,6 +56,22 @@
   "resources": {
     "loaded": 6,
     "reserve": 30,
+    "bandage": 2,
+    "medkit": 1,
+    "weapons": ["pistol", "knife", "crowbar"],
+    "equipped": "pistol"
+  },
+  "start_act1": {
+    "loaded": 0,
+    "reserve": 0,
+    "bandage": 0,
+    "medkit": 0,
+    "weapons": [],
+    "equipped": ""
+  },
+  "supply_act1": {
+    "weapons": { "crowbar": "forest", "pistol": "station" },
+    "ammo": 36,
     "bandage": 3,
     "medkit": 1
   },

@@ -1,0 +1,7 @@
+# BRF-034 — AG01 — T-025 Infectados contornam paredes e T-040 (parte partida)
+**Leia:** `docs/agentes/AG01_gameplay.md`; `docs/qa/qa-M1.md` (A3, "deslizam pelas paredes", F2); `src/match/infected.gd`, `test_room.gd/.tscn`, `turn_controller.gd` (movimento no turno e vagas, ~T-015). **Regra:** respostas curtas; sem commit/push/branches. Outros agentes trabalham em paralelo; não toque fora do permitido. Se precisar de algo fora, descreva no relatório.
+**T-025:** navegação: na exploração os infectados contornam paredes até o jogador/último som (NavigationRegion2D/NavigationAgent2D ou grade A* simples sobre os tiles); no turno, o passo do infectado segue o caminho, sem atravessar nem ficar preso em parede; vagas em volta do jogador continuam distintas. Custo baixo (web/celular).
+**T-040 (partida):** com o gatilho a 180 px e zoom 0.8, um infectado vindo de cima/baixo começa o combate na borda ou fora da tela. Ao abrir o turno, a câmera enquadra o jogador e os infectados do encontro (desloca/centraliza suave, sem mudar o zoom), ou o gatilho vertical fica menor — escolha e justifique.
+**Permitido:** `src/match/` (exceto `player.gd`), `tests/match/`. **Proibido:** `src/ui/`, `src/systems/`, `data/` (se precisar de número novo, use constante e cite no relatório).
+**Pronto quando:** `./scripts/test.sh` passa com testes de caminho em volta de parede e de enquadramento; capturas em `/tmp/claude-0/s/096661945774/scratchpad/t025/`.
+**Entrega:** até 5 linhas.

@@ -12,5 +12,5 @@ Este projeto segue o método em [modo_trabalho/](modo_trabalho/README.md). Leia 
 - Respostas curtas, em pt-BR, com menor gasto de tokens possível.
 
 ## Projeto
-- Jogo **Ashford** (survival horror top-down, Godot 4, GDScript). Bíblia: `docs/roteiro.md` (história) e `docs/gdd.md` (jogo).
+- Jogo **Ashford** (survival horror isométrico, Godot 4, GDScript). Bíblia: `docs/roteiro.md` (história) e `docs/gdd.md` (jogo).
 - Decisões: `docs/decisoes.md` · Roadmap: `docs/roadmap.md` · Backlog: `docs/backlog.md` · Agentes: `docs/agentes/` · Briefings: `docs/briefings/`.

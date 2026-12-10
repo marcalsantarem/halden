@@ -1,8 +1,10 @@
 extends Control
-## HUD (GDD 8.5): vida com coração, 4 tracinhos de fôlego, revólver com tambor e reserva,
+## HUD (GDD 8.5): vida com coração, 4 tracinhos de fôlego, pistola com pente e reserva,
 ## lanterna; aviso de vida baixa. No turno: faixa da rodada, aviso de início, mensagem
 ## num lugar fixo e dicas de teclado (PC). Simples (T-033): bordas escuras, banners COMBATE!/
-## EMBOSCADA!/saída, fila de retratos, linha de resultado e o rótulo/botão do modo.
+## EMBOSCADA!/saída, fila de retratos, linha de resultado e o botão REINICIAR.
+## T-026: arma em mãos (munição só na pistola; sem arma, SEM ARMA e nada de munição — T-044), curativos e kits, números de cura, escolhedor de
+## item no PC e tela de morte com CONTINUAR/RECOMEÇAR.
 
 const TEXT := Color(0.92, 0.9, 0.82)
 const DIM := Color(0.55, 0.55, 0.58)
@@ -46,7 +48,7 @@ func _draw() -> void:
 		_draw_edge_dark(size_v)
 	_draw_health(p, low)
 	_draw_ammo(p, size_v)
-	if ui.in_turn():
+	if ui.in_turn() and p.hp > 0:
 		if simple:
 			_draw_turn_simple(p, size_v)
 		else:
@@ -56,7 +58,9 @@ func _draw() -> void:
 		_draw_exit_banner(size_v)
 	_draw_message(size_v)
 	if p.hp > 0:
-		_draw_mode(size_v)
+		_draw_menu_button(size_v)
+		if not ui.touch_mode:
+			_draw_item_choice()
 	if p.hp <= 0:
 		_draw_dead(size_v)
 	elif not ui.touch_mode:
@@ -83,6 +87,7 @@ func _draw_health(p: Player, low: bool) -> void:
 		if fill > 0.0:
 			draw_rect(Rect2(r.position, Vector2(roundf(r.size.x * fill), r.size.y)), TIRED if p.tired else STAMINA)
 	var y := o.y + 11
+	y = _draw_items(p, Vector2(o.x, y))
 	if low:
 		PixelFont.draw(self, Vector2(o.x, y), UiText.t("hud.low_hp"), HP_COLOR.lightened(0.3) if beat else HP_COLOR.lightened(0.15))
 		y += PixelFont.LINE_H
@@ -97,11 +102,48 @@ func _draw_low_hp_vignette(size_v: Vector2) -> void:
 		draw_rect(Rect2(i, i, size_v.x - i * 2, size_v.y - i * 2), c, false, 1.0)
 
 
+## Curativos e kits: ícone e quantidade (apagado quando zero). Retorna o y da próxima linha.
+func _draw_items(p: Player, o: Vector2) -> float:
+	var x := o.x
+	for it: StringName in LoadoutUi.HEALS:
+		var n := p.item_count(it)
+		var a := 1.0 if n > 0 else 0.4
+		if it == &"bandage":
+			draw_rect(Rect2(x, o.y + 3, 5, 3), Color(0.86, 0.8, 0.66, a))
+			draw_rect(Rect2(x + 2, o.y + 3, 1, 3), Color(0.6, 0.5, 0.4, a))
+		else:
+			draw_rect(Rect2(x, o.y + 2, 5, 5), Color(0.92, 0.92, 0.9, a))
+			draw_rect(Rect2(x + 2, o.y + 3, 1, 3), Color(HP_COLOR, a))
+			draw_rect(Rect2(x + 1, o.y + 4, 3, 1), Color(HP_COLOR, a))
+		var s := str(n)
+		PixelFont.draw(self, Vector2(x + 7, o.y), s, Color(TEXT, a))
+		x += 7 + PixelFont.measure(s) + 6
+	return o.y + PixelFont.LINE_H
+
+
+## Escolhedor curativo/kit no PC (no toque, os botões são do Touch).
+func _draw_item_choice() -> void:
+	var rects := ui.item_choice_rects()
+	if rects.is_empty():
+		return
+	var p := ui.player
+	for it in rects:
+		var r: Rect2 = rects[it]
+		draw_rect(r, Color(0.05, 0.05, 0.07, 0.75))
+		draw_rect(r, Color(0.5, 0.92, 0.5, 0.85), false, 1.0)
+		var label := "%d %s" % [LoadoutUi.HEALS.find(it) + 1, LoadoutUi.heal_label(it, int(p.heal_amounts.get(it, 0)), p.item_count(it))]
+		PixelFont.draw_centered(self, r.get_center().x, r.get_center().y - 5, label, TEXT)
+
+
 # --- Canto direito: arma, tambor, reserva, lanterna ---
 
 func _draw_ammo(p: Player, size_v: Vector2) -> void:
 	var right := size_v.x - 4 - ui.safe.z
 	var top := 4 + ui.safe.y
+	if not LoadoutUi.shows_ammo(p.equipped):
+		_draw_weapon_name(p, right, top)
+		_draw_flashlight(p, right, top)
+		return
 	# Tambor: 6 câmaras em círculo, cheias acesas.
 	var c := Vector2(right - 6, top + 6)
 	draw_circle(c, 6.5, Color(0, 0, 0, 0.5))
@@ -113,12 +155,27 @@ func _draw_ammo(p: Player, size_v: Vector2) -> void:
 		draw_rect(Rect2(q - Vector2(1, 1), Vector2(2, 2)), Color(0.95, 0.82, 0.45) if full else Color(0.28, 0.28, 0.3))
 	draw_rect(Rect2(c.floor(), Vector2.ONE), Color(0.2, 0.2, 0.22))
 	var dry := p.mag <= 0
-	# Revólver e reserva.
+	# Pistola e reserva.
 	var res := "+%d" % p.reserve
 	var rw := PixelFont.measure(res)
 	PixelFont.draw(self, Vector2(right - 14 - rw, top + 2), res, HP_COLOR.lightened(0.3) if dry else TEXT)
 	_draw_bits(Vector2(right - 14 - rw - 11, top + 3), GUN, 8, Color(0.7, 0.7, 0.74))
-	# Lanterna.
+	_draw_flashlight(p, right, top)
+
+
+## Arma branca em mãos: ícone e nome, sem munição. Sem arma (T-044): só "SEM ARMA", apagado.
+func _draw_weapon_name(p: Player, right: float, top: float) -> void:
+	var armed := LoadoutUi.has_weapon(p.equipped)
+	var name := LoadoutUi.weapon_name(p.equipped)
+	var w := PixelFont.measure(name)
+	PixelFont.draw(self, Vector2(right - w, top + 2), name, TEXT if armed else DIM)
+	var icon := LoadoutUi.weapon_icon(p.equipped)
+	if icon.is_empty():
+		return
+	_draw_bits(Vector2(right - w - 3 - icon.w, top + 4), icon.bits, icon.w, Color(0.78, 0.78, 0.82))
+
+
+func _draw_flashlight(p: Player, right: float, top: float) -> void:
 	var ly := top + 15
 	var on := p.flashlight_on
 	var lx := right - 12
@@ -279,18 +336,12 @@ func _draw_result(size_v: Vector2) -> void:
 	PixelFont.draw_centered(self, size_v.x / 2.0, y, text, Color(ui.result.color, a))
 
 
-## "COMBATE: NOVO/ATUAL" no canto; fora da luta, botão MODO ao lado (toque ou clique).
-func _draw_mode(size_v: Vector2) -> void:
-	var r := SimpleCombat.mode_button_rect(size_v, ui.safe)
-	var label := SimpleCombat.mode_label(ui.combat_mode())
-	var lw := PixelFont.measure(label)
-	if ui.in_turn():
-		PixelFont.draw(self, Vector2(r.end.x - lw, r.position.y + 2), label, Color(TEXT, 0.7))
-		return
-	PixelFont.draw(self, Vector2(r.position.x - lw - 4, r.position.y + 2), label, Color(TEXT, 0.85))
+## Botão MENU no canto (T-041/T-047; toque ou clique, dentro e fora da luta).
+func _draw_menu_button(size_v: Vector2) -> void:
+	var r := SimpleCombat.menu_button_rect(size_v, ui.safe)
 	draw_rect(r, Color(0.05, 0.05, 0.07, 0.62))
 	draw_rect(r, Color(0.85, 0.82, 0.72, 0.75), false, 1.0)
-	PixelFont.draw_centered(self, r.get_center().x, r.position.y + 2, UiText.t("mode.button"), TEXT)
+	PixelFont.draw_centered(self, r.get_center().x, r.position.y + 2, UiText.t("menu.button"), TEXT)
 
 
 ## Lugar fixo das mensagens (uma por vez, fila em MessageQueue).
@@ -306,29 +357,49 @@ func _draw_message(size_v: Vector2) -> void:
 	PixelFont.draw_centered(self, size_v.x / 2.0, y, text, Color(col, a))
 
 
+## Tela de morte: VOCÊ CAIU, botões CONTINUAR (com checkpoint) e RECOMEÇAR; no PC, o escolhido
+## fica com moldura clara.
 func _draw_dead(size_v: Vector2) -> void:
 	draw_rect(Rect2(Vector2.ZERO, size_v), Color(0.1, 0, 0, 0.45))
-	var cy := size_v.y / 2.0 - 12
+	var cy := size_v.y / 2.0 - 16
 	PixelFont.draw_centered(self, size_v.x / 2.0, cy, UiText.t("hud.dead"), CombatUiLogic.BAD_COLOR, 2)
-	var hint := UiText.t("hud.restart_touch") if ui.touch_mode else UiText.t("hud.restart_pc")
-	PixelFont.draw_centered(self, size_v.x / 2.0, cy + 18, hint, TEXT)
+	var opts := ui.death_options()
+	var rects := LoadoutUi.death_rects(size_v, opts)
+	for i in opts.size():
+		var r: Rect2 = rects[opts[i]]
+		var sel := not ui.touch_mode and i == clampi(ui.death_sel, 0, opts.size() - 1)
+		draw_rect(r, Color(0.05, 0.03, 0.03, 0.8))
+		draw_rect(r, Color(0.95, 0.92, 0.8) if sel else Color(0.6, 0.55, 0.5, 0.8), false, 2.0 if sel else 1.0)
+		PixelFont.draw_centered(self, r.get_center().x, r.get_center().y - 5, UiText.t("death.%s" % opts[i]), TEXT if sel or ui.touch_mode else Color(TEXT, 0.7))
+	var hint := UiText.t("death.hint_touch") if ui.touch_mode else UiText.t("death.hint_pc")
+	PixelFont.draw_centered(self, size_v.x / 2.0, cy + 46, hint, Color(TEXT, 0.75))
 
 
 func _draw_pc_hints(size_v: Vector2) -> void:
 	if ui.in_turn():
 		var lines: PackedStringArray
 		if ui.is_simple():
-			lines = CombatUiLogic.wrap_tokens(SimpleCombat.pc_hint_tokens(ui.actions(), ui.player.mag), int(size_v.x) - 8)
+			lines = CombatUiLogic.wrap_tokens(SimpleCombat.pc_hint_tokens(ui.actions(), ui.player.mag, not ui.firearm()), int(size_v.x) - 8)
+		elif ui.item_choice_open:
+			lines = [UiText.t("pc.item_choice")]
 		elif ui.ghost_active:
 			lines = [UiText.t("hint.ghost_pc")]
-		else:
-			lines = CombatUiLogic.wrap_tokens(CombatUiLogic.pc_hint_tokens(ui.actions()), int(size_v.x) - 8)
-		var y := size_v.y - 3 - lines.size() * PixelFont.LINE_H
+		elif ui.show_turn_hints():
+			lines = CombatUiLogic.wrap_tokens(CombatUiLogic.pc_hint_tokens(ui.actions(), ui.melee()), int(size_v.x) - 8)
+		var top := size_v.y - 3 - lines.size() * PixelFont.LINE_H
+		var a := 0.25 if _target_in_band(top - 4) else 0.8  # alvo atrás da linha: quase some
+		var y := top
 		for line in lines:
-			PixelFont.draw_centered(self, size_v.x / 2.0, y, line, Color(TEXT, 0.8))
+			PixelFont.draw_centered(self, size_v.x / 2.0, y, line, Color(TEXT, a))
 			y += PixelFont.LINE_H
 	elif ui.hint_t > 0.0:
 		_draw_hint_line(size_v, UiText.t("hud.hint_pc"), minf(1.0, ui.hint_t))
+
+
+## O alvo do turno está na faixa de baixo da tela (de band_top para baixo)?
+func _target_in_band(band_top: float) -> bool:
+	var t: Node2D = ui.valid_target()
+	return t != null and ui.world_to_screen(t.global_position).y >= band_top
 
 
 func _draw_hint_line(size_v: Vector2, text: String, a: float) -> void:

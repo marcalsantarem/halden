@@ -1,0 +1,46 @@
+
+# Simulação — N=1000, semente 20261210
+
+## Por arma (sem curas; arma branca sozinha, ou arma de fogo sozinha com 1 pente + 30)
+
+| Cenário | Vitória % | Morte % | Vida perdida | Balas | Golpes | Contra-ataques | Rodadas (máx) |
+|---|---|---|---|---|---|---|---|
+| pé de cabra × 1 comum | 100.0 | 0.0 | 8.3 | 0.00 (máx 0) | 3.56 | 0.00 | 8.55 (14) |
+| pé de cabra × 2 comuns | 76.3 | 23.7 | 69.7 | 0.00 (máx 0) | 6.66 | 0.00 | 10.66 (13) |
+| faca × 1 comum | 99.8 | 0.2 | 25.7 | 0.00 (máx 0) | 2.37 | 0.34 | 6.37 (10) |
+| faca × 2 comuns | 43.2 | 56.8 | 92.2 | 0.00 (máx 0) | 3.85 | 0.70 | 7.85 (9) |
+| pistola × 1 comum | 100.0 | 0.0 | 1.4 | 3.92 (máx 10) | 0.00 | 0.00 | 4.05 (15) |
+| pistola × 2 comuns | 97.7 | 2.3 | 15.4 | 6.60 (máx 11) | 0.00 | 0.00 | 8.01 (17) |
+| rifle (proposta) × 1 comum | 100.0 | 0.0 | 0.2 | 2.21 (máx 8) | 0.00 | 0.00 | 2.24 (14) |
+| rifle (proposta) × 2 comuns | 99.9 | 0.1 | 2.4 | 3.98 (máx 9) | 0.00 | 0.00 | 4.28 (18) |
+| metralhadora (proposta) × 1 comum | 100.0 | 0.0 | 0.0 | 4.78 (máx 13) | 0.00 | 0.00 | 1.95 (5) |
+| metralhadora (proposta) × 2 comuns | 100.0 | 0.0 | 0.0 | 8.63 (máx 19) | 0.00 | 0.00 | 3.52 (8) |
+| magnum (proposta) × 1 comum | 100.0 | 0.0 | 0.1 | 2.12 (máx 7) | 0.00 | 0.00 | 2.12 (10) |
+| magnum (proposta) × 2 comuns | 99.7 | 0.3 | 2.3 | 3.97 (máx 9) | 0.00 | 0.00 | 4.14 (13) |
+
+## Outros encontros (recursos cheios: 6 + 30 balas, 3 curativos, 1 kit)
+
+| Cenário | Vitória % | Morte % | Vida perdida | Balas | Golpes | Contra-ataques | Rodadas (máx) |
+|---|---|---|---|---|---|---|---|
+| 1 comum, pistola + pé de cabra (pé de cabra primeiro) | 100.0 | 0.0 | 8.3 | 0.00 (máx 0) | 3.56 | 0.00 | 8.55 (14) |
+| 2 comuns, pistola + pé de cabra (pé de cabra primeiro) | 96.9 | 3.1 | 17.0 | 3.48 (máx 4) | 4.17 | 0.00 | 8.90 (14) |
+| 2 comuns, atira primeiro | 99.9 | 0.1 | 10.1 | 6.61 (máx 14) | 0.00 | 0.00 | 8.41 (33) |
+| comum + corredor (pé de cabra primeiro) | 99.9 | 0.1 | 13.7 | 2.86 (máx 4) | 4.06 | 0.00 | 7.89 (16) |
+| pé de cabra × incubação (posto: agitação 3, sem calma) | 100.0 | 0.0 | 3.4 | 0.00 (máx 0) | 2.33 | 0.00 | 5.33 (8) |
+| incubação (agitação 2), sem atacar | 100.0 | 0.0 | 0.0 | 0.00 (máx 0) | 0.00 | 0.00 | 3.00 (3) |
+| 2 comuns, agarrado atira à queima-roupa | 96.7 | 3.3 | 14.9 | 6.49 (máx 11) | 0.00 | 0.00 | 7.61 (16) |
+| pistola 6 balas × 2 comuns | 57.4 | 42.6 | 42.6 | 5.76 (máx 6) | 0.00 | 0.00 | 13.52 (27) |
+
+## Ato I, pé de cabra primeiro (6 encontros, 9 inimigos; suprimento { "weapons": { "crowbar": "forest", "pistol": "station" }, "ammo": 36, "bandage": 3, "medkit": 1 })
+
+- Chega ao fim: 93.1% · morte por encontro: { 4: 34, 2: 30, 6: 1, 5: 4 }
+- Munição acaba em algum encontro: 0.0%
+- Média por execução: balas 9.6 · golpes 21.3 · curas usadas 1.25 · vida perdida 60.6
+- Quem chega ao fim sobra com: balas 26.2 · curativos 1.75 · kits 0.94
+
+## Ato I, atira em tudo (golpe/empurrão se agarrado) (6 encontros, 9 inimigos; suprimento { "weapons": { "crowbar": "forest", "pistol": "station" }, "ammo": 36, "bandage": 3, "medkit": 1 })
+
+- Chega ao fim: 98.7% · morte por encontro: { 4: 6, 6: 2, 2: 1, 5: 4 }
+- Munição acaba em algum encontro: 0.6%
+- Média por execução: balas 26.6 · golpes 2.3 · curas usadas 0.95 · vida perdida 33.4
+- Quem chega ao fim sobra com: balas 9.3 · curativos 2.18 · kits 0.91

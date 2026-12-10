@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://src/match/turn_overlay.gd" id="8_overlay"]
 [ext_resource type="Script" path="res://src/match/turn_controller.gd" id="9_turn"]
 [ext_resource type="Script" path="res://src/match/debug_hud.gd" id="10_hud"]
+[ext_resource type="Script" path="res://src/match/checkpoint.gd" id="11_cp"]
 
 [node name="TestRoom" type="Node2D"]
 script = ExtResource("1_room")
@@ -44,6 +45,20 @@ flicker = true
 base_energy = 1.0
 
 [node name="Rings" type="Node2D" parent="." groups=["noise_rings"]]
+
+[node name="Checkpoints" type="Node2D" parent="."]
+
+[node name="CheckpointStart" type="Node2D" parent="Checkpoints"]
+position = Vector2(80, 170)
+script = ExtResource("11_cp")
+size = Vector2(64, 64)
+id = &"start"
+
+[node name="CheckpointHall" type="Node2D" parent="Checkpoints"]
+position = Vector2(460, 122)
+script = ExtResource("11_cp")
+size = Vector2(40, 44)
+id = &"hall"
 
 [node name="Actors" type="Node2D" parent="."]
 y_sort_enabled = true

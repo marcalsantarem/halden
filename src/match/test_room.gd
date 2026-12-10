@@ -6,6 +6,7 @@ const WALL_MASK := 1
 const INTERACT_PX := 24.0  # USAR acende com algo do grupo "interactable" até aqui
 const AIM_ASSIST_DEG := 15.0  # ajuda de mira do joystick direito (GDD 3)
 const BODY_OFFSET := Vector2(0, -20)  # meio do corpo do sprite 32×48 em relação ao pé
+const NAV_MARGIN_PX := 1.0  # folga extra da navegação além do raio do infectado
 
 @export var night := true
 @export var world_rect := Rect2(0, 0, 960, 480)
@@ -14,6 +15,8 @@ const BODY_OFFSET := Vector2(0, -20)  # meio do corpo do sprite 32×48 em relaç
 
 ## Modo de combate trocou (F3 ou set_combat_mode): &"simple" ou &"classic".
 signal combat_mode_changed(mode: StringName)
+## Checkpoint automático salvo (a interface mostra o aviso).
+signal checkpoint_reached(id: StringName)
 
 @onready var player: Player = $Actors/Player
 @onready var turn: TurnController = $TurnController
@@ -23,11 +26,17 @@ signal combat_mode_changed(mode: StringName)
 var data: Dictionary = {}
 var _grace := 0.0  # depois de fugir: sem novo gatilho
 var _no_ambush := 0.0  # depois de fugir: encontro reabre como contato, sem emboscada
+## Último checkpoint (SaveState.capture), só em memória; vazio se nenhum.
+var checkpoint: Dictionary = {}
+## Grade de navegação dos infectados (T-025); nula fora da cena (testes com mundo dublê).
+var nav: NavGrid = null
+var _cam_tween: Tween
 
 
 func _ready() -> void:
 	data = CombatData.load_default()
 	Perception.configure(data.get("encounter", {}))
+	build_nav()
 	$CanvasModulate.color = LightConfig.ambient(LightConfig.get_default(), night)
 	player.room = self
 	player.setup(data)
@@ -46,6 +55,8 @@ func _ready() -> void:
 	cam.limit_bottom = int(world_rect.end.y)
 	turn.setup(self, player, data)
 	turn.encounter_ended.connect(_on_encounter_ended)
+	turn.encounter_started.connect(func(_k): frame_encounter())
+	turn.turn_changed.connect(func(w): if w == &"player": frame_encounter())
 	hud.setup(self)
 	overlay.setup(self)
 	hud.set_process_unhandled_input(false)  # teclas de depuração 0–9/Tab/clique desligadas
@@ -62,7 +73,10 @@ func set_debug(on: bool) -> void:
 func _physics_process(delta: float) -> void:
 	_grace = maxf(0.0, _grace - delta)
 	_no_ambush = maxf(0.0, _no_ambush - delta)
-	if turn.active or player.hp <= 0 or _grace > 0.0:
+	if turn.active or player.hp <= 0:
+		return
+	check_checkpoints()
+	if _grace > 0.0:
 		return
 	# Gatilho: infectado perseguindo, com linha de visão, a até trigger_px (180).
 	for e in infected_list():
@@ -97,9 +111,66 @@ func toggle_combat_mode() -> bool:
 	return set_combat_mode(TurnController.MODE_CLASSIC if turn.is_simple() else TurnController.MODE_SIMPLE)
 
 
-## Recomeça a sala (a interface chama depois que o jogador cai).
+## Recomeça a sala do zero (a interface chama depois que o jogador cai); some o checkpoint.
 func restart() -> void:
 	get_tree().reload_current_scene()
+
+
+# --- Checkpoint (decisão 22) ---
+
+## Salva ao entrar num checkpoint ainda não alcançado (fora da luta, vivo).
+func check_checkpoints() -> void:
+	if turn.active or player.hp <= 0:
+		return
+	for c in checkpoints():
+		if not c.reached and c.contains(player.global_position if player.is_inside_tree() else player.position):
+			save_checkpoint(c.get_id())
+
+
+## Salva o estado atual como último checkpoint e avisa a interface.
+func save_checkpoint(id: StringName) -> Dictionary:
+	for c in checkpoints():
+		if c.get_id() == id:
+			c.reached = true
+	checkpoint = SaveState.capture(self, id)
+	checkpoint_reached.emit(id)
+	return checkpoint
+
+
+func has_checkpoint() -> bool:
+	return not checkpoint.is_empty()
+
+
+## Morreu: volta ao último checkpoint. Sem checkpoint, retorna false (use restart()).
+func continue_from_checkpoint() -> bool:
+	if not has_checkpoint():
+		return false
+	turn.abort()
+	set_frozen(false)
+	_grace = 0.0
+	_no_ambush = 0.0
+	SaveState.apply(self, checkpoint)
+	return true
+
+
+func checkpoints() -> Array:
+	return get_tree().get_nodes_in_group(&"checkpoints") if is_inside_tree() else []
+
+
+## Recria um infectado do retrato que morreu depois do checkpoint.
+func respawn_infected(info: Dictionary) -> Infected:
+	var old := $Actors.get_node_or_null(NodePath(String(info["id"])))
+	if old:
+		old.name = String(old.name) + "_down"  # ainda saindo da árvore
+	var e := Infected.new()
+	e.name = String(info["id"])
+	e.kind = StringName(info.get("kind", "common"))
+	e.position = SaveState.to_vec(info["pos"])
+	$Actors.add_child(e)
+	e.room = self
+	e.setup(data.get("enemies", {}).get(String(e.kind), {}))
+	e.spacing_px = float(data.get("encounter", {}).get("spacing_px", e.spacing_px))
+	return e
 
 
 ## Começa o encontro a partir do infectado e (opcional) da ação do jogador que o provocou.
@@ -212,7 +283,29 @@ func interact() -> bool:
 	return true
 
 
+## Câmera enquadra o jogador e os infectados do encontro (T-040), deslizando sem mudar o
+## zoom; fora da luta volta ao jogador. Retorna o deslocamento pedido.
+func frame_encounter() -> Vector2:
+	var cam: Camera2D = get_node_or_null(^"Actors/Player/Camera2D")
+	if cam == null:
+		return Vector2.ZERO
+	var off := Vector2.ZERO
+	if turn.active:
+		var pts: Array = []
+		for e in turn.participants:
+			if is_instance_valid(e):
+				pts.append(e.global_position)
+		var half := get_viewport_rect().size / cam.zoom / 2.0
+		off = CameraConfig.frame_offset(player.global_position, pts, half, CameraConfig.FRAME_MARGIN_PX, world_rect)
+	if _cam_tween:
+		_cam_tween.kill()
+	_cam_tween = create_tween()
+	_cam_tween.tween_property(cam, ^"offset", off, CameraConfig.FRAME_TWEEN_S).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	return off
+
+
 func _on_encounter_ended(result: StringName) -> void:
+	frame_encounter()
 	if result == &"fled":
 		var enc: Dictionary = data.get("encounter", {})
 		_grace = float(enc.get("flee_grace_s", 3))
@@ -287,6 +380,34 @@ func move_actor(actor: Node2D, to: Vector2) -> Vector2:
 	var back := (from - to).normalized() * 6.0
 	var p: Vector2 = hit.position + back
 	return p if from.distance_to(p) < from.distance_to(to) else from
+
+
+## Monta a navegação a partir das paredes da cena (folga: raio do infectado + 1 px).
+func build_nav() -> void:
+	var walls := get_node_or_null(^"Walls")
+	if walls == null:
+		return
+	nav = NavGrid.new()
+	nav.build(world_rect, walls.rects, Infected.RADIUS + NAV_MARGIN_PX)
+
+
+## Caminho que contorna paredes de from até to. Vazio: linha reta livre (ou sem navegação).
+func nav_route(from: Vector2, to: Vector2) -> PackedVector2Array:
+	if nav == null or nav.clear(from, to):
+		return PackedVector2Array()
+	return nav.path(from, to)
+
+
+## Vetor de entrada (teclas/joysticks, na tela) → direção no mundo. No 2D é igual; a sala
+## iso sobrescreve (ponto único de conversão).
+func input_to_world(v: Vector2) -> Vector2:
+	return v
+
+
+## Ponto do mundo para onde a mira do mouse aponta (mouse no mundo). No 2D é o próprio
+## ponto; a sala iso mede a partir do peito na tela.
+func mouse_aim_point(mouse: Vector2) -> Vector2:
+	return mouse
 
 
 func set_frozen(frozen: bool) -> void:

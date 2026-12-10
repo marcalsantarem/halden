@@ -10,6 +10,8 @@ extends Node
 ##
 ## world: objeto com has_los(a, b), is_lit(pos), player_lit(), emit_noise(origin, radius, source),
 ## move_actor(actor, to) -> Vector2 (ponto alcançável), infected_list() e set_frozen(bool).
+## Opcional: nav_route(from, to) -> PackedVector2Array (caminho em volta das paredes; vazio se
+## a linha é livre) — com ele, avançar segue o caminho (T-025).
 ##
 ## Modo (combate-simplificado.md 8, decisão 25): &"simple" (padrão) ou &"classic"; só troca fora
 ## da luta (set_mode). No simples: ações shoot/push/item/flee (reload no lugar de shoot com tambor
@@ -17,6 +19,10 @@ extends Node
 ## sozinha para o alvo do tiro; "falar" automático no fim da rodada (incubação não atacada nem
 ## iluminada: agitação −1). Nos dois modos: actor_started(actor) a cada vez (jogador ou infectado),
 ## turn_order() e action_resolved(info) sempre com target, hit, damage e text_key.
+##
+## Arma em mãos (T-023, decisões 23 e 25): shoot é "Atacar" com player.equipped. Arma de fogo:
+## como sempre. Arma branca (faca, pé de cabra): só alvo a Perto, sem munição, pode custar fôlego;
+## info.weapon e info.melee. Troca com player.equip(id), livre (não gasta a vez).
 
 signal encounter_started(kind: StringName)
 signal turn_changed(whose: StringName)
@@ -123,11 +129,11 @@ func available_actions() -> Array[StringName]:
 		return out
 	var near := _near_count()
 	var stamina := int(player.stamina)
-	if not participants.is_empty():
+	if unavailable_reason(&"shoot") == &"":
 		out.append(&"shoot")
-	if not player.aimed:
+	if unavailable_reason(&"aim") == &"":
 		out.append(&"aim")
-	if player.mag < player.mag_capacity and player.reserve > 0:
+	if unavailable_reason(&"reload") == &"":
 		out.append(&"reload")
 	if near > 0 and stamina >= int(_push().get("stamina_cost", 1)):
 		out.append(&"push")
@@ -149,7 +155,7 @@ func available_actions() -> Array[StringName]:
 
 ## Por que a ação não dá agora (&"" = dá). target (opcional): alvo de shoot/push.
 ## Motivos: wait (fora da vez), not_in_mode, no_target, far, empty (tambor vazio: recarregue),
-## full_mag, no_ammo, nobody_near, no_stamina, someone_near, no_item, full_hp, aimed, lit, no_listener.
+## full_mag, no_ammo, no_weapon (sem arma em mãos / sem a pistola), nobody_near, no_stamina, someone_near, no_item, full_hp, aimed, lit, no_listener.
 func unavailable_reason(action: StringName, target: Node = null) -> StringName:
 	if not active or whose != &"player":
 		return &"wait"
@@ -159,16 +165,31 @@ func unavailable_reason(action: StringName, target: Node = null) -> StringName:
 	var stamina := int(player.stamina)
 	match action:
 		&"shoot":
+			if not has_weapon():
+				return &"no_weapon"
 			if participants.is_empty():
 				return &"no_target"
-			if target is Node2D and CombatRules.band(_dist(target)) < 0:
-				return &"far"
-			if is_simple() and player.mag <= 0 and player.reserve > 0:
-				return &"empty"
+			var w := weapon()
+			if CombatRules.is_melee(w):
+				if near == 0:
+					return &"nobody_near"
+				if target is Node2D and participants.has(target) and not CombatRules.in_reach(w, CombatRules.band(_dist(target))):
+					return &"far"
+				if stamina < int(w.get("stamina_cost", 0)):
+					return &"no_stamina"
+			else:
+				if target is Node2D and CombatRules.band(_dist(target)) < 0:
+					return &"far"
+				if is_simple() and player.mag <= 0 and player.reserve > 0:
+					return &"empty"
 		&"aim":
+			if not has_weapon():
+				return &"no_weapon"
 			if player.aimed:
 				return &"aimed"
 		&"reload":
+			if not player.weapons.has(&"pistol"):
+				return &"no_weapon"
 			if player.reserve <= 0:
 				return &"no_ammo"
 			if is_simple() and player.mag > 0:
@@ -248,7 +269,7 @@ func intent_for(e: Node) -> Dictionary:
 func do_action(action: StringName, target: Node = null, point := Vector2.ZERO, item: StringName = &"") -> Dictionary:
 	# Atirar com o tambor vazio e bala na reserva recarrega (T-034); clique seco só sem nada.
 	var auto_reload: bool = action == &"shoot" and active and whose == &"player" \
-		and player.mag <= 0 and player.reserve > 0
+		and has_weapon() and not CombatRules.is_melee(weapon()) and player.mag <= 0 and player.reserve > 0
 	if auto_reload:
 		action = &"reload"
 	var info := {actor = &"player", action = action, ok = false, target = null, hit = false, damage = 0,
@@ -269,11 +290,14 @@ func do_action(action: StringName, target: Node = null, point := Vector2.ZERO, i
 	var grabber: Node2D = player.grabbed_by if is_instance_valid(player.grabbed_by) else null
 	match action:
 		&"shoot":
-			_do_shoot(_pick_target(target), info)
+			if CombatRules.is_melee(weapon()):
+				_do_melee(_pick_near(target), info)
+			else:
+				_do_shoot(_pick_target(target), info)
 		&"aim":
 			player.aimed = true
 		&"reload":
-			var rev := _revolver()
+			var rev := _pistol()
 			var n := mini(int(rev.get("reload_per_round", 3)), mini(player.mag_capacity - player.mag, player.reserve))
 			player.mag += n
 			player.reserve -= n
@@ -351,8 +375,9 @@ func abort() -> void:
 # --- Ações do jogador ---
 
 func _do_shoot(target: Node2D, info: Dictionary) -> void:
-	var rev := _revolver()
+	var rev := _pistol()
 	info.target = target
+	info.weapon = &"pistol"
 	if player.mag <= 0:
 		info.dry = true  # clique seco: gasta a rodada
 		return
@@ -380,6 +405,60 @@ func _do_shoot(target: Node2D, info: Dictionary) -> void:
 		info.downed = true
 	elif bool(target.stats.get("shot_knockback", true)):
 		_shove(target, player.global_position, float(rev.get("knockback_px", 16)))
+
+
+## Arma branca a Perto: mesma chance de acerto do tiro, sem munição; fôlego e barulho da arma.
+func _do_melee(target: Node2D, info: Dictionary) -> void:
+	var w := weapon()
+	info.target = target
+	info.weapon = player.equipped
+	info.melee = true
+	var cost := float(w.get("stamina_cost", 0))
+	if cost > 0.0:
+		player.stamina = maxf(0.0, player.stamina - cost)
+		_spent_stamina = true
+	var chance := hit_chance_for(target)
+	var b := CombatRules.band(_dist(target))
+	info.chance = chance
+	info.tier = CombatRules.hit_tier(chance)
+	info.band = b
+	info.hit = CombatRules.roll_hit(chance, rng)
+	player.aimed = false
+	target.shot_by_player = true  # atacado: não dá mais para falar com ele
+	_noise(player.global_position, float(w.get("noise_px", 0)), player)
+	if info.hit:
+		_melee_hit(target, w, b, info)
+	_melee_counter(target, w, info)
+
+
+func _melee_hit(target: Node2D, w: Dictionary, b: int, info: Dictionary) -> void:
+	var dmg := CombatRules.damage(w, b)
+	info.damage = dmg
+	target.hp -= dmg
+	if target.hp <= 0:
+		_knock_down(target)
+		info.downed = true
+		return
+	if float(w.get("knockback_px", 0)) > 0.0 and bool(target.stats.get("shot_knockback", true)):
+		_shove(target, player.global_position, float(w.get("knockback_px", 0)))
+	# Pé de cabra (decisão 29): o golpe que empurra solta o agarrão.
+	if player.grabbed_by == target and CombatRules.releases_grab(w):
+		player.grabbed_by = null
+		info.released = true
+
+
+## Faca (decisão 29): golpear expõe. O golpeado que sobrevive (e não está atordoado) pode
+## contra-atacar na hora, acertando ou não o golpe: leva o dano dele e, se agarra, agarra.
+func _melee_counter(target: Node2D, w: Dictionary, info: Dictionary) -> void:
+	if info.get("downed", false) or not is_instance_valid(target):
+		return
+	if not CombatRules.roll_counter(w, target.hp > 0, int(target.stunned), rng):
+		return
+	var dmg := int(target.stats.get("damage", 0))
+	_hurt_player(dmg)
+	info.counter = dmg
+	if bool(target.stats.get("grabs", false)) and player.hp > 0:
+		player.grabbed_by = target
 
 
 func _do_push(target: Node2D, info: Dictionary) -> void:
@@ -410,18 +489,10 @@ func _do_retreat(point: Vector2, grabber: Node2D, info: Dictionary) -> void:
 	_move(player, dest)
 
 
+## Cura (decisão 21): gasta 1 do item e a vez; não passa do máximo. info.heal = quanto subiu.
 func _do_item(item: StringName, info: Dictionary) -> void:
-	var items: Dictionary = data.get("items", {})
-	var heal := 0
-	if item == &"medkit":
-		player.medkits -= 1
-		heal = int(items.get("medkit", {}).get("heal", 75))
-	else:
-		player.bandages -= 1
-		heal = int(items.get("bandage", {}).get("heal", 35))
 	info.item = item
-	player.hp = mini(player.max_hp, player.hp + heal)
-	info.heal = heal
+	info.heal = player.consume_heal(item)
 
 
 func _do_quiet(info: Dictionary) -> void:
@@ -454,7 +525,7 @@ func _enemy_phase(ambush: bool) -> void:
 	_phase_id += 1
 	var id := _phase_id
 	var seq := is_simple()
-	var moves: Array = []  # [nó, de, para]
+	var moves: Array = []  # [nó, de, para] ou [nó, de, para, pontos do caminho]
 	for e in order:
 		if not is_instance_valid(e) or not participants.has(e):
 			continue
@@ -511,7 +582,11 @@ func _apply_intent(e: Node2D, intent: Dictionary, moves: Array) -> void:
 	match action:
 		&"advance", &"attack", &"grab":
 			if move_px > 0.0:
-				_queue_move(e, _free_spot(e, e.global_position + to_player.limit_length(move_px), move_px), moves)
+				var route := _route(e, player.global_position)
+				if route.is_empty():
+					_queue_move(e, _free_spot(e, e.global_position + to_player.limit_length(move_px), move_px), moves)
+				else:
+					_queue_path(e, route, move_px, CombatRules.CONTACT_PX, moves)
 			if action != &"advance":
 				_hurt_player(int(intent.get("damage", 0)))
 				if action == &"grab" and player.hp > 0:
@@ -540,7 +615,11 @@ func _advance_reinforcements(moves: Array) -> void:
 		var step := float(e.stats.get("step_px", 40))
 		var v: Vector2 = goal - e.global_position
 		if v.length() > 2.0:
-			_queue_move(e, e.global_position + v.limit_length(step), moves)
+			var route := _route(e, goal)
+			if route.is_empty():
+				_queue_move(e, e.global_position + v.limit_length(step), moves)
+			else:
+				_queue_path(e, route, step, CombatRules.CONTACT_PX if e.is_chasing() else 0.0, moves)
 		if Perception.joins_encounter(true, _dist(e)):
 			_join(e)
 
@@ -579,7 +658,7 @@ func _make_plan(e: Node2D, ambush: bool, seed_value: int) -> Dictionary:
 	var ctx := _intent_ctx(e, ambush)
 	var r := RandomNumberGenerator.new()
 	r.seed = seed_value
-	var d := _dist(e)
+	var d := _walk_dist(e)
 	return {intent = CombatRules.enemy_intent(e.stats, d, ctx, r), seed = seed_value, dist = d, ctx = ctx}
 
 
@@ -589,7 +668,7 @@ func _intent_now(e: Node2D, ambush: bool) -> Dictionary:
 	var plan: Dictionary = _plans.get(e, {})
 	if plan.is_empty():
 		return _make_plan(e, ambush, rng.randi()).intent
-	if is_equal_approx(plan.dist, _dist(e)) and plan.ctx == _intent_ctx(e, ambush):
+	if is_equal_approx(plan.dist, _walk_dist(e)) and plan.ctx == _intent_ctx(e, ambush):
 		return plan.intent
 	return _make_plan(e, ambush, plan.seed).intent
 
@@ -743,6 +822,38 @@ func spacing_px() -> float:
 	return float(_encounter().get("spacing_px", 20))
 
 
+## Distância a pé até o jogador (pelo caminho em volta das paredes): a intenção usa esta,
+## para não atacar através da parede nem andar menos que o preciso.
+func _walk_dist(e: Node2D) -> float:
+	var route := _route(e, player.global_position)
+	return _dist(e) if route.is_empty() else NavGrid.length(e.global_position, route)
+
+
+## Caminho que contorna paredes até goal (T-025). Vazio: linha reta livre ou mundo sem
+## navegação (world.nav_route).
+func _route(e: Node2D, goal: Vector2) -> PackedVector2Array:
+	if world == null or not world.has_method(&"nav_route"):
+		return PackedVector2Array()
+	return world.nav_route(e.global_position, goal)
+
+
+## Anda até max_px pelo caminho, parando a stop_px do fim. Se o ponto de parada está ocupado
+## (spacing_px de outro) ou perto demais do jogador, recua pelo caminho até achar vaga; sem
+## vaga, fica onde está. O movimento guarda os pontos do caminho para a animação.
+func _queue_path(e: Node2D, route: PackedVector2Array, max_px: float, stop_px: float, moves: Array) -> void:
+	var from := e.global_position
+	var travel := minf(max_px, NavGrid.length(from, route) - stop_px)
+	var gap := spacing_px()
+	while travel > 0.5:
+		var pts := NavGrid.walk(from, route, travel)
+		var to: Vector2 = pts[pts.size() - 1]
+		if to.distance_to(player.global_position) >= CombatRules.CONTACT_PX - 1.0 and _spot_free(e, to, gap):
+			moves.append([e, from, to, pts])
+			e.global_position = to
+			return
+		travel -= gap * 0.5
+
+
 func _queue_move(node: Node2D, to: Vector2, moves: Array) -> void:
 	if world:
 		to = world.move_actor(node, to)
@@ -767,6 +878,16 @@ func _animate_moves(moves: Array, span := ENEMY_PHASE_S) -> void:
 		node.global_position = m[1]
 		var tw := node.create_tween()
 		tw.tween_interval(gap * i)
+		if m.size() > 3:  # pelo caminho em volta da parede: um trecho por ponto
+			var pts: PackedVector2Array = m[3]
+			var total := maxf(0.001, NavGrid.length(m[1], pts))
+			var prev: Vector2 = m[1]
+			for p in pts:
+				var t := MOVE_ANIM_S * prev.distance_to(p) / total
+				if t > 0.0:
+					tw.tween_property(node, ^"global_position", p, t)
+				prev = p
+			continue
 		tw.tween_property(node, ^"global_position", m[2], MOVE_ANIM_S).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
@@ -841,21 +962,30 @@ func _dist(e: Node2D) -> float:
 
 
 func _usable_items() -> Array[StringName]:
-	var out: Array[StringName] = []
-	if player.hp >= player.max_hp:
-		return out
-	for it in ITEMS:
-		if int(player.bandages if it == &"bandage" else player.medkits) > 0:
-			out.append(it)
-	return out
+	return player.usable_heals()
 
 
 func _player_lit() -> bool:
 	return world.player_lit() if world else player.flashlight_on
 
 
-func _revolver() -> Dictionary:
-	return data.get("weapons", {}).get("revolver", {})
+## Números da arma em mãos (CombatData.weapons[player.equipped]); vazio sem arma em mãos;
+## pistola se o id não estiver nos dados.
+func weapon() -> Dictionary:
+	if not has_weapon():
+		return {}
+	var all: Dictionary = data.get("weapons", {})
+	var id := String(player.equipped)
+	return all.get(id, {}) if all.has(id) and id != "push" else _pistol()
+
+
+## Tem arma em mãos? Sem arma (decisão 28, começo do Ato I): Atacar indisponível (no_weapon).
+func has_weapon() -> bool:
+	return player != null and player.equipped != &""
+
+
+func _pistol() -> Dictionary:
+	return data.get("weapons", {}).get("pistol", {})
 
 
 func _encounter() -> Dictionary:

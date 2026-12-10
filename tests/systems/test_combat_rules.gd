@@ -97,12 +97,12 @@ func test_roll_hit_same_seed_same_result() -> void:
 		assert_eq(CombatRules.roll_hit(65, a), CombatRules.roll_hit(65, b))
 
 
-func test_damage_revolver_near_and_push() -> void:
+func test_damage_pistol_near_and_push() -> void:
 	var w: Dictionary = CombatData.load_default()["weapons"]
-	assert_eq(CombatRules.damage(w["revolver"], CombatRules.BAND_NEAR), 15, "queima-roupa ×1,5")
-	assert_eq(CombatRules.damage(w["revolver"], CombatRules.BAND_MID), 10)
-	assert_eq(CombatRules.damage(w["revolver"], CombatRules.BAND_FAR), 10)
-	assert_eq(CombatRules.damage(w["revolver"], -1), 0)
+	assert_eq(CombatRules.damage(w["pistol"], CombatRules.BAND_NEAR), 23, "queima-roupa ×1,5 (22,5 arredonda)")
+	assert_eq(CombatRules.damage(w["pistol"], CombatRules.BAND_MID), 15)
+	assert_eq(CombatRules.damage(w["pistol"], CombatRules.BAND_FAR), 15)
+	assert_eq(CombatRules.damage(w["pistol"], -1), 0)
 	assert_eq(CombatRules.damage(w["push"], CombatRules.BAND_NEAR), 0)
 
 
@@ -258,8 +258,8 @@ func test_data_act1_numbers() -> void:
 	assert_eq(d["player"]["hp"], 100)
 	assert_eq(d["player"]["stamina"], 4)
 	assert_eq(d["player"]["retreat_px"], 48)
-	var rev: Dictionary = d["weapons"]["revolver"]
-	assert_eq(rev["damage"], 10, "int, não float")
+	var rev: Dictionary = d["weapons"]["pistol"]
+	assert_eq(rev["damage"], 15, "int, não float")
 	assert_eq(rev["capacity"], 6)
 	assert_eq(rev["reload_per_round"], 3)
 	assert_eq(d["weapons"]["push"]["push_px"], 56)
@@ -272,3 +272,51 @@ func test_data_act1_numbers() -> void:
 	assert_eq(d["enemies"]["collapsed"]["step_options"], [0, 40, 90])
 	assert_false(d["enemies"]["collapsed"]["shows_intent"])
 	assert_eq(d["enemies"]["runner"]["push_stun"], 2)
+
+
+func test_heal_caps_at_max() -> void:
+	var items: Dictionary = CombatData.load_default()["items"]
+	assert_eq(CombatRules.heal_amount(items, &"bandage"), 35)
+	assert_eq(CombatRules.heal_amount(items, &"medkit"), 75)
+	assert_eq(CombatRules.heal_amount(items, &"flare"), 0)
+	assert_eq(CombatRules.heal(50, 100, 35), 85)
+	assert_eq(CombatRules.heal(90, 100, 75), 100)
+	assert_eq(CombatRules.heal(100, 100, 35), 100)
+
+
+func test_melee_reach_and_damage() -> void:
+	var w: Dictionary = CombatData.load_default()["weapons"]
+	var knife: Dictionary = w["knife"]
+	var bar: Dictionary = w["crowbar"]
+	assert_true(CombatRules.is_melee(knife))
+	assert_false(CombatRules.is_melee(w["pistol"]))
+	assert_eq(CombatRules.reach_band(knife), CombatRules.BAND_NEAR)
+	assert_eq(CombatRules.reach_band(w["pistol"]), CombatRules.BAND_FAR)
+	assert_eq(CombatRules.damage(knife, CombatRules.BAND_NEAR), 15)
+	assert_eq(CombatRules.damage(knife, CombatRules.BAND_MID), 0, "faca não alcança Médio")
+	assert_eq(CombatRules.damage(bar, CombatRules.BAND_NEAR), 10)
+	# Decisão 29: pé de cabra é o mais fraco, mas empurra para fora do Perto; faca bate mais e expõe.
+	assert_true(CombatRules.damage(knife, CombatRules.BAND_NEAR) > CombatRules.damage(bar, CombatRules.BAND_NEAR))
+	assert_true(float(bar["knockback_px"]) + CombatRules.CONTACT_PX > CombatRules.NEAR_PX, "golpe tira do Perto")
+	assert_eq(bar["stamina_cost"], 0)
+	assert_eq(knife.get("ammo_cost", 0), 0)
+	assert_eq(CombatRules.damage(w["pistol"], CombatRules.BAND_FAR), 15, "tiro segue igual")
+
+
+func test_crowbar_releases_grab_knife_counters() -> void:
+	var w: Dictionary = CombatData.load_default()["weapons"]
+	assert_true(CombatRules.releases_grab(w["crowbar"]))
+	assert_false(CombatRules.releases_grab(w["knife"]))
+	assert_false(CombatRules.releases_grab(w["pistol"]), "tiro não solta o agarrão")
+	assert_eq(CombatRules.counter_chance(w["knife"]), 25)
+	assert_eq(CombatRules.counter_chance(w["crowbar"]), 0)
+	var rng := _rng()
+	var n := 0
+	for i in 1000:
+		if CombatRules.roll_counter(w["knife"], true, 0, rng):
+			n += 1
+	assert_true(n > 180 and n < 320, "~25%%: %d" % n)
+	for i in 50:
+		assert_false(CombatRules.roll_counter(w["knife"], false, 0, rng), "morto não contra-ataca")
+		assert_false(CombatRules.roll_counter(w["knife"], true, 1, rng), "atordoado não contra-ataca")
+		assert_false(CombatRules.roll_counter(w["crowbar"], true, 0, rng))

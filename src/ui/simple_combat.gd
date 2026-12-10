@@ -17,7 +17,7 @@ const BTN_ATTACK_W := 64
 const BTN_ATTACK_H := 34
 const BTN_GAP := 4
 const EDGE_PAD := 4
-const MODE_BTN := Vector2(46, 14)
+const MENU_BTN := Vector2(46, 14)
 
 const WHITE := Color(0.95, 0.94, 0.9)
 const GREY := Color(0.62, 0.62, 0.66)
@@ -50,9 +50,12 @@ static func is_player_entry(entry: Variant) -> bool:
 	return entry is Player
 
 
-## Ação do TurnController que o botão faz ("" se nenhuma). ATACAR vira recarregar com tambor vazio.
-static func button_action(button: StringName, actions: Array, mag: int) -> StringName:
+## Ação do TurnController que o botão faz ("" se nenhuma). ATACAR vira recarregar com tambor vazio,
+## só com arma de fogo: com arma branca ou sem arma (melee = sem arma de fogo) nunca recarrega (T-026, T-028).
+static func button_action(button: StringName, actions: Array, mag: int, melee := false) -> StringName:
 	if button == &"attack":
+		if melee:
+			return &"shoot" if actions.has(&"shoot") else &""
 		if mag <= 0 and actions.has(&"reload"):
 			return &"reload"
 		if actions.has(&"shoot"):
@@ -61,21 +64,24 @@ static func button_action(button: StringName, actions: Array, mag: int) -> Strin
 	return button if actions.has(button) else &""
 
 
-## ATACAR mostra RECARREGAR com o tambor vazio.
-static func button_label(button: StringName, mag: int) -> String:
-	if button == &"attack" and mag <= 0:
+## ATACAR mostra RECARREGAR com o tambor vazio (só com arma de fogo).
+static func button_label(button: StringName, mag: int, melee := false) -> String:
+	if button == &"attack" and mag <= 0 and not melee:
 		return UiText.t("act.reload_full")
 	return UiText.t("act.%s" % button)
 
 
 ## Motivo de o botão estar apagado (&"" = disponível), por turn.unavailable_reason.
-## ATACAR com tambor vazio vira recarregar: vale o motivo do recarregar.
+## ATACAR com tambor vazio vira recarregar: vale o motivo do recarregar. Com arma branca, vale o
+## do golpe (nobody_near, far, no_stamina).
 static func reason_id(turn: TurnController, button: StringName, target: Node = null) -> StringName:
 	if turn == null:
 		return &"wait"
 	if button == &"attack":
 		var why := turn.unavailable_reason(&"shoot", target)
-		return turn.unavailable_reason(&"reload") if why == &"empty" else why
+		if why == &"empty" and turn.has_weapon() and not LoadoutUi.is_melee(turn):
+			return turn.unavailable_reason(&"reload")
+		return why
 	return turn.unavailable_reason(button)  # empurrar: quem estiver a Perto
 
 
@@ -178,20 +184,12 @@ static func exit_banner(result: StringName) -> Dictionary:
 	return {}
 
 
-static func mode_label(mode: StringName) -> String:
-	return UiText.t("mode.simple") if mode == MODE_SIMPLE else UiText.t("mode.classic")
-
-
-static func other_mode(mode: StringName) -> StringName:
-	return MODE_CLASSIC if mode == MODE_SIMPLE else MODE_SIMPLE
-
-
 ## Dicas de teclado no simples (PC).
-static func pc_hint_tokens(actions: Array, mag: int) -> PackedStringArray:
+static func pc_hint_tokens(actions: Array, mag: int, melee := false) -> PackedStringArray:
 	var out: PackedStringArray = []
 	if actions.is_empty():
 		return out
-	if button_action(&"attack", actions, mag) == &"reload":
+	if button_action(&"attack", actions, mag, melee) == &"reload":
 		out.append(UiText.t("pc.attack_reload"))
 	elif actions.has(&"shoot"):
 		out.append(UiText.t("pc.attack"))
@@ -200,6 +198,7 @@ static func pc_hint_tokens(actions: Array, mag: int) -> PackedStringArray:
 	for a in [&"push", &"item", &"flee"]:
 		if actions.has(a):
 			out.append(UiText.t("pc.%s" % a))
+	out.append(UiText.t("pc.weapon"))
 	return out
 
 
@@ -221,6 +220,6 @@ static func button_rects(size: Vector2, safe := Vector4.ZERO) -> Dictionary:
 	}
 
 
-## Botão MODO (canto direito, abaixo da lanterna); o rótulo do modo fica à esquerda dele.
-static func mode_button_rect(size: Vector2, safe := Vector4.ZERO) -> Rect2:
-	return Rect2(size.x - safe.z - EDGE_PAD - MODE_BTN.x, safe.y + 26, MODE_BTN.x, MODE_BTN.y)
+## Botão MENU (T-041/T-047; canto direito, abaixo da lanterna), dentro e fora da luta.
+static func menu_button_rect(size: Vector2, safe := Vector4.ZERO) -> Rect2:
+	return Rect2(size.x - safe.z - EDGE_PAD - MENU_BTN.x, safe.y + 26, MENU_BTN.x, MENU_BTN.y)

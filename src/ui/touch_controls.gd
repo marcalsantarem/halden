@@ -4,7 +4,8 @@ extends Control
 ## (acende com algo por perto); tocar num infectado mira nele (abre o encontro). Turno: tocar no
 ## infectado escolhe o alvo; botões grandes que somem quando indisponíveis; o joystick
 ## esquerdo arrasta o fantasma do recuar e soltar confirma. Simples (T-033): 4 botões fixos (Item;
-## Empurrar, Fugir, ATACAR) apagados com o motivo quando indisponíveis; botão MODO fora da luta.
+## Empurrar, Fugir, ATACAR) apagados com o motivo quando indisponíveis; botão REINICIAR (T-041).
+## T-026: CURA e ARMA na exploração, ARMA na luta, escolhedor curativo/kit e botões da tela de morte.
 ## Toques tratados direto (multitoque), sem depender do mouse sintético.
 
 const STICK_R := 20.0
@@ -44,13 +45,29 @@ func visible_buttons() -> Dictionary:
 		if not ui.players_turn() or ui.input_locked():
 			return out
 		if ui.is_simple():
-			return SimpleCombat.button_rects(size_v, ui.safe)
-		var rects := CombatUiLogic.button_rects(size_v, ui.safe, false)
-		for b in CombatUiLogic.turn_buttons(ui.actions()):
-			out[b] = rects[b]
+			out = SimpleCombat.button_rects(size_v, ui.safe)
+		else:
+			var rects := CombatUiLogic.button_rects(size_v, ui.safe, false)
+			for b in CombatUiLogic.turn_buttons(ui.actions()):
+				out[b] = rects[b]
+		if ui.can_swap_weapon():
+			out[&"weapon"] = LoadoutUi.weapon_rect_turn(size_v, ui.safe, ui.is_simple())
+		out.merge(ui.item_choice_rects(), true)
 	else:
 		out = CombatUiLogic.button_rects(size_v, ui.safe, true)
+		var extra := LoadoutUi.explore_rects(size_v, ui.safe)
+		if ui.can_heal_explore():
+			out[&"heal"] = extra[&"heal"]
+		if ui.can_swap_weapon():
+			out[&"weapon"] = extra[&"weapon"]
 	return out
+
+
+## Botões da tela de morte (CONTINUAR/RECOMEÇAR) -> Rect2.
+func death_buttons() -> Dictionary:
+	if ui == null or not ui.is_dead():
+		return {}
+	return LoadoutUi.death_rects(get_viewport_rect().size, ui.death_options())
 
 
 func release_all() -> void:
@@ -80,15 +97,20 @@ func _on_touch(ev: InputEventScreenTouch) -> void:
 	var pos := ev.position
 	if ev.pressed:
 		if ui.is_dead():
-			ui.restart()
+			var dbs := death_buttons()
+			for o in dbs:
+				if (dbs[o] as Rect2).grow(4).has_point(pos):
+					ui.choose_death(o)
 			return
 		var buttons := visible_buttons()
 		for id in buttons:
 			if (buttons[id] as Rect2).grow(2).has_point(pos):
 				pressed[ev.index] = id
 				return
-		if not ui.in_turn() and SimpleCombat.mode_button_rect(get_viewport_rect().size, ui.safe).grow(2).has_point(pos):
-			ui.toggle_combat_mode()
+		if ui.item_choice_open:
+			ui.close_item_choice()  # tocar fora do escolhedor fecha
+			return
+		if ui.press_menu_button(pos):
 			return
 		if ui.input_locked():
 			return
@@ -119,7 +141,7 @@ func _on_touch(ev: InputEventScreenTouch) -> void:
 		return
 	if left.active and left.index == ev.index:
 		if left.turn and ui.in_turn() and left.vec.length() >= RETREAT_MIN and ui.actions().has(&"retreat"):
-			ui.confirm_retreat(left.vec * ui.retreat_px())
+			ui.confirm_retreat(ui.input_to_world(left.vec) * ui.retreat_px())
 		left.active = false
 		left.vec = Vector2.ZERO
 		ui.ghost_active = false
@@ -149,7 +171,13 @@ func _on_drag(ev: InputEventScreenDrag) -> void:
 
 
 func _press(id: StringName) -> void:
-	if ui.in_turn():
+	if id == &"weapon":
+		ui.cycle_weapon()
+	elif LoadoutUi.HEALS.has(id):
+		ui.pick_item(id)
+	elif id == &"heal":
+		ui.heal_explore()
+	elif ui.in_turn():
 		ui.act(id)
 	elif id == &"flashlight":
 		ui.toggle_flashlight_explore()
@@ -168,7 +196,7 @@ func _process(_delta: float) -> void:
 		_release_move()
 		if left.active and left.turn and ui.players_turn() and ui.actions().has(&"retreat") and not ui.is_simple():
 			ui.ghost_active = left.vec.length() >= RETREAT_MIN
-			ui.ghost_offset = left.vec.limit_length(1.0) * ui.retreat_px()
+			ui.ghost_offset = ui.input_to_world(left.vec.limit_length(1.0)) * ui.retreat_px()
 		return
 	if left.active and ui.player.hp > 0:
 		var v: Vector2 = left.vec.limit_length(1.0)
@@ -225,11 +253,11 @@ func _draw_simple_button(id: StringName, r: Rect2) -> void:
 	var edge := BTN_EDGE if usable else BTN_DIM
 	if id == &"attack" and usable:
 		var t := ui.valid_target()
-		if t and ui.player.mag > 0:
+		if t and (ui.player.mag > 0 or ui.melee()):
 			edge = CombatUiLogic.tier_color(ui.turn.hit_tier_for(t))
 	draw_rect(r, Color(0.25, 0.22, 0.18, 0.8) if down and usable else (BTN_BG if usable else Color(0.03, 0.03, 0.04, 0.45)))
 	draw_rect(r, edge, false, 2.0 if id == &"attack" else 1.0)
-	var label := SimpleCombat.button_label(id, ui.player.mag)
+	var label := SimpleCombat.button_label(id, ui.player.mag, not ui.firearm())
 	var cy := r.get_center().y
 	var cx := r.get_center().x
 	if usable:
@@ -239,7 +267,27 @@ func _draw_simple_button(id: StringName, r: Rect2) -> void:
 		PixelFont.draw_centered(self, cx, cy, why, Color(1.0, 0.6, 0.45, 0.8))
 
 
+## Botões do T-026 (ARMA, CURA, curativo/kit): sempre acesos quando visíveis.
+func _draw_extra_button(id: StringName, r: Rect2) -> void:
+	var down := pressed.values().has(id)
+	draw_rect(r, Color(0.25, 0.22, 0.18, 0.8) if down else BTN_BG)
+	var p := ui.player
+	if LoadoutUi.HEALS.has(id):
+		draw_rect(r, Color(0.5, 0.92, 0.5, 0.85), false, 1.0)
+		PixelFont.draw_centered(self, r.get_center().x, r.get_center().y - 5,
+			LoadoutUi.heal_label(id, int(p.heal_amounts.get(id, 0)), p.item_count(id)), BTN_TEXT)
+		return
+	draw_rect(r, BTN_EDGE, false, 1.0)
+	var label := UiText.t("act.%s" % id)
+	var sub := LoadoutUi.weapon_name(p.equipped) if id == &"weapon" else "X%d" % (p.bandages + p.medkits)
+	PixelFont.draw_centered(self, r.get_center().x, r.get_center().y - 8, label, BTN_TEXT)
+	PixelFont.draw_centered(self, r.get_center().x, r.get_center().y, sub, Color(BTN_TEXT, 0.7))
+
+
 func _draw_button(id: StringName, r: Rect2, acts: Array) -> void:
+	if id == &"weapon" or id == &"heal" or LoadoutUi.HEALS.has(id):
+		_draw_extra_button(id, r)
+		return
 	if ui.in_turn() and ui.is_simple():
 		_draw_simple_button(id, r)
 		return
@@ -254,7 +302,7 @@ func _draw_button(id: StringName, r: Rect2, acts: Array) -> void:
 		edge = Color(1, 0.9, 0.55)
 	draw_rect(r, Color(0.25, 0.22, 0.18, 0.8) if down else BTN_BG)
 	draw_rect(r, edge, false, 2.0 if id == &"shoot" else 1.0)
-	var label := CombatUiLogic.button_label(id)
+	var label := CombatUiLogic.button_label(id, ui.melee())
 	var sub := CombatUiLogic.button_sub_label(id, acts) if ui.in_turn() else ""
 	var col := BTN_TEXT if usable else BTN_DIM
 	var cy := r.get_center().y

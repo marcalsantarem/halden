@@ -8,6 +8,10 @@ class FakeRoom extends RefCounted:
 	var player: Player
 	var infected: Array = []
 	var lit := true
+	var restarts := 0
+
+	func restart() -> void:
+		restarts += 1
 
 	func has_los(_a: Vector2, _b: Vector2) -> bool:
 		return true
@@ -250,4 +254,29 @@ func test_use_lights_only_with_something_near() -> void:
 	_setup()
 	assert_false(ui.can_interact(), "sala sem interação")
 	assert_false(ui.interact_explore())
+	_teardown()
+
+
+## F1 (T-039): o reinício é adiado, para quem chamou ainda marcar o evento com a GameUi na árvore.
+func test_restart_is_deferred() -> void:
+	_setup()
+	room.player.hp = 0
+	ui.restart()
+	assert_eq(room.restarts, 0, "não recarrega a cena dentro do tratamento da entrada")
+	assert_true(ui.is_dead())
+	_teardown()
+
+
+## T-040: a linha de teclas do turno só aparece nos primeiros encontros.
+func test_turn_hints_only_first_fights() -> void:
+	_setup()
+	assert_true(ui.show_turn_hints())
+	for i in GameUi.TURN_HINT_FIGHTS:
+		var e := _enemy(&"common", Vector2(80, 0))
+		room.turn.start(&"contact", [e])
+		assert_true(ui.show_turn_hints(), "encontro %d mostra" % (i + 1))
+		room.turn.abort()
+	var last := _enemy(&"common", Vector2(80, 0))
+	room.turn.start(&"contact", [last])
+	assert_false(ui.show_turn_hints(), "depois some")
 	_teardown()
