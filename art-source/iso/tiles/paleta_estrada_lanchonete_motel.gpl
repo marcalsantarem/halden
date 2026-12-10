@@ -1,0 +1,36 @@
+GIMP Palette
+Name: Ashford - estrada, lanchonete e motel (T-051)
+Columns: 8
+#
+ 26  24  20	contorno
+ 34  34  32	asfalto 0
+ 44  44  41	asfalto 1
+ 54  54  50	asfalto 2
+ 70  67  60	concreto 0
+ 87  85  77	concreto 1
+127 124 105	concreto 2
+157 154 133	concreto 3
+185 182 160	concreto 4
+ 44  38  32	terra 0
+ 68  61  51	terra 1
+ 98  89  76	terra 2
+139 130 112	terra 3
+ 70  49  38	madeira 1
+ 89  63  48	madeira 2
+110  76  54	madeira 3
+ 45  46  33	oliva 0
+ 57  58  42	oliva 1
+ 72  71  52	oliva 2
+ 95  93  70	oliva 3
+ 39  45  49	azul 0
+ 55  66  70	azul 1
+ 74  87  91	azul 2
+ 97 112 116	azul 3
+ 63  75  73	teal 0
+ 84  99  95	teal 1
+106 123 118	teal 2
+130 149 143	teal 3
+122  98  48	ambar 0*
+168 135  62	ambar 1*
+212 178  90	ambar 2*
+220 216 196	branco sujo*

@@ -1,0 +1,1888 @@
+{
+ "versao": 1,
+ "tarefa": "T-051",
+ "projecao": "iso 2:1; tela = (x - y, (x + y) / 2 - z)",
+ "celula_mundo": 16,
+ "tile": [
+  32,
+  16
+ ],
+ "parede": {
+  "altura": 64,
+  "espessura": 4,
+  "vao_porta": 52,
+  "borda": "x: borda de cima (y = 0) da célula; y: borda esquerda (x = 0)"
+ },
+ "ancora": "pixel onde cai o canto (0, 0) do mundo da área da peça",
+ "orientacao": "x: comprimento ao longo do x do mundo; y: girada (ao longo do y)",
+ "paleta": [
+  "1a1814",
+  "222220",
+  "2c2c29",
+  "363632",
+  "46433c",
+  "57554d",
+  "7f7c69",
+  "9d9a85",
+  "b9b6a0",
+  "2c2620",
+  "443d33",
+  "62594c",
+  "8b8270",
+  "463126",
+  "593f30",
+  "6e4c36",
+  "2d2e21",
+  "393a2a",
+  "484734",
+  "5f5d46",
+  "272d31",
+  "374246",
+  "4a575b",
+  "617074",
+  "3f4b49",
+  "54635f",
+  "6a7b76",
+  "82958f",
+  "7a6230",
+  "a8873e",
+  "d4b25a",
+  "dcd8c4"
+ ],
+ "pecas": [
+  {
+   "nome": "chao_asfalto_a",
+   "arquivo": "chao_asfalto_a.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": true,
+   "descricao": "Asfalto molhado"
+  },
+  {
+   "nome": "chao_asfalto_b",
+   "arquivo": "chao_asfalto_b.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": true,
+   "descricao": "Asfalto com rachadura e óleo"
+  },
+  {
+   "nome": "chao_asfalto_faixa_x",
+   "arquivo": "chao_asfalto_faixa_x.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": true,
+   "descricao": "Faixa central amarela tracejada"
+  },
+  {
+   "nome": "chao_asfalto_faixa_y",
+   "arquivo": "chao_asfalto_faixa_y.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": true,
+   "descricao": "Faixa central amarela tracejada"
+  },
+  {
+   "nome": "chao_asfalto_borda_x",
+   "arquivo": "chao_asfalto_borda_x.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": true,
+   "descricao": "Linha branca contínua (borda)"
+  },
+  {
+   "nome": "chao_asfalto_borda_y",
+   "arquivo": "chao_asfalto_borda_y.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": true,
+   "descricao": "Linha branca contínua (borda)"
+  },
+  {
+   "nome": "chao_asfalto_vaga_x",
+   "arquivo": "chao_asfalto_vaga_x.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": true,
+   "descricao": "Linha de vaga do estacionamento"
+  },
+  {
+   "nome": "chao_asfalto_vaga_y",
+   "arquivo": "chao_asfalto_vaga_y.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": true,
+   "descricao": "Linha de vaga do estacionamento"
+  },
+  {
+   "nome": "chao_calcada",
+   "arquivo": "chao_calcada.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": true,
+   "descricao": "Calçada de placas de concreto"
+  },
+  {
+   "nome": "chao_terra",
+   "arquivo": "chao_terra.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": true,
+   "descricao": "Terra e lama"
+  },
+  {
+   "nome": "chao_grama",
+   "arquivo": "chao_grama.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": true,
+   "descricao": "Grama baixa e molhada"
+  },
+  {
+   "nome": "chao_cascalho",
+   "arquivo": "chao_cascalho.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": true,
+   "descricao": "Cascalho (acostamento, fundos)"
+  },
+  {
+   "nome": "chao_lanchonete",
+   "arquivo": "chao_lanchonete.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": true,
+   "descricao": "Piso xadrez da lanchonete"
+  },
+  {
+   "nome": "chao_motel_carpete",
+   "arquivo": "chao_motel_carpete.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": true,
+   "descricao": "Carpete do quarto do motel"
+  },
+  {
+   "nome": "parede_lanchonete_ext_lisa_x",
+   "arquivo": "parede_lanchonete_ext_lisa_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    80
+   ],
+   "ancora": [
+    16,
+    64
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 64,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": true,
+   "descricao": "Parede lanchonete lisa, face frente (fachada)"
+  },
+  {
+   "nome": "parede_lanchonete_ext_lisa_y",
+   "arquivo": "parede_lanchonete_ext_lisa_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    80
+   ],
+   "ancora": [
+    16,
+    64
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 64,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": true,
+   "descricao": "Parede lanchonete lisa, face frente (fachada)"
+  },
+  {
+   "nome": "parede_lanchonete_ext_porta_x",
+   "arquivo": "parede_lanchonete_ext_porta_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    80
+   ],
+   "ancora": [
+    16,
+    64
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 64,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": true,
+   "descricao": "Parede lanchonete porta, face frente (fachada)"
+  },
+  {
+   "nome": "parede_lanchonete_ext_porta_y",
+   "arquivo": "parede_lanchonete_ext_porta_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    80
+   ],
+   "ancora": [
+    16,
+    64
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 64,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": true,
+   "descricao": "Parede lanchonete porta, face frente (fachada)"
+  },
+  {
+   "nome": "parede_lanchonete_ext_janela_x",
+   "arquivo": "parede_lanchonete_ext_janela_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    80
+   ],
+   "ancora": [
+    16,
+    64
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 64,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": true,
+   "descricao": "Parede lanchonete janela, face frente (fachada)"
+  },
+  {
+   "nome": "parede_lanchonete_ext_janela_y",
+   "arquivo": "parede_lanchonete_ext_janela_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    80
+   ],
+   "ancora": [
+    16,
+    64
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 64,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": true,
+   "descricao": "Parede lanchonete janela, face frente (fachada)"
+  },
+  {
+   "nome": "canto_lanchonete_ext",
+   "arquivo": "canto_lanchonete_ext.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    80
+   ],
+   "ancora": [
+    16,
+    64
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 64,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    4
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": true,
+   "descricao": "Pilar de canto externo (fecha frente + lateral)"
+  },
+  {
+   "nome": "parede_lanchonete_int_lisa_x",
+   "arquivo": "parede_lanchonete_int_lisa_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    80
+   ],
+   "ancora": [
+    16,
+    64
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 64,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": true,
+   "descricao": "Parede lanchonete lisa, face fundo (interior)"
+  },
+  {
+   "nome": "parede_lanchonete_int_lisa_y",
+   "arquivo": "parede_lanchonete_int_lisa_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    80
+   ],
+   "ancora": [
+    16,
+    64
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 64,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": true,
+   "descricao": "Parede lanchonete lisa, face fundo (interior)"
+  },
+  {
+   "nome": "parede_lanchonete_int_porta_x",
+   "arquivo": "parede_lanchonete_int_porta_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    80
+   ],
+   "ancora": [
+    16,
+    64
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 64,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": true,
+   "descricao": "Parede lanchonete porta, face fundo (interior)"
+  },
+  {
+   "nome": "parede_lanchonete_int_porta_y",
+   "arquivo": "parede_lanchonete_int_porta_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    80
+   ],
+   "ancora": [
+    16,
+    64
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 64,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": true,
+   "descricao": "Parede lanchonete porta, face fundo (interior)"
+  },
+  {
+   "nome": "parede_lanchonete_int_janela_x",
+   "arquivo": "parede_lanchonete_int_janela_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    80
+   ],
+   "ancora": [
+    16,
+    64
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 64,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": true,
+   "descricao": "Parede lanchonete janela, face fundo (interior)"
+  },
+  {
+   "nome": "parede_lanchonete_int_janela_y",
+   "arquivo": "parede_lanchonete_int_janela_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    80
+   ],
+   "ancora": [
+    16,
+    64
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 64,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": true,
+   "descricao": "Parede lanchonete janela, face fundo (interior)"
+  },
+  {
+   "nome": "parede_motel_ext_lisa_x",
+   "arquivo": "parede_motel_ext_lisa_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    80
+   ],
+   "ancora": [
+    16,
+    64
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 64,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": true,
+   "descricao": "Parede motel lisa, face frente (fachada)"
+  },
+  {
+   "nome": "parede_motel_ext_lisa_y",
+   "arquivo": "parede_motel_ext_lisa_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    80
+   ],
+   "ancora": [
+    16,
+    64
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 64,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": true,
+   "descricao": "Parede motel lisa, face frente (fachada)"
+  },
+  {
+   "nome": "parede_motel_ext_porta_x",
+   "arquivo": "parede_motel_ext_porta_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    80
+   ],
+   "ancora": [
+    16,
+    64
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 64,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": true,
+   "descricao": "Parede motel porta, face frente (fachada)"
+  },
+  {
+   "nome": "parede_motel_ext_porta_y",
+   "arquivo": "parede_motel_ext_porta_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    80
+   ],
+   "ancora": [
+    16,
+    64
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 64,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": true,
+   "descricao": "Parede motel porta, face frente (fachada)"
+  },
+  {
+   "nome": "parede_motel_ext_janela_x",
+   "arquivo": "parede_motel_ext_janela_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    80
+   ],
+   "ancora": [
+    16,
+    64
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 64,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": true,
+   "descricao": "Parede motel janela, face frente (fachada)"
+  },
+  {
+   "nome": "parede_motel_ext_janela_y",
+   "arquivo": "parede_motel_ext_janela_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    80
+   ],
+   "ancora": [
+    16,
+    64
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 64,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": true,
+   "descricao": "Parede motel janela, face frente (fachada)"
+  },
+  {
+   "nome": "canto_motel_ext",
+   "arquivo": "canto_motel_ext.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    80
+   ],
+   "ancora": [
+    16,
+    64
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 64,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    4
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": true,
+   "descricao": "Pilar de canto externo (fecha frente + lateral)"
+  },
+  {
+   "nome": "parede_motel_int_lisa_x",
+   "arquivo": "parede_motel_int_lisa_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    80
+   ],
+   "ancora": [
+    16,
+    64
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 64,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": true,
+   "descricao": "Parede motel lisa, face fundo (interior)"
+  },
+  {
+   "nome": "parede_motel_int_lisa_y",
+   "arquivo": "parede_motel_int_lisa_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    80
+   ],
+   "ancora": [
+    16,
+    64
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 64,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": true,
+   "descricao": "Parede motel lisa, face fundo (interior)"
+  },
+  {
+   "nome": "parede_motel_int_porta_x",
+   "arquivo": "parede_motel_int_porta_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    80
+   ],
+   "ancora": [
+    16,
+    64
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 64,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": true,
+   "descricao": "Parede motel porta, face fundo (interior)"
+  },
+  {
+   "nome": "parede_motel_int_porta_y",
+   "arquivo": "parede_motel_int_porta_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    80
+   ],
+   "ancora": [
+    16,
+    64
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 64,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": true,
+   "descricao": "Parede motel porta, face fundo (interior)"
+  },
+  {
+   "nome": "parede_motel_int_janela_x",
+   "arquivo": "parede_motel_int_janela_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    80
+   ],
+   "ancora": [
+    16,
+    64
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 64,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": true,
+   "descricao": "Parede motel janela, face fundo (interior)"
+  },
+  {
+   "nome": "parede_motel_int_janela_y",
+   "arquivo": "parede_motel_int_janela_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    80
+   ],
+   "ancora": [
+    16,
+    64
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 64,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": true,
+   "descricao": "Parede motel janela, face fundo (interior)"
+  },
+  {
+   "nome": "carro_a_x",
+   "arquivo": "carro_a_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    128,
+    94
+   ],
+   "ancora": [
+    32,
+    30
+   ],
+   "celulas": [
+    6,
+    2
+   ],
+   "altura": 30,
+   "caixa_mundo": [
+    1,
+    2,
+    95,
+    30
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": true,
+   "descricao": "Sedã abandonado (azul-acinzentado)"
+  },
+  {
+   "nome": "carro_a_y",
+   "arquivo": "carro_a_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    128,
+    94
+   ],
+   "ancora": [
+    96,
+    30
+   ],
+   "celulas": [
+    2,
+    6
+   ],
+   "altura": 30,
+   "caixa_mundo": [
+    2,
+    1,
+    30,
+    95
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": true,
+   "descricao": "Sedã abandonado (azul-acinzentado)"
+  },
+  {
+   "nome": "carro_b_x",
+   "arquivo": "carro_b_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    128,
+    94
+   ],
+   "ancora": [
+    32,
+    30
+   ],
+   "celulas": [
+    6,
+    2
+   ],
+   "altura": 30,
+   "caixa_mundo": [
+    1,
+    2,
+    95,
+    30
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": true,
+   "descricao": "Perua abandonada (bege), a da lanterna"
+  },
+  {
+   "nome": "carro_b_y",
+   "arquivo": "carro_b_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    128,
+    94
+   ],
+   "ancora": [
+    96,
+    30
+   ],
+   "celulas": [
+    2,
+    6
+   ],
+   "altura": 30,
+   "caixa_mundo": [
+    2,
+    1,
+    30,
+    95
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": true,
+   "descricao": "Perua abandonada (bege), a da lanterna"
+  },
+  {
+   "nome": "deslizamento_a",
+   "arquivo": "deslizamento_a.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    64,
+    62
+   ],
+   "ancora": [
+    32,
+    30
+   ],
+   "celulas": [
+    2,
+    2
+   ],
+   "altura": 30,
+   "caixa_mundo": [
+    0,
+    0,
+    32,
+    32
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": true,
+   "descricao": "Monte de terra e pedras"
+  },
+  {
+   "nome": "deslizamento_b",
+   "arquivo": "deslizamento_b.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    64,
+    62
+   ],
+   "ancora": [
+    32,
+    30
+   ],
+   "celulas": [
+    2,
+    2
+   ],
+   "altura": 30,
+   "caixa_mundo": [
+    0,
+    0,
+    32,
+    32
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": true,
+   "descricao": "Monte de terra com tronco caído"
+  },
+  {
+   "nome": "balcao_x",
+   "arquivo": "balcao_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    39
+   ],
+   "ancora": [
+    16,
+    23
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 23,
+   "caixa_mundo": [
+    0,
+    2,
+    16,
+    14
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": true,
+   "descricao": "Balcão da lanchonete (módulo)"
+  },
+  {
+   "nome": "balcao_y",
+   "arquivo": "balcao_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    39
+   ],
+   "ancora": [
+    16,
+    23
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 23,
+   "caixa_mundo": [
+    2,
+    0,
+    14,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": true,
+   "descricao": "Balcão da lanchonete (módulo)"
+  },
+  {
+   "nome": "banquinho",
+   "arquivo": "banquinho.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    30
+   ],
+   "ancora": [
+    16,
+    14
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 14,
+   "caixa_mundo": [
+    4,
+    4,
+    12,
+    12
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": true,
+   "descricao": "Banquinho giratório do balcão"
+  },
+  {
+   "nome": "mesa",
+   "arquivo": "mesa.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    35
+   ],
+   "ancora": [
+    16,
+    19
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 19,
+   "caixa_mundo": [
+    1,
+    1,
+    15,
+    15
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": true,
+   "descricao": "Mesa com prato pela metade e xícara"
+  },
+  {
+   "nome": "caixa_registradora",
+   "arquivo": "caixa_registradora.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    50
+   ],
+   "ancora": [
+    16,
+    34
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 34,
+   "caixa_mundo": [
+    4,
+    3,
+    12,
+    14
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": true,
+   "descricao": "Caixa registradora com gaveta aberta",
+   "elevacao": 23,
+   "sobre": "balcao"
+  },
+  {
+   "nome": "telefone",
+   "arquivo": "telefone.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    44
+   ],
+   "ancora": [
+    16,
+    28
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 28,
+   "caixa_mundo": [
+    4,
+    6,
+    12,
+    11
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": true,
+   "descricao": "Telefone (mudo) sobre o balcão",
+   "elevacao": 23,
+   "sobre": "balcao"
+  },
+  {
+   "nome": "cama_x",
+   "arquivo": "cama_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    80,
+    64
+   ],
+   "ancora": [
+    32,
+    24
+   ],
+   "celulas": [
+    3,
+    2
+   ],
+   "altura": 24,
+   "caixa_mundo": [
+    0,
+    0,
+    48,
+    32
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": true,
+   "descricao": "Cama do motel (salvar)"
+  },
+  {
+   "nome": "cama_y",
+   "arquivo": "cama_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    80,
+    64
+   ],
+   "ancora": [
+    48,
+    24
+   ],
+   "celulas": [
+    2,
+    3
+   ],
+   "altura": 24,
+   "caixa_mundo": [
+    0,
+    0,
+    32,
+    48
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": true,
+   "descricao": "Cama do motel (salvar)"
+  },
+  {
+   "nome": "poste",
+   "arquivo": "poste.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    116
+   ],
+   "ancora": [
+    16,
+    100
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 100,
+   "caixa_mundo": [
+    5,
+    5,
+    16,
+    11
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": true,
+   "descricao": "Poste com luz de sódio"
+  },
+  {
+   "nome": "criado_mudo",
+   "arquivo": "criado_mudo.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    32
+   ],
+   "ancora": [
+    16,
+    16
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 16,
+   "caixa_mundo": [
+    2,
+    2,
+    14,
+    12
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": true,
+   "descricao": "Criado-mudo do quarto"
+  },
+  {
+   "nome": "lixeira",
+   "arquivo": "lixeira.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    30
+   ],
+   "ancora": [
+    16,
+    14
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 14,
+   "caixa_mundo": [
+    4,
+    4,
+    12,
+    12
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": true,
+   "descricao": "Lixeira de metal"
+  },
+  {
+   "nome": "placa_lanchonete_x",
+   "arquivo": "placa_lanchonete_x.png",
+   "grupo": "objeto",
+   "camada": "sobreposicao",
+   "prioridade": 2,
+   "tamanho": [
+    64,
+    96
+   ],
+   "ancora": [
+    16,
+    64
+   ],
+   "celulas": [
+    3,
+    1
+   ],
+   "altura": 64,
+   "caixa_mundo": [
+    0,
+    6,
+    48,
+    10
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": true,
+   "descricao": "Letreiro da lanchonete (texto abstrato)"
+  },
+  {
+   "nome": "placa_lanchonete_y",
+   "arquivo": "placa_lanchonete_y.png",
+   "grupo": "objeto",
+   "camada": "sobreposicao",
+   "prioridade": 2,
+   "tamanho": [
+    64,
+    96
+   ],
+   "ancora": [
+    48,
+    64
+   ],
+   "celulas": [
+    1,
+    3
+   ],
+   "altura": 64,
+   "caixa_mundo": [
+    6,
+    0,
+    10,
+    48
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": true,
+   "descricao": "Letreiro da lanchonete (texto abstrato)"
+  },
+  {
+   "nome": "placa_motel",
+   "arquivo": "placa_motel.png",
+   "grupo": "objeto",
+   "camada": "sobreposicao",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    108
+   ],
+   "ancora": [
+    16,
+    92
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 92,
+   "caixa_mundo": [
+    0,
+    6,
+    16,
+    10
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": true,
+   "descricao": "Letreiro vertical do motel"
+  },
+  {
+   "nome": "placa_trilha",
+   "arquivo": "placa_trilha.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    40
+   ],
+   "ancora": [
+    16,
+    24
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 24,
+   "caixa_mundo": [
+    2,
+    6,
+    14,
+    9
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": true,
+   "descricao": "Placa da trilha de serviço"
+  }
+ ]
+}
