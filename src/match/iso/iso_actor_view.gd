@@ -112,7 +112,7 @@ func apply_direction(d: int) -> void:
 	actor.dir8 = d
 	var s: Variant = actor.get(&"sprite")
 	if s is AnimatedSprite2D and s.sprite_frames and s.sprite_frames.has_animation(SpriteSheet.anim_for(false, d)):
-		SpriteSheet.apply(s, String(s.animation).begins_with("walk_"), d)
+		SpriteSheet.play_anim(s, SpriteSheet.base_of(s.animation), d)  # mesma animação, outra direção
 
 
 ## Linhas de pixels da elipse da sombra, relativas ao pé (pixel dentro se o centro cai nela).

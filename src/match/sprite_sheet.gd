@@ -5,7 +5,8 @@ extends RefCounted
 ## Tag com "repeat": "1" toca uma vez. Pé: pivô do slice "pe" do JSON (foot_of).
 ##
 ## Folhas iso (T-050, decisão 33): quadro 48×48, pé no slice "pe" (24, 46), sem sombra (o
-## jogo desenha). Tags idle/walk × s, se, e, ne, n; sw, w e nw = se, e e ne com flip_h.
+## jogo desenha). Tags <anim>_<dir> (dir: s, se, e, ne, n; sw, w e nw = se, e e ne com flip_h).
+## T-056: play_anim toca qualquer animação base (run, aim, shoot, death...) na direção.
 ## Exportar do Aseprite por cima destes arquivos troca a arte sem mudar código.
 
 const PROTAGONIST := "res://assets/sprites/iso/protagonista_iso_48x48.json"
@@ -95,24 +96,69 @@ static func set_sheet(s: AnimatedSprite2D, json_path: String) -> void:
 
 ## Nome da animação para a direção dir8: idle_/walk_ + s/se/e/ne/n.
 static func anim_for(walking: bool, dir8: int) -> StringName:
-	return StringName(("walk_" if walking else "idle_") + String(DIRS[posmod(dir8, 8)][0]))
+	return tag_for("walk" if walking else "idle", dir8)
 
 
-## Toca a animação da direção (sw, w e nw espelham se, e e ne), mantendo o quadro ao
-## trocar só de direção (o passo não recomeça).
-static func apply(s: AnimatedSprite2D, walking: bool, dir8: int) -> void:
-	var anim := anim_for(walking, dir8)
-	if s.animation != anim:
-		var same_kind := String(s.animation).begins_with("walk_") == walking
+## Tag da animação base na direção dir8: "<base>_<s/se/e/ne/n>" (T-056).
+static func tag_for(base: String, dir8: int) -> StringName:
+	return StringName(base + "_" + String(DIRS[posmod(dir8, 8)][0]))
+
+
+## Nome base da tag: "walk_se" → "walk".
+static func base_of(anim: StringName) -> String:
+	var s := String(anim)
+	var i := s.rfind("_")
+	return s.substr(0, i) if i > 0 else s
+
+
+## A folha do sprite tem a animação base (na direção s, que toda folha traz).
+static func has_anim(s: AnimatedSprite2D, base: String) -> bool:
+	return s != null and s.sprite_frames != null and s.sprite_frames.has_animation(tag_for(base, 2))
+
+
+## Duração (s) da animação base, na velocidade normal; 0 se não existe.
+static func length_s(s: AnimatedSprite2D, base: String) -> float:
+	if not has_anim(s, base):
+		return 0.0
+	var sf := s.sprite_frames
+	var anim := tag_for(base, 2)
+	var total := 0.0
+	for i in sf.get_frame_count(anim):
+		total += sf.get_frame_duration(anim, i)
+	return total / maxf(0.001, sf.get_animation_speed(anim))
+
+
+## Toca a animação base na direção (sw, w e nw espelham se, e e ne), mantendo o quadro ao
+## trocar só de direção (o passo não recomeça). restart: recomeça do 1º quadro (ação nova).
+## Animação de uma vez (repeat 1) que terminou fica no último quadro.
+static func play_anim(s: AnimatedSprite2D, base: String, dir8: int, restart := false) -> void:
+	var anim := tag_for(base, dir8)
+	if s.sprite_frames == null or not s.sprite_frames.has_animation(anim):
+		return
+	if restart:
+		s.play(anim)
+		s.set_frame_and_progress(0, 0.0)
+	elif s.animation != anim:
+		var same_kind := base_of(s.animation) == base
 		var frame := s.frame
 		var progress := s.frame_progress
+		var was_playing := s.is_playing()
 		s.play(anim)
-		if same_kind and s.sprite_frames and s.sprite_frames.has_animation(anim):
-			s.set_frame_and_progress(frame % maxi(1, s.sprite_frames.get_frame_count(anim)), progress)
-	elif not s.is_playing() and s.sprite_frames and s.sprite_frames.has_animation(anim) \
-			and s.sprite_frames.get_animation_loop(anim):
-		s.play(anim)  # animação de uma vez (repeat 1) que terminou fica no último quadro
+		if same_kind:
+			var n := maxi(1, s.sprite_frames.get_frame_count(anim))
+			if not was_playing and not s.sprite_frames.get_animation_loop(anim):
+				s.stop()  # já tinha terminado: fica parada no último quadro
+				s.frame = n - 1
+			else:
+				s.set_frame_and_progress(frame % n, progress)
+	elif not s.is_playing() and s.sprite_frames.get_animation_loop(anim):
+		s.play(anim)
 	s.flip_h = bool(DIRS[posmod(dir8, 8)][1])
+
+
+## Toca idle_/walk_ na direção (ver play_anim).
+static func apply(s: AnimatedSprite2D, walking: bool, dir8: int) -> void:
+	play_anim(s, "walk" if walking else "idle", dir8)
 
 
 ## Sprite animado da folha, com o pé em (0, 0) e filtro nearest. Começa em idle_s.

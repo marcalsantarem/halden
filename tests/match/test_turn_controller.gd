@@ -486,7 +486,8 @@ func test_player_falls_on_death() -> void:
 	player.hp = 0
 	player._process(0.016)
 	assert_true(player.fallen)
-	assert_true(absf(player.sprite.rotation) > 1.0, "tombado")
+	assert_eq(SpriteSheet.base_of(player.sprite.animation), "death", "queda com a animação death (T-056)")
+	assert_eq(player.sprite.rotation, 0.0, "sem o tombo antigo")
 	_teardown()
 
 

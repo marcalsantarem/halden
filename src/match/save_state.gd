@@ -71,7 +71,7 @@ static func apply(room: Node, snap: Dictionary) -> void:
 			continue
 		var key := String(e.name)
 		if not saved.has(key) or alive.has(key):
-			e.knock_down()  # morto no retrato: continua morto
+			e.knock_down(false)  # morto no retrato: continua morto (sem animação)
 			continue
 		alive[key] = e
 	for key in saved:
@@ -112,10 +112,12 @@ static func _calm(e: Node2D, info: Dictionary) -> void:
 ## Desfaz a queda da morte.
 static func _revive(p: Node2D) -> void:
 	p.fallen = false
+	p.action_anim = ""
 	if p.sprite:
 		p.sprite.rotation = 0.0
 		p.sprite.self_modulate = Color.WHITE
-		p.sprite.play()
+		p.sprite.speed_scale = 1.0
+		SpriteSheet.play_anim(p.sprite, "idle", p.dir8, true)
 	p.queue_redraw()
 
 

@@ -249,8 +249,10 @@ func _explore_shoot(t: Infected) -> StringName:
 		var n := mini(player.mag_capacity - player.mag, player.reserve)
 		player.mag += n
 		player.reserve -= n
+		player.play_action(&"reload")
 		return &"reload"
 	player.mag -= 1
+	player.play_action(&"shoot")
 	emit_noise(player.global_position, NoiseEmitter.SHOT_PX, player)
 	# Atirar chama a luta: o alerta mais próximo a até 200 px abre o encontro.
 	var near: Infected = null
@@ -312,6 +314,7 @@ func interact() -> bool:
 	var n := interactable_near()
 	if n == null:
 		return false
+	player.play_action(&"use")
 	n.interact(player)
 	return true
 

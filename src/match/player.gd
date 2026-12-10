@@ -4,6 +4,8 @@ extends CharacterBody2D
 ## (aim_external/aim_external_dir: joystick, alvo do toque),
 ## lanterna em cone (GDD 4.2) e passos de corrida que fazem barulho (GDD 4.3).
 ## No modo turno (in_turn) fica parado; o TurnController mexe nos números.
+## Animações (T-056): base idle/walk/run/aim; ações de uma vez (shoot, reload, melee, push,
+## use, hit) por play_action, que voltam à base ao terminar; death na queda (fica no fim).
 
 const WALK_SPEED := 72.0
 const RUN_SPEED := 114.0
@@ -13,7 +15,7 @@ const STAMINA_REGEN_PER_S := 0.4
 const TIRED_RECOVER := STAMINA_MAX * 0.35  # cansado só corre de novo com 35%
 const STEP_INTERVAL_S := 0.32
 const RADIUS := 5.0
-const FALL_S := 0.45  # queda na morte (QA A5)
+const FALL_S := 0.45  # queda na morte sem a animação death (QA A5)
 const FALL_ANGLE := PI / 2.0
 const FALL_TINT := Color(0.45, 0.4, 0.4)
 
@@ -66,6 +68,8 @@ var sheet := SpriteSheet.PROTAGONIST
 ## Para onde o corpo olha no mundo (mira ou movimento; último não nulo): a vista iso usa.
 var look := Vector2.DOWN
 var fallen := false  # caído (morte)
+## Ação de uma vez tocando agora (base da tag, ex.: "shoot"); vazio = animação base.
+var action_anim := ""
 
 
 func _ready() -> void:
@@ -182,6 +186,7 @@ func use_item(item: StringName = &"") -> int:
 		item = usable[0]
 	var amount := consume_heal(item)
 	if amount > 0:
+		play_action(&"use")
 		healed.emit(item, amount)
 	return amount
 
@@ -246,10 +251,16 @@ func _process(delta: float) -> void:
 	update_animation(speed)
 
 
-## Morte: o sprite tomba de lado em volta do pé e escurece (sem arte nova).
+## Morte: animação death (fica no último quadro). Folha sem ela: o sprite tomba de lado em
+## volta do pé e escurece.
 func fall() -> void:
 	fallen = true  # a vista para de desenhar a mira
+	action_anim = ""
 	if sprite == null:
+		return
+	if SpriteSheet.has_anim(sprite, "death"):
+		sprite.speed_scale = 1.0
+		SpriteSheet.play_anim(sprite, "death", dir8, true)
 		return
 	var side := -1.0 if sprite.flip_h else 1.0
 	sprite.stop()
@@ -282,13 +293,44 @@ func flashlight_origin() -> Vector2:
 	return LightConfig.hand_offset(LightConfig.get_default(), dir8)
 
 
-## Parado: idle_<direção>; andando: walk_<direção> no ritmo da velocidade.
+## Toca uma ação de uma vez (shoot, reload, melee, push, use, hit) na direção atual; ao
+## terminar, volta à base. Retorna a duração (s); 0 se não tocou (morto ou sem a animação).
+func play_action(anim: StringName) -> float:
+	if sprite == null or fallen or hp <= 0 or not SpriteSheet.has_anim(sprite, anim):
+		return 0.0
+	action_anim = String(anim)
+	sprite.speed_scale = 1.0
+	SpriteSheet.play_anim(sprite, action_anim, dir8, true)
+	return SpriteSheet.length_s(sprite, action_anim)
+
+
+## Animação base: andando walk (correndo run); parado e mirando com a pistola aim; senão idle.
+func base_anim(speed: float) -> String:
+	if speed > 4.0 and hp > 0:
+		return "run" if running and SpriteSheet.has_anim(sprite, "run") else "walk"
+	if is_aiming() and equipped == &"pistol" and SpriteSheet.has_anim(sprite, "aim"):
+		return "aim"
+	return "idle"
+
+
+## Ação de uma vez até o fim (segue a direção); depois a base, no ritmo da velocidade.
 func update_animation(speed: float) -> void:
 	if sprite == null or fallen:
 		return
-	var walking := speed > 4.0 and hp > 0
-	SpriteSheet.apply(sprite, walking, dir8)
-	sprite.speed_scale = clampf(speed / WALK_SPEED, 0.4, 2.0) if walking else 1.0
+	if action_anim != "":
+		if SpriteSheet.base_of(sprite.animation) == action_anim and sprite.is_playing():
+			SpriteSheet.play_anim(sprite, action_anim, dir8)
+			return
+		action_anim = ""
+	var base := base_anim(speed)
+	SpriteSheet.play_anim(sprite, base, dir8)
+	match base:
+		"walk":
+			sprite.speed_scale = clampf(speed / WALK_SPEED, 0.4, 2.0)
+		"run":
+			sprite.speed_scale = clampf(speed / RUN_SPEED, 0.6, 1.6)
+		_:
+			sprite.speed_scale = 1.0
 
 
 func _unhandled_input(event: InputEvent) -> void:
