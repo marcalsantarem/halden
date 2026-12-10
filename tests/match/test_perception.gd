@@ -75,7 +75,7 @@ func test_common_takes_three_or_more_turns_to_reach() -> void:
 		dist -= float(it.move_px)
 	assert_true(rounds >= 3, "rodadas até chegar: %d" % rounds)
 	assert_eq(rounds, 4)
-	assert_true(float(data["weapons"]["revolver"]["range_px"]) >= Perception.trigger_px, "revólver alcança no gatilho")
+	assert_true(float(data["weapons"]["pistol"]["range_px"]) >= Perception.trigger_px, "pistola alcança no gatilho")
 
 
 func test_keeps_track_in_dark_only_close() -> void:

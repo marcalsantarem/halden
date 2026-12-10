@@ -702,8 +702,40 @@ func test_loadouts_act1_starts_empty() -> void:
 	assert_eq([player.bandages, player.medkits], [2, 1], "sala de teste")
 	player.setup(data, "start_act1")
 	assert_eq([player.bandages, player.medkits, player.mag, player.reserve], [0, 0, 0, 0])
-	assert_eq(player.weapons, [&"knife"] as Array[StringName])
-	assert_eq(player.equipped, &"knife")
+	assert_eq(player.weapons, [] as Array[StringName], "começa sem arma (decisão 28)")
+	assert_eq(player.equipped, &"")
+	assert_eq(data["supply_act1"]["weapons"], {"crowbar": "forest", "pistol": "station"})
+	_teardown()
+
+
+func test_no_weapon_only_push_item_flee() -> void:
+	for mode in [TurnController.MODE_CLASSIC, TurnController.MODE_SIMPLE]:
+		_setup(4, mode)
+		player.weapons.clear()
+		assert_true(player.equip(&""), "pode ficar sem arma")
+		player.hp = 50
+		player.reserve = 6
+		player.mag = 0
+		var e := _enemy(&"common", Vector2(30, 0))
+		tc.start(&"contact", [e])
+		var acts := tc.available_actions()
+		assert_false(acts.has(&"shoot"), "sem arma: Atacar não (%s)" % mode)
+		assert_false(acts.has(&"reload"), "sem pistola: Recarregar não (%s)" % mode)
+		assert_false(acts.has(&"aim"))
+		assert_eq(tc.unavailable_reason(&"shoot", e), &"no_weapon")
+		assert_eq(tc.unavailable_reason(&"reload"), &"no_weapon")
+		assert_true(acts.has(&"push"))
+		assert_true(acts.has(&"item"))
+		var info := tc.do_action(&"shoot", e)
+		assert_false(info.ok)
+		assert_eq(info.why, &"no_weapon")
+		assert_eq(player.mag, 0, "não recarrega sozinho")
+		_teardown()
+	_setup()
+	player.add_weapon(&"pistol")
+	assert_true(player.equip(&"pistol"))
+	assert_true(player.equip(&""))
+	assert_eq(player.equipped, &"")
 	_teardown()
 
 
@@ -711,7 +743,7 @@ func test_loadouts_act1_starts_empty() -> void:
 
 func test_equip_only_owned_weapon() -> void:
 	_setup()
-	assert_eq(player.equipped, &"revolver")
+	assert_eq(player.equipped, &"pistol")
 	assert_true(player.equip(&"knife"))
 	assert_eq(player.equipped, &"knife")
 	player.weapons.erase(&"crowbar")
@@ -729,8 +761,8 @@ func test_melee_only_near_no_ammo() -> void:
 	player.equip(&"knife")
 	assert_false(tc.available_actions().has(&"shoot"), "faca: ninguém a Perto")
 	assert_eq(tc.unavailable_reason(&"shoot", e), &"nobody_near")
-	player.equip(&"revolver")
-	assert_true(tc.available_actions().has(&"shoot"), "revólver alcança a Médio")
+	player.equip(&"pistol")
+	assert_true(tc.available_actions().has(&"shoot"), "pistola alcança a Médio")
 	player.equip(&"knife")  # troca livre: ainda é a vez do jogador
 	assert_eq(tc.whose, &"player")
 	e.position = Vector2(30, 0)
@@ -746,7 +778,7 @@ func test_melee_only_near_no_ammo() -> void:
 	_teardown()
 
 
-func test_melee_empty_revolver_does_not_reload() -> void:
+func test_melee_empty_pistol_does_not_reload() -> void:
 	for mode in [TurnController.MODE_CLASSIC, TurnController.MODE_SIMPLE]:
 		_setup(4, mode)
 		var e := _enemy(&"common", Vector2(30, 0))

@@ -1,9 +1,9 @@
 extends Control
-## HUD (GDD 8.5): vida com coração, 4 tracinhos de fôlego, revólver com tambor e reserva,
+## HUD (GDD 8.5): vida com coração, 4 tracinhos de fôlego, pistola com pente e reserva,
 ## lanterna; aviso de vida baixa. No turno: faixa da rodada, aviso de início, mensagem
 ## num lugar fixo e dicas de teclado (PC). Simples (T-033): bordas escuras, banners COMBATE!/
 ## EMBOSCADA!/saída, fila de retratos, linha de resultado e o botão REINICIAR.
-## T-026: arma em mãos (munição só no revólver), curativos e kits, números de cura, escolhedor de
+## T-026: arma em mãos (munição só na pistola), curativos e kits, números de cura, escolhedor de
 ## item no PC e tela de morte com CONTINUAR/RECOMEÇAR.
 
 const TEXT := Color(0.92, 0.9, 0.82)
@@ -155,7 +155,7 @@ func _draw_ammo(p: Player, size_v: Vector2) -> void:
 		draw_rect(Rect2(q - Vector2(1, 1), Vector2(2, 2)), Color(0.95, 0.82, 0.45) if full else Color(0.28, 0.28, 0.3))
 	draw_rect(Rect2(c.floor(), Vector2.ONE), Color(0.2, 0.2, 0.22))
 	var dry := p.mag <= 0
-	# Revólver e reserva.
+	# Pistola e reserva.
 	var res := "+%d" % p.reserve
 	var rw := PixelFont.measure(res)
 	PixelFont.draw(self, Vector2(right - 14 - rw, top + 2), res, HP_COLOR.lightened(0.3) if dry else TEXT)

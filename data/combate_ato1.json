@@ -14,7 +14,7 @@
     "flee_no_ambush_s": 6
   },
   "weapons": {
-    "revolver": {
+    "pistol": {
       "damage": 10,
       "near_multiplier": 1.5,
       "capacity": 6,
@@ -57,18 +57,19 @@
     "reserve": 30,
     "bandage": 2,
     "medkit": 1,
-    "weapons": ["revolver", "knife", "crowbar"],
-    "equipped": "revolver"
+    "weapons": ["pistol", "knife", "crowbar"],
+    "equipped": "pistol"
   },
   "start_act1": {
     "loaded": 0,
     "reserve": 0,
     "bandage": 0,
     "medkit": 0,
-    "weapons": ["knife"],
-    "equipped": "knife"
+    "weapons": [],
+    "equipped": ""
   },
   "supply_act1": {
+    "weapons": { "crowbar": "forest", "pistol": "station" },
     "ammo": 36,
     "bandage": 3,
     "medkit": 1

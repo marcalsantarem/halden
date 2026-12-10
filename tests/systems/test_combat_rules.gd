@@ -97,12 +97,12 @@ func test_roll_hit_same_seed_same_result() -> void:
 		assert_eq(CombatRules.roll_hit(65, a), CombatRules.roll_hit(65, b))
 
 
-func test_damage_revolver_near_and_push() -> void:
+func test_damage_pistol_near_and_push() -> void:
 	var w: Dictionary = CombatData.load_default()["weapons"]
-	assert_eq(CombatRules.damage(w["revolver"], CombatRules.BAND_NEAR), 15, "queima-roupa ×1,5")
-	assert_eq(CombatRules.damage(w["revolver"], CombatRules.BAND_MID), 10)
-	assert_eq(CombatRules.damage(w["revolver"], CombatRules.BAND_FAR), 10)
-	assert_eq(CombatRules.damage(w["revolver"], -1), 0)
+	assert_eq(CombatRules.damage(w["pistol"], CombatRules.BAND_NEAR), 15, "queima-roupa ×1,5")
+	assert_eq(CombatRules.damage(w["pistol"], CombatRules.BAND_MID), 10)
+	assert_eq(CombatRules.damage(w["pistol"], CombatRules.BAND_FAR), 10)
+	assert_eq(CombatRules.damage(w["pistol"], -1), 0)
 	assert_eq(CombatRules.damage(w["push"], CombatRules.BAND_NEAR), 0)
 
 
@@ -258,7 +258,7 @@ func test_data_act1_numbers() -> void:
 	assert_eq(d["player"]["hp"], 100)
 	assert_eq(d["player"]["stamina"], 4)
 	assert_eq(d["player"]["retreat_px"], 48)
-	var rev: Dictionary = d["weapons"]["revolver"]
+	var rev: Dictionary = d["weapons"]["pistol"]
 	assert_eq(rev["damage"], 10, "int, não float")
 	assert_eq(rev["capacity"], 6)
 	assert_eq(rev["reload_per_round"], 3)
@@ -289,14 +289,14 @@ func test_melee_reach_and_damage() -> void:
 	var knife: Dictionary = w["knife"]
 	var bar: Dictionary = w["crowbar"]
 	assert_true(CombatRules.is_melee(knife))
-	assert_false(CombatRules.is_melee(w["revolver"]))
+	assert_false(CombatRules.is_melee(w["pistol"]))
 	assert_eq(CombatRules.reach_band(knife), CombatRules.BAND_NEAR)
-	assert_eq(CombatRules.reach_band(w["revolver"]), CombatRules.BAND_FAR)
+	assert_eq(CombatRules.reach_band(w["pistol"]), CombatRules.BAND_FAR)
 	assert_eq(CombatRules.damage(knife, CombatRules.BAND_NEAR), 8)
 	assert_eq(CombatRules.damage(knife, CombatRules.BAND_MID), 0, "faca não alcança Médio")
 	assert_eq(CombatRules.damage(bar, CombatRules.BAND_NEAR), 15)
 	assert_true(CombatRules.damage(bar, CombatRules.BAND_NEAR) > CombatRules.damage(knife, CombatRules.BAND_NEAR))
 	assert_eq(bar["stamina_cost"], 1)
 	assert_eq(knife.get("ammo_cost", 0), 0)
-	assert_eq(CombatRules.damage(w["revolver"], CombatRules.BAND_FAR), 10, "tiro segue igual")
+	assert_eq(CombatRules.damage(w["pistol"], CombatRules.BAND_FAR), 10, "tiro segue igual")
 

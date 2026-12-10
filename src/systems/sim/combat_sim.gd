@@ -3,7 +3,7 @@ extends RefCounted
 ## Modelo 1D: cada infectado tem só a distância ao jogador (px). Modo simples (sem Mirar),
 ## alvo iluminado (lanterna automática), encontro de Contato a trigger_px. Sem reforços pelo barulho.
 ## Política do jogador: agarrado → empurra (sem fôlego: ataca quem agarra); vida < heal_below →
-## cura (curativo antes do kit); senão ataca o mais perto com revólver (recarga automática com
+## cura (curativo antes do kit); senão ataca o mais perto com pistola (recarga automática com
 ## tambor vazio); sem bala → faca a Perto; sem nada a fazer → espera. Não ataca estágio 1 se
 ## spare_stage1 (deixa a calma automática agir).
 
@@ -66,13 +66,13 @@ func run_encounter(player: Dictionary, enemy_ids: Array, opts := {}) -> Dictiona
 				if grabber == t.uid:
 					grabber = -1
 			&"reload":
-				var n := mini(int(data["weapons"]["revolver"]["reload_per_round"]), mini(
-						int(data["weapons"]["revolver"]["capacity"]) - player.mag, player.reserve))
+				var n := mini(int(data["weapons"]["pistol"]["reload_per_round"]), mini(
+						int(data["weapons"]["pistol"]["capacity"]) - player.mag, player.reserve))
 				player.mag += n
 				player.reserve -= n
 			&"shoot", &"knife":
 				var t: Dictionary = act.target
-				var w: Dictionary = data["weapons"]["revolver" if act.action == &"shoot" else "knife"]
+				var w: Dictionary = data["weapons"]["pistol" if act.action == &"shoot" else "knife"]
 				if act.action == &"shoot":
 					player.mag -= int(w.get("ammo_cost", 1))
 					out.shots += 1
@@ -191,20 +191,20 @@ func batch(n: int, enemy_ids: Array, loadout: Dictionary, opts := {}) -> Diction
 
 ## Ato I inteiro em sequência: vida, balas e curas passam de um encontro ao outro. Entre encontros
 ## cura fora da luta (grátis) se vida < heal_between; recarrega o tambor fora da luta.
-## plan: Array de {enemies, opts?, revolver?}. Encontros antes de "revolver": true são só com faca.
+## plan: Array de {enemies, opts?, pistol?}. Encontros antes de "pistol": true são só com faca.
 func run_act(plan: Array, supply: Dictionary, heal_between := 65, extra := {}) -> Dictionary:
 	var p := new_player(0, 0, int(supply.get("bandage", 0)), int(supply.get("medkit", 0)))
 	var ammo := int(supply.get("ammo", 0))
 	var res := {result = &"win", hp_lost = 0, shots = 0, heals = 0, rounds = 0, dry_at = -1, encounters = 0}
 	for i in plan.size():
 		var step: Dictionary = plan[i]
-		if bool(step.get("revolver", false)) and ammo > 0:
-			var cap := int(data["weapons"]["revolver"]["capacity"])
+		if bool(step.get("pistol", false)) and ammo > 0:
+			var cap := int(data["weapons"]["pistol"]["capacity"])
 			p.mag = mini(cap, ammo)
 			p.reserve = ammo - p.mag
 			ammo = 0
 		# Fora da luta: recarrega e cura.
-		var fill := mini(int(data["weapons"]["revolver"]["capacity"]) - p.mag, p.reserve)
+		var fill := mini(int(data["weapons"]["pistol"]["capacity"]) - p.mag, p.reserve)
 		p.mag += fill
 		p.reserve -= fill
 		while p.hp < heal_between and (p.bandage > 0 or p.medkit > 0):

@@ -13,7 +13,7 @@ const DEATH_GAP := 8
 
 ## Desenho da arma (linhas separadas por espaço, "#" aceso); largura na chave w.
 const ICONS := {
-	&"revolver": {w = 8, bits = "######## ######## .##.... .#....."},
+	&"pistol": {w = 8, bits = "######## ######## .##.... .#....."},
 	&"knife": {w = 8, bits = "....###. ######## ###....."},
 	&"crowbar": {w = 9, bits = "#........ .######## ........#"},
 }
@@ -26,9 +26,9 @@ static func weapon_name(id: StringName) -> String:
 	return String(id).to_upper() if s == key else s
 
 
-## Munição só aparece para arma de fogo (o revólver).
+## Munição só aparece para arma de fogo (a pistola).
 static func shows_ammo(id: StringName) -> bool:
-	return id == &"revolver"
+	return id == &"pistol"
 
 
 ## Próxima arma da lista (volta ao início); &"" se não há para onde trocar.

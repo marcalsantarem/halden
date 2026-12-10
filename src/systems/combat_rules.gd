@@ -89,7 +89,7 @@ static func roll_hit(chance: int, rng: RandomNumberGenerator) -> bool:
 	return rng.randi_range(1, 100) <= chance
 
 
-## Dano fixo da arma; a Perto multiplica por near_multiplier (revólver: 10 → 15).
+## Dano fixo da arma; a Perto multiplica por near_multiplier (pistola: 10 → 15).
 ## Fora do alcance da arma (range_px; arma branca só Perto): 0.
 static func damage(weapon: Dictionary, band: int) -> int:
 	if not in_reach(weapon, band):
@@ -105,7 +105,7 @@ static func is_melee(weapon: Dictionary) -> bool:
 	return bool(weapon.get("melee", false))
 
 
-## Faixa máxima que a arma alcança (range_px): faca e pé de cabra só Perto; revólver até Longe.
+## Faixa máxima que a arma alcança (range_px): faca e pé de cabra só Perto; pistola até Longe.
 static func reach_band(weapon: Dictionary) -> int:
 	return band(float(weapon.get("range_px", FAR_PX)))
 

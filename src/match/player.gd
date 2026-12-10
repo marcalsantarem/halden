@@ -28,8 +28,8 @@ var reserve := 18
 var bandages := 2
 var medkits := 1
 ## Armas que o jogador tem (ids de CombatData.weapons) e a arma em mãos (decisão 25).
-var weapons: Array[StringName] = [&"revolver", &"knife"]
-var equipped: StringName = &"revolver"
+var weapons: Array[StringName] = [&"pistol", &"knife"]
+var equipped: StringName = &"pistol"
 var heal_amounts := {&"bandage": 35, &"medkit": 75}  # CombatData.items[id].heal
 
 ## Curou fora da luta (use_item): item e quanto subiu.
@@ -111,7 +111,7 @@ func setup(data: Dictionary, loadout := "resources") -> void:
 	hp = max_hp
 	stamina = float(p.get("stamina", STAMINA_MAX))
 	aim_level = int(p.get("aim_level", 0))
-	var rev: Dictionary = data.get("weapons", {}).get("revolver", {})
+	var rev: Dictionary = data.get("weapons", {}).get("pistol", {})
 	mag_capacity = int(rev.get("capacity", mag_capacity))
 	var res: Dictionary = data.get(loadout, {})
 	mag = mini(int(res.get("loaded", mag)), mag_capacity)
@@ -123,6 +123,8 @@ func setup(data: Dictionary, loadout := "resources") -> void:
 		for w in res["weapons"]:
 			weapons.append(StringName(w))
 	equipped = StringName(res.get("equipped", weapons[0] if not weapons.is_empty() else &""))
+	if not weapons.has(equipped):
+		equipped = &""  # sem arma em mãos (começo do Ato I, decisão 28)
 	var items: Dictionary = data.get("items", {})
 	for it in heal_amounts.keys():
 		if items.has(String(it)):
@@ -183,8 +185,9 @@ func use_item(item: StringName = &"") -> int:
 
 
 ## Põe a arma em mãos (só uma que o jogador tem). Troca livre: não gasta a vez.
+## &"" guarda a arma: fica sem arma em mãos (Atacar indisponível, motivo no_weapon).
 func equip(weapon_id: StringName) -> bool:
-	if hp <= 0 or not weapons.has(weapon_id):
+	if hp <= 0 or (weapon_id != &"" and not weapons.has(weapon_id)):
 		return false
 	if equipped != weapon_id:
 		equipped = weapon_id

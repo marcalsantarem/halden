@@ -7,7 +7,7 @@ const CombatSim := preload("res://src/systems/sim/combat_sim.gd")
 ## e ruas (5 comuns e 1 corredor). Posto: o homem perde o controle (agitação 3) e só há a faca.
 const ACT1_PLAN := [
 	{enemies = ["incubating"], opts = {agitation = 3, no_calm = true}},
-	{enemies = ["common", "common"], revolver = true},
+	{enemies = ["common", "common"], pistol = true},
 	{enemies = ["common"]},
 	{enemies = ["common", "common"]},
 	{enemies = ["common", "runner"]},
@@ -29,8 +29,8 @@ func _initialize() -> void:
 		["só faca × incubação (posto: agitação 3, sem calma)", ["incubating"], {}, {agitation = 3, no_calm = true}],
 		["incubação (agitação 2), sem atacar", ["incubating"], full, {spare_stage1 = true}],
 		["2 comuns, agarrado atira à queima-roupa", ["common", "common"], full, {shoot_grabber = true}],
-		["revólver 6 balas × 1 comum", ["common"], {loaded = 6}, {}],
-		["revólver 6 balas × 2 comuns", ["common", "common"], {loaded = 6}, {}],
+		["pistola 6 balas × 1 comum", ["common"], {loaded = 6}, {}],
+		["pistola 6 balas × 2 comuns", ["common", "common"], {loaded = 6}, {}],
 	]
 	print("# Simulação — N=%d, semente %d\n" % [n, seed_value])
 	print("| Cenário | Vitória % | Morte % | Vida perdida | Balas | Curas | Rodadas (máx) |")

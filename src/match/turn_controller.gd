@@ -131,9 +131,9 @@ func available_actions() -> Array[StringName]:
 	var stamina := int(player.stamina)
 	if unavailable_reason(&"shoot") == &"":
 		out.append(&"shoot")
-	if not player.aimed:
+	if unavailable_reason(&"aim") == &"":
 		out.append(&"aim")
-	if player.mag < player.mag_capacity and player.reserve > 0:
+	if unavailable_reason(&"reload") == &"":
 		out.append(&"reload")
 	if near > 0 and stamina >= int(_push().get("stamina_cost", 1)):
 		out.append(&"push")
@@ -155,7 +155,7 @@ func available_actions() -> Array[StringName]:
 
 ## Por que a ação não dá agora (&"" = dá). target (opcional): alvo de shoot/push.
 ## Motivos: wait (fora da vez), not_in_mode, no_target, far, empty (tambor vazio: recarregue),
-## full_mag, no_ammo, nobody_near, no_stamina, someone_near, no_item, full_hp, aimed, lit, no_listener.
+## full_mag, no_ammo, no_weapon (sem arma em mãos / sem a pistola), nobody_near, no_stamina, someone_near, no_item, full_hp, aimed, lit, no_listener.
 func unavailable_reason(action: StringName, target: Node = null) -> StringName:
 	if not active or whose != &"player":
 		return &"wait"
@@ -165,6 +165,8 @@ func unavailable_reason(action: StringName, target: Node = null) -> StringName:
 	var stamina := int(player.stamina)
 	match action:
 		&"shoot":
+			if not has_weapon():
+				return &"no_weapon"
 			if participants.is_empty():
 				return &"no_target"
 			var w := weapon()
@@ -181,9 +183,13 @@ func unavailable_reason(action: StringName, target: Node = null) -> StringName:
 				if is_simple() and player.mag <= 0 and player.reserve > 0:
 					return &"empty"
 		&"aim":
+			if not has_weapon():
+				return &"no_weapon"
 			if player.aimed:
 				return &"aimed"
 		&"reload":
+			if not player.weapons.has(&"pistol"):
+				return &"no_weapon"
 			if player.reserve <= 0:
 				return &"no_ammo"
 			if is_simple() and player.mag > 0:
@@ -263,7 +269,7 @@ func intent_for(e: Node) -> Dictionary:
 func do_action(action: StringName, target: Node = null, point := Vector2.ZERO, item: StringName = &"") -> Dictionary:
 	# Atirar com o tambor vazio e bala na reserva recarrega (T-034); clique seco só sem nada.
 	var auto_reload: bool = action == &"shoot" and active and whose == &"player" \
-		and not CombatRules.is_melee(weapon()) and player.mag <= 0 and player.reserve > 0
+		and has_weapon() and not CombatRules.is_melee(weapon()) and player.mag <= 0 and player.reserve > 0
 	if auto_reload:
 		action = &"reload"
 	var info := {actor = &"player", action = action, ok = false, target = null, hit = false, damage = 0,
@@ -291,7 +297,7 @@ func do_action(action: StringName, target: Node = null, point := Vector2.ZERO, i
 		&"aim":
 			player.aimed = true
 		&"reload":
-			var rev := _revolver()
+			var rev := _pistol()
 			var n := mini(int(rev.get("reload_per_round", 3)), mini(player.mag_capacity - player.mag, player.reserve))
 			player.mag += n
 			player.reserve -= n
@@ -369,9 +375,9 @@ func abort() -> void:
 # --- Ações do jogador ---
 
 func _do_shoot(target: Node2D, info: Dictionary) -> void:
-	var rev := _revolver()
+	var rev := _pistol()
 	info.target = target
-	info.weapon = &"revolver"
+	info.weapon = &"pistol"
 	if player.mag <= 0:
 		info.dry = true  # clique seco: gasta a rodada
 		return
@@ -940,15 +946,23 @@ func _player_lit() -> bool:
 	return world.player_lit() if world else player.flashlight_on
 
 
-## Números da arma em mãos (CombatData.weapons[player.equipped]); revólver se não houver.
+## Números da arma em mãos (CombatData.weapons[player.equipped]); vazio sem arma em mãos;
+## pistola se o id não estiver nos dados.
 func weapon() -> Dictionary:
+	if not has_weapon():
+		return {}
 	var all: Dictionary = data.get("weapons", {})
 	var id := String(player.equipped)
-	return all.get(id, {}) if all.has(id) and id != "push" else _revolver()
+	return all.get(id, {}) if all.has(id) and id != "push" else _pistol()
 
 
-func _revolver() -> Dictionary:
-	return data.get("weapons", {}).get("revolver", {})
+## Tem arma em mãos? Sem arma (decisão 28, começo do Ato I): Atacar indisponível (no_weapon).
+func has_weapon() -> bool:
+	return player != null and player.equipped != &""
+
+
+func _pistol() -> Dictionary:
+	return data.get("weapons", {}).get("pistol", {})
 
 
 func _encounter() -> Dictionary:

@@ -103,14 +103,14 @@ func _teardown() -> void:
 func test_weapon_names_and_ammo() -> void:
 	assert_eq(LoadoutUi.weapon_name(&"knife"), "FACA")
 	assert_eq(LoadoutUi.weapon_name(&"crowbar"), "PÉ DE CABRA")
-	assert_true(LoadoutUi.shows_ammo(&"revolver"))
+	assert_true(LoadoutUi.shows_ammo(&"pistol"))
 	assert_false(LoadoutUi.shows_ammo(&"knife"))
 
 
 func test_next_weapon_cycles() -> void:
-	var w: Array[StringName] = [&"revolver", &"knife", &"crowbar"]
-	assert_eq(LoadoutUi.next_weapon(w, &"revolver"), &"knife")
-	assert_eq(LoadoutUi.next_weapon(w, &"crowbar"), &"revolver")
+	var w: Array[StringName] = [&"pistol", &"knife", &"crowbar"]
+	assert_eq(LoadoutUi.next_weapon(w, &"pistol"), &"knife")
+	assert_eq(LoadoutUi.next_weapon(w, &"crowbar"), &"pistol")
 	assert_eq(LoadoutUi.next_weapon([&"knife"], &"knife"), &"", "uma arma só: não troca")
 
 
@@ -118,7 +118,7 @@ func test_melee_attack_never_reloads() -> void:
 	assert_eq(SimpleCombat.button_action(&"attack", [&"reload", &"shoot"], 0, true), &"shoot")
 	assert_eq(SimpleCombat.button_action(&"attack", [&"reload"], 0, true), &"", "faca sem ninguém perto: nada")
 	assert_eq(SimpleCombat.button_label(&"attack", 0, true), UiText.t("act.attack"))
-	assert_eq(SimpleCombat.button_action(&"attack", [&"reload", &"shoot"], 0), &"reload", "revólver segue igual")
+	assert_eq(SimpleCombat.button_action(&"attack", [&"reload", &"shoot"], 0), &"reload", "pistola segue igual")
 	assert_false(SimpleCombat.pc_hint_tokens([&"shoot", &"reload"], 0, true).has(UiText.t("pc.attack_reload")))
 	assert_eq(CombatUiLogic.button_label(&"shoot", true), UiText.t("act.attack"))
 
