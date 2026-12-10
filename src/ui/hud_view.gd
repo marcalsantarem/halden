@@ -321,14 +321,22 @@ func _draw_pc_hints(size_v: Vector2) -> void:
 			lines = CombatUiLogic.wrap_tokens(SimpleCombat.pc_hint_tokens(ui.actions(), ui.player.mag), int(size_v.x) - 8)
 		elif ui.ghost_active:
 			lines = [UiText.t("hint.ghost_pc")]
-		else:
+		elif ui.show_turn_hints():
 			lines = CombatUiLogic.wrap_tokens(CombatUiLogic.pc_hint_tokens(ui.actions()), int(size_v.x) - 8)
-		var y := size_v.y - 3 - lines.size() * PixelFont.LINE_H
+		var top := size_v.y - 3 - lines.size() * PixelFont.LINE_H
+		var a := 0.25 if _target_in_band(top - 4) else 0.8  # alvo atrás da linha: quase some
+		var y := top
 		for line in lines:
-			PixelFont.draw_centered(self, size_v.x / 2.0, y, line, Color(TEXT, 0.8))
+			PixelFont.draw_centered(self, size_v.x / 2.0, y, line, Color(TEXT, a))
 			y += PixelFont.LINE_H
 	elif ui.hint_t > 0.0:
 		_draw_hint_line(size_v, UiText.t("hud.hint_pc"), minf(1.0, ui.hint_t))
+
+
+## O alvo do turno está na faixa de baixo da tela (de band_top para baixo)?
+func _target_in_band(band_top: float) -> bool:
+	var t: Node2D = ui.valid_target()
+	return t != null and ui.world_to_screen(t.global_position).y >= band_top
 
 
 func _draw_hint_line(size_v: Vector2, text: String, a: float) -> void:

@@ -12,6 +12,8 @@ const GHOST_SPEED := 90.0  # px/s do fantasma do recuar com WASD
 const START_SHOW_S := 1.8
 const REINFORCE_SHOW_S := 2.5
 const HINT_SHOW_S := 12.0
+## Linha de teclas do turno (PC): só nos primeiros encontros; depois some para não cobrir o infectado (T-040).
+const TURN_HINT_FIGHTS := 2
 const TOUCH_TO_PC_S := 0.8  # evita voltar ao modo PC por mouse sintético logo após um toque
 ## Teclas 1–3 -> item (3: sinalizador, Ato II).
 const ITEM_KEYS := {&"item_1": &"bandage", &"item_2": &"medkit", &"item_3": &"flare"}
@@ -38,6 +40,7 @@ var start_kind: StringName = &""
 var start_t := 0.0
 var reinforce_t := 0.0
 var hint_t := HINT_SHOW_S
+var fights_seen := 0  # encontros começados desde que a sala abriu
 var safe := Vector4.ZERO
 var aim_dir := Vector2.RIGHT  # mira do joystick direito (toque, exploração)
 var aim_from_stick := false
@@ -178,6 +181,7 @@ func retreat_px() -> float:
 func _on_encounter_started(kind: StringName) -> void:
 	start_kind = kind
 	start_t = START_SHOW_S
+	fights_seen += 1
 	entry_banner_t = ENTRY_BANNER_S
 	exit_banner_t = 0.0
 	result_t = 0.0
@@ -330,9 +334,15 @@ func confirm_retreat(offset: Vector2) -> void:
 	act(&"retreat", player.global_position + offset.limit_length(retreat_px()))
 
 
+## Adiado (T-039): recarregar a cena tira a GameUi da árvore; quem chamou ainda marca o evento.
 func restart() -> void:
 	if is_bound() and room.has_method(&"restart"):
-		room.restart()
+		room.call_deferred(&"restart")
+
+
+## Mostrar a linha de teclas do turno (PC)?
+func show_turn_hints() -> bool:
+	return fights_seen <= TURN_HINT_FIGHTS
 
 
 ## Há algo para interagir por perto (acende o USAR na exploração).
@@ -517,8 +527,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if player.hp <= 0:
 		if event.is_action_pressed(&"restart"):
-			restart()
 			get_viewport().set_input_as_handled()
+			restart()
 		return
 	if not turn.active:
 		_explore_input(event)
