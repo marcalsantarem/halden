@@ -30,7 +30,7 @@
 | T-025 | Infectados contornam paredes (navegação na exploração e no turno) (tam. M) | M2 | AG01 | feita |
 | T-026 | Interface: cura, troca de arma corpo a corpo e tela de morte com "continuar do checkpoint" (tam. M; depois da T-022, T-023 e T-024) | M2 | AG02 | feita |
 | T-027 | Simulador de equilíbrio sem tela: roda muitos encontros e gera relatório (chance de vitória, munição e vida gastas) (tam. M; depois da T-022 e T-023) | M2 | AG04 | feita |
-| T-028 | Ajustes do protótipo pedidos pelo dono depois do teste (tam. a definir) | M2 | a definir | aguardando teste do dono |
+| T-028 | Ajustes do protótipo: no combate clássico, a faca/pé de cabra não mostram RECAR. (tam. P) | M2 | AG02 | em andamento |
 | T-039 | QA F1: erro no console ao reiniciar com Enter após a morte (`game_ui.gd:519-521`) (tam. P) | M2 | AG02 | feita |
 | T-040 | QA F2: com gatilho a 180 px e zoom 0.8, infectado vindo de cima/baixo começa fora da tela; linha de ajuda cobre o sprite (tam. P) | M2 | AG01 + AG02 | feita |
 | T-041 | Botão REINICIAR a sala no lugar do MODO (pedido do dono) (tam. P) | M2 | AG02 | feita |
@@ -41,8 +41,16 @@
 | T-046 | Teste isométrico: sprites do protagonista e do infectado em 8 direções gerados por código (tam. M) | M2 | AG08 | feita |
 | T-047 | Menu inicial 2D/Isométrico; REINICIAR volta ao menu (tam. P) | M2 | AG02 | feita |
 | T-048 | Teste isométrico: personagens em 8 direções, controle em relação à tela, lanterna e combate projetados (tam. M; depois da T-045 e T-046) | M2 | AG01 | feita |
-| T-029 | GDD atualizado com o combate híbrido, cura, corpo a corpo e checkpoint (tam. P; depois da aprovação do combate, decisão 11) | M2 | AG04 | a fazer |
+| T-029 | GDD atualizado com o combate híbrido, cura, corpo a corpo, checkpoint, armas (decisões 28/29/31) e visão isométrica (decisão 32) (tam. P) | M2 | AG04 | em andamento |
 | T-030 | Validação do M2 e roteiro de teste para o dono (tam. P; última) | M2 | AG03 | a fazer |
+
+## M3 — Arte base isométrica (v0.3.0)
+| T-049 | Guia de arte iso para o dono: tamanhos, 5 direções + espelho, tags, paleta, luz; modelos (PNG/Aseprite) de protagonista e infectado (tam. P) | M3 | AG08 | a fazer |
+| T-050 | Esteira iso: importar folhas do Aseprite (personagens em 8 direções) e tiles/objetos iso do dono, com troca automática do provisório gerado por código (tam. M) | M3 | AG07 | a fazer |
+| T-051 | Kit de tiles iso de estrada, lanchonete e motel: lista de peças, modelos e provisórios por código (tam. M; depois da T-049) | M3 | AG08 | a fazer |
+| T-052 | Montagem iso por dados: layout de estrada, lanchonete e motel com os tiles do kit (provisórios até a arte do dono) (tam. M; depois da T-050 e T-051) | M3 | AG07 | a fazer |
+| T-053 | Integrar a arte do dono (protagonista, infectado, tiles) quando exportada (tam. P; depende do dono) | M3 | AG08 + AG01 | a fazer |
+| T-054 | Validação do M3 e roteiro de teste para o dono (tam. P; última) | M3 | AG03 | a fazer |
 
 ## Fora de marco
 | T-037 | Tela deslocada no iPhone com o app instalado (PWA): faixa em cima e botões cortados (tam. P) | Fora de marco | AG07 | feita (confirmar no iPhone) |
