@@ -404,6 +404,12 @@ func input_to_world(v: Vector2) -> Vector2:
 	return v
 
 
+## Ponto do mundo para onde a mira do mouse aponta (mouse no mundo). No 2D é o próprio
+## ponto; a sala iso mede a partir do peito na tela.
+func mouse_aim_point(mouse: Vector2) -> Vector2:
+	return mouse
+
+
 func set_frozen(frozen: bool) -> void:
 	for e in infected_list():
 		e.in_turn = frozen

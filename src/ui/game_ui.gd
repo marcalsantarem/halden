@@ -507,6 +507,11 @@ func toggle_flashlight_explore() -> void:
 		player.toggle_flashlight()
 
 
+## Entrada (teclas/joystick, na tela) → direção no mundo pela sala (no iso, projetada; T-048).
+func input_to_world(v: Vector2) -> Vector2:
+	return room.input_to_world(v) if is_bound() and room.has_method(&"input_to_world") else v
+
+
 func world_to_screen(p: Vector2) -> Vector2:
 	return room.get_viewport().get_canvas_transform() * p
 
@@ -597,7 +602,7 @@ func _update_pc_ghost(delta: float) -> void:
 		if not touch_mode:
 			_reset_ghost()
 		return
-	var v := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
+	var v := input_to_world(Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down"))
 	if _ghost_armed and v != Vector2.ZERO:
 		ghost_active = true
 		ghost_offset = (ghost_offset + v * GHOST_SPEED * delta).limit_length(retreat_px())

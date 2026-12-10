@@ -54,6 +54,21 @@ func input_to_world(v: Vector2) -> Vector2:
 	return IsoMath.input_to_world(v)
 
 
+## Mira do mouse medida do peito do jogador na tela (como o tracinho da mira), não do pé:
+## apontar o corpo de um infectado mira nele. Volta como ponto do mundo para Player.aim_at.
+func mouse_aim_point(mouse: Vector2) -> Vector2:
+	return mouse - IsoMath.to_world(IsoActorView.CHEST)
+
+
+## Pontos do mundo de um círculo de raio r em volta de center (a interface projeta cada um:
+## na sala iso os anéis de distância e do recuo viram elipses). Só a sala iso tem este método.
+func ring_points(center: Vector2, r: float, segments := 48) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i in segments + 1:
+		out.append(center + Vector2.from_angle(TAU * i / segments) * r)
+	return out
+
+
 ## Joystick direito: a direção vem da tela.
 func explore_shoot_dir(dir: Vector2) -> StringName:
 	return super(input_to_world(dir))

@@ -141,7 +141,7 @@ func _on_touch(ev: InputEventScreenTouch) -> void:
 		return
 	if left.active and left.index == ev.index:
 		if left.turn and ui.in_turn() and left.vec.length() >= RETREAT_MIN and ui.actions().has(&"retreat"):
-			ui.confirm_retreat(left.vec * ui.retreat_px())
+			ui.confirm_retreat(ui.input_to_world(left.vec) * ui.retreat_px())
 		left.active = false
 		left.vec = Vector2.ZERO
 		ui.ghost_active = false
@@ -196,7 +196,7 @@ func _process(_delta: float) -> void:
 		_release_move()
 		if left.active and left.turn and ui.players_turn() and ui.actions().has(&"retreat") and not ui.is_simple():
 			ui.ghost_active = left.vec.length() >= RETREAT_MIN
-			ui.ghost_offset = left.vec.limit_length(1.0) * ui.retreat_px()
+			ui.ghost_offset = ui.input_to_world(left.vec.limit_length(1.0)) * ui.retreat_px()
 		return
 	if left.active and ui.player.hp > 0:
 		var v: Vector2 = left.vec.limit_length(1.0)

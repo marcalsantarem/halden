@@ -75,6 +75,12 @@ var _path_goal := Vector2.INF
 var _path_age := 0.0
 ## Para onde o sprite olha: &"down", &"up", &"left" ou &"right".
 var face: StringName = &"down"
+## Sala iso (T-048): direção em 8 sentidos (IsoMath.dir8) que a IsoActorView escolhe; -1 = 2D.
+var dir8 := -1
+## Folha do sprite (a sala iso troca pela folha iso; a silhueta do gemido usa a mesma).
+var sheet := SpriteSheet.INFECTED
+## Para onde o corpo olha no mundo (jogador ao perseguir/no turno, senão o movimento).
+var look := Vector2.DOWN
 
 
 func _ready() -> void:
@@ -88,7 +94,7 @@ func _ready() -> void:
 	circle.radius = RADIUS
 	shape.shape = circle
 	add_child(shape)
-	sprite = SpriteSheet.make_sprite(SpriteSheet.INFECTED)
+	sprite = SpriteSheet.make_sprite(sheet)
 	if kind == &"runner":
 		sprite.self_modulate = RUNNER_MODULATE
 	sprite.frame = _rng.randi() % maxi(1, sprite.sprite_frames.get_frame_count(&"idle_down"))
@@ -225,6 +231,8 @@ func update_facing(move: Vector2, player_pos: Variant = null) -> void:
 	var v := move
 	if player_pos is Vector2 and (in_turn or state == State.CHASE):
 		v = player_pos - global_position
+	if v.length_squared() >= 0.0001:
+		look = v
 	face = SpriteSheet.face_dir(v, face)
 
 
@@ -233,7 +241,10 @@ func update_animation(speed: float) -> void:
 	if sprite == null:
 		return
 	var walking := speed > 2.0
-	SpriteSheet.apply(sprite, walking, face)
+	if dir8 >= 0:
+		SpriteSheet.apply_iso(sprite, walking, dir8)
+	else:
+		SpriteSheet.apply(sprite, walking, face)
 	sprite.speed_scale = clampf(speed / WALK_ANIM_SPEED, 0.35, 2.6) if walking else 1.0
 
 
@@ -408,7 +419,7 @@ class _Reveal extends Node2D:
 		var tex := s.sprite_frames.get_frame_texture(s.animation, s.frame)
 		if tex:
 			draw_texture(tex, s.offset, SILHOUETTE)
-		var eyes: Array = SpriteSheet.pixels_with(SpriteSheet.INFECTED, s.animation, Infected.EYE_COLORS)
+		var eyes: Array = SpriteSheet.pixels_with(owner_infected.sheet, s.animation, Infected.EYE_COLORS)
 		if s.frame >= eyes.size():
 			return
 		for px in eyes[s.frame]:

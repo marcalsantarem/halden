@@ -13,6 +13,10 @@ const Z_BASE := -2048
 const Z_MIN := -3900
 const Z_MAX := 3400
 const FLOOR_Z := -4000
+## Histerese da direção iso em 8 sentidos (graus além da borda do setor).
+const DIR_HYSTERESIS_DEG := 10.0
+## Tolerância da diagonal exata da entrada (|x| e |y| iguais), relativa à intensidade.
+const DIAG_SNAP := 0.02
 
 
 ## Ponto do mundo → tela (sem câmera).
@@ -64,10 +68,37 @@ static func dir8(screen_v: Vector2, current := 2) -> int:
 	return posmod(int(roundf(screen_v.angle() / (PI / 4.0))), 8)
 
 
+## Direção iso em 8 sentidos (T-048) do vetor NA TELA, pelo chão: o vetor volta ao mundo e
+## cai num dos 8 setores de 45° do chão, que são as 8 direções desenhadas na folha iso
+## (se = +X do mundo, sw = +Y; na tela, as diagonais ficam na inclinação 2:1 do piso).
+## Mesma numeração de dir8 (0 = e/direita ... 2 = s/baixo ... 6 = n/cima). Histerese: só
+## troca quando o ângulo passa da borda do setor atual por hysteresis_deg (evita piscar).
+static func dir8_ground(screen_v: Vector2, current := 2, hysteresis_deg := DIR_HYSTERESIS_DEG) -> int:
+	if screen_v.length_squared() < 0.0001:
+		return current
+	var a := to_world(screen_v).angle()
+	var k := posmod(int(roundf(a / (PI / 4.0))) + 1, 8)
+	if k == current or current < 0 or current > 7:
+		return k
+	var center := (current - 1) * PI / 4.0
+	if absf(angle_difference(center, a)) <= PI / 8.0 + deg_to_rad(hysteresis_deg):
+		return current
+	return k
+
+
+## Direção no mundo (unitária) do centro do setor dir8 do chão (inversa de dir8_ground).
+static func dir8_world(d: int) -> Vector2:
+	return Vector2.from_angle((posmod(d, 8) - 1) * PI / 4.0)
+
+
 ## Ponto único de conversão do vetor de entrada (teclas/joysticks, na tela) para direção no
-## mundo. Padrão: relativo à tela (cima = sobe na tela), mantendo a intensidade. O AG01
-## (T-048) decide o mapeamento final aqui.
+## mundo (T-048): relativo à tela (cima = sobe na tela), mantendo a intensidade. Diagonal
+## exata (duas teclas) segue o eixo do piso (2:1 na tela), ao longo das paredes e corredores;
+## o joystick analógico fora da diagonal exata segue a tela.
 static func input_to_world(v: Vector2) -> Vector2:
 	if v.length_squared() < 0.000001:
 		return Vector2.ZERO
-	return to_world(v).normalized() * v.length()
+	var s := v
+	if absf(absf(v.x) - absf(v.y)) <= DIAG_SNAP * v.length():
+		s = Vector2(signf(v.x), signf(v.y) * 0.5)
+	return to_world(s).normalized() * v.length()

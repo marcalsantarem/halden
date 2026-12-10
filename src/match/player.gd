@@ -61,6 +61,12 @@ var _tween_hold := 0.0
 var _tween_step := Vector2.ZERO
 ## Para onde o sprite olha: &"down", &"up", &"left" ou &"right".
 var face: StringName = &"down"
+## Sala iso (T-048): direção em 8 sentidos (IsoMath.dir8) que a IsoActorView escolhe; -1 = 2D.
+var dir8 := -1
+## Folha do sprite (a sala iso troca pela folha iso).
+var sheet := SpriteSheet.PROTAGONIST
+## Para onde o corpo olha no mundo (mira ou movimento; último não nulo): a vista iso usa.
+var look := Vector2.DOWN
 var fallen := false  # caído (morte)
 
 
@@ -74,7 +80,7 @@ func _ready() -> void:
 	circle.radius = RADIUS
 	shape.shape = circle
 	add_child(shape)
-	sprite = SpriteSheet.make_sprite(SpriteSheet.PROTAGONIST)
+	sprite = SpriteSheet.make_sprite(sheet)
 	sprite.show_behind_parent = true  # a mira (_draw) fica por cima
 	add_child(sprite)
 	_last_pos = position
@@ -271,6 +277,8 @@ func update_facing(move: Vector2) -> void:
 	if hp <= 0:
 		return
 	var v := Vector2.from_angle(aim_angle) if is_aiming() else move
+	if v.length_squared() >= 0.0001:
+		look = v
 	var f := SpriteSheet.face_dir(v, face)
 	if f != face:
 		face = f
@@ -283,8 +291,11 @@ func _place_flashlight() -> void:
 		flashlight.position = flashlight_origin()
 
 
-## Origem do facho relativa ao pé para a direção atual.
+## Origem do facho relativa ao pé para a direção atual. Na sala iso (dir8 ≥ 0), em px de
+## TELA (a IsoActorView leva ao mundo).
 func flashlight_origin() -> Vector2:
+	if dir8 >= 0:
+		return LightConfig.hand_offset_iso(LightConfig.get_default(), dir8)
 	return LightConfig.hand_offset(LightConfig.get_default(), face)
 
 
@@ -293,7 +304,10 @@ func update_animation(speed: float) -> void:
 	if sprite == null or fallen:
 		return
 	var walking := speed > 4.0 and hp > 0
-	SpriteSheet.apply(sprite, walking, face)
+	if dir8 >= 0:
+		SpriteSheet.apply_iso(sprite, walking, dir8)
+	else:
+		SpriteSheet.apply(sprite, walking, face)
 	sprite.speed_scale = clampf(speed / WALK_SPEED, 0.4, 2.0) if walking else 1.0
 
 
@@ -349,7 +363,8 @@ func release_external_aim() -> void:
 
 func _aim_point() -> Vector2:
 	if not external_aim:
-		return get_global_mouse_position()
+		var m := get_global_mouse_position()
+		return room.mouse_aim_point(m) if room != null and room.has_method(&"mouse_aim_point") else m
 	return global_position + _ext_dir if _ext_dir != Vector2.ZERO else _ext_point
 
 

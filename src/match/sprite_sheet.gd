@@ -6,6 +6,14 @@ extends RefCounted
 
 const PROTAGONIST := "res://assets/sprites/protagonista_32x48.json"
 const INFECTED := "res://assets/sprites/infectado_comum_32x48.json"
+## Folhas iso (T-046): tags idle/walk × s, se, e, ne, n; sw, w e nw = se, e e ne com flip_h.
+const PROTAGONIST_ISO := "res://assets/sprites/iso/protagonista_iso_32x48.json"
+const INFECTED_ISO := "res://assets/sprites/iso/infectado_comum_iso_32x48.json"
+## Folha 2D → folha iso do mesmo personagem.
+const ISO_SHEETS := {PROTAGONIST: PROTAGONIST_ISO, INFECTED: INFECTED_ISO}
+## dir8 (IsoMath: 0 = e ... 2 = s ... 6 = n) → [tag da folha iso, espelhar].
+const ISO_DIRS := [["e", false], ["se", false], ["s", false], ["se", true], ["e", true],
+	["ne", true], ["n", false], ["ne", false]]
 ## Pé do personagem (centro da sombra) dentro do quadro 32×48: fica no ponto de colisão.
 const FOOT := Vector2(16, 46)
 ## Histerese na diagonal: para trocar entre lado e cima/baixo, o novo eixo precisa
@@ -79,7 +87,29 @@ static func apply(s: AnimatedSprite2D, walking: bool, dir: StringName) -> void:
 	s.flip_h = dir == &"left"
 
 
-## Sprite animado da folha, com o pé em (0, 0) e filtro nearest.
+## Nome da animação iso para a direção dir8: idle_/walk_ + s/se/e/ne/n.
+static func iso_anim_for(walking: bool, dir8: int) -> StringName:
+	return StringName(("walk_" if walking else "idle_") + String(ISO_DIRS[posmod(dir8, 8)][0]))
+
+
+## Toca a animação iso da direção (sw, w e nw espelham se, e e ne), mantendo o quadro ao
+## trocar só de direção (o passo não recomeça).
+static func apply_iso(s: AnimatedSprite2D, walking: bool, dir8: int) -> void:
+	var anim := iso_anim_for(walking, dir8)
+	if s.animation != anim:
+		var same_kind := String(s.animation).begins_with("walk_") == walking
+		var frame := s.frame
+		var progress := s.frame_progress
+		s.play(anim)
+		if same_kind and s.sprite_frames and s.sprite_frames.has_animation(anim):
+			s.set_frame_and_progress(frame % maxi(1, s.sprite_frames.get_frame_count(anim)), progress)
+	elif not s.is_playing():
+		s.play(anim)
+	s.flip_h = bool(ISO_DIRS[posmod(dir8, 8)][1])
+
+
+## Sprite animado da folha, com o pé em (0, 0) e filtro nearest. Começa em idle_down (folha
+## iso: idle_s).
 static func make_sprite(json_path: String) -> AnimatedSprite2D:
 	var s := AnimatedSprite2D.new()
 	s.name = &"Sprite"
@@ -87,8 +117,9 @@ static func make_sprite(json_path: String) -> AnimatedSprite2D:
 	s.centered = false
 	s.offset = -FOOT
 	s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	s.animation = &"idle_down"
-	s.play(&"idle_down")
+	var first := &"idle_down" if s.sprite_frames.has_animation(&"idle_down") else iso_anim_for(false, 2)
+	s.animation = first
+	s.play(first)
 	return s
 
 

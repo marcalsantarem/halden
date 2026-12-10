@@ -8,6 +8,7 @@ const RING_COLOR := Color(1, 1, 1, 0.14)
 const RING_LABEL := Color(1, 1, 1, 0.38)
 const GHOST_COLOR := Color(0.62, 0.78, 1.0, 0.85)
 const EDGE_COLOR := Color(1.0, 0.3, 0.25)
+const RING_LABEL_ISO_ANGLE := -1.2  # no iso: ângulo no mundo que cai à direita, acima, na tela
 const ALERT_EDGE_PX := 360.0  # alertas fora da luta até essa distância aparecem na borda
 
 ## Ícones 5×5 da intenção (linhas separadas por espaço).
@@ -50,7 +51,7 @@ func _draw() -> void:
 		return
 	var p: Player = ui.player
 	var o := ui.world_to_screen(p.global_position)
-	_draw_rings(o)
+	_draw_rings(o, p.global_position)
 	var t := ui.valid_target()
 	for e in ui.turn.participants:
 		if not is_instance_valid(e):
@@ -147,14 +148,19 @@ func _draw_popups() -> void:
 		PixelFont.draw_centered(self, s.x, s.y, pop.text, Color(pop.color, a))
 
 
-func _draw_rings(o: Vector2) -> void:
+func _draw_rings(o: Vector2, center: Vector2) -> void:
 	var names := ["turn.band.near", "turn.band.mid", "turn.band.far"]
 	var radii := [CombatRules.NEAR_PX, CombatRules.MID_PX, CombatRules.FAR_PX]
 	var view := get_viewport_rect()
 	for i in 3:
 		var r: float = radii[i]
-		draw_arc(o, r, 0.0, TAU, 24 + i * 24, RING_COLOR, 1.0)
 		var lp := o + Vector2(r, 0).rotated(-0.35) + Vector2(2, -6)
+		if _projected():
+			# Sala iso (T-048): o anel do mundo projetado vira elipse; rótulo na borda dela.
+			_draw_ring_projected(center, r, 24 + i * 24, RING_COLOR)
+			lp = ui.world_to_screen(center + Vector2.from_angle(RING_LABEL_ISO_ANGLE) * r) + Vector2(2, -6)
+		else:
+			draw_arc(o, r, 0.0, TAU, 24 + i * 24, RING_COLOR, 1.0)
 		var txt := UiText.t(names[i])
 		if view.grow(-2).has_point(lp) and view.has_point(lp + Vector2(PixelFont.measure(txt), 6)):
 			PixelFont.draw(self, lp, txt, RING_LABEL, 1, false)
@@ -184,7 +190,10 @@ func _draw_ghost(p: Player) -> void:
 	var dest: Vector2 = ui.room.move_actor(p, from + ui.ghost_offset.limit_length(ui.retreat_px()))
 	var o := ui.world_to_screen(from)
 	var g := ui.world_to_screen(dest)
-	draw_arc(o, ui.retreat_px(), 0.0, TAU, 32, Color(GHOST_COLOR, 0.18), 1.0)
+	if _projected():
+		_draw_ring_projected(from, ui.retreat_px(), 32, Color(GHOST_COLOR, 0.18))
+	else:
+		draw_arc(o, ui.retreat_px(), 0.0, TAU, 32, Color(GHOST_COLOR, 0.18), 1.0)
 	var n := int(o.distance_to(g) / 4.0)
 	for i in n:
 		if i % 2 == 0:
@@ -214,6 +223,19 @@ func _draw_edge_marks() -> void:
 		var col := Color(EDGE_COLOR, 1.0 if on else 0.35) if coming or ui.reinforce_t > 0.0 else Color(EDGE_COLOR, 0.7)
 		var side := Vector2(-dir.y, dir.x)
 		draw_colored_polygon(PackedVector2Array([at + dir * 6.0, at - dir * 2.0 + side * 4.0, at - dir * 2.0 - side * 4.0]), col)
+
+
+## Sala que projeta os anéis (iso, T-048): tem ring_points (círculo do mundo em pontos).
+func _projected() -> bool:
+	return ui.room.has_method(&"ring_points")
+
+
+## Anel de raio r do mundo em volta de center, cada ponto levado à tela (elipse no iso).
+func _draw_ring_projected(center: Vector2, r: float, segments: int, col: Color) -> void:
+	var pts := PackedVector2Array()
+	for w: Vector2 in ui.room.ring_points(center, r, segments):
+		pts.append(ui.world_to_screen(w))
+	draw_polyline(pts, col, 1.0)
 
 
 func _draw_icon(pos: Vector2, rows: String, col: Color) -> void:
