@@ -20,6 +20,7 @@
 | T-034 | Recarga automática ao atirar com tambor vazio; lanterna sai da mão (pedido do dono) (tam. P) | M1 | AG01 | feita |
 | T-035 | Combate começa mais longe (~180 px) e câmera mais afastada (zoom ~0.8) (pedido do dono) (tam. P) | M1 | AG01 + AG04 | feita |
 | T-036 | Aviso "RECARREGANDO" na recarga automática (tam. P) | M1 | AG02 | feita |
+| T-038 | Validação final do M1 (fechamento do marco) (tam. P; última) | M1 | AG03 | em andamento |
 | T-006 | Validação do protótipo e roteiro de teste para o dono (tam. P; última, depois da T-012) | M1 | AG03 | feita (passa com ressalvas, docs/qa/qa-M1.md) |
 
 ## M2 — Combate completo (v0.2.0)
