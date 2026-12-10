@@ -1,0 +1,6 @@
+# BRF-032 — AG01 — T-024 Checkpoint automático
+**Leia:** `docs/agentes/AG01_gameplay.md`; `docs/gdd.md` 5 (checkpoints automáticos, morrer: continuar ou recomeçar); decisão 22; `src/match/test_room.gd` (`restart()` recarrega a cena). **Regra:** respostas curtas; sem commit/push/branches. Outros agentes trabalham em paralelo; não toque fora do permitido. Se precisar de algo fora, descreva no relatório.
+**Fazer:** sistema de checkpoint: nó/área de checkpoint (ao entrar, salva automaticamente: vida, fôlego, munição no tambor e reserva, itens, posição do jogador e estado dos infectados — mortos ficam mortos). Ponha 2 checkpoints na sala de teste (início e no meio). Ao morrer: `room.continue_from_checkpoint()` restaura o último; `room.restart()` recomeça do zero. Sinal `checkpoint_reached` para a UI mostrar um aviso (a UI é da T-026). Guarde em memória (persistência em arquivo não é escopo; deixe a estrutura pronta para salvar depois).
+**Permitido:** `src/match/` (exceto `turn_controller.gd` e a parte de inventário/arma de `player.gd`, que estão com o AG04), `tests/match/` (exceto `test_turn_controller.gd`). **Proibido:** `src/ui/`, `src/systems/`, `data/`.
+**Pronto quando:** `./scripts/test.sh` passa com testes de salvar/restaurar.
+**Entrega:** até 5 linhas, com a API para a UI.
