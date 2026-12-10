@@ -34,9 +34,9 @@
 | T-039 | QA F1: erro no console ao reiniciar com Enter após a morte (`game_ui.gd:519-521`) (tam. P) | M2 | AG02 | feita |
 | T-040 | QA F2: com gatilho a 180 px e zoom 0.8, infectado vindo de cima/baixo começa fora da tela; linha de ajuda cobre o sprite (tam. P) | M2 | AG01 + AG02 | feita |
 | T-041 | Botão REINICIAR a sala no lugar do MODO (pedido do dono) (tam. P) | M2 | AG02 | feita |
-| T-042 | Metas de equilíbrio por arma (dano, golpes para derrubar, rodadas contra 1 e 2, vida perdida) e simulador por arma; pé de cabra fraco que empurra, faca forte que expõe (decisões 28 e 29) (tam. P) | M2 | AG04 | feita (aguarda respostas do dono) |
+| T-042 | Metas de equilíbrio por arma (dano, golpes para derrubar, rodadas contra 1 e 2, vida perdida) e simulador por arma; pé de cabra fraco que empurra, faca forte que expõe (decisões 28 e 29) (tam. P) | M2 | AG04 | feita |
 | T-043 | Revólver vira pistola; faca sai do Ato I (começa sem arma; pé de cabra e pistola no Ato I); dados, código e textos (decisão 28) (tam. P) | M2 | AG04 + AG02 | feita |
-| T-044 | HUD sem arma: ícone vazio/"SEM ARMA" em vez do ícone da faca (tam. P) | M2 | AG02 | a fazer |
+| T-044 | HUD sem arma: ícone vazio/"SEM ARMA" em vez do ícone da faca (tam. P) | M2 | AG02 | em andamento |
 | T-045 | Teste isométrico: sala de teste iso gerada por código, projeção, profundidade, paredes transparentes, câmera e luz (decisão 30) (tam. M) | M2 | AG07 | feita |
 | T-046 | Teste isométrico: sprites do protagonista e do infectado em 8 direções gerados por código (tam. M) | M2 | AG08 | feita |
 | T-047 | Menu inicial 2D/Isométrico; REINICIAR volta ao menu (tam. P) | M2 | AG02 | feita |

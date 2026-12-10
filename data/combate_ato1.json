@@ -71,7 +71,7 @@
   },
   "supply_act1": {
     "weapons": { "crowbar": "forest", "pistol": "station" },
-    "ammo": 24,
+    "ammo": 36,
     "bandage": 3,
     "medkit": 1
   },
