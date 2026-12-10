@@ -74,7 +74,8 @@ func _ready() -> void:
 func setup_view() -> void:
 	iso_cam.target = player
 	iso_cam.bounds = IsoMath.screen_bounds(world_rect)
-	iso_walls.setup($Walls.rects, player)
+	if iso_walls:
+		iso_walls.setup($Walls.rects, player)
 	$Rings.z_index = RINGS_Z
 	overlay.z_index = OVERLAY_Z
 	for lamp in get_tree().get_nodes_in_group(&"scene_lights"):

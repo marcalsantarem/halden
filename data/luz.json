@@ -27,5 +27,9 @@
     "nw": [-13, -25],
     "w": [-11, -21],
     "sw": [-3, -18]
+  },
+  "cenario": {
+    "poste": {"cor": [1.0, 0.7, 0.36], "raio_px": 120, "energia": 0.9, "pisca": false, "luminaria": false},
+    "lampada": {"cor": [1.0, 0.85, 0.62], "raio_px": 80, "energia": 0.8, "pisca": true, "luminaria": true}
   }
 }

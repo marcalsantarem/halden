@@ -69,8 +69,12 @@ static func screen_rect(r: Rect2, h := HEIGHT) -> Rect2:
 static func occludes(cell_rect: Rect2, foot: Vector2, h := HEIGHT) -> bool:
 	if IsoMath.depth(cell_rect.get_center()) <= IsoMath.depth(foot):
 		return false
-	var sprite := Rect2(IsoMath.to_screen(foot) + SPRITE_BOX.position, SPRITE_BOX.size).grow(FADE_GROW)
-	return screen_rect(cell_rect, h).intersects(sprite)
+	return screen_rect(cell_rect, h).intersects(focus_rect(foot))
+
+
+## Área na tela (sem câmera) do sprite do foco com o pé em foot, com a folga do esmaecer.
+static func focus_rect(foot: Vector2) -> Rect2:
+	return Rect2(IsoMath.to_screen(foot) + SPRITE_BOX.position, SPRITE_BOX.size).grow(FADE_GROW)
 
 
 func _process(delta: float) -> void:
@@ -78,7 +82,7 @@ func _process(delta: float) -> void:
 		return
 	var foot := focus.global_position
 	var d := IsoMath.depth(foot)
-	var sprite := Rect2(IsoMath.to_screen(foot) + SPRITE_BOX.position, SPRITE_BOX.size).grow(FADE_GROW)
+	var sprite := focus_rect(foot)
 	var step := FADE_PER_S * delta
 	for c in cells:
 		var want := FADE_ALPHA if c.depth > d and c.screen_rect.intersects(sprite) else 1.0

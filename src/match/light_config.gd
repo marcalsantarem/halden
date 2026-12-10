@@ -12,6 +12,11 @@ const DEFAULTS := {
 	# (folha iso da T-046; no espelho sw/w/nw a lanterna troca de mão).
 	"origem_lanterna_iso": {"s": [-7, -19], "se": [3, -18], "e": [11, -21], "ne": [13, -25], "n": [7, -30],
 		"nw": [-13, -25], "w": [-11, -21], "sw": [-3, -18]},
+	# Luzes de cenário da campanha (T-052), por tipo (data/mundo/*.json "luzes").
+	"cenario": {
+		"poste": {"cor": [1.0, 0.7, 0.36], "raio_px": 120.0, "energia": 0.9, "pisca": false, "luminaria": false},
+		"lampada": {"cor": [1.0, 0.85, 0.62], "raio_px": 80.0, "energia": 0.8, "pisca": true, "luminaria": true},
+	},
 }
 ## Direção iso (IsoMath.dir8: 0 = e ... 2 = s ... 6 = n) -> chave em origem_lanterna_iso.
 const DIR8_KEYS := ["e", "se", "s", "sw", "w", "nw", "n", "ne"]
