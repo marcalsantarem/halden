@@ -6,6 +6,7 @@ const WALL_MASK := 1
 const INTERACT_PX := 24.0  # USAR acende com algo do grupo "interactable" até aqui
 const AIM_ASSIST_DEG := 15.0  # ajuda de mira do joystick direito (GDD 3)
 const BODY_OFFSET := Vector2(0, -20)  # meio do corpo do sprite 32×48 em relação ao pé
+const NAV_MARGIN_PX := 1.0  # folga extra da navegação além do raio do infectado
 
 @export var night := true
 @export var world_rect := Rect2(0, 0, 960, 480)
@@ -27,11 +28,15 @@ var _grace := 0.0  # depois de fugir: sem novo gatilho
 var _no_ambush := 0.0  # depois de fugir: encontro reabre como contato, sem emboscada
 ## Último checkpoint (SaveState.capture), só em memória; vazio se nenhum.
 var checkpoint: Dictionary = {}
+## Grade de navegação dos infectados (T-025); nula fora da cena (testes com mundo dublê).
+var nav: NavGrid = null
+var _cam_tween: Tween
 
 
 func _ready() -> void:
 	data = CombatData.load_default()
 	Perception.configure(data.get("encounter", {}))
+	build_nav()
 	$CanvasModulate.color = LightConfig.ambient(LightConfig.get_default(), night)
 	player.room = self
 	player.setup(data)
@@ -50,6 +55,8 @@ func _ready() -> void:
 	cam.limit_bottom = int(world_rect.end.y)
 	turn.setup(self, player, data)
 	turn.encounter_ended.connect(_on_encounter_ended)
+	turn.encounter_started.connect(func(_k): frame_encounter())
+	turn.turn_changed.connect(func(w): if w == &"player": frame_encounter())
 	hud.setup(self)
 	overlay.setup(self)
 	hud.set_process_unhandled_input(false)  # teclas de depuração 0–9/Tab/clique desligadas
@@ -276,7 +283,29 @@ func interact() -> bool:
 	return true
 
 
+## Câmera enquadra o jogador e os infectados do encontro (T-040), deslizando sem mudar o
+## zoom; fora da luta volta ao jogador. Retorna o deslocamento pedido.
+func frame_encounter() -> Vector2:
+	var cam: Camera2D = get_node_or_null(^"Actors/Player/Camera2D")
+	if cam == null:
+		return Vector2.ZERO
+	var off := Vector2.ZERO
+	if turn.active:
+		var pts: Array = []
+		for e in turn.participants:
+			if is_instance_valid(e):
+				pts.append(e.global_position)
+		var half := get_viewport_rect().size / cam.zoom / 2.0
+		off = CameraConfig.frame_offset(player.global_position, pts, half, CameraConfig.FRAME_MARGIN_PX, world_rect)
+	if _cam_tween:
+		_cam_tween.kill()
+	_cam_tween = create_tween()
+	_cam_tween.tween_property(cam, ^"offset", off, CameraConfig.FRAME_TWEEN_S).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	return off
+
+
 func _on_encounter_ended(result: StringName) -> void:
+	frame_encounter()
 	if result == &"fled":
 		var enc: Dictionary = data.get("encounter", {})
 		_grace = float(enc.get("flee_grace_s", 3))
@@ -351,6 +380,22 @@ func move_actor(actor: Node2D, to: Vector2) -> Vector2:
 	var back := (from - to).normalized() * 6.0
 	var p: Vector2 = hit.position + back
 	return p if from.distance_to(p) < from.distance_to(to) else from
+
+
+## Monta a navegação a partir das paredes da cena (folga: raio do infectado + 1 px).
+func build_nav() -> void:
+	var walls := get_node_or_null(^"Walls")
+	if walls == null:
+		return
+	nav = NavGrid.new()
+	nav.build(world_rect, walls.rects, Infected.RADIUS + NAV_MARGIN_PX)
+
+
+## Caminho que contorna paredes de from até to. Vazio: linha reta livre (ou sem navegação).
+func nav_route(from: Vector2, to: Vector2) -> PackedVector2Array:
+	if nav == null or nav.clear(from, to):
+		return PackedVector2Array()
+	return nav.path(from, to)
 
 
 func set_frozen(frozen: bool) -> void:

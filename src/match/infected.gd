@@ -29,6 +29,8 @@ const WALK_ANIM_SPEED := 40.0
 const RUNNER_MODULATE := Color(1.0, 0.74, 0.68)
 ## Cores dos olhos na paleta do infectado (infectado_comum.lua: E e F).
 const EYE_COLORS := ["a3201a", "ef4a3a"]
+const PATH_REFRESH_S := 1.0  # refaz o caminho no máximo assim (custo baixo)
+const PATH_GOAL_MOVE_PX := 12.0  # ou quando o destino anda isso
 const SPEEDS := {&"common": [14.0, 32.0, 44.0], &"runner": [0.0, 96.0, 104.0]}
 
 var state := State.WANDER
@@ -67,6 +69,10 @@ var _last_pos := Vector2.ZERO
 var _tween_speed := 0.0
 var _tween_hold := 0.0
 var _tween_step := Vector2.ZERO
+# Navegação (T-025): caminho em volta das paredes até o destino atual.
+var _path := PackedVector2Array()
+var _path_goal := Vector2.INF
+var _path_age := 0.0
 ## Para onde o sprite olha: &"down", &"up", &"left" ou &"right".
 var face: StringName = &"down"
 
@@ -268,7 +274,7 @@ func _act(delta: float) -> void:
 			if _timer <= 0.0 or global_position.distance_to(target_point) < 3.0:
 				_timer = _rng.randf_range(2.0, 5.0)
 				target_point = home + Vector2.from_angle(_rng.randf() * TAU) * _rng.randf() * wander_radius
-			_move_to(target_point, sp[0])
+			_move_to(target_point, sp[0], delta)
 		State.SCREAM:
 			velocity = Vector2.ZERO
 			_timer -= delta
@@ -281,7 +287,7 @@ func _act(delta: float) -> void:
 					_timer = 0.0
 		State.INVESTIGATE:
 			if global_position.distance_to(target_point) > 4.0:
-				_move_to(target_point, sp[1])
+				_move_to(target_point, sp[1], delta)
 			else:
 				velocity = Vector2.ZERO
 				_timer += delta
@@ -289,15 +295,15 @@ func _act(delta: float) -> void:
 					_give_up()
 		State.CHASE:
 			if global_position.distance_to(target_point) > 3.0:
-				_move_to(target_point, sp[2])
+				_move_to(target_point, sp[2], delta)
 			else:
 				velocity = Vector2.ZERO
 			if _lose_t >= LOSE_AFTER_S:
 				_give_up()
 
 
-func _move_to(point: Vector2, speed: float) -> void:
-	var v := point - global_position
+func _move_to(point: Vector2, speed: float, delta := 0.0) -> void:
+	var v := next_point(point, delta) - global_position
 	if v.length() < 1.0 or speed <= 0.0:
 		velocity = Vector2.ZERO
 		return
@@ -307,6 +313,23 @@ func _move_to(point: Vector2, speed: float) -> void:
 	move_and_slide()
 	if state == State.WANDER and global_position.distance_to(before) < speed * 0.004:
 		_timer = 0.0  # preso na parede: escolhe outro destino
+
+
+## Próximo ponto rumo a point: o próprio point com linha livre; senão o próximo ponto do
+## caminho em volta das paredes (refeito se o destino mudou ou a cada PATH_REFRESH_S).
+func next_point(point: Vector2, delta := 0.0) -> Vector2:
+	var nav: NavGrid = room.get(&"nav") if room else null
+	if nav == null or nav.clear(global_position, point):
+		_path = PackedVector2Array()
+		return point
+	_path_age += delta
+	if _path.is_empty() or _path_goal.distance_to(point) > PATH_GOAL_MOVE_PX or _path_age > PATH_REFRESH_S:
+		_path = nav.path(global_position, point)
+		_path_goal = point
+		_path_age = 0.0
+	while _path.size() > 1 and (global_position.distance_to(_path[0]) < 3.0 or nav.clear(global_position, _path[1])):
+		_path.remove_at(0)
+	return _path[0] if not _path.is_empty() else point
 
 
 ## Empurrão para longe de outros infectados a menos de spacing_px (não se empilham; QA A3).

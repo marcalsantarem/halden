@@ -10,6 +10,8 @@ extends Node
 ##
 ## world: objeto com has_los(a, b), is_lit(pos), player_lit(), emit_noise(origin, radius, source),
 ## move_actor(actor, to) -> Vector2 (ponto alcançável), infected_list() e set_frozen(bool).
+## Opcional: nav_route(from, to) -> PackedVector2Array (caminho em volta das paredes; vazio se
+## a linha é livre) — com ele, avançar segue o caminho (T-025).
 ##
 ## Modo (combate-simplificado.md 8, decisão 25): &"simple" (padrão) ou &"classic"; só troca fora
 ## da luta (set_mode). No simples: ações shoot/push/item/flee (reload no lugar de shoot com tambor
@@ -494,7 +496,7 @@ func _enemy_phase(ambush: bool) -> void:
 	_phase_id += 1
 	var id := _phase_id
 	var seq := is_simple()
-	var moves: Array = []  # [nó, de, para]
+	var moves: Array = []  # [nó, de, para] ou [nó, de, para, pontos do caminho]
 	for e in order:
 		if not is_instance_valid(e) or not participants.has(e):
 			continue
@@ -551,7 +553,11 @@ func _apply_intent(e: Node2D, intent: Dictionary, moves: Array) -> void:
 	match action:
 		&"advance", &"attack", &"grab":
 			if move_px > 0.0:
-				_queue_move(e, _free_spot(e, e.global_position + to_player.limit_length(move_px), move_px), moves)
+				var route := _route(e, player.global_position)
+				if route.is_empty():
+					_queue_move(e, _free_spot(e, e.global_position + to_player.limit_length(move_px), move_px), moves)
+				else:
+					_queue_path(e, route, move_px, CombatRules.CONTACT_PX, moves)
 			if action != &"advance":
 				_hurt_player(int(intent.get("damage", 0)))
 				if action == &"grab" and player.hp > 0:
@@ -580,7 +586,11 @@ func _advance_reinforcements(moves: Array) -> void:
 		var step := float(e.stats.get("step_px", 40))
 		var v: Vector2 = goal - e.global_position
 		if v.length() > 2.0:
-			_queue_move(e, e.global_position + v.limit_length(step), moves)
+			var route := _route(e, goal)
+			if route.is_empty():
+				_queue_move(e, e.global_position + v.limit_length(step), moves)
+			else:
+				_queue_path(e, route, step, CombatRules.CONTACT_PX if e.is_chasing() else 0.0, moves)
 		if Perception.joins_encounter(true, _dist(e)):
 			_join(e)
 
@@ -619,7 +629,7 @@ func _make_plan(e: Node2D, ambush: bool, seed_value: int) -> Dictionary:
 	var ctx := _intent_ctx(e, ambush)
 	var r := RandomNumberGenerator.new()
 	r.seed = seed_value
-	var d := _dist(e)
+	var d := _walk_dist(e)
 	return {intent = CombatRules.enemy_intent(e.stats, d, ctx, r), seed = seed_value, dist = d, ctx = ctx}
 
 
@@ -629,7 +639,7 @@ func _intent_now(e: Node2D, ambush: bool) -> Dictionary:
 	var plan: Dictionary = _plans.get(e, {})
 	if plan.is_empty():
 		return _make_plan(e, ambush, rng.randi()).intent
-	if is_equal_approx(plan.dist, _dist(e)) and plan.ctx == _intent_ctx(e, ambush):
+	if is_equal_approx(plan.dist, _walk_dist(e)) and plan.ctx == _intent_ctx(e, ambush):
 		return plan.intent
 	return _make_plan(e, ambush, plan.seed).intent
 
@@ -783,6 +793,38 @@ func spacing_px() -> float:
 	return float(_encounter().get("spacing_px", 20))
 
 
+## Distância a pé até o jogador (pelo caminho em volta das paredes): a intenção usa esta,
+## para não atacar através da parede nem andar menos que o preciso.
+func _walk_dist(e: Node2D) -> float:
+	var route := _route(e, player.global_position)
+	return _dist(e) if route.is_empty() else NavGrid.length(e.global_position, route)
+
+
+## Caminho que contorna paredes até goal (T-025). Vazio: linha reta livre ou mundo sem
+## navegação (world.nav_route).
+func _route(e: Node2D, goal: Vector2) -> PackedVector2Array:
+	if world == null or not world.has_method(&"nav_route"):
+		return PackedVector2Array()
+	return world.nav_route(e.global_position, goal)
+
+
+## Anda até max_px pelo caminho, parando a stop_px do fim. Se o ponto de parada está ocupado
+## (spacing_px de outro) ou perto demais do jogador, recua pelo caminho até achar vaga; sem
+## vaga, fica onde está. O movimento guarda os pontos do caminho para a animação.
+func _queue_path(e: Node2D, route: PackedVector2Array, max_px: float, stop_px: float, moves: Array) -> void:
+	var from := e.global_position
+	var travel := minf(max_px, NavGrid.length(from, route) - stop_px)
+	var gap := spacing_px()
+	while travel > 0.5:
+		var pts := NavGrid.walk(from, route, travel)
+		var to: Vector2 = pts[pts.size() - 1]
+		if to.distance_to(player.global_position) >= CombatRules.CONTACT_PX - 1.0 and _spot_free(e, to, gap):
+			moves.append([e, from, to, pts])
+			e.global_position = to
+			return
+		travel -= gap * 0.5
+
+
 func _queue_move(node: Node2D, to: Vector2, moves: Array) -> void:
 	if world:
 		to = world.move_actor(node, to)
@@ -807,6 +849,16 @@ func _animate_moves(moves: Array, span := ENEMY_PHASE_S) -> void:
 		node.global_position = m[1]
 		var tw := node.create_tween()
 		tw.tween_interval(gap * i)
+		if m.size() > 3:  # pelo caminho em volta da parede: um trecho por ponto
+			var pts: PackedVector2Array = m[3]
+			var total := maxf(0.001, NavGrid.length(m[1], pts))
+			var prev: Vector2 = m[1]
+			for p in pts:
+				var t := MOVE_ANIM_S * prev.distance_to(p) / total
+				if t > 0.0:
+					tw.tween_property(node, ^"global_position", p, t)
+				prev = p
+			continue
 		tw.tween_property(node, ^"global_position", m[2], MOVE_ANIM_S).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
