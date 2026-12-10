@@ -42,6 +42,15 @@ func test_buttons_disappear_when_unavailable() -> void:
 	assert_false(b.has(&"aim"))
 
 
+func test_reload_only_with_firearm() -> void:  # T-028
+	assert_true(CombatUiLogic.shown_actions(ALL, true).has(&"reload"), "pistola: recarregar fica")
+	var melee := CombatUiLogic.shown_actions(ALL, false)
+	assert_false(melee.has(&"reload"), "arma branca ou sem arma: recarregar some")
+	assert_eq(melee.size(), ALL.size() - 1, "só recarregar sai")
+	assert_false(CombatUiLogic.turn_buttons(melee).has(&"reload"))
+	assert_false(CombatUiLogic.pc_hint_tokens(melee, true).has(UiText.t("pc.reload")))
+
+
 func test_use_button_is_contextual() -> void:
 	assert_eq(CombatUiLogic.use_action([&"push", &"talk"]), &"push", "empurrar tem prioridade")
 	assert_eq(CombatUiLogic.use_action([&"talk"]), &"talk")

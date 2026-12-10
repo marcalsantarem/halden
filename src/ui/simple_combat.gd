@@ -51,7 +51,7 @@ static func is_player_entry(entry: Variant) -> bool:
 
 
 ## Ação do TurnController que o botão faz ("" se nenhuma). ATACAR vira recarregar com tambor vazio,
-## só com arma de fogo: com arma branca (melee) ATACAR é sempre golpe (T-026).
+## só com arma de fogo: com arma branca ou sem arma (melee = sem arma de fogo) nunca recarrega (T-026, T-028).
 static func button_action(button: StringName, actions: Array, mag: int, melee := false) -> StringName:
 	if button == &"attack":
 		if melee:
@@ -79,7 +79,7 @@ static func reason_id(turn: TurnController, button: StringName, target: Node = n
 		return &"wait"
 	if button == &"attack":
 		var why := turn.unavailable_reason(&"shoot", target)
-		if why == &"empty" and not LoadoutUi.is_melee(turn):
+		if why == &"empty" and turn.has_weapon() and not LoadoutUi.is_melee(turn):
 			return turn.unavailable_reason(&"reload")
 		return why
 	return turn.unavailable_reason(button)  # empurrar: quem estiver a Perto

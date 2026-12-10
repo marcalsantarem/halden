@@ -204,6 +204,49 @@ func test_knife_empty_gun_attack_strikes_not_reload() -> void:
 	_teardown()
 
 
+## T-028: com faca, pé de cabra ou sem arma, RECARREGAR some no clássico e no simples (R não recarrega).
+func _check_no_reload(mode: StringName, weapon: StringName) -> void:
+	_setup(mode)
+	room.player.add_weapon(&"crowbar")
+	room.player.equip(weapon)
+	room.player.mag = 0
+	room.player.reserve = 6
+	var e := _enemy(&"common", Vector2(30, 0))
+	room.turn.start(&"contact", [e])
+	ui.entry_banner_t = 0.0
+	var tag := "%s/%s" % [mode, weapon]
+	assert_eq(room.turn.whose, &"player", tag)
+	assert_false(ui.firearm(), tag)
+	assert_false(ui.actions().has(&"reload"), tag)
+	assert_false(CombatUiLogic.turn_buttons(ui.actions()).has(&"reload"), tag)
+	assert_eq(SimpleCombat.button_action(&"attack", ui.actions(), 0, not ui.firearm()) == &"reload", false, tag)
+	assert_true(SimpleCombat.button_label(&"attack", 0, not ui.firearm()) != UiText.t("act.reload_full"), tag)
+	ui.act(&"reload")
+	assert_eq(room.player.mag, 0, "não recarregou: " + tag)
+	assert_eq(room.player.reserve, 6, tag)
+	_teardown()
+
+
+func test_melee_or_no_weapon_hides_reload() -> void:
+	for mode in [&"classic", &"simple"]:
+		for w in [&"knife", &"crowbar", &""]:
+			_check_no_reload(mode, w)
+
+
+func test_pistol_keeps_reload_classic() -> void:
+	_setup(&"classic")
+	room.player.mag = 0
+	room.player.reserve = 6
+	var e := _enemy(&"common", Vector2(30, 0))
+	room.turn.start(&"contact", [e])
+	ui.entry_banner_t = 0.0
+	assert_true(ui.firearm())
+	assert_true(CombatUiLogic.turn_buttons(ui.actions()).has(&"reload"))
+	ui.act(&"reload")
+	assert_true(room.player.mag > 0, "pistola recarrega")
+	_teardown()
+
+
 func test_knife_far_dims_attack() -> void:
 	_setup()
 	room.player.equip(&"knife")

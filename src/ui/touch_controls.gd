@@ -257,7 +257,7 @@ func _draw_simple_button(id: StringName, r: Rect2) -> void:
 			edge = CombatUiLogic.tier_color(ui.turn.hit_tier_for(t))
 	draw_rect(r, Color(0.25, 0.22, 0.18, 0.8) if down and usable else (BTN_BG if usable else Color(0.03, 0.03, 0.04, 0.45)))
 	draw_rect(r, edge, false, 2.0 if id == &"attack" else 1.0)
-	var label := SimpleCombat.button_label(id, ui.player.mag, ui.melee())
+	var label := SimpleCombat.button_label(id, ui.player.mag, not ui.firearm())
 	var cy := r.get_center().y
 	var cx := r.get_center().x
 	if usable:

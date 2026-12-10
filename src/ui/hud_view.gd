@@ -379,7 +379,7 @@ func _draw_pc_hints(size_v: Vector2) -> void:
 	if ui.in_turn():
 		var lines: PackedStringArray
 		if ui.is_simple():
-			lines = CombatUiLogic.wrap_tokens(SimpleCombat.pc_hint_tokens(ui.actions(), ui.player.mag, ui.melee()), int(size_v.x) - 8)
+			lines = CombatUiLogic.wrap_tokens(SimpleCombat.pc_hint_tokens(ui.actions(), ui.player.mag, not ui.firearm()), int(size_v.x) - 8)
 		elif ui.item_choice_open:
 			lines = [UiText.t("pc.item_choice")]
 		elif ui.ghost_active:

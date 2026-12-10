@@ -126,8 +126,11 @@ func players_turn() -> bool:
 	return in_turn() and turn.whose == &"player"
 
 
+## Ações do turno para a interface: sem RECARREGAR fora da arma de fogo (T-028).
 func actions() -> Array[StringName]:
-	return turn.available_actions() if is_bound() else ([] as Array[StringName])
+	if not is_bound():
+		return [] as Array[StringName]
+	return CombatUiLogic.shown_actions(turn.available_actions(), firearm())
 
 
 func valid_target() -> Node2D:
@@ -200,6 +203,11 @@ func simple_reason(button: StringName) -> String:
 ## Arma em mãos é branca (faca, pé de cabra)?
 func melee() -> bool:
 	return is_bound() and LoadoutUi.is_melee(turn)
+
+
+## Arma de fogo em mãos (a pistola)? Sem arma ou com arma branca, não há o que recarregar (T-028).
+func firearm() -> bool:
+	return is_bound() and turn.has_weapon() and not LoadoutUi.is_melee(turn)
 
 
 ## Tem para onde trocar de arma agora?
@@ -408,7 +416,7 @@ func act(button: StringName, point := Vector2.ZERO, item: StringName = &"") -> v
 	if not players_turn():
 		return
 	var avail := actions()
-	var action := SimpleCombat.button_action(button, avail, player.mag, melee()) if button == &"attack" \
+	var action := SimpleCombat.button_action(button, avail, player.mag, not firearm()) if button == &"attack" \
 		else CombatUiLogic.button_action(button, avail)
 	if action == &"item" and item != &"" and not turn.available_items().has(item):
 		action = &""
@@ -423,7 +431,7 @@ func act(button: StringName, point := Vector2.ZERO, item: StringName = &"") -> v
 		var label := CombatUiLogic.button_label(button, melee())
 		if is_simple():
 			var why := simple_reason(button)
-			result = {text = "%s: %s" % [SimpleCombat.button_label(button, player.mag, melee()), why] if why != "" else UiText.t("turn.unavailable", {a = label}), color = CombatUiLogic.BAD_COLOR}
+			result = {text = "%s: %s" % [SimpleCombat.button_label(button, player.mag, not firearm()), why] if why != "" else UiText.t("turn.unavailable", {a = label}), color = CombatUiLogic.BAD_COLOR}
 			result_t = RESULT_S
 		else:
 			messages.push(UiText.t("turn.unavailable", {a = label}), CombatUiLogic.BAD_COLOR)
