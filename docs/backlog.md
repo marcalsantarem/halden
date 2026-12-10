@@ -52,7 +52,17 @@
 | T-055 | Fim da visão 2D; menu SALA DE TESTE / CAMPANHA (decisão 34) (tam. M) | M3 | AG07 | feita |
 | T-053 | Arte final dos personagens por script: melhorar o desenho e gerar todas as animações (protagonista e infectado) nos modelos `.lua`, prontos para o dono só exportar (decisão 35) (tam. M) | M3 | AG08 | feita |
 | T-056 | Ligar as animações iso (protagonista e infectado) no jogo (tam. M) | M3 | AG01 | feita |
-| T-054 | Validação do M3 e roteiro de teste para o dono (tam. P; última) | M3 | AG03 | a fazer |
+| T-054 | Validação do M3 e roteiro de teste para o dono (tam. P; última) | M3 | AG03 | em andamento |
+
+## M4 — Prólogo (v0.4.0)
+| T-057 | Textos do prólogo: abertura, falas do protagonista e 3 a 4 documentos, a partir do roteiro (decisão 36) (tam. P) | M4 | AG00 | a fazer |
+| T-058 | Interação: chegar perto e apertar o botão (porta-luvas, telefone, rádio, cama, documentos), no PC e no toque (tam. M) | M4 | AG01 | a fazer |
+| T-059 | Caixa de diálogo com retrato e tela de leitura de documentos com contador (tam. M) | M4 | AG02 | a fazer |
+| T-060 | Retrato do protagonista e objetos de interação por script (tam. P) | M4 | AG08 | a fazer |
+| T-061 | Itens: lanterna no porta-luvas; começa sem lanterna e sem arma (tam. P) | M4 | AG01 | a fazer |
+| T-062 | Abertura em tela curta; dormir na cama: save manual, fade, "12h", mapa de dia com neblina e placa da trilha liberada (tam. M) | M4 | AG01 + AG07 | a fazer |
+| T-063 | Montar o prólogo na CAMPANHA: posição dos objetos, documentos e gatilhos (tam. M; depois da T-057 a T-062) | M4 | AG07 | a fazer |
+| T-064 | Validação do M4 e roteiro de teste para o dono (tam. P; última) | M4 | AG03 | a fazer |
 
 ## Fora de marco
 | T-037 | Tela deslocada no iPhone com o app instalado (PWA): faixa em cima e botões cortados (tam. P) | Fora de marco | AG07 | feita (confirmar no iPhone) |
