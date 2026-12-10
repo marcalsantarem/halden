@@ -14,6 +14,8 @@ extends Node2D
 ##   "origem_lanterna_iso"), levada ao mundo; se uma parede ficar no meio, vem até ela.
 ## - Sombra (T-050, decisão 33): elipse no pé desenhada aqui, sob o corpo (o sprite iso não
 ##   traz sombra); mesma pegada da sombra dos provisórios antigos (14×6 px na tela).
+## - Contato (QA H1): infectado colado no jogador (agarrão, Perto, queda) é desenhado
+##   deslocado de lado na tela (contact_nudge), só o desenho; o corpo não sai do lugar.
 
 signal direction_changed(dir8: int)
 
@@ -22,12 +24,16 @@ const CHEST := Vector2(0, -20)  # tracinho da mira na altura do peito
 const AIM_COLOR := Color(0.12, 0.12, 0.14)
 const SHADOW_COLOR := Color(0.102, 0.094, 0.078, 0.8)  # 1a1814 (contorno), quase opaca
 const SHADOW_RADII := Vector2(7.5, 3.0)  # semieixos na tela (chão 2:1), centro no pé
+const NUDGE_MIN_DX := 18.0  # distância de lado (px da tela) entre infectado e jogador em contato
+const NUDGE_RANGE_PX := 40.0  # (mundo) a partir daqui o deslocamento some aos poucos
+const NUDGE_SPEED := 90.0  # px da tela por segundo
 
 static var _shadow_rects: Array = []
 
 var actor: Node2D
 var dir8 := 2
 var _last_pos := Vector2.INF
+var nudge := 0.0  # deslocamento de lado do desenho (px da tela)
 
 
 ## Põe a vista no ator (uma só) e traz os desenhos dele para a tela.
@@ -71,8 +77,36 @@ func _process(_delta: float) -> void:
 		apply_direction(d)
 		direction_changed.emit(d)
 	place_flashlight()
+	_update_nudge(_delta)
 	if &"aim_angle" in actor:
 		queue_redraw()
+
+
+## Infectado colado no jogador: o desenho vai de lado na tela (contact_nudge), suave.
+func _update_nudge(delta: float) -> void:
+	var want := 0.0
+	if actor.is_in_group(&"infected"):
+		var room: Variant = actor.get(&"room")
+		var p: Variant = room.get(&"player") if room is Object and is_instance_valid(room) else null
+		if p is Node2D and is_instance_valid(p) and actor.get(&"hp") is int and actor.hp > 0:
+			var rel: Vector2 = actor.global_position - p.global_position
+			want = contact_nudge(IsoMath.to_screen(rel), rel.length(), actor.get_instance_id())
+	nudge = move_toward(nudge, want, NUDGE_SPEED * delta)
+	position = IsoMath.to_world(Vector2(nudge, 0.0))
+
+
+## Deslocamento de lado (px da tela) do desenho do infectado em rel_screen (tela) do jogador,
+## a dist_world (mundo): garante NUDGE_MIN_DX de lado em contato (CONTACT_PX) e some até
+## NUDGE_RANGE_PX. Bem em cima/embaixo, o lado sai do id (estável).
+static func contact_nudge(rel_screen: Vector2, dist_world: float, id := 0) -> float:
+	if dist_world >= NUDGE_RANGE_PX:
+		return 0.0
+	var need := NUDGE_MIN_DX - absf(rel_screen.x)
+	if need <= 0.0:
+		return 0.0
+	var k := clampf((NUDGE_RANGE_PX - dist_world) / (NUDGE_RANGE_PX - CombatRules.CONTACT_PX), 0.0, 1.0)
+	var side := signf(rel_screen.x) if absf(rel_screen.x) >= 0.5 else (1.0 if id % 2 == 0 else -1.0)
+	return side * need * k
 
 
 ## Facho sai da lente desenhada: offset de tela de data/luz.json levado ao mundo. Com parede

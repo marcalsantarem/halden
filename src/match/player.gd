@@ -18,6 +18,9 @@ const RADIUS := 5.0
 const FALL_S := 0.45  # queda na morte sem a animação death (QA A5)
 const FALL_ANGLE := PI / 2.0
 const FALL_TINT := Color(0.45, 0.4, 0.4)
+## Toque (QA H10): mira por direção parada há isso (joystick direito solto) e andando, a
+## lanterna passa a seguir a caminhada.
+const WALK_AIM_AFTER_S := 0.4
 
 # Números do combate (CombatData sobrescreve em setup).
 var max_hp := 100
@@ -51,6 +54,8 @@ var grabbed_by: Node2D = null
 var external_aim := false
 var _ext_point := Vector2.ZERO
 var _ext_dir := Vector2.ZERO  # se não zero, mira nesta direção (vale mesmo andando)
+var _ext_input := Vector2.ZERO  # última direção recebida de fora (mundo, normalizada)
+var _ext_still_t := 0.0  # há quanto tempo a direção de fora não muda
 var room: Node = null  # mundo (has_los etc.); pode ser nulo em teste
 
 var flashlight: PointLight2D
@@ -220,6 +225,7 @@ func _physics_process(delta: float) -> void:
 	running = want_run and not tired and stamina > 0.0
 	update_stamina(delta, running)
 	velocity = dir * (RUN_SPEED if running else WALK_SPEED)
+	follow_walk(dir, delta)
 	move_and_slide()
 	if running:
 		_step_t -= delta
@@ -359,16 +365,33 @@ func aim_external(point: Vector2) -> void:
 	external_aim = true
 	_ext_point = point
 	_ext_dir = Vector2.ZERO
+	_ext_input = Vector2.ZERO
 	aim_at(point)
 
 
-## Mira numa direção (ex.: joystick direito) até release_external_aim().
+## Mira numa direção (ex.: joystick direito) até release_external_aim(). Repetir a mesma
+## direção não renova a mira: parada há WALK_AIM_AFTER_S, a caminhada manda (follow_walk).
 func aim_external_dir(dir: Vector2) -> void:
 	if dir == Vector2.ZERO:
 		return
 	external_aim = true
-	_ext_dir = input_to_world(dir).normalized()
+	var w := input_to_world(dir).normalized()
+	if _ext_dir == Vector2.ZERO or not w.is_equal_approx(_ext_input):
+		_ext_input = w
+		_ext_dir = w
+		_ext_still_t = 0.0
 	aim_at(global_position + _ext_dir)
+
+
+## Toque sem o joystick direito (QA H10): andando (dir no mundo) com a mira por direção
+## parada há WALK_AIM_AFTER_S, a lanterna segue a caminhada.
+func follow_walk(dir: Vector2, delta: float) -> void:
+	if not external_aim or _ext_dir == Vector2.ZERO:
+		return
+	_ext_still_t += delta
+	if dir != Vector2.ZERO and _ext_still_t >= WALK_AIM_AFTER_S:
+		_ext_dir = dir.normalized()
+		aim_at(global_position + _ext_dir)
 
 
 ## Vetor de entrada (na tela) → direção no mundo pela sala (TestRoom.input_to_world, projeção
@@ -381,6 +404,7 @@ func input_to_world(v: Vector2) -> Vector2:
 func release_external_aim() -> void:
 	external_aim = false
 	_ext_dir = Vector2.ZERO
+	_ext_input = Vector2.ZERO
 
 
 func _aim_point() -> Vector2:

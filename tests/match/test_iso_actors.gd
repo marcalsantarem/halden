@@ -239,3 +239,64 @@ func test_iso_turn_spots_and_framing() -> void:
 	assert_eq(room.iso_cam.offset, off, "fora da árvore: offset direto")
 	room.free()
 	_teardown()
+
+
+class FakeRoom extends Node:
+	var player: Node2D
+
+
+## QA H1: infectado colado no jogador (agarrão, Perto) é desenhado de lado na tela.
+func test_contact_nudge_keeps_player_visible() -> void:
+	assert_eq(IsoActorView.contact_nudge(Vector2(0, 17), 24.0, 2), IsoActorView.NUDGE_MIN_DX, "bem na frente: de lado")
+	assert_eq(IsoActorView.contact_nudge(Vector2(0, 17), 24.0, 3), -IsoActorView.NUDGE_MIN_DX, "lado pelo id")
+	assert_eq(IsoActorView.contact_nudge(Vector2(-6, 10), 20.0), -(IsoActorView.NUDGE_MIN_DX - 6.0), "completa para o lado dele")
+	assert_eq(IsoActorView.contact_nudge(Vector2(30, 15), 24.0), 0.0, "já de lado: nada")
+	assert_eq(IsoActorView.contact_nudge(Vector2(0, 30), IsoActorView.NUDGE_RANGE_PX), 0.0, "longe: nada")
+	var p := _player()
+	var e := _enemy(Vector2(116, 116))  # ~23 px na frente (embaixo na tela)
+	p.position = Vector2(100, 100)
+	var r := FakeRoom.new()
+	r.player = p
+	nodes.append(r)
+	e.room = r
+	var ev := IsoActorView.attach(e)
+	ev._process(1.0)
+	var off := IsoMath.to_screen(ev.position)
+	assert_true(absf(absf(off.x) - IsoActorView.NUDGE_MIN_DX) < 0.01 and absf(off.y) < 0.01, "desenho de lado %s" % off)
+	assert_eq(e.position, Vector2(116, 116), "o corpo não sai do lugar")
+	e.position = Vector2(200, 200)
+	ev._process(1.0)
+	assert_true(ev.position.length() < 0.01, "longe: volta")
+	_teardown()
+
+
+## QA H1: com o jogador caído, quem está na frente sai de lado na tela; atrás, para longe.
+func test_stand_off_from_fallen_player() -> void:
+	var front := Infected.stand_off_dir(Vector2(17, 17))
+	assert_true(absf(front.x + front.y) < 0.001 and front.length() > 0.99, "na frente: de lado %s" % front)
+	var behind := Infected.stand_off_dir(Vector2(-17, -10))
+	assert_true(behind.distance_to(Vector2(-17, -10).normalized()) < 0.001, "atrás: para longe")
+	var mixed := Infected.stand_off_dir(Vector2(24, 2))
+	assert_true(mixed.x + mixed.y <= 0.001 and mixed.x > 0.0, "não vai para a frente do corpo")
+
+
+## QA H10: no toque, sem o joystick direito (mesma direção repetida), a lanterna segue a caminhada.
+func test_touch_flashlight_follows_walk() -> void:
+	var p := _player()
+	var right := Vector2(1, 0)
+	p.aim_external_dir(right)
+	var walk := IsoMath.input_to_world(Vector2(0, 1))
+	p.follow_walk(walk, 0.1)
+	p.aim_external_dir(right)
+	assert_true(absf(angle_difference(p.aim_angle, p.input_to_world(right).angle())) < 0.001, "joystick acabou de mexer: mira manda")
+	p.follow_walk(walk, Player.WALK_AIM_AFTER_S)
+	p.aim_external_dir(right)
+	assert_true(absf(angle_difference(p.aim_angle, walk.angle())) < 0.001, "solto: segue a caminhada")
+	assert_true(absf(angle_difference(p.flashlight.rotation, walk.angle())) < 0.001, "facho junto")
+	p.follow_walk(Vector2.ZERO, 1.0)
+	assert_true(absf(angle_difference(p.aim_angle, walk.angle())) < 0.001, "parado: fica")
+	var left := Vector2(-1, 0)
+	p.aim_external_dir(left)
+	p.follow_walk(walk, 0.1)
+	assert_true(absf(angle_difference(p.aim_angle, p.input_to_world(left).angle())) < 0.001, "joystick de novo: mira manda")
+	_teardown()

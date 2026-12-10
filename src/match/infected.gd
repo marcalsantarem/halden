@@ -34,6 +34,10 @@ const EYE_COLORS := ["a3201a", "ef4a3a"]
 const PATH_REFRESH_S := 1.0  # refaz o caminho no máximo assim (custo baixo)
 const PATH_GOAL_MOVE_PX := 12.0  # ou quando o destino anda isso
 const DEATH_FADE_S := 0.5  # depois do último quadro de death, some (decisão 14)
+## Jogador caído (QA H1): quem está a menos disso se afasta, de lado na tela se estiver na
+## frente do corpo, para a queda (death) aparecer.
+const DEAD_GAP_PX := 44.0
+const STAND_OFF_SPEED := 36.0
 const SPEEDS := {&"common": [14.0, 32.0, 44.0], &"runner": [0.0, 96.0, 104.0]}
 
 var state := State.WANDER
@@ -229,6 +233,9 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector2.ZERO
 		return
 	var player: Node2D = room.player if room else null
+	if player != null and player.hp <= 0:
+		_stand_off(player)
+		return
 	economy = player != null and global_position.distance_to(player.global_position) > ECONOMY_PX
 	if economy:
 		_frame += 1
@@ -406,6 +413,28 @@ func separation() -> Vector2:
 		if d < spacing_px:
 			out += (away / d if d > 0.01 else Vector2.from_angle(get_instance_id() % 628 / 100.0)) * (1.0 - d / spacing_px)
 	return out.limit_length(1.0)
+
+
+## Jogador caído: para; perto dele (DEAD_GAP_PX), sai de cima (stand_off_dir).
+func _stand_off(player: Node2D) -> void:
+	var away := global_position - player.global_position
+	if away.length() >= DEAD_GAP_PX:
+		velocity = Vector2.ZERO
+		return
+	velocity = stand_off_dir(away) * STAND_OFF_SPEED
+	move_and_slide()
+
+
+## Direção (mundo) para sair de perto do corpo: para longe; se está na frente dele (mais
+## profundo na tela), de lado na tela, para não cobrir quem caiu.
+static func stand_off_dir(away: Vector2) -> Vector2:
+	var side := Vector2(1.0, -1.0).normalized()  # direita na tela
+	var d := away.normalized() if away.length() > 0.01 else side
+	var depth := (d.x + d.y) * 0.5
+	if depth > 0.0:
+		d -= Vector2(depth, depth)
+		d = d.normalized() if d.length() > 0.05 else side
+	return d
 
 
 func _give_up() -> void:
