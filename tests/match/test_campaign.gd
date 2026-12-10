@@ -1,6 +1,7 @@
 extends "res://tests/test_case.gd"
-## Campanha (T-052): mundo do prólogo por dados (data/mundo/prologo.json + kit iso), colisão,
-## ordem por profundidade das faixas, fachada semitransparente e a cena com a GameUi.
+## Campanha (T-052; v2 na T-067): mundo do prólogo por dados (data/mundo/prologo.json + kit iso
+## v2), colisão, navegação, decalques, telhado, ordem por profundidade das faixas, fachada
+## semitransparente e a cena com a GameUi.
 
 
 func _map() -> WorldMap:
@@ -17,8 +18,8 @@ func _solid_at(rects: Array, p: Vector2) -> bool:
 func test_prologue_map_loads() -> void:
 	var m := _map()
 	assert_eq(m.errors.size(), 0, "peças e chão existem no kit: %s" % [m.errors])
-	assert_eq(m.world_rect, Rect2(0, 0, 46 * 16, 42 * 16))
-	assert_eq(m.floor_cells.size(), 46 * 42, "chão em todas as células")
+	assert_eq(m.world_rect, Rect2(0, 0, 100 * 16, 62 * 16))
+	assert_eq(m.floor_cells.size(), 100 * 62, "chão em todas as células")
 	assert_true(m.buildings.has("lanchonete") and m.buildings.has("motel"))
 	assert_true(m.lights.size() >= 4, "postes e lâmpadas")
 	assert_true(m.world_rect.has_point(m.spawn))
@@ -27,7 +28,7 @@ func test_prologue_map_loads() -> void:
 	var names := {}
 	for p in m.pieces:
 		names[p["peca"]] = true
-	for f in m.floor_cells:
+	for f in m.floor_cells + m.decals:
 		names[f["peca"]] = true
 	for n in names:
 		assert_not_null(kit.texture(n), "textura de " + n)
@@ -36,15 +37,21 @@ func test_prologue_map_loads() -> void:
 func test_walls_by_edge_doors_open() -> void:
 	var m := _map()
 	var rects := m.solid_rects()
-	# Lanchonete: fachada (borda y = 18) com porta na célula 11; parede lisa na 10.
-	assert_false(_solid_at(rects, Vector2(11.5 * 16, 18 * 16 + 2)), "porta da lanchonete aberta")
-	assert_true(_solid_at(rects, Vector2(10.5 * 16, 18 * 16 + 2)), "parede ao lado da porta")
-	assert_true(_solid_at(rects, Vector2(8.5 * 16, 18 * 16 + 2)), "janela é sólida")
-	# Motel: portas dos três quartos na borda y = 7.
-	for x in [6, 12, 18]:
-		assert_false(_solid_at(rects, Vector2((x + 0.5) * 16, 7 * 16 + 2)), "porta do quarto %d" % x)
+	# Lanchonete: fachada (borda y = 32) com porta na célula 33; parede lisa na 34.
+	assert_false(_solid_at(rects, Vector2(33.5 * 16, 32 * 16 + 2)), "porta da lanchonete aberta")
+	assert_true(_solid_at(rects, Vector2(34.5 * 16, 32 * 16 + 2)), "parede ao lado da porta")
+	assert_true(_solid_at(rects, Vector2(35.5 * 16, 32 * 16 + 2)), "janela é sólida")
+	assert_false(_solid_at(rects, Vector2(38.5 * 16, 22 * 16 + 2)), "porta dos fundos")
+	# Motel: portas dos sete quartos na borda y = 10.
+	for x in range(11, 38, 4):
+		assert_false(_solid_at(rects, Vector2((x + 0.5) * 16, 10 * 16 + 2)), "porta do quarto %d" % x)
+		assert_true(_solid_at(rects, Vector2((x + 1.5) * 16, 10 * 16 + 2)), "parede ao lado do quarto %d" % x)
 	# Canto fecha o encontro da fachada com a lateral.
-	assert_true(_solid_at(rects, Vector2(18 * 16 + 1, 18 * 16 + 1)), "canto da lanchonete")
+	assert_true(_solid_at(rects, Vector2(42 * 16 + 1, 32 * 16 + 1)), "canto da lanchonete")
+	# Pilares da passarela (colisão extra) e carros/escada (peças grandes) sólidos.
+	assert_true(_solid_at(rects, Vector2(10 * 16 + 2, 12.75 * 16 + 2)), "pilar da passarela")
+	assert_true(_solid_at(rects, Vector2(68 * 16, 44 * 16)), "picape do protagonista")
+	assert_true(_solid_at(rects, Vector2(6 * 16, 11 * 16)), "escada do motel")
 	# Bordas invisíveis em volta do mundo.
 	assert_true(_solid_at(rects, Vector2(-2, 100)) and _solid_at(rects, Vector2(100, m.world_rect.end.y + 2)))
 
@@ -54,14 +61,17 @@ func test_wall_piece_faces() -> void:
 	var by_pos := {}
 	for p in m.pieces:
 		by_pos[[p["peca"].get_slice("_", 0), p["pos"]]] = p
-	var front: Dictionary = by_pos.get(["parede", Vector2(11, 18) * 16], {})
+	var front: Dictionary = by_pos.get(["parede", Vector2(33, 32) * 16], {})
 	assert_eq(front.get("peca"), "parede_lanchonete_ext_porta_x")
 	assert_true(front.get("front", false), "fachada é frente")
-	var back: Dictionary = by_pos.get(["parede", Vector2(16, 10) * 16], {})
+	var back: Dictionary = by_pos.get(["parede", Vector2(38, 22) * 16], {})
 	assert_eq(back.get("peca"), "parede_lanchonete_int_porta_x")
 	assert_false(back.get("front", true))
-	var side: Dictionary = by_pos.get(["parede", Vector2(22, 4) * 16], {})
+	var side: Dictionary = by_pos.get(["parede", Vector2(38, 6) * 16], {})
 	assert_eq(side.get("peca"), "parede_motel_ext_janela_y")
+	# "especiais": tábuas e janela quebrada.
+	assert_eq(by_pos.get(["parede", Vector2(28, 32) * 16], {}).get("peca"), "parede_lanchonete_ext_tabuas_x")
+	assert_eq(by_pos.get(["parede", Vector2(21, 10) * 16], {}).get("peca"), "parede_motel_ext_janela_quebrada_x")
 
 
 func test_merge_rects() -> void:
@@ -134,24 +144,103 @@ func test_tiles_from_map() -> void:
 	var tiles := IsoTiles.new()
 	tiles.setup(m, kit, null)
 	assert_eq(tiles.pieces.size(), m.pieces.size(), "uma peça por item do mapa")
-	assert_eq(tiles.floor_layer.items.size(), m.floor_cells.size())
+	assert_eq(tiles.floor_layer.items.size(), m.floor_cells.size() + m.decals.size(), "chão e decalques juntos")
 	assert_eq(tiles.transform, IsoMath.inverse_basis(), "desenha em px de tela")
 	# Item sobre o balcão vai logo depois dele (mesma célula).
 	var counter: IsoTiles.Piece = null
 	var register: IsoTiles.Piece = null
 	for p in tiles.pieces:
-		if p.name.begins_with("balcao_x_144_192"):
+		if p.name.begins_with("balcao_x_496_400"):
 			counter = p
 		elif p.name.begins_with("caixa_registradora"):
 			register = p
 	assert_not_null(counter)
 	assert_not_null(register)
 	if counter and register:
-		var s: Sprite2D = register.get_child(2)
-		var c: Sprite2D = counter.get_child(2)
-		assert_true(s.z_index > c.z_index, "caixa por cima do balcão")
-		assert_eq(c.light_mask, 2, "luz sem sombra")
+		assert_true(_max_z(register) > _max_z(counter), "caixa por cima do balcão")
+		assert_eq((counter.get_child(0) as Sprite2D).light_mask, 2, "luz sem sombra")
+	# Árvore de 1 célula: faixas de mesmo z juntas (poucos sprites).
+	for p in tiles.pieces:
+		if p.name.begins_with("pinheiro_a"):
+			assert_true(p.get_child_count() <= 4, "pinheiro com %d sprites" % p.get_child_count())
+			break
 	tiles.free()
+
+
+func _max_z(p: Node) -> int:
+	var z := -99999
+	for c: Sprite2D in p.get_children():
+		z = maxi(z, c.z_index)
+	return z
+
+
+func test_decals_roofs_and_raised_pieces() -> void:
+	var m := _map()
+	assert_true(m.decals.size() >= 10, "decalques de chão")
+	for p in m.pieces:
+		assert_false(String(p["peca"]).begins_with("decal_"), "decalque não entra nas peças")
+	var roofs := {}
+	for p in m.pieces:
+		if p["roof"]:
+			roofs[p["predio"]] = true
+		if String(p["peca"]).begins_with("telhado_motel"):
+			assert_true(p["roof"] and p["predio"] == "motel", "telhado do motel")
+	assert_true(roofs.has("motel") and roofs.has("lanchonete"), "telhados dos dois prédios")
+	# Peça elevada ordena pela borda da frente: acima do meio da caixa.
+	var box := Rect2(0, 0, 16, 100)
+	assert_true(IsoTiles.column_front(box, 0.0) > IsoTiles.column_depth(box, 0.0))
+
+
+func test_roof_hides_inside_and_behind() -> void:
+	var r := IsoTiles.Piece.new()
+	r.roof = true
+	r.building = "motel"
+	r.depth = 200.0
+	r.screen_rect = Rect2(0, 0, 100, 100)
+	var far := Rect2(-1000, -1000, 1, 1)
+	assert_true(IsoTiles.roofs_over([r], 9999.0, far, "motel").has("motel"), "dentro: some")
+	assert_true(IsoTiles.roofs_over([r], 100.0, Rect2(10, 10, 20, 20), "").has("motel"), "atrás: some")
+	assert_false(IsoTiles.roofs_over([r], 300.0, Rect2(10, 10, 20, 20), "").has("motel"), "na frente: fica")
+	assert_false(IsoTiles.roofs_over([r], 100.0, far, "").has("motel"), "longe: fica")
+	r.free()
+
+
+func test_walk_from_road_to_motel_room() -> void:
+	# Navegação pelas peças: do início (estrada, perto da picape) até o quarto, a lanchonete
+	# e a placa da trilha, passando pelas portas de 1 célula.
+	var m := _map()
+	var nav := CampaignWorld.build_fast_nav(m.world_rect, m.solid_rects(), Infected.RADIUS + TestRoom.NAV_MARGIN_PX)
+	for goal in [Vector2(12.5, 8.5), Vector2(35, 28.5), Vector2(51.5, 19)]:
+		var path := nav.path(m.spawn, goal * 16)
+		assert_true(path.size() > 0 and path[-1].distance_to(goal * 16) < 1.0, "caminho até %s" % goal)
+	# Paredes de verdade continuam fechadas: não há linha reta da rua para dentro do quarto.
+	assert_false(nav.clear(Vector2(12.5, 12) * 16, Vector2(12.5, 8.5) * 16 + Vector2(16, 0)))
+
+
+func test_m4_landmarks() -> void:
+	var m := _map()
+	var found := {}
+	for p in m.pieces:
+		found[String(p["peca"])] = p["pos"]
+	assert_true(found.has("placa_trilha"), "placa da trilha")
+	assert_true(found.has("carro_f_x"), "picape do protagonista")
+	assert_true(m.spawn.distance_to(found["carro_f_x"] + Vector2(56, 24)) < 10 * 16, "começa perto da picape")
+	assert_eq(m.building_at(Vector2(12.5, 8.5) * 16), "motel")
+	var bed := false
+	for p in m.pieces:
+		if String(p["peca"]).begins_with("cama") and m.building_at((p["box"] as Rect2).get_center()) == "motel":
+			bed = true
+	assert_true(bed, "quarto do motel com cama")
+
+
+func test_weighted_floor_is_fixed() -> void:
+	var w := [0.8, 0.2]
+	assert_eq(WorldMap.weighted(5, 7, 3, w), WorldMap.weighted(5, 7, 3, w))
+	var n := 0
+	for x in 40:
+		for y in 40:
+			n += WorldMap.weighted(x, y, 1, w)
+	assert_true(n > 150 and n < 500, "uns 20%% na 2ª variação (%d de 1600)" % n)
 
 
 func test_menu_campaign_available() -> void:

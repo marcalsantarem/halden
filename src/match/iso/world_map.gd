@@ -7,11 +7,15 @@ extends RefCounted
 ##
 ## Formato (células de `celula` px; áreas [x, y, largura, altura] em células):
 ## - "tamanho": [largura, altura] do mundo.
-## - "chao": [{"peca" | "pecas": [variações], "area"}] em ordem (a última por cima).
+## - "chao": [{"peca" | "pecas": [variações], "area", "pesos"?, "semente"?}] em ordem (a última
+##   por cima). Com "pesos", a variação da célula sai de um sorteio fixo (semente, x, y).
 ## - "paredes": [{"estilo": "lanchonete_ext", "eixo": "x" | "y", "linha", "de", "ate",
-##   "portas": [...], "janelas": [...], "predio"}]. Eixo x: peças `_x` na borda de cima das
+##   "portas": [...], "janelas": [...], "especiais": {"célula": "janela_quebrada"}, "predio"}]. Eixo x: peças `_x` na borda de cima das
 ##   células (de..ate-1, linha); eixo y: peças `_y` na borda esquerda das células (linha, de..ate-1).
-## - "objetos": [{"peca", "celula": [x, y], "predio"?, "luz"?}] (cantos também entram aqui).
+## - "objetos": [{"peca", "celula": [x, y], "predio"?}] (cantos também entram aqui). A célula é o
+##   canto (0, 0) da área da peça (peças grandes ocupam várias células a partir dela). Peças da
+##   camada "decoracao" (decalques de chão) vão para `decals`, desenhadas junto do chão.
+## - "solidos": [[x, y, largura, altura]] em células (fração aceita): colisão extra (pilares).
 ## - "luzes": [{"tipo", "celula": [x, y]}] (centro da célula; tipos em data/luz.json "cenario").
 ## - "predios": [{"id", "area"}]: dentro da área, as fachadas (`_ext`/canto) do prédio somem.
 ## - "jogador": [x, y] em células (fração aceita).
@@ -24,8 +28,13 @@ var world_rect := Rect2()
 ## {"peca", "pos": Vector2 (canto da célula no mundo)}
 var floor_cells: Array = []
 ## {"peca", "pos", "box": Rect2 (mundo), "solid", "layer", "predio", "front", "on_top",
-##  "sort_box": caixa usada na ordem (a da peça de baixo, para itens "sobre")}
+##  "sort_box": caixa usada na ordem (a da peça de baixo, para itens "sobre"),
+##  "elev": z da base (px), "roof": telhado/peça alta do prédio (some com o jogador dentro/atrás)}
 var pieces: Array = []
+## Decalques de chão: {"peca", "pos"} em ordem de profundidade.
+var decals: Array = []
+## Colisão extra (mundo).
+var extra_solids: Array[Rect2] = []
 ## {"tipo", "pos": Vector2 (mundo)}
 var lights: Array = []
 ## id -> Rect2 (mundo)
@@ -56,6 +65,9 @@ func build(data: Dictionary, kit: IsoKit) -> void:
 	for o in data.get("objetos", []):
 		var c: Array = o.get("celula", [0, 0])
 		_add_piece(kit, String(o.get("peca", "")), Vector2i(int(c[0]), int(c[1])), String(o.get("predio", "")))
+	decals.sort_custom(func(a: Dictionary, b: Dictionary): return IsoMath.depth(a["pos"]) < IsoMath.depth(b["pos"]))
+	for r in data.get("solidos", []):
+		extra_solids.append(_cells_rect(r))
 	for l in data.get("luzes", []):
 		var c: Array = l.get("celula", [0, 0])
 		lights.append({"tipo": String(l.get("tipo", "lampada")), "pos": (Vector2(float(c[0]), float(c[1])) + Vector2(0.5, 0.5)) * cell})
@@ -74,10 +86,13 @@ func _build_floor(areas: Array, kit: IsoKit) -> void:
 	var grid := {}
 	for a in areas:
 		var names: Array = a.get("pecas", [a.get("peca", "")])
+		var weights: Array = a.get("pesos", [])
+		var seed := int(a.get("semente", 0))
 		var r: Array = a.get("area", [0, 0, 0, 0])
 		for y in range(int(r[1]), int(r[1]) + int(r[3])):
 			for x in range(int(r[0]), int(r[0]) + int(r[2])):
-				var n := String(names[variant(x, y, names.size())])
+				var k := weighted(x, y, seed, weights) if weights.size() == names.size() else variant(x, y, names.size())
+				var n := String(names[k])
 				if not kit.has(n):
 					errors.append("peça de chão desconhecida: " + n)
 					continue
@@ -96,6 +111,21 @@ static func variant(x: int, y: int, n: int) -> int:
 	return 0 if h % 5 < 3 else 1 + (h / 5) % (n - 1)
 
 
+## Índice sorteado (fixo por célula e semente) com os pesos dados.
+static func weighted(x: int, y: int, seed: int, weights: Array) -> int:
+	var h := absi(((x * 73856093) ^ (y * 19349663) ^ (seed * 83492791)) * 2654435761 % 1000003)
+	var total := 0.0
+	for w in weights:
+		total += float(w)
+	var r := float(h % 10007) / 10007.0 * total
+	var acc := 0.0
+	for i in weights.size():
+		acc += float(weights[i])
+		if r < acc:
+			return i
+	return weights.size() - 1
+
+
 ## Números do JSON (float) como inteiros.
 static func ints(a: Array) -> Array[int]:
 	var out: Array[int] = []
@@ -110,8 +140,10 @@ func _build_wall(w: Dictionary, kit: IsoKit) -> void:
 	var line := int(w.get("linha", 0))
 	var doors := ints(w.get("portas", []))
 	var windows := ints(w.get("janelas", []))
+	var special: Dictionary = w.get("especiais", {})
 	for i in range(int(w.get("de", 0)), int(w.get("ate", 0))):
 		var kind := "porta" if doors.has(i) else ("janela" if windows.has(i) else "lisa")
+		kind = String(special.get(str(i), kind))
 		var name := "parede_%s_%s_%s" % [String(w.get("estilo", "")), kind, axis]
 		var c := Vector2i(i, line) if axis == "x" else Vector2i(line, i)
 		_add_piece(kit, name, c, String(w.get("predio", "")))
@@ -122,14 +154,21 @@ func _add_piece(kit: IsoKit, name: String, c: Vector2i, building: String) -> voi
 		errors.append("peça desconhecida: " + name)
 		return
 	var pos := Vector2(c) * cell
+	if kit.layer(name) == "decoracao":
+		decals.append({"peca": name, "pos": pos})
+		return
 	var b := kit.box(name)
 	var p: Dictionary = kit.piece(name)
+	var elev := float(p.get("elevacao", 0))
+	var layer := kit.layer(name)
 	pieces.append({
 		"peca": name, "pos": pos, "box": Rect2(pos + b.position, b.size), "solid": kit.solid(name),
 		"layer": kit.layer(name), "predio": building,
 		"front": name.contains("_ext") or name.begins_with("canto_"),
 		"on_top": p.has("sobre"),
 		"sort_box": Rect2(pos + b.position, b.size),
+		"elev": elev,
+		"roof": building != "" and (layer == "telhado" or (elev > 0.0 and not p.has("sobre"))),
 	})
 	if p.has("sobre"):
 		_sort_on(pieces[-1], String(p["sobre"]))
@@ -149,6 +188,7 @@ func solid_rects() -> Array[Rect2]:
 	for p in pieces:
 		if p["solid"] and (p["box"] as Rect2).has_area():
 			rs.append(p["box"])
+	rs.append_array(extra_solids)
 	rs = merge_rects(rs)
 	var w := world_rect
 	rs.append(Rect2(w.position.x - BORDER, w.position.y - BORDER, w.size.x + BORDER * 2, BORDER))
