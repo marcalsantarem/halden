@@ -1,0 +1,6 @@
+# BRF-036 — AG04 — T-027 Simulador de equilíbrio
+**Leia:** `docs/agentes/AG04_sistemas.md`; `docs/design/combate-turnos.md` (incl. seção 14), `combate-simplificado.md` item 10; `src/systems/`, `data/combate_ato1.json` (`start_act1`, `supply_act1`, gatilho 180 px). **Regra:** respostas curtas; sem commit/push/branches. Outros agentes trabalham em paralelo; não toque fora do permitido. Se precisar de algo fora, descreva no relatório.
+**Fazer:** simulador sem tela (`scripts/simular.sh` → Godot headless) usando `CombatRules` e os dados: roda N encontros (ex.: 1000 por cenário) com uma política simples de jogador (atirar de longe, empurrar se agarrado, curar abaixo de X, faca quando sem bala) para cenários: 1 comum, 2 comuns, comum + corredor, só faca, revólver com 6 balas. Relatório em `docs/design/equilibrio-m2.md`: taxa de vitória, vida perdida, balas gastas, rodadas, e se o suprimento do Ato I (36 balas, 3 curativos, 1 kit) fecha com os encontros previstos. Sugira ajustes de números, sem aplicá-los.
+**Permitido:** `scripts/simular.sh`, `tools/` ou `src/systems/sim/`, `tests/systems/`, `docs/design/equilibrio-m2.md`. **Proibido:** o resto (não mude `data/` nem regras).
+**Pronto quando:** `./scripts/test.sh` passa (teste curto do simulador, determinístico com semente); relatório gerado.
+**Entrega:** até 5 linhas.
