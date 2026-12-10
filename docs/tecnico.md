@@ -48,6 +48,6 @@
 - Verificado no Chromium (Playwright, `Emulation.setSafeAreaInsetsOverride`): iPhone 14 Pro deitado (Safari e standalone 852×393), em pé e girando em pé→deitado; Pixel 7 e desktop. Canvas = área segura, botões inteiros. **Não verificável sem iPhone real:** WebKit de verdade no modo standalone (status bar, rotação, `innerHeight`).
 
 ### Como instalar
-- **Android (Chrome):** abrir o site, menu ⋮ → **Instalar app** (ou "Adicionar à tela inicial"). Abre em tela cheia, deitado. Abrir uma vez com internet antes de jogar offline.
-- **iPhone (Safari):** abrir o site, botão **Compartilhar** → **Adicionar à Tela de Início** → Adicionar. Abre sem barra do Safari. O iOS ignora a orientação do manifest: girar o aparelho (com a trava de rotação desligada). Abrir uma vez com internet antes de jogar offline.
+- **Android (Chrome):** abrir o site, menu ⋮ → **Instalar app** (ou "Adicionar à tela inicial"). Abre em tela cheia, deitado. Abrir duas vezes com internet antes de jogar offline (a 1ª baixa, a 2ª guarda).
+- **iPhone (Safari):** abrir o site, botão **Compartilhar** → **Adicionar à Tela de Início** → Adicionar. Abre sem barra do Safari. O iOS ignora a orientação do manifest: girar o aparelho (com a trava de rotação desligada). Abrir duas vezes com internet antes de jogar offline (a 1ª baixa, a 2ª guarda).
 - Para forçar versão nova: fechar o app (tirar da lista de recentes) e abrir de novo; se preciso, mais uma vez.

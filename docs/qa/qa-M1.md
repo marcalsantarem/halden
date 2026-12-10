@@ -87,3 +87,76 @@ O protótipo cumpre o M1: sala de teste com exploração, lanterna, corrida e f�
 8. Abra o link **já com o celular deitado**: joystick à esquerda para andar (na borda, corre), LUZ e toque no infectado para mirar.
 9. No turno, use MIRAR, ATIRAR, USAR/EMPURRAR, e arraste o joystick esquerdo para recuar. Solte para confirmar.
 10. Gire para retrato: deve aparecer "gire o aparelho". Feche, abra o link em pé e só então deite o celular: se sobrarem faixas pretas dos lados, é a ressalva A1.
+
+---
+
+# Validação final do M1 (T-038, BRF-030)
+
+**Agente:** AG03 (QA) · **Data:** 2026-12-10 · **Base:** `dev` em `b5331bb`, sem mudanças pendentes no código.
+
+## Veredito: **passa com ressalvas**
+
+O escopo do M1 está cumprido e as ressalvas A1–A5 da validação anterior foram corrigidas. O combate clássico é o padrão ("COMBATE: ATUAL") e o simplificado ("NOVO") abre pelo MODO ou pelo F3, só fora da luta. Nada bloqueia o fechamento. Ficam duas ressalvas pequenas para o M2 (F1 e F2).
+
+## Números
+
+| Item | Valor |
+|---|---|
+| Suíte (`scripts/test.sh`, rodada uma vez) | **158 testes: 158 passaram, 0 falharam** (eram 99 na T-006) |
+| Build web (`scripts/build_web.sh`) | ok, Godot 4.7.2, sem threads, PWA gerado (manifest, service worker, ícones, `_headers`) |
+| `build/web/` | **39 MB** (`index.wasm` 39,5 MB; `index.pck` 219 KB; `index.js` 280 KB) |
+| Console do navegador | sem erro durante o jogo; só avisos de desempenho do WebGL (swiftshader). Um erro do motor ao reiniciar depois da morte (F1) |
+
+## Itens conferidos
+
+| Item | Resultado |
+|---|---|
+| A1 (faixas ao girar retrato → paisagem) | ok: abre em pé ("gire o aparelho"), deita, e o canvas ocupa a área segura inteira (734×372 em 852×393 com entalhe) (capturas 16 e 17) |
+| A2 (fugir vira emboscada) | ok: depois de "VOCÊ FUGIU", o comum perde o rastro e fica vagando; nenhuma reemboscada em 5 s (captura 10) |
+| A3 (empilhamento) | não reproduzido: os encontros jogados tiveram 1 infectado; o comum a Perto para ao lado do jogador, sem sobrepor (captura 08). Coberto pelos testes |
+| A4 (1º clique atira) | ok: o clique de foco não gasta bala (Tambor 6/6, captura 01) |
+| A5 (morte de pé) | ok: o protagonista cai deitado em "VOCÊ CAIU" (captura 11) |
+| Fonte "M" | ok: "MÉDIO", "MIRAR", "MODO" legíveis |
+| T-019 (3 direções) | frente e perfil (para os dois lados) vistos no protagonista e no infectado; costas não capturada |
+| T-020 (iluminação) | ok: luz ambiente, halo no protagonista, lâmpadas e cone forte da lanterna |
+| T-021 (tela cheia, decisão 20) | ok: 1280×720, 844×390 e 852×393 sem faixas laterais |
+| T-031 (PWA) | ok: manifest (`fullscreen`, `landscape`), worker ativo; abre offline **a partir da 2ª abertura com internet** (ver N2) |
+| T-037 (área segura do iPhone) | ok no Chromium emulado (insets 59/59/21): HUD e botões dentro da área segura (capturas 17 e 18) |
+| T-034 e T-036 (recarga automática, lanterna na mão) | ok: tiro com tambor vazio recarrega e mostra "RECARREGANDO" (+30 → +24); o cone sai da mão |
+| T-035 (combate a 180 px, câmera 0.8) | ok: contato começa a ~180 px (anel Médio); zoom 0.8 aplicado. Ver F2 |
+| Decisão 26 (clássico padrão) | ok: começa em "COMBATE: ATUAL"; MODO (clique e toque) e F3 alternam fora da luta; F3 durante a luta não troca (capturas 12, 13 e 15) |
+
+## O que foi jogado (Chromium com Playwright, build local)
+
+- **1280×720 (mouse e teclado):** exploração, lanterna F, corrida com onda de som, recarga automática na exploração, contato a ~180 px, emboscada, Mirar (FIRME), Atirar (−10/−15, derrubado some, "SILÊNCIO"), USAR e CURA apagados com "AGORA NÃO", Recuar com fantasma + Enter, Quieto, Lanterna, agarrão ("AGARRADO", castigo), Empurrar (solta, "COMUM PARADO"), Fugir (CANSADO), morte e reinício com Enter. Simplificado pelo botão MODO: ATACAR, "ACERTOU, FALTAM 2", "ERROU", E EMPURRA; volta ao clássico pelo F3.
+- **844×390 (toque emulado, DPR 3):** joystick esquerdo, contato, MIRAR, ATIRAR, RECAR. aparecendo com tambor parcial, FUGIR, derrubado, MODO por toque (ATUAL ↔ NOVO).
+- **iPhone deitado emulado (393×852 → 852×393, DPR 3, UA do iPhone, área segura):** "gire o aparelho" em pé, giro para deitado, exploração e início de encontro com os botões do turno dentro da área segura.
+
+## Achados
+
+| Id | Grav. | Achado | Onde |
+|---|---|---|---|
+| F1 | baixa (M2) | Ao apertar Enter para reiniciar depois da morte, o console mostra `ERROR: Condition "!is_inside_tree()" is true` em `set_input_as_handled`: a cena já foi recarregada e a `GameUi` saiu da árvore antes de marcar o evento. Não afeta o jogo (reinicia normal) | `src/ui/game_ui.gd:519-521`; `src/match/test_room.gd:102` |
+| F2 | ressalva (M2, ajuste) | Com o gatilho a 180 px e a câmera 0.8, a tela mostra só ~135 px acima e abaixo do jogador (216 px de altura interna ÷ 0,8 ÷ 2). Um contato vindo de cima ou de baixo começa com o infectado **na borda ou fora da tela**, e a linha de ajuda do turno cobre o sprite e a mira (captura 04). Sugestão: a câmera enquadrar o encontro, ou gatilho/zoom ajustados juntos | `data/combate_ato1.json:10`; `data/camera.json`; `src/match/camera_config.gd:12` |
+| N1 | nota | O HUD de depuração (Shift+F3) fica por cima da barra de vida e do fôlego. Só depuração | `src/match/debug_hud.gd` |
+| N2 | nota (doc) | O jogo só abre offline depois da **2ª** abertura com internet (a 1ª instala o worker; a 2ª, já controlada por ele, guarda `index.wasm/pck`). O "Como instalar" diz "abrir uma vez" | `docs/tecnico.md:51-52` |
+| N3 | nota | Emboscada no escuro começa a Perto (~50 px), não a 180 px: o comum só percebe pela proximidade (64 px) e o gatilho é imediato. Segue a regra | `src/match/perception.gd:5-6` |
+
+## Fica para o M2 (e depois)
+
+- F1 e F2 acima; refino do combate (decisão 11 segue aberta) e comparação dos dois modos pelo dono.
+- Pendências já classificadas na T-006 que continuam: infectados sem navegação (M2, decisão 24), "segurar CURA" e sinalizador no toque, objeto interagível (M4), colapsado e estágio 1 (M6+), tela "gire o aparelho" pequena (M8), rodada com tempo (M8).
+
+## Não verificado
+
+- Aparelho real: toque real, Safari/WebKit de verdade, app instalado no iPhone (status bar, rotação, `innerHeight`) e Android instalado.
+- Joystick direito atirando no toque; recuar e fugir pelo toque dentro da luta (no toque só foram tocados depois do fim do encontro; no PC funcionaram).
+- Som: o projeto não tem áudio (só ondas de som visuais).
+- FPS: o WebGL por swiftshader não serve para medir.
+- Link publicado (dev/produção): só o build local.
+- Costas do protagonista; vários infectados ao mesmo tempo (reforço) nesta rodada.
+- Save da versão anterior: não existe save no M1. Simulador: `scripts/sim/` vazio.
+
+## Capturas (`docs/qa/m1/final/`)
+
+01 exploração, foco sem tiro · 02 corrida e onda de som · 03 recarga automática · 04 contato a 180 px, alvo na borda (F2) · 05 emboscada · 06 mirar, firme · 07 fantasma do recuar · 08 agarrado · 09 empurrar solta · 10 fugir · 11 morte com queda · 12 simplificado · 13 volta ao clássico (F3) · 14 toque 844×390, turno · 15 toque, MODO · 16 iPhone em pé, gire · 17 iPhone deitado, área segura · 18 iPhone deitado, turno.

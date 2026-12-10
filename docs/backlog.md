@@ -20,7 +20,7 @@
 | T-034 | Recarga automática ao atirar com tambor vazio; lanterna sai da mão (pedido do dono) (tam. P) | M1 | AG01 | feita |
 | T-035 | Combate começa mais longe (~180 px) e câmera mais afastada (zoom ~0.8) (pedido do dono) (tam. P) | M1 | AG01 + AG04 | feita |
 | T-036 | Aviso "RECARREGANDO" na recarga automática (tam. P) | M1 | AG02 | feita |
-| T-038 | Validação final do M1 (fechamento do marco) (tam. P; última) | M1 | AG03 | em andamento |
+| T-038 | Validação final do M1 (fechamento do marco) (tam. P; última) | M1 | AG03 | feita (passa com ressalvas, docs/qa/qa-M1.md) |
 | T-006 | Validação do protótipo e roteiro de teste para o dono (tam. P; última, depois da T-012) | M1 | AG03 | feita (passa com ressalvas, docs/qa/qa-M1.md) |
 
 ## M2 — Combate completo (v0.2.0)
@@ -31,6 +31,8 @@
 | T-026 | Interface: cura, troca de arma corpo a corpo e tela de morte com "continuar do checkpoint" (tam. M; depois da T-022, T-023 e T-024) | M2 | AG02 | a fazer |
 | T-027 | Simulador de equilíbrio sem tela: roda muitos encontros e gera relatório (chance de vitória, munição e vida gastas) (tam. M; depois da T-022 e T-023) | M2 | AG04 | a fazer |
 | T-028 | Ajustes do protótipo pedidos pelo dono depois do teste (tam. a definir) | M2 | a definir | aguardando teste do dono |
+| T-039 | QA F1: erro no console ao reiniciar com Enter após a morte (`game_ui.gd:519-521`) (tam. P) | M2 | AG02 | a fazer |
+| T-040 | QA F2: com gatilho a 180 px e zoom 0.8, infectado vindo de cima/baixo começa fora da tela; linha de ajuda cobre o sprite (tam. P) | M2 | AG01 + AG02 | a fazer |
 | T-029 | GDD atualizado com o combate híbrido, cura, corpo a corpo e checkpoint (tam. P; depois da aprovação do combate, decisão 11) | M2 | AG04 | a fazer |
 | T-030 | Validação do M2 e roteiro de teste para o dono (tam. P; última) | M2 | AG03 | a fazer |
 
