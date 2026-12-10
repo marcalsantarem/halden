@@ -29,7 +29,7 @@
 | T-024 | Checkpoint automático: salvar estado ao trocar de região e antes de eventos; ao morrer, voltar a ele (tam. M) | M2 | AG01 | feita |
 | T-025 | Infectados contornam paredes (navegação na exploração e no turno) (tam. M) | M2 | AG01 | em andamento |
 | T-026 | Interface: cura, troca de arma corpo a corpo e tela de morte com "continuar do checkpoint" (tam. M; depois da T-022, T-023 e T-024) | M2 | AG02 | em andamento |
-| T-027 | Simulador de equilíbrio sem tela: roda muitos encontros e gera relatório (chance de vitória, munição e vida gastas) (tam. M; depois da T-022 e T-023) | M2 | AG04 | em andamento |
+| T-027 | Simulador de equilíbrio sem tela: roda muitos encontros e gera relatório (chance de vitória, munição e vida gastas) (tam. M; depois da T-022 e T-023) | M2 | AG04 | feita |
 | T-028 | Ajustes do protótipo pedidos pelo dono depois do teste (tam. a definir) | M2 | a definir | aguardando teste do dono |
 | T-039 | QA F1: erro no console ao reiniciar com Enter após a morte (`game_ui.gd:519-521`) (tam. P) | M2 | AG02 | feita |
 | T-040 | QA F2: com gatilho a 180 px e zoom 0.8, infectado vindo de cima/baixo começa fora da tela; linha de ajuda cobre o sprite (tam. P) | M2 | AG01 + AG02 | em andamento (parte UI feita) |
