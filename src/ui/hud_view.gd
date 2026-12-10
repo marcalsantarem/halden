@@ -135,7 +135,7 @@ func _draw_item_choice() -> void:
 		PixelFont.draw_centered(self, r.get_center().x, r.get_center().y - 5, label, TEXT)
 
 
-# --- Canto direito: arma, tambor, reserva, lanterna ---
+# --- Canto direito: arma, pente, reserva, lanterna ---
 
 func _draw_ammo(p: Player, size_v: Vector2) -> void:
 	var right := size_v.x - 4 - ui.safe.z
@@ -144,16 +144,16 @@ func _draw_ammo(p: Player, size_v: Vector2) -> void:
 		_draw_weapon_name(p, right, top)
 		_draw_flashlight(p, right, top)
 		return
-	# Tambor: 6 câmaras em círculo, cheias acesas.
-	var c := Vector2(right - 6, top + 6)
-	draw_circle(c, 6.5, Color(0, 0, 0, 0.5))
-	var cap: int = maxi(1, p.mag_capacity)
+	# Pente (H7): caixa em pé com as balas empilhadas de baixo para cima, cheias acesas.
+	var cap: int = clampi(p.mag_capacity, 1, 12)
+	var step := 2 if cap <= 6 else 1
+	var box := Rect2(right - 8, top, 7, cap * step + (1 if step == 2 else 2))
+	draw_rect(box, Color(0, 0, 0, 0.5))
+	draw_rect(box, Color(0.45, 0.45, 0.5), false, 1.0)
 	for i in cap:
-		var a := -PI / 2.0 + TAU * i / cap
-		var q := (c + Vector2.from_angle(a) * 4.0).floor()
-		var full := i < p.mag
-		draw_rect(Rect2(q - Vector2(1, 1), Vector2(2, 2)), Color(0.95, 0.82, 0.45) if full else Color(0.28, 0.28, 0.3))
-	draw_rect(Rect2(c.floor(), Vector2.ONE), Color(0.2, 0.2, 0.22))
+		var full := i < p.mag  # i = 0 é a bala de baixo
+		var y := box.end.y - 2 - i * step
+		draw_rect(Rect2(box.position.x + 2, y, 3, 1), Color(0.95, 0.82, 0.45) if full else Color(0.28, 0.28, 0.3))
 	var dry := p.mag <= 0
 	# Pistola e reserva.
 	var res := "+%d" % p.reserve
@@ -217,10 +217,31 @@ func _draw_turn(p: Player, size_v: Vector2) -> void:
 		var col: Color = CombatUiLogic.start_color(ui.start_kind)
 		var title := CombatUiLogic.start_title(ui.start_kind)
 		var sub := CombatUiLogic.start_sub(ui.start_kind)
-		var tw := PixelFont.measure(title, 2)
-		draw_rect(Rect2(cx - tw / 2.0 - 6, START_Y - 3, tw + 12, 30), Color(0, 0, 0, 0.55 * a))
-		PixelFont.draw_centered(self, cx, START_Y - 2, title, Color(col, a), 2)
-		PixelFont.draw_centered(self, cx, START_Y + 15, sub, Color(TEXT, a))
+		var lay := start_banner_layout(cx, title, sub, actor_rect(ui.world_to_screen(p.global_position)), size_v.y)
+		var r: Rect2 = lay.rect
+		var k: int = lay.scale
+		draw_rect(r, Color(0, 0, 0, 0.55 * a))
+		PixelFont.draw_centered(self, cx, r.position.y + 1, title, Color(col, a), k)
+		PixelFont.draw_centered(self, cx, r.position.y + 1 + PixelFont.LINE_H * k + (1 if k == 2 else 0), sub, Color(TEXT, a))
+
+
+## Retângulo na tela do sprite 48×48 em pé sobre o pé (foot, em px da tela).
+static func actor_rect(foot: Vector2) -> Rect2:
+	return Rect2(foot.x - 12, foot.y - 46, 24, 50)
+
+
+## Faixa CONTATO/EMBOSCADA (H9) -> {rect, scale}: grande no lugar de sempre; se cobrir o jogador,
+## menor, acima da cabeça (se couber abaixo da mensagem) ou abaixo dos pés.
+static func start_banner_layout(cx: float, title: String, sub: String, actor: Rect2, screen_h: float) -> Dictionary:
+	var tw := maxi(PixelFont.measure(title, 2), PixelFont.measure(sub))
+	var big := Rect2(cx - tw / 2.0 - 6, START_Y - 3, tw + 12, 30)
+	if not big.intersects(actor):
+		return {rect = big, scale = 2}
+	tw = maxi(PixelFont.measure(title), PixelFont.measure(sub))
+	var small := Rect2(cx - tw / 2.0 - 4, 0, tw + 8, 2 * PixelFont.LINE_H + 2)
+	var above := actor.position.y - 1 - small.size.y
+	small.position.y = above if above >= MSG_Y else minf(actor.end.y + 1, screen_h - small.size.y)
+	return {rect = small, scale = 1}
 
 
 # --- Simples ---

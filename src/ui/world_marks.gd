@@ -143,7 +143,9 @@ func _draw_popups() -> void:
 		var n = pop.node
 		var at: Vector2 = n.global_position if is_instance_valid(n) else pop.pos
 		var k: float = 1.0 - pop.t / GameUi.POPUP_S
-		var s := ui.world_to_screen(at) + Vector2(16, -12 - 10.0 * k)
+		var side := int(pop.get("side", 1))
+		var slot := int(pop.get("slot", 0))
+		var s := ui.world_to_screen(at) + Vector2(16 * side, -12 - 9 * slot - 10.0 * k)
 		var a := clampf(pop.t / 0.3, 0.0, 1.0)
 		PixelFont.draw_centered(self, s.x, s.y, pop.text, Color(pop.color, a))
 
@@ -162,8 +164,17 @@ func _draw_rings(o: Vector2, center: Vector2) -> void:
 		else:
 			draw_arc(o, r, 0.0, TAU, 24 + i * 24, RING_COLOR, 1.0)
 		var txt := UiText.t(names[i])
-		if view.grow(-2).has_point(lp) and view.has_point(lp + Vector2(PixelFont.measure(txt), 6)):
+		if ring_label_fits(view, Rect2(lp, Vector2(PixelFont.measure(txt), 6)), ui.safe):
 			PixelFont.draw(self, lp, txt, RING_LABEL, 1, false)
+
+
+## Rótulo do anel só dentro da tela e longe do HUD de cima à direita (arma, lanterna, MENU; H9).
+static func ring_label_fits(view: Rect2, label: Rect2, safe := Vector4.ZERO) -> bool:
+	if not view.grow(-2).encloses(label):
+		return false
+	var menu := SimpleCombat.menu_button_rect(view.size, safe)
+	var hud_corner := Rect2(menu.position.x, view.position.y, view.end.x - menu.position.x, menu.end.y - view.position.y)
+	return not label.intersects(hud_corner.grow(3))
 
 
 ## Colchetes em volta do alvo e traço do jogador até ele, na cor do acerto (sem número).

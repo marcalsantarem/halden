@@ -280,3 +280,56 @@ func test_turn_hints_only_first_fights() -> void:
 	room.turn.start(&"contact", [last])
 	assert_false(ui.show_turn_hints(), "depois some")
 	_teardown()
+
+
+## H4 (M3): arma branca com o infectado a Médio: a mensagem diz o motivo, não só "AGORA NÃO".
+func test_melee_far_message_has_reason() -> void:
+	_setup()
+	room.player.equip(&"knife")
+	var e := _enemy(&"common", Vector2(60, 0))
+	room.turn.start(&"contact", [e])
+	ui.select(e)
+	assert_eq(ui.turn_reason_id(&"shoot"), &"far")
+	ui.act(&"shoot")
+	assert_true(ui.messages.visible_text().contains(UiText.t("reason.far")), ui.messages.visible_text())
+	assert_eq(ui.turn_reason_id(&"use"), &"nobody_near", "empurrar sem ninguém a Perto")
+	_teardown()
+
+
+## H4: no toque, ATIRAR/ATACAR e USAR ficam na tela mesmo indisponíveis.
+func test_touch_keeps_attack_with_reason() -> void:
+	_setup()
+	room.player.equip(&"knife")
+	var e := _enemy(&"common", Vector2(60, 0))
+	room.turn.start(&"contact", [e])
+	var touch: GDScript = load("res://src/ui/touch_controls.gd")
+	var always: Array = touch.ALWAYS_TURN_BUTTONS
+	assert_true(always.has(&"shoot") and always.has(&"use"), "não somem")
+	assert_true(ui.turn_reason(&"shoot") != "", "mostra o motivo")
+	var lines: PackedStringArray = touch.wrap_words(UiText.t("reason.far"), CombatUiLogic.BTN_W - 4)
+	for line in lines:
+		assert_true(PixelFont.measure(line) <= CombatUiLogic.BTN_W - 4, "motivo cabe: " + line)
+	_teardown()
+
+
+## H3: a guarda do 1º clique começa desligada (a partida vem do menu, que já deu foco).
+func test_first_click_not_swallowed() -> void:
+	_setup()
+	assert_false(ui.focus_guard)
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	assert_false(ui.consume_focus_click(click))
+	_teardown()
+
+
+## H6: cura e golpe seguidos no jogador não caem no mesmo ponto.
+func test_popups_do_not_overlap() -> void:
+	_setup()
+	ui.add_popup(room.player, "+15", GameUi.HEAL_COLOR, true)
+	ui.add_popup(room.player, "-15", CombatUiLogic.BAD_COLOR)
+	assert_eq(ui.popups.size(), 2)
+	var a: Dictionary = ui.popups[0]
+	var b: Dictionary = ui.popups[1]
+	assert_true(a.slot != b.slot or a.side != b.side, "lugares diferentes")
+	_teardown()

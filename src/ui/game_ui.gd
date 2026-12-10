@@ -57,7 +57,9 @@ var _enemy_phase := 0
 var _since_touch := 99.0
 var _paused_by_rotation := false
 var _last_win := Vector2.ZERO
-var focus_guard := OS.has_feature("web")  # navegador: o 1º clique só dá foco à página, não atira
+## Navegador: o 1º clique depois de a página perder o foco só dá foco, não atira. Começa desligado:
+## a partida sempre vem do menu, cujo clique já deu foco à página (H3 do M3).
+var focus_guard := false
 var _ghost_armed := false  # WASD apertado na vez do jogador (quem vinha andando não recua sem querer)
 
 var entry_banner_t := 0.0
@@ -198,6 +200,27 @@ func simple_reason(button: StringName) -> String:
 	return SimpleCombat.reason_text(simple_reason_id(button))
 
 
+## Motivo (id) de o botão do turno clássico estar indisponível; &"" = disponível (H4).
+## Arma branca com o alvo fora do alcance: LONGE, mesmo sem ninguém a Perto.
+func turn_reason_id(button: StringName) -> StringName:
+	if not is_bound():
+		return &"wait"
+	if CombatUiLogic.button_action(button, actions()) != &"":
+		return &""
+	var action := &"push" if button == &"use" else button
+	if action == &"reload" and not firearm():
+		return &"no_weapon"
+	var why := turn.unavailable_reason(action, valid_target())
+	if why == &"nobody_near" and action == &"shoot" and valid_target() != null:
+		why = &"far"
+	return why if why != &"" else &"blocked"
+
+
+## Motivo (texto curto) do botão clássico indisponível; vazio se disponível.
+func turn_reason(button: StringName) -> String:
+	return SimpleCombat.reason_text(turn_reason_id(button))
+
+
 # --- Arma, cura e morte (T-026) ---
 
 ## Arma em mãos é branca (faca, pé de cabra)?
@@ -287,7 +310,7 @@ func _after_continue() -> void:
 func _on_healed(_item: StringName, amount: int) -> void:
 	if amount <= 0:
 		return
-	popups.append({node = player, pos = player.global_position, text = LoadoutUi.heal_popup(amount), color = HEAL_COLOR, t = POPUP_S})
+	add_popup(player, LoadoutUi.heal_popup(amount), HEAL_COLOR, true)
 	messages.push(LoadoutUi.heal_popup(amount), HEAL_COLOR)
 
 
@@ -385,7 +408,7 @@ func _simple_feedback(info: Dictionary) -> void:
 	if not pop.is_empty():
 		var who: Node2D = player if pop.on_player else e
 		if who != null:
-			popups.append({node = who, pos = who.global_position, text = pop.text, color = pop.color, t = POPUP_S})
+			add_popup(who, pop.text, pop.color, pop.color == HEAL_COLOR)
 	var remaining := -1
 	if e != null and "hp" in e:
 		remaining = SimpleCombat.hp_pips(e.hp, e.max_hp).x
@@ -396,6 +419,19 @@ func _simple_feedback(info: Dictionary) -> void:
 	if line.text != "":
 		result = line
 		result_t = RESULT_S
+
+
+## Número que sobe sobre node (H6): cada um ganha uma vaga livre (empilha para cima) e a cura
+## sobe à esquerda, o dano à direita; assim +15 e -15 seguidos não caem no mesmo ponto.
+func add_popup(node: Node2D, text: String, color: Color, heal := false) -> void:
+	var used := []
+	for p in popups:
+		if p.node == node:
+			used.append(int(p.get("slot", 0)))
+	var slot := 0
+	while used.has(slot):
+		slot += 1
+	popups.append({node = node, pos = node.global_position, text = text, color = color, t = POPUP_S, slot = slot, side = -1 if heal else 1})
 
 
 func _check_reinforcements() -> void:
@@ -434,7 +470,7 @@ func act(button: StringName, point := Vector2.ZERO, item: StringName = &"") -> v
 			result = {text = "%s: %s" % [SimpleCombat.button_label(button, player.mag, not firearm()), why] if why != "" else UiText.t("turn.unavailable", {a = label}), color = CombatUiLogic.BAD_COLOR}
 			result_t = RESULT_S
 		else:
-			messages.push(UiText.t("turn.unavailable", {a = label}), CombatUiLogic.BAD_COLOR)
+			messages.push(UiText.t("turn.unavailable_why", {a = label, r = turn_reason(button)}), CombatUiLogic.BAD_COLOR)
 		return
 	var t: Node = valid_target()
 	match action:
@@ -663,6 +699,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		return  # clique sintético de um toque: o toque é tratado em Touch
 	if event is InputEventScreenTouch or event is InputEventScreenDrag:
 		return
+	if _menu_click(event):
+		get_viewport().set_input_as_handled()
+		return
 	if consume_focus_click(event):
 		get_viewport().set_input_as_handled()
 		return
@@ -677,6 +716,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		_explore_input(event)
 	else:
 		_turn_input(event)
+
+
+## Clique esquerdo no botão MENU: vale já no 1º clique, mesmo com a guarda de foco (H3).
+func _menu_click(event: InputEvent) -> bool:
+	if not (event is InputEventMouseButton) or not event.pressed or event.button_index != MOUSE_BUTTON_LEFT:
+		return false
+	if press_menu_button(event.position):
+		focus_guard = false
+		return true
+	return false
 
 
 ## Tela de morte no PC: A/D (ou setas) escolhe, Enter confirma; clique num botão escolhe direto.
