@@ -19,6 +19,8 @@ extends RefCounted
 ## - "luzes": [{"tipo", "celula": [x, y]}] (centro da célula; tipos em data/luz.json "cenario").
 ## - "predios": [{"id", "area"}]: dentro da área, as fachadas (`_ext`/canto) do prédio somem.
 ## - "jogador": [x, y] em células (fração aceita).
+## - "interacoes": [{"id", "celula", "tipo", ...}] (T-058): guardadas como vêm; a CAMPANHA cria
+##   um Interactable por item.
 
 const DEFAULT_PATH := "res://data/mundo/prologo.json"
 const BORDER := 16.0  # espessura das bordas invisíveis em volta do mundo
@@ -40,6 +42,8 @@ var lights: Array = []
 ## id -> Rect2 (mundo)
 var buildings: Dictionary = {}
 var spawn := Vector2.ZERO
+## Itens de "interacoes" como no JSON (Interactable.from_dict).
+var interactions: Array = []
 var errors: PackedStringArray = []
 
 
@@ -75,6 +79,7 @@ func build(data: Dictionary, kit: IsoKit) -> void:
 		buildings[String(b.get("id", ""))] = _cells_rect(b.get("area", [0, 0, 0, 0]))
 	var j: Array = data.get("jogador", [0, 0])
 	spawn = Vector2(float(j[0]), float(j[1])) * cell
+	interactions = data.get("interacoes", []).duplicate(true)
 
 
 func _cells_rect(a: Array) -> Rect2:

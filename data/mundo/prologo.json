@@ -562,5 +562,10 @@
     {"id": "lanchonete", "area": [28, 22, 14, 10]},
     {"id": "motel", "area": [10, 4, 28, 6]}
   ],
-  "marcos": {"carro_protagonista": [66, 43], "quarto_motel": [11, 7], "placa_trilha": [51, 17]}
+  "marcos": {"carro_protagonista": [66, 43], "quarto_motel": [11, 7], "placa_trilha": [51, 17]},
+  "interacoes": [
+    {"id": "porta_luvas", "celula": [70, 46], "tipo": "item", "item": "lanterna", "fala": "porta_luvas", "fala_depois": "porta_luvas_vazio"},
+    {"id": "telefone", "celula": [37, 25], "tipo": "fala", "fala": "telefone"},
+    {"id": "bilhete_caixa", "celula": [31, 25], "tipo": "documento", "documento": "bilhete_caixa"}
+  ]
 }

@@ -2,12 +2,14 @@ class_name SaveState
 extends RefCounted
 ## Retrato do estado da sala para checkpoint (decisão 22). Só tipos de JSON (vetores
 ## como [x, y]), para gravar em arquivo depois sem mudar a estrutura.
-## Jogador: vida, munição (tambor e reserva), itens, lanterna e posição.
+## Jogador: vida, munição (tambor e reserva), itens, lanterna (tem/acesa) e posição.
+## Mundo (T-061): o que a sala devolver em world_state() (CAMPANHA: documentos lidos e
+## interações usadas), restaurado por apply_world_state().
 ## Infectados: os vivos no momento (mortos ficam mortos), com posição e vida; ao
 ## restaurar voltam calmos (o estado da IA não é guardado).
 
 const VERSION := 1
-const PLAYER_PROPS := ["hp", "max_hp", "mag", "reserve", "flashlight_on", "dir8"]
+const PLAYER_PROPS := ["hp", "max_hp", "mag", "reserve", "has_flashlight", "flashlight_on", "dir8"]
 ## Itens: os campos que existirem no jogador (o inventário é do AG04 e pode crescer).
 const ITEM_PROPS := ["bandages", "medkits", "weapons", "equipped", "inventory", "items", "keys"]
 
@@ -39,7 +41,10 @@ static func capture(room: Node, checkpoint_id: StringName = &"") -> Dictionary:
 	for c in room.checkpoints():
 		if c.reached or c.get_id() == checkpoint_id:
 			reached.append(String(c.get_id()))
-	return {"version": VERSION, "checkpoint": String(checkpoint_id), "player": pl, "infected": inf, "reached": reached}
+	var snap := {"version": VERSION, "checkpoint": String(checkpoint_id), "player": pl, "infected": inf, "reached": reached}
+	if room.has_method(&"world_state"):
+		snap["world"] = _plain(room.world_state())
+	return snap
 
 
 ## Restaura o retrato na sala. Infectados vivos fora do retrato somem; os do retrato que
@@ -87,6 +92,8 @@ static func apply(room: Node, snap: Dictionary) -> void:
 	var reached: Array = snap.get("reached", [])
 	for c in room.checkpoints():
 		c.reached = reached.has(String(c.get_id()))
+	if snap.has("world") and room.has_method(&"apply_world_state"):
+		room.apply_world_state(snap["world"])
 
 
 static func _calm(e: Node2D, info: Dictionary) -> void:

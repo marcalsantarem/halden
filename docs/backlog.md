@@ -61,10 +61,10 @@
 
 ## M4 — Prólogo (v0.4.0)
 | T-057 | Textos do prólogo: abertura, falas do protagonista e 3 a 4 documentos, a partir do roteiro (decisão 36) (tam. P) | M4 | AG06 | feita |
-| T-058 | Interação: chegar perto e apertar o botão (porta-luvas, telefone, rádio, cama, documentos), no PC e no toque (tam. M) | M4 | AG01 | em andamento |
+| T-058 | Interação: chegar perto e apertar o botão (porta-luvas, telefone, rádio, cama, documentos), no PC e no toque (tam. M) | M4 | AG01 | feita |
 | T-059 | Caixa de diálogo com retrato e tela de leitura de documentos com contador (tam. M) | M4 | AG02 | feita |
 | T-060 | Retrato do protagonista e objetos de interação por script (tam. P) | M4 | AG08 | feita |
-| T-061 | Itens: lanterna no porta-luvas; começa sem lanterna e sem arma (tam. P) | M4 | AG01 | em andamento |
+| T-061 | Itens: lanterna no porta-luvas; começa sem lanterna e sem arma (tam. P) | M4 | AG01 | feita |
 | T-062 | Abertura em tela curta; dormir na cama: save manual, fade, "12h", mapa de dia com neblina e placa da trilha liberada (tam. M) | M4 | AG01 + AG07 | a fazer |
 | T-063 | Montar o prólogo na CAMPANHA: posição dos objetos, documentos e gatilhos (tam. M; depois da T-057 a T-062) | M4 | AG07 | a fazer |
 | T-064 | Validação do M4 e roteiro de teste para o dono (tam. P; última) | M4 | AG03 | a fazer |

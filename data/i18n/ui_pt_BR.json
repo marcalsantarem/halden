@@ -78,6 +78,8 @@
   "enemy.sit": "SENTA",
   "hint.ghost_pc": "WASD MOVE · ENTER OU CLIQUE CONFIRMA · ESC CANCELA",
   "hint.ghost_touch": "SOLTE PARA RECUAR AQUI",
+  "hint.use_pc": "E USAR",
+  "hint.use_none": "NADA PERTO",
   "pc.shoot": "CLIQUE ATIRA",
   "pc.target": "TAB TROCA ALVO",
   "pc.aim": "BOTÃO DIR. MIRA",

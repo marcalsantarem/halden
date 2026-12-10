@@ -126,6 +126,8 @@ func _on_touch(ev: InputEventScreenTouch) -> void:
 				return
 		elif ui.tap_explore(pos):
 			return
+		elif tap_interactable(pos):
+			return
 		var half := get_viewport_rect().size.x / 2.0
 		var stick := left if pos.x < half else right
 		if not stick.active:
@@ -320,12 +322,29 @@ func _draw_button(id: StringName, r: Rect2, acts: Array) -> void:
 			y += 8
 			PixelFont.draw_centered(self, cx, y, line, Color(1.0, 0.6, 0.45, 0.8))
 		return
+	if id == &"use" and not ui.in_turn() and not usable:  # T-058: USAR apagado com o motivo
+		PixelFont.draw_centered(self, cx, cy - 8, label, col)
+		PixelFont.draw_centered(self, cx, cy, use_reason(false), Color(1.0, 0.6, 0.45, 0.8))
+		return
 	var sub := CombatUiLogic.button_sub_label(id, acts) if ui.in_turn() else ""
 	if sub != "" and sub != label:
 		PixelFont.draw_centered(self, cx, cy - 8, label, col)
 		PixelFont.draw_centered(self, cx, cy, sub, Color(col, 0.7))
 	else:
 		PixelFont.draw_centered(self, cx, cy - 5, label, col)
+
+
+## Toque no objeto de interação (T-058): o alvo do USAR, se o toque caiu nele. Retorna se usou.
+func tap_interactable(pos: Vector2) -> bool:
+	if not ui.is_bound() or ui.in_turn() or not ui.room.has_method(&"interactable_at"):
+		return false
+	var n: Node2D = ui.room.interactable_at(ui.screen_to_world(pos), ui.PICK_TOUCH_PX)
+	return n != null and ui.room.interact_with(n)
+
+
+## Motivo embaixo do USAR na exploração: vazio com alvo; "NADA PERTO" sem.
+static func use_reason(has_target: bool) -> String:
+	return "" if has_target else UiText.t("hint.use_none")
 
 
 ## Quebra o texto em linhas de palavras que cabem em max_px (fonte pixel, escala 1).
