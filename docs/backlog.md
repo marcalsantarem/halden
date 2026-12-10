@@ -69,6 +69,14 @@
 | T-063 | Montar o prólogo na CAMPANHA: posição dos objetos, documentos e gatilhos (tam. M; depois da T-057 a T-062) | M4 | AG07 | feita |
 | T-064 | Validação do M4 e roteiro de teste para o dono (tam. P; última) | M4 | AG03 | a fazer |
 
+## M5 — Floresta (v0.5.0)
+| T-069 | Textos da floresta: falas, 2 a 3 documentos, placas (cerca da Halden, estrada de serviço), a partir do roteiro 7.3 (decisão 41) (tam. P) | M5 | AG06 | a fazer |
+| T-070 | Kit da floresta por script: mata densa, trilha de terra, madeireira (máquinas, toras, marcas de pneu), cervo morto, cerca e placa da Halden, casa de manutenção, portão com cadeado, estrada de serviço com portões, terra soterrada (tam. G) | M5 | AG08 | a fazer |
+| T-071 | Pé de cabra: pegar na casa de manutenção e forçar passagens (cadeado/portão) com interação; vira arma corpo a corpo (GDD 4.7) (tam. M) | M5 | AG01 | a fazer |
+| T-072 | Troca de mapa: a trilha carrega a floresta sem tela de fim; save por mapa; mapa `data/mundo/floresta.json` com o kit (tam. M; depois da T-070) | M5 | AG07 | a fazer |
+| T-073 | Eventos da floresta: sons sem origem (anéis de som), deslizamento como cena (tremor, fade, trilha soterrada atrás), chegada à estrada de serviço = fim do M5 (tam. M; depois da T-072) | M5 | AG01 | a fazer |
+| T-074 | Validação do M5 e roteiro de teste para o dono (tam. P; última) | M5 | AG03 | a fazer |
+
 ## Fora de marco
 | T-037 | Tela deslocada no iPhone com o app instalado (PWA): faixa em cima e botões cortados (tam. P) | Fora de marco | AG07 | feita (confirmar no iPhone) |
 | T-031 | Jogo instalável como PWA no celular: tela cheia, paisagem, offline, ícones (pedido do dono) (tam. P) | Fora de marco | AG07 | feita |
