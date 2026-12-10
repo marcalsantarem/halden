@@ -1,0 +1,7 @@
+# BRF-041 — AG08 — T-046 Sprites isométricos gerados por código (teste)
+**Leia:** `docs/agentes/AG08_arte.md`; decisão 30; sprites atuais `assets/sprites/protagonista_32x48.png/.json` e `infectado_comum_32x48.png/.json` (abra as imagens) e `scripts/art/aseprite/` (paletas e partes). **Regra:** respostas curtas; sem commit/push/branches. Outros agentes trabalham em paralelo; não toque fora do permitido. Se precisar de algo fora, descreva no relatório.
+**Objetivo:** protagonista e infectado comum em **8 direções isométricas** para o teste, gerados por script (Python/Pillow), qualidade de rascunho legível; reaproveite paleta e proporções (32×48).
+**Fazer:** script `scripts/art/iso/gerar_iso.py` que gera `assets/sprites/iso/protagonista_iso_32x48.png/.json` e `infectado_comum_iso_32x48.png/.json` no **mesmo formato do JSON do Aseprite** (frames + frameTags). Tags: `idle_<d>` e `walk_<d>` (4 quadros cada) para d em `s, se, e, ne, n` (desenhados; câmera iso de cima, ~30°); `sw, w, nw` saem por espelho no jogo (documente). Protagonista com lanterna na mão direita e mochila; infectado com os braços à frente. Prévias ×6 em `/tmp/claude-0/s/096661945774/scratchpad/t046/`. Documente em `scripts/art/iso/LEIA-ME.md`.
+**Permitido:** `scripts/art/iso/`, `assets/sprites/iso/`. **Proibido:** o resto.
+**Pronto quando:** os PNG/JSON carregam pelo `src/match/sprite_sheet.gd` (teste com Godot headless ou leia o código e confirme o formato).
+**Entrega:** até 5 linhas.
