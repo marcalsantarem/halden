@@ -426,16 +426,39 @@ func _do_melee(target: Node2D, info: Dictionary) -> void:
 	player.aimed = false
 	target.shot_by_player = true  # atacado: não dá mais para falar com ele
 	_noise(player.global_position, float(w.get("noise_px", 0)), player)
-	if not info.hit:
-		return
+	if info.hit:
+		_melee_hit(target, w, b, info)
+	_melee_counter(target, w, info)
+
+
+func _melee_hit(target: Node2D, w: Dictionary, b: int, info: Dictionary) -> void:
 	var dmg := CombatRules.damage(w, b)
 	info.damage = dmg
 	target.hp -= dmg
 	if target.hp <= 0:
 		_knock_down(target)
 		info.downed = true
-	elif float(w.get("knockback_px", 0)) > 0.0 and bool(target.stats.get("shot_knockback", true)):
+		return
+	if float(w.get("knockback_px", 0)) > 0.0 and bool(target.stats.get("shot_knockback", true)):
 		_shove(target, player.global_position, float(w.get("knockback_px", 0)))
+	# Pé de cabra (decisão 29): o golpe que empurra solta o agarrão.
+	if player.grabbed_by == target and CombatRules.releases_grab(w):
+		player.grabbed_by = null
+		info.released = true
+
+
+## Faca (decisão 29): golpear expõe. O golpeado que sobrevive (e não está atordoado) pode
+## contra-atacar na hora, acertando ou não o golpe: leva o dano dele e, se agarra, agarra.
+func _melee_counter(target: Node2D, w: Dictionary, info: Dictionary) -> void:
+	if info.get("downed", false) or not is_instance_valid(target):
+		return
+	if not CombatRules.roll_counter(w, target.hp > 0, int(target.stunned), rng):
+		return
+	var dmg := int(target.stats.get("damage", 0))
+	_hurt_player(dmg)
+	info.counter = dmg
+	if bool(target.stats.get("grabs", false)) and player.hp > 0:
+		player.grabbed_by = target
 
 
 func _do_push(target: Node2D, info: Dictionary) -> void:

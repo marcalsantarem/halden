@@ -115,6 +115,27 @@ static func in_reach(weapon: Dictionary, band_value: int) -> bool:
 	return band_value >= BAND_NEAR and band_value <= reach_band(weapon)
 
 
+## Golpe de arma branca que empurra (knockback_px > 0, ex.: pé de cabra) solta o agarrão de
+## quem levou o golpe (decisão 29: o pé de cabra abre distância).
+static func releases_grab(weapon: Dictionary) -> bool:
+	return is_melee(weapon) and float(weapon.get("knockback_px", 0)) > 0.0
+
+
+## Chance (%) de o infectado golpeado contra-atacar na hora (counter_pct; faca, decisão 29).
+static func counter_chance(weapon: Dictionary) -> int:
+	return clampi(int(weapon.get("counter_pct", 0)), 0, 100)
+
+
+## Sorteia o contra-ataque ao golpe de arma branca: só se o alvo sobreviveu e não está atordoado.
+## Contra-ataque = o dano normal do infectado, e quem agarra agarra (o jogador se expôs).
+static func roll_counter(weapon: Dictionary, target_alive: bool, target_stunned: int,
+		rng: RandomNumberGenerator) -> bool:
+	var c := counter_chance(weapon)
+	if c <= 0 or not target_alive or target_stunned > 0:
+		return false
+	return rng.randi_range(1, 100) <= c
+
+
 ## Vida depois de curar: soma e não passa do máximo (decisão 21).
 static func heal(hp: int, max_hp: int, amount: int) -> int:
 	return clampi(hp + maxi(0, amount), 0, max_hp)

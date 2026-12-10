@@ -228,23 +228,26 @@ Código: `src/systems/combat_rules.gd` (regras), `src/systems/combat_data.gd` + 
 - **Colapsado:** o espasmo "1 em 3" é o sorteio de passo 0 (hesita). Salta e ataca a Médio só quando o sorteio dá 90.
 - **Agarrão:** penalidade de +10 fica em `GRAB_PENALTY`; aplicar é do código da luta.
 
-## 14. Cura e corpo a corpo (M2: T-022, T-023; M3: T-043; decisões 21, 23, 25, 27, 28)
+## 14. Cura e corpo a corpo (M2: T-022, T-023; M3: T-042, T-043; decisões 21, 23, 25, 27, 28, 29)
 
 **Cura (decisão 21):** só por itens. Curativo +35, kit médico +75, sem passar de 100 (`CombatRules.heal`).
 - **Na luta:** ação Item gasta a vez; agarrado, leva os +10 da penalidade (a cura vem antes, então curar agarrado rende 25 líquidos com curativo). Padrão: curativo antes do kit.
 - **Fora da luta:** tecla Q (`heal`) cura na hora, sem custo de tempo (`Player.use_item`). Porquê: a tensão está em ter o item, não em achar uma hora segura para usá-lo.
 - **Inventário:** `resources` é a sala de teste (2 curativos, 1 kit). O Ato I começa vazio e **sem arma** (`start_act1`: 0 curativos, 0 kit, nenhuma arma; decisão 28); os 3 curativos, o kit e as armas do Ato I (pé de cabra na Floresta, pistola no Posto) ficam espalhados pelo mapa (`supply_act1`). Faca não está no Ato I (entra no Ato II). A sala de teste tem faca, pé de cabra e pistola.
 
-**Corpo a corpo (decisão 23; o GDD 4.5/4.7 "sem corpo a corpo / pé de cabra não é arma" muda no M2):**
+**Corpo a corpo (decisão 23; o GDD 4.5/4.7 "sem corpo a corpo / pé de cabra não é arma" muda no M2). Números da T-042 (decisão 29; relatório em `equilibrio-m2.md`):**
 
-| Arma | Dano | Alcance | Barulho | Fôlego | Munição | Empurra |
-|---|---|---|---|---|---|---|
-| Faca (Ato II) | 8 | Perto (40 px) | 20 px | 0 | — | 0 |
-| Pé de cabra (Ato I, Floresta; segue ferramenta) | 15 | Perto (40 px) | 40 px | 1 | — | 16 px |
-| Pistola (Ato I, Posto; arma de fogo) | 10 (15 a Perto) | 200 px | 200 px | 0 | 1 | 16 px |
+| Arma | Dano | Alcance | Barulho | Fôlego | Munição | Empurra | Especial |
+|---|---|---|---|---|---|---|---|
+| Pé de cabra (Ato I, Floresta; segue ferramenta) | 10 | Perto (40 px) | 40 px | 0 | — | 56 px | acerto solta o agarrão |
+| Faca (Ato II) | 15 | Perto (40 px) | 20 px | 0 | — | 0 | 25% de contra-ataque |
+| Pistola (Ato I, Posto; arma de fogo) | 15 (23 a Perto) | 200 px | 200 px | 0 | 1 | 16 px | — |
 
-- **Porquê:** faca é recurso de desespero de uma pessoa comum: derruba um comum (30) em 4 golpes, levando o agarrão no meio; serve para poupar bala em incubação (20, 3 golpes) e é quase silenciosa. Pé de cabra iguala a pistola a Perto (2 golpes no comum) sem bala e com pouco barulho, mas cobra 1 fôlego por golpe e não deixa recuperar fôlego na rodada: 4 golpes seguidos e o jogador fica sem fugir nem recuar.
+- **Pé de cabra (decisão 29):** a arma mais fraca (3 golpes no comum), mas o acerto empurra 56 px, como o empurrão, sem atordoar: do contato (24 px) vai a 80 px, fora do Perto, e o comum gasta a vez dele voltando. Se quem levou o golpe estava agarrando, solta (`CombatRules.releases_grab`; `info.released`). Não gasta fôlego: o fôlego fica para empurrar e fugir. Contra 1 comum só se apanha quando erra; contra 2, o outro chega.
+- **Faca (decisão 29):** bate mais (2 golpes no comum), não empurra e **expõe**: a cada golpe (acertando ou não) em quem sobrevive e não está atordoado, 25% (`counter_pct`) de contra-ataque na hora — o jogador leva o dano do infectado e, se ele agarra, fica agarrado (`CombatRules.roll_counter`; `info.counter` = dano). Depois o infectado ainda age na vez dele. Quase silenciosa.
+- **Pistola:** 2 tiros por comum a qualquer distância (T-042: era 10; com 10, luta contra 2 comuns levava ~15 rodadas). Munição do Ato I baixa de 36 para 24 (mesmo dano total; pergunta ao dono).
 - **Acerto:** mesma tabela do tiro a Perto (85%, escuro −25, tremendo −15, Mirar +20 no clássico).
 - **Arma em mãos (decisões 25 e 27):** Atacar (`shoot`) usa `Player.equipped`. Trocar (`Player.equip`) é livre: não gasta a vez, vale na luta e fora dela. **Sem arma em mãos** (`equipped` vazio; `equip(&"")` guarda a arma): Atacar indisponível (motivo `no_weapon`), sem Mirar; Recarregar só com a pistola no inventário (senão `no_weapon`); sobram Empurrar, Item e Fugir (no clássico também Recuar, Lanterna, Quieto, Falar). Com arma branca em mãos, Atacar só a Perto (motivo `nobody_near`/`far`), não recarrega nem dá clique seco; o tiro segue igual.
 - **Agarrado:** golpear quem agarra não leva penalidade (como atirar à queima-roupa). Golpe conta como ataque: estágio 1 golpeado não aceita mais Falar.
-- **Nomes (T-043, decisão 28):** o revólver virou pistola (`weapons.pistol`, "PISTOLA"), com os mesmos números por enquanto. Números de pistola, faca e pé de cabra (decisão 29) ficam para a T-042; a tabela acima ainda mostra os atuais.
+- **Nomes (T-043, decisão 28):** o revólver virou pistola (`weapons.pistol`, "PISTOLA").
+- **Metas por arma (T-042):** tabela do pé de cabra à magnum (rifle, metralhadora e magnum só como proposta, fora do jogo) em `equilibrio-m2.md` seção 2.

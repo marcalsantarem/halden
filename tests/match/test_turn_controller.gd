@@ -122,8 +122,8 @@ func test_shoot_spends_ammo_makes_noise_and_damage() -> void:
 	assert_eq(player.mag, 5)
 	assert_eq(world.noises[0].radius, 200.0, "tiro: onda de 200 px")
 	if info.hit:
-		assert_eq(info.damage, 10)
-	assert_eq(e.hp, 20 if info.hit else 30)
+		assert_eq(info.damage, 15)
+	assert_eq(e.hp, 15 if info.hit else 30)
 	assert_eq(tc.round_num, 2, "infectado agiu e veio a rodada 2")
 	_teardown()
 
@@ -774,7 +774,7 @@ func test_melee_only_near_no_ammo() -> void:
 	assert_eq(info.weapon, &"knife")
 	assert_eq(player.mag, mag, "sem munição")
 	assert_eq(world.noises[0].radius, 20.0, "faca: barulho baixo")
-	assert_eq(e.hp, 30 - 8 if info.hit else 30)
+	assert_eq(e.hp, 30 - 15 if info.hit else 30)
 	_teardown()
 
 
@@ -793,7 +793,7 @@ func test_melee_empty_pistol_does_not_reload() -> void:
 		_teardown()
 
 
-func test_crowbar_damage_stamina_and_grab() -> void:
+func test_crowbar_damage_pushes_and_frees_grab() -> void:
 	# Procura uma semente em que o golpe acerta (85% a Perto).
 	for s in range(1, 20):
 		_setup(s)
@@ -804,15 +804,43 @@ func test_crowbar_damage_stamina_and_grab() -> void:
 		var hp0 := player.hp
 		var info := tc.do_action(&"shoot", e)
 		assert_true(info.ok)
-		assert_eq(player.stamina, 3.0, "pé de cabra: 1 fôlego, sem recuperar na rodada")
+		assert_eq(player.stamina, 4.0, "pé de cabra: sem fôlego (decisão 29)")
 		assert_false(info.has("grab_penalty"), "atacar quem agarra não tem penalidade")
+		assert_false(info.has("counter"), "pé de cabra não expõe")
 		if info.hit:
-			assert_eq(info.damage, 15)
-			assert_eq(e.hp, 15)
-			assert_true(e.position.x > 24.0, "empurrou")
-			assert_true(player.hp <= hp0)
+			assert_eq(info.damage, 10)
+			assert_eq(e.hp, 20)
+			assert_true(info.get("released", false), "golpe solta o agarrão")
+			assert_true(e.position.x > CombatRules.CONTACT_PX, "empurrou (80 px; voltou 40 na vez dele)")
+			assert_eq(player.hp, hp0, "empurrado: não volta a agarrar nesta rodada")
+			assert_eq(player.grabbed_by, null)
 			_teardown()
 			return
 		_teardown()
 	assert_true(false, "nenhum acerto em 19 sementes")
+
+
+func test_knife_counter_exposes() -> void:
+	# Procura sementes com e sem contra-ataque (25%) no golpe que não derruba.
+	var seen_counter := false
+	var seen_clean := false
+	for s in range(1, 60):
+		_setup(s)
+		var e := _enemy(&"common", Vector2(30, 0))
+		tc.start(&"contact", [e])
+		player.equip(&"knife")
+		var info := tc.do_action(&"shoot", e)
+		assert_true(info.ok)
+		if info.has("counter"):
+			seen_counter = true
+			assert_eq(info.counter, 15, "dano do comum")
+			# Contra-ataque (15) + o agarrão da vez dele (15); sem penalidade (atacou quem agarra).
+			assert_eq(player.hp, 100 - 15 - 15)
+		else:
+			seen_clean = true
+			assert_eq(player.hp, 85, "só o agarrão da vez dele")
+		assert_eq(player.grabbed_by, e)
+		_teardown()
+	assert_true(seen_counter, "houve contra-ataque")
+	assert_true(seen_clean, "houve golpe limpo")
 

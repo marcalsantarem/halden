@@ -15,7 +15,7 @@
   },
   "weapons": {
     "pistol": {
-      "damage": 10,
+      "damage": 15,
       "near_multiplier": 1.5,
       "capacity": 6,
       "reload_per_round": 3,
@@ -26,19 +26,20 @@
     },
     "knife": {
       "melee": true,
-      "damage": 8,
+      "damage": 15,
       "range_px": 40,
       "noise_px": 20,
       "knockback_px": 0,
-      "stamina_cost": 0
+      "stamina_cost": 0,
+      "counter_pct": 25
     },
     "crowbar": {
       "melee": true,
-      "damage": 15,
+      "damage": 10,
       "range_px": 40,
       "noise_px": 40,
-      "knockback_px": 16,
-      "stamina_cost": 1
+      "knockback_px": 56,
+      "stamina_cost": 0
     },
     "push": {
       "damage": 0,
@@ -70,7 +71,7 @@
   },
   "supply_act1": {
     "weapons": { "crowbar": "forest", "pistol": "station" },
-    "ammo": 36,
+    "ammo": 24,
     "bandage": 3,
     "medkit": 1
   },

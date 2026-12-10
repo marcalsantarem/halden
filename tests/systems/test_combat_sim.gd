@@ -41,3 +41,33 @@ func test_act_carries_resources() -> void:
 			{ammo = 36, bandage = 1, medkit = 0})
 	assert_eq(r.ammo_left, 36 - int(r.shots))
 	assert_true(r.encounters >= 1)
+
+
+func test_crowbar_first_policy() -> void:
+	# Decisão 29: pé de cabra empurra para fora do Perto e solta o agarrão; sem bala nem contra-ataque.
+	var r: Dictionary = CombatSim.new({}, SEED).batch(100, ["common"], {gun = "", melee = "crowbar"},
+			{melee_first = true})
+	assert_true(r.win_pct >= 95.0, "vitória %.1f" % r.win_pct)
+	assert_eq(r.shots, 0.0)
+	assert_eq(r.counters, 0.0)
+	assert_true(r.swings >= 3.0, "3 golpes de 10 no comum (30): %.2f" % r.swings)
+	assert_true(r.hp_lost < 25.0, "vida perdida %.1f" % r.hp_lost)
+
+
+func test_knife_exposes() -> void:
+	var r: Dictionary = CombatSim.new({}, SEED).batch(100, ["common"], {gun = "", melee = "knife"},
+			{melee_first = true})
+	assert_true(r.counters > 0.0, "faca leva contra-ataque")
+	assert_true(r.swings < 3.0, "2 golpes de 15: %.2f" % r.swings)
+	var bar: Dictionary = CombatSim.new({}, SEED).batch(100, ["common"], {gun = "", melee = "crowbar"},
+			{melee_first = true})
+	assert_true(r.hp_lost > bar.hp_lost, "faca expõe mais que o pé de cabra")
+
+
+func test_act_crowbar_before_pistol() -> void:
+	var sim := CombatSim.new({}, SEED)
+	var r: Dictionary = sim.run_act([{enemies = ["incubating"], opts = {agitation = 3, no_calm = true}},
+			{enemies = ["common"], pistol = true}], {ammo = 12, weapons = {crowbar = "forest"}},
+			65, {melee_first = true})
+	assert_true(r.swings > 0, "posto: pé de cabra")
+	assert_eq(r.ammo_left, 12 - int(r.shots))
