@@ -51,6 +51,7 @@
 | T-052 | Cena CAMPANHA (`src/core/campanha.tscn`): layout de estrada, lanchonete e motel por dados com os tiles do kit (provisórios até a arte do dono) (tam. M; depois da T-055) | M3 | AG07 | feita |
 | T-055 | Fim da visão 2D; menu SALA DE TESTE / CAMPANHA (decisão 34) (tam. M) | M3 | AG07 | feita |
 | T-053 | Arte final dos personagens por script: melhorar o desenho e gerar todas as animações (protagonista e infectado) nos modelos `.lua`, prontos para o dono só exportar (decisão 35) (tam. M) | M3 | AG08 | feita |
+| T-056 | Ligar as animações iso (protagonista e infectado) no jogo (tam. M) | M3 | AG01 | em andamento |
 | T-054 | Validação do M3 e roteiro de teste para o dono (tam. P; última) | M3 | AG03 | a fazer |
 
 ## Fora de marco
