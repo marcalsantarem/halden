@@ -2,11 +2,13 @@ class_name Interactable
 extends Node2D
 ## Ponto de interação do mundo (T-058), lido de `"interacoes"` do mapa
 ## (`data/mundo/prologo.json`): {"id", "celula": [x, y], "tipo": "fala" | "documento" | "item" |
-## "cama" | "trilha", "fala", "documento", "item", "fala_depois", "so_dia", "so_noite"}.
+## "cama" | "trilha" | "forcar", "fala", "documento", "item", "fala_depois", "so_dia", "so_noite",
+## "fala_sem", "abre"}. T-071: "item" com "item": "pe_de_cabra"; "forcar" (contrato no topo de
+## interactions.gd): "fala_sem" sem pé de cabra, "fala" ao forçar, "abre" = id do bloqueio.
 ## Fica no centro da célula, no grupo "interactable" (TestRoom.interactable_near acha o mais
 ## perto). Usar só avisa a sala (room.run_interaction); o efeito é da CAMPANHA (Interactions).
 
-const KINDS: Array[StringName] = [&"fala", &"documento", &"item", &"cama", &"trilha"]
+const KINDS: Array[StringName] = [&"fala", &"documento", &"item", &"cama", &"trilha", &"forcar"]
 
 var id: StringName = &""
 var kind: StringName = &"fala"
@@ -17,6 +19,8 @@ var item: StringName = &""  # ex.: &"lanterna"
 var line_after := ""  # fala depois do primeiro uso
 var day_only := false
 var night_only := false  # T-062: a cama só serve à noite
+var line_without := ""  # T-071 "forcar": fala sem pé de cabra
+var opens: StringName = &""  # T-071 "forcar": id do bloqueio que abre
 var used := false
 var room: Node = null
 
@@ -35,6 +39,8 @@ static func from_dict(d: Dictionary, cell_px := 16.0) -> Interactable:
 	it.line_after = String(d.get("fala_depois", ""))
 	it.day_only = bool(d.get("so_dia", false))
 	it.night_only = bool(d.get("so_noite", false))
+	it.line_without = String(d.get("fala_sem", ""))
+	it.opens = StringName(String(d.get("abre", "")))
 	it.name = "Interacao_" + String(it.id)
 	return it
 
@@ -45,6 +51,8 @@ func _ready() -> void:
 
 ## "so_dia": só de dia (sala com night = false); "so_noite": só à noite.
 func can_interact() -> bool:
+	if kind == &"forcar" and used:
+		return false  # passagem já aberta
 	if room == null:
 		return true
 	var night := bool(room.get(&"night"))

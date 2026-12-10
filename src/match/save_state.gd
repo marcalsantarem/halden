@@ -5,6 +5,8 @@ extends RefCounted
 ## Jogador: vida, munição (tambor e reserva), itens, lanterna (tem/acesa) e posição.
 ## Mundo (T-061): o que a sala devolver em world_state() (CAMPANHA: documentos lidos e
 ## interações usadas), restaurado por apply_world_state().
+## T-071: pé de cabra vai em "weapons"/"equipped" (ITEM_PROPS); passagens forçadas em
+## world["opened"] (Interactions.state()).
 ## Infectados: os vivos no momento (mortos ficam mortos), com posição e vida; ao
 ## restaurar voltam calmos (o estado da IA não é guardado).
 

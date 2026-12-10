@@ -3,7 +3,22 @@ extends RefCounted
 ## Efeito das interações do prólogo (T-058/T-061), só dados (testável fora da árvore):
 ## textos de `data/i18n/prologo_pt_BR.json`, documentos lidos e a fala "sem lanterna" (uma vez).
 ## run() aplica o efeito no jogador/objeto e devolve o que a interface mostra:
-## {"lines": Array[String], "document": StringName, "event": &"" | &"sleep" | &"trail"}.
+## {"lines": Array[String], "document": StringName, "event": &"" | &"sleep" | &"trail" | &"force",
+##  "opens": StringName}.
+##
+## T-071 pé de cabra:
+## - {"tipo": "item", "item": "pe_de_cabra", "fala"}: entra em player.weapons como &"crowbar"
+##   (arma branca de data/combate_ato1.json); sem arma em mãos, já equipa.
+## - {"id", "celula", "tipo": "forcar", "fala_sem", "fala", "abre": "<bloqueio>"}: sem pé de
+##   cabra → falas de "fala_sem" (nada muda; pode tentar de novo). Com → animação "use", anel de
+##   barulho médio (FORCE_NOISE_PX), falas de "fala", "abre" entra em `opened` (vai no save via
+##   state()), event &"force" e "opens" no resultado; a sala com open_passage(id) é chamada.
+##   Depois de aberto o ponto não é mais usável (Interactable.can_interact).
+## - Contrato do bloqueio no mapa (lado da sala/WorldMap): objetos de "objetos" com
+##   "bloqueio": "<id>" formam a passagem fechada; opcional "peca_aberta": "<peça do kit>".
+##   Aberto: o objeto some (colisão e desenho) ou vira "peca_aberta" (sólida ou não pelo kit).
+##   open_objects(objetos, opened) aplica isso à lista crua de "objetos" antes de montar o
+##   mapa (ao carregar o save e ao abrir: refazer Walls.rects e o desenho).
 
 const TEXTS_PATH := "res://data/i18n/prologo_pt_BR.json"
 const ITEM_FLASHLIGHT := &"lanterna"
@@ -11,11 +26,17 @@ const ITEM_FLASHLIGHT := &"lanterna"
 const LINE_TRAIL_NIGHT := "trilha_bloqueada"
 const LINE_TRAIL_DAY := "placa_trilha"
 const LINE_BED := "cama"
+## T-071: item do mapa → arma de CombatData; barulho ao forçar (entre corrida 85 e tiro 200).
+const ITEM_CROWBAR := &"pe_de_cabra"
+const WEAPON_CROWBAR := &"crowbar"
+const FORCE_NOISE_PX := 140.0
 
 var lines_by_key: Dictionary = {}  # "falas"
 var documents: Dictionary = {}  # "documentos"
 var docs_read: Array[StringName] = []
 var no_light_said := false
+## T-071: bloqueios já forçados (ids de "abre").
+var opened: Array[StringName] = []
 ## Fase da CAMPANHA (a sala atualiza): muda o efeito de cama e trilha.
 var night := true
 
@@ -62,7 +83,7 @@ func no_flashlight() -> Array[String]:
 
 func run(obj: Interactable, player: Node) -> Dictionary:
 	var empty: Array[String] = []
-	var out := {"lines": empty, "document": &"", "event": &""}
+	var out := {"lines": empty, "document": &"", "event": &"", "opens": &""}
 	match obj.kind:
 		&"item":
 			if not obj.used:
@@ -86,17 +107,77 @@ func run(obj: Interactable, player: Node) -> Dictionary:
 			else:
 				out.lines = lines(obj.line_key if obj.line_key != "" else LINE_TRAIL_DAY)
 				out.event = &"trail"
+		&"forcar":
+			if not has_crowbar(player):
+				out.lines = lines(obj.line_without)
+				return out  # não marca como usado: tenta de novo com o pé de cabra
+			if not obj.used:
+				force(obj, player)
+				out.event = &"force"
+				out.opens = obj.opens
+				out.lines = lines(obj.line_key)
 		_:
 			out.lines = lines(obj.current_line())
 	obj.used = true
 	return out
 
 
-## Dá o item ao jogador. Lanterna: passa a ter e já acende.
+## Dá o item ao jogador. Lanterna: passa a ter e já acende. Pé de cabra: arma branca (equipa
+## se estiver sem arma em mãos).
 static func give_item(item: StringName, player: Node) -> void:
-	if item == ITEM_FLASHLIGHT and player != null:
+	if player == null:
+		return
+	if item == ITEM_FLASHLIGHT:
 		player.has_flashlight = true
 		player.set_flashlight(true)
+	elif item == ITEM_CROWBAR:
+		player.add_weapon(WEAPON_CROWBAR)
+		if player.equipped == &"":
+			player.equip(WEAPON_CROWBAR)
+
+
+static func has_crowbar(player: Node) -> bool:
+	return player != null and (player.weapons as Array).has(WEAPON_CROWBAR)
+
+
+func is_open(block: StringName) -> bool:
+	return opened.has(block)
+
+
+## Força a passagem: animação de uso, barulho médio, marca aberta e avisa a sala.
+func force(obj: Interactable, player: Node) -> void:
+	if obj.opens != &"" and not opened.has(obj.opens):
+		opened.append(obj.opens)
+	if player == null:
+		return
+	if player.has_method(&"play_action"):
+		player.play_action(&"use")
+	if player is Node2D and player.is_inside_tree():
+		NoiseEmitter.broadcast(player, player.global_position, FORCE_NOISE_PX, player)
+	var room: Variant = player.get(&"room")
+	if room is Object and is_instance_valid(room) and room.has_method(&"open_passage"):
+		room.open_passage(obj.opens)
+
+
+## Aplica os bloqueios abertos à lista crua de "objetos" do mapa (contrato no topo): o objeto
+## com "bloqueio" aberto some ou vira "peca_aberta". Devolve uma cópia.
+static func open_objects(objects: Array, open_ids: Array) -> Array:
+	var ids: Array[String] = []
+	for b in open_ids:
+		ids.append(String(b))
+	var out: Array = []
+	for o in objects:
+		if o is Dictionary and ids.has(String(o.get("bloqueio", ""))) and String(o.get("bloqueio", "")) != "":
+			if String(o.get("peca_aberta", "")) == "":
+				continue
+			var d: Dictionary = o.duplicate(true)
+			d["peca"] = d["peca_aberta"]
+			d.erase("bloqueio")
+			d.erase("peca_aberta")
+			out.append(d)
+		else:
+			out.append(o.duplicate(true) if o is Dictionary else o)
+	return out
 
 
 ## Estado para o save (só tipos de JSON).
@@ -104,7 +185,10 @@ func state() -> Dictionary:
 	var docs: Array = []
 	for d in docs_read:
 		docs.append(String(d))
-	return {"docs_read": docs, "no_light_said": no_light_said}
+	var op: Array = []
+	for b in opened:
+		op.append(String(b))
+	return {"docs_read": docs, "no_light_said": no_light_said, "opened": op}
 
 
 func apply_state(s: Dictionary) -> void:
@@ -112,3 +196,6 @@ func apply_state(s: Dictionary) -> void:
 	for d in s.get("docs_read", []):
 		docs_read.append(StringName(String(d)))
 	no_light_said = bool(s.get("no_light_said", false))
+	opened.clear()
+	for b in s.get("opened", []):
+		opened.append(StringName(String(b)))
