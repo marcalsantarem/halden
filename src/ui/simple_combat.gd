@@ -17,7 +17,7 @@ const BTN_ATTACK_W := 64
 const BTN_ATTACK_H := 34
 const BTN_GAP := 4
 const EDGE_PAD := 4
-const RESTART_BTN := Vector2(46, 14)
+const MENU_BTN := Vector2(46, 14)
 
 const WHITE := Color(0.95, 0.94, 0.9)
 const GREY := Color(0.62, 0.62, 0.66)
@@ -220,6 +220,6 @@ static func button_rects(size: Vector2, safe := Vector4.ZERO) -> Dictionary:
 	}
 
 
-## Botão REINICIAR (T-041; canto direito, abaixo da lanterna), dentro e fora da luta.
-static func restart_button_rect(size: Vector2, safe := Vector4.ZERO) -> Rect2:
-	return Rect2(size.x - safe.z - EDGE_PAD - RESTART_BTN.x, safe.y + 26, RESTART_BTN.x, RESTART_BTN.y)
+## Botão MENU (T-041/T-047; canto direito, abaixo da lanterna), dentro e fora da luta.
+static func menu_button_rect(size: Vector2, safe := Vector4.ZERO) -> Rect2:
+	return Rect2(size.x - safe.z - EDGE_PAD - MENU_BTN.x, safe.y + 26, MENU_BTN.x, MENU_BTN.y)

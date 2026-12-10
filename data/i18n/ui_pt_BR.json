@@ -127,7 +127,7 @@
   "reason.grabbed": "AGARRADO",
   "reason.wait": "AGUARDE",
   "reason.blocked": "AGORA NÃO",
-  "restart.button": "REINICIAR",
+  "menu.button": "MENU",
   "pc.attack": "CLIQUE ATACA",
   "pc.attack_reload": "CLIQUE RECARREGA",
   "weapon.pistol": "PISTOLA",
@@ -147,5 +147,11 @@
   "death.continue": "CONTINUAR",
   "death.restart": "RECOMEÇAR",
   "death.hint_pc": "A/D ESCOLHE · ENTER CONFIRMA",
-  "death.hint_touch": "TOQUE PARA ESCOLHER"
+  "death.hint_touch": "TOQUE PARA ESCOLHER",
+  "menu.title": "ASHFORD",
+  "menu.mode_2d": "2D",
+  "menu.mode_iso": "ISOMÉTRICO",
+  "menu.soon": "EM BREVE",
+  "menu.hint_pc": "SETAS ESCOLHEM · ENTER CONFIRMA",
+  "menu.hint_touch": "TOQUE PARA ESCOLHER"
 }

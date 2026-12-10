@@ -110,7 +110,7 @@ func _on_touch(ev: InputEventScreenTouch) -> void:
 		if ui.item_choice_open:
 			ui.close_item_choice()  # tocar fora do escolhedor fecha
 			return
-		if ui.press_restart_button(pos):
+		if ui.press_menu_button(pos):
 			return
 		if ui.input_locked():
 			return

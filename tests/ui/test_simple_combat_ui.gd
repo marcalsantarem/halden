@@ -126,7 +126,7 @@ func test_simple_buttons_inside_and_apart() -> void:
 			assert_true(rects[&"item"].position.x < size.x / 2.0, "Item à esquerda")
 			assert_true(rects[&"attack"].size.x > rects[&"push"].size.x, "ATACAR grande")
 			assert_true(rects[&"attack"].position.x > rects[&"flee"].position.x, "ATACAR na ponta direita")
-			assert_false(SimpleCombat.restart_button_rect(size, safe).intersects(rects[&"attack"]))
+			assert_false(SimpleCombat.menu_button_rect(size, safe).intersects(rects[&"attack"]))
 
 
 func test_reason_texts_fit_buttons() -> void:
@@ -146,8 +146,8 @@ func test_banners_and_mode_texts() -> void:
 	assert_eq(SimpleCombat.exit_banner(&"cleared").text, "SILÊNCIO")
 	assert_eq(SimpleCombat.exit_banner(&"lost").text, "PERDEU O RASTRO")
 	assert_true(SimpleCombat.exit_banner(&"dead").is_empty())
-	assert_eq(UiText.t("restart.button"), "REINICIAR")
-	assert_true(PixelFont.measure(UiText.t("restart.button")) <= SimpleCombat.RESTART_BTN.x - 4, "cabe no botão")
+	assert_eq(UiText.t("menu.button"), "MENU")
+	assert_true(PixelFont.measure(UiText.t("menu.button")) <= SimpleCombat.MENU_BTN.x - 4, "cabe no botão")
 
 
 func test_popups_and_result_line() -> void:
@@ -192,16 +192,18 @@ func test_starts_simple_with_banner_and_queue() -> void:
 	_teardown()
 
 
-## T-041: o botão REINICIAR (no lugar do MODO) funciona fora e dentro da luta; o modo não muda.
-func test_restart_button_in_and_out_of_fight() -> void:
+## T-041/T-047: o botão MENU (canto) funciona fora e dentro da luta; volta ao menu, não reinicia.
+func test_menu_button_in_and_out_of_fight() -> void:
 	_setup()
-	var r := SimpleCombat.restart_button_rect(Vector2(384, 216), ui.safe)
-	assert_false(ui.press_restart_button(Vector2(5, 200)), "fora do botão")
-	assert_true(ui.press_restart_button(r.get_center()), "fora da luta")
+	var r := SimpleCombat.menu_button_rect(Vector2(384, 216), ui.safe)
+	assert_false(ui.press_menu_button(Vector2(5, 200)), "fora do botão")
+	assert_false(ui.menu_requested)
+	assert_true(ui.press_menu_button(r.get_center()), "fora da luta")
+	assert_true(ui.menu_requested, "pede o menu")
 	var e := _enemy(&"common", Vector2(80, 0))
 	room.turn.start(&"contact", [e])
-	assert_true(ui.press_restart_button(r.get_center()), "na luta (mesmo no banner)")
-	assert_eq(room.restarts, 0, "reinício adiado")
+	assert_true(ui.press_menu_button(r.get_center()), "na luta (mesmo no banner)")
+	assert_eq(room.restarts, 0, "não reinicia a sala")
 	assert_true(ui.is_simple(), "o modo não troca pelo botão")
 	room.turn.abort()
 	_teardown()

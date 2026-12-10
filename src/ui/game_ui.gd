@@ -28,6 +28,8 @@ const PIP_FLASH_S := 0.5
 ## Troca de arma no PC: X ou roda do mouse (1–3 já são itens na luta).
 const WEAPON_KEY := KEY_X
 const HEAL_COLOR := Color(0.5, 0.92, 0.5)
+## Menu inicial (T-047): o botão MENU do canto volta para cá.
+const MENU_SCENE := "res://src/ui/menu.tscn"
 
 @export var room_path: NodePath
 
@@ -69,6 +71,7 @@ var current_actor: Node = null  # quem age agora (actor_started)
 var _hp_seen := {}  # infectado -> último hp visto
 var item_choice_open := false  # escolhedor curativo/kit aberto (ação Item na luta)
 var death_sel := 0  # opção escolhida no teclado na tela de morte
+var menu_requested := false  # botão MENU apertado (troca de cena adiada)
 
 @onready var marks: Node2D = $Marks
 @onready var hud: Control = $Hud
@@ -142,15 +145,23 @@ func is_simple() -> bool:
 	return combat_mode() == SimpleCombat.MODE_SIMPLE
 
 
-## Botão REINICIAR (T-041; toque ou clique, dentro e fora da luta): recomeça a sala.
-## O modo de combate segue só no F3 (sala). Retorna se o ponto (px da tela) caiu no botão.
-func press_restart_button(pos: Vector2) -> bool:
+## Botão MENU no canto (T-041/T-047; toque ou clique, dentro e fora da luta): volta ao menu inicial.
+## Retorna se o ponto (px da tela) caiu no botão. A tela de morte segue com CONTINUAR/RECOMEÇAR.
+func press_menu_button(pos: Vector2) -> bool:
 	if not is_bound() or is_dead():
 		return false
-	if not SimpleCombat.restart_button_rect(get_viewport().get_visible_rect().size if is_inside_tree() else Vector2(384, 216), safe).grow(2).has_point(pos):
+	if not SimpleCombat.menu_button_rect(get_viewport().get_visible_rect().size if is_inside_tree() else Vector2(384, 216), safe).grow(2).has_point(pos):
 		return false
-	restart()
+	go_to_menu()
 	return true
+
+
+## Volta ao menu inicial (T-047). Adiado como o restart (T-039): trocar a cena tira a GameUi da árvore.
+func go_to_menu() -> void:
+	menu_requested = true
+	if is_inside_tree():
+		get_tree().paused = false
+		get_tree().change_scene_to_file.call_deferred(MENU_SCENE)
 
 
 ## Banner de entrada na tela: nada responde ao toque/clique.
@@ -689,7 +700,7 @@ func _is_weapon_key(event: InputEvent) -> bool:
 
 func _explore_input(event: InputEvent) -> void:
 	var mouse: Vector2 = room.get_global_mouse_position()
-	if event.is_action_pressed(&"shoot") and event is InputEventMouseButton and press_restart_button(event.position):
+	if event.is_action_pressed(&"shoot") and event is InputEventMouseButton and press_menu_button(event.position):
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"shoot"):
 		_explore_shot_message(room.explore_shoot(mouse))
@@ -719,7 +730,7 @@ func _turn_input(event: InputEvent) -> void:
 	if not event.is_pressed() or event.is_echo():
 		return
 	get_viewport().set_input_as_handled()
-	if event.is_action_pressed(&"shoot") and event is InputEventMouseButton and press_restart_button(event.position):
+	if event.is_action_pressed(&"shoot") and event is InputEventMouseButton and press_menu_button(event.position):
 		return
 	if input_locked():
 		return

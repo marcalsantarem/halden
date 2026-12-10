@@ -58,7 +58,7 @@ func _draw() -> void:
 		_draw_exit_banner(size_v)
 	_draw_message(size_v)
 	if p.hp > 0:
-		_draw_restart(size_v)
+		_draw_menu_button(size_v)
 		if not ui.touch_mode:
 			_draw_item_choice()
 	if p.hp <= 0:
@@ -333,12 +333,12 @@ func _draw_result(size_v: Vector2) -> void:
 	PixelFont.draw_centered(self, size_v.x / 2.0, y, text, Color(ui.result.color, a))
 
 
-## Botão REINICIAR no canto (T-041; toque ou clique, dentro e fora da luta).
-func _draw_restart(size_v: Vector2) -> void:
-	var r := SimpleCombat.restart_button_rect(size_v, ui.safe)
+## Botão MENU no canto (T-041/T-047; toque ou clique, dentro e fora da luta).
+func _draw_menu_button(size_v: Vector2) -> void:
+	var r := SimpleCombat.menu_button_rect(size_v, ui.safe)
 	draw_rect(r, Color(0.05, 0.05, 0.07, 0.62))
 	draw_rect(r, Color(0.85, 0.82, 0.72, 0.75), false, 1.0)
-	PixelFont.draw_centered(self, r.get_center().x, r.position.y + 2, UiText.t("restart.button"), TEXT)
+	PixelFont.draw_centered(self, r.get_center().x, r.position.y + 2, UiText.t("menu.button"), TEXT)
 
 
 ## Lugar fixo das mensagens (uma por vez, fila em MessageQueue).
