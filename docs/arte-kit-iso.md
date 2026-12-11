@@ -402,3 +402,117 @@ Decisão 44: interiores são mapas próprios, com muito mais detalhe. Mesmo gera
 | objeto | `lampiao` | - | 32×26 | (16, 10) | 1×1 | 16 | n | P1 | Lampião a querosene (apagado) |
 | objeto | `lampiao_mesa` | - | 32×46 | (16, 30) | 1×1 | 36 | n | P1 | Lampião sobre a mesa do mapa (elevação 20, sobre `mesa_mapa`) |
 | objeto | `beliche` | x/y | 80×94 | (32, 54) | 3×2 | 56 | s | P1 | Beliche simples com escada |
+
+## 9. Posto e entrada de Ashford (T-084)
+
+Roteiro 7.4 e decisões 44, 45 e 50. Mesmo gerador, formato e escala; peças novas têm `"tarefa": "T-084"` no manifesto. Nenhuma peça existente mudou (PNG e manifesto idênticos). **Paleta sem cores novas** (41); o vermelho continua só no `sangue` (rastro na loja, decisão 45): hidrante e bandeira do correio em âmbar, cavalete da polícia azul e branco, placa de saída verde. Textos em pt-BR: `BEM-VINDO A / ASHFORD / DIRIJA COM CUIDADO` (`TEXTO_BEM_VINDO`), `POLÍCIA`, `SERRA NORTE` (Posto Serra Norte, glossário do AG06; sem marca real; `TEXTO_POSTO` ou `--posto "NOME"`), preços em `PRECOS` (GASOLINA, ETANOL, DIESEL; um dígito queimado), `CONVENIÊNCIA`, `24H`, `GELO`, `AR`, `BEBIDAS`, `TABACARIA`. Fonte: + vírgula.
+
+- **Rua:** carros novos com portas abertas (folha girada 90° para +A; ocupam 7×5 células) e malas no teto ou na caçamba (`carro_g/h/i`), `carro_posto` (tampa do tanque aberta). Malas e roupas no chão: `mala_tombada(_b)`, `bolsa_viagem` + as da T-078 (`mala`, `mala_aberta`, `decal_roupas`). Gramado: `chao_gramado` (aparado) e `_b` (alto).
+- **Posto:** `cobertura_posto` é um módulo de telhado por célula (camada `telhado`, elevação 100; forro a ~3,7 m) — usar `cobertura_posto_luz_x` na borda da frente (+y) e `_luz_y` na borda da direita (+x); `pilar_cobertura` sob ela. `ilha_bombas` (5×2) recebe `bomba`/`bomba_mangueira` (1×2, `sobre: ilha_bombas`, elevação 5) nas células do meio; `mangueira_chao` começa na célula logo à frente (+A) da `bomba_mangueira`, com `decal_combustivel`. Loja: paredes `parede_loja_ext_*` (92 px, 1 andar com platibanda), `canto_loja_ext`, `telhado_loja(_b)` e `letreiro_loja` (8 células, mesmas células da fachada).
+- **Interiores (mapas próprios):** família `loja` como as da T-078: `parede_loja_int_*` (80 px; novas `porta_fundos`, `janela_interna` para a sala do gerente, `vitrine_dia/noite` e `porta_vidro` vistas de dentro, `cartazes`), azulejo e `parede_loja_corte_*`/`canto_loja_corte_*`. Itens sobre o balcão (`caixa_loja`, `expositor_balas`) usam elevação 28; `radio_comunicacao` vai sobre `mesa_escritorio` (elevação 26); `quadro_avisos` vai na célula da parede (elevação 30). A gaveta do `caixa_loja` está aberta com só um curativo (decisão 50).
+- **Saque:** `gondola_saqueada`, `gondola_tombada`, `geladeira_bebidas_aberta`, `prateleira_cigarros` com maços faltando, `decal_mercadoria(_b)`, `cesta_compras`, `decal_sangue` (rastro até o homem ferido).
+- **Prévias** (`--previa`): `entrada_ashford`, `posto`, `posto_sem_cobertura`, `int_posto` / `int_posto_corte` (com o homem ferido sentado) e `folha_posto_x2.png`, sempre com o protagonista.
+- **Homem ferido** (sprite, não é peça): `assets/sprites/iso/homem_ferido_iso_48x48.png/.json`, gerado por `gerar_iso.py --personagem ferido` (ver `scripts/art/iso/LEIA-ME.md`).
+
+| Camada | Peça | Or. | Tamanho | Âncora | Células | Altura | Sól. | Prior. | Descrição |
+|---|---|---|---|---|---|---|---|---|---|
+| chao | `chao_posto` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Pátio de concreto do posto (placas de 1 célula) |
+| chao | `chao_posto_b` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Pátio do posto com mancha de óleo |
+| chao | `chao_posto_c` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P2 | Pátio do posto com marcas de pneu |
+| chao | `chao_gramado` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Gramado de casa aparado (faixas) |
+| chao | `chao_gramado_b` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Gramado alto, sem cortar, com capim seco |
+| chao | `chao_asfalto_bueiro` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P2 | Asfalto com tampa de bueiro |
+| chao | `chao_loja` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Piso vinílico da loja de conveniência |
+| chao | `chao_loja_b` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Piso da loja sujo de barro |
+| chao | `chao_escritorio` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Carpete em placas da sala do gerente |
+| decoracao | `decal_mercadoria` | - | 96×48 | (48, 0) | 3×3 | 0 | n | P1 | Mercadoria espalhada no chão (saque) |
+| decoracao | `decal_mercadoria_b` | - | 64×32 | (32, 0) | 2×2 | 0 | n | P1 | Mercadoria espalhada (pouca) |
+| decoracao | `decal_sangue` | - | 96×48 | (48, 0) | 3×3 | 0 | n | P1 | Rastro de gotas de sangue e mancha de mão (cor sangue, decisão 45) |
+| decoracao | `decal_combustivel` | - | 96×48 | (48, 0) | 3×3 | 0 | n | P1 | Poça de combustível com reflexo |
+| objeto | `carro_g` | x/y | 192×116 | (80, 20) | 7×5 | 46 | s | P1 | Sedã cinza com a porta aberta e malas no teto (porta ocupa até A 70) |
+| objeto | `carro_h` | x/y | 192×130 | (80, 34) | 7×5 | 50 | s | P1 | Perua azul com as duas portas abertas e malas amarradas no bagageiro (porta ocupa até A 70) |
+| objeto | `carro_i` | x/y | 192×123 | (80, 27) | 7×5 | 39 | s | P1 | Picape marrom com a porta aberta e malas na caçamba (porta ocupa até A 70) |
+| objeto | `carro_posto` | x/y | 192×115 | (80, 19) | 7×5 | 37 | s | P1 | Sedã bege parado na bomba: porta aberta e tampa do tanque aberta (porta ocupa até A 70) |
+| objeto | `barreira_concreto` | x/y | 80×62 | (16, 22) | 4×1 | 24 | s | P1 | Barreira de concreto (New Jersey) com faixa refletiva |
+| objeto | `barreira_concreto_tombada` | x/y | 96×61 | (32, 13) | 4×2 | 13 | s | P1 | Barreira de concreto tombada de lado |
+| objeto | `barreira_plastico` | x/y | 48×50 | (16, 26) | 2×1 | 30 | s | P1 | Barreira plástica laranja e branca |
+| objeto | `barreira_plastico_tombada` | x/y | 64×42 | (32, 10) | 2×2 | 11 | n | P1 | Barreira plástica tombada |
+| objeto | `cavalete_policia` | x/y | 80×78 | (16, 38) | 4×1 | 42 | s | P1 | Cavalete da polícia (POLÍCIA) |
+| objeto | `cavalete_policia_tombado` | x/y | 112×58 | (48, 2) | 4×3 | 4 | n | P1 | Cavalete da polícia caído no chão |
+| objeto | `placa_bem_vindo` | x/y | 112×134 | (16, 78) | 6×1 | 80 | s | P1 | Placa BEM-VINDO A / ASHFORD em postes de madeira (texto em TEXTO_BEM_VINDO) |
+| objeto | `poste_rua` | x/y | 64×154 | (48, 122) | 1×3 | 128 | s | P1 | Poste urbano com braço para a rua (+A) e luminária apagada |
+| objeto | `hidrante` | - | 32×31 | (16, 15) | 1×1 | 22 | s | P1 | Hidrante (amarelo âmbar, sem vermelho) |
+| objeto | `caixa_correio` | x/y | 32×47 | (16, 31) | 1×1 | 37 | s | P1 | Caixa de correio no poste, bandeira âmbar |
+| objeto | `caixa_correio_aberta` | x/y | 64×63 | (32, 31) | 2×2 | 37 | s | P2 | Caixa de correio aberta com cartas no chão |
+| objeto | `cerca_madeira` | x/y | 48×51 | (16, 27) | 2×1 | 29 | s | P1 | Cerca de estacas branca (módulo de 2 células, mourão no início) |
+| objeto | `cerca_madeira_quebrada` | x/y | 64×59 | (32, 27) | 2×2 | 29 | s | P1 | Cerca de estacas quebrada |
+| objeto | `cerca_madeira_fim` | x/y | 32×43 | (16, 27) | 1×1 | 29 | s | P1 | Mourão que fecha a cerca de estacas |
+| objeto | `mala_tombada` | - | 32×21 | (16, 5) | 1×1 | 7 | n | P1 | Mala deitada no chão |
+| objeto | `mala_tombada_b` | - | 32×21 | (16, 5) | 1×1 | 7 | n | P2 | Mala azul deitada no chão |
+| objeto | `bolsa_viagem` | - | 48×28 | (16, 4) | 2×1 | 9 | n | P1 | Bolsa de viagem largada, roupa para fora |
+| objeto | `pilar_cobertura` | - | 32×112 | (16, 96) | 1×1 | 100 | s | P1 | Pilar da cobertura das bombas (base zebrada) |
+| telhado | `cobertura_posto` | - | 32×136 | (16, 120) | 1×1 | 120 | n | P1 | Cobertura das bombas (módulo; testeira branca e azul) (elevação 100) |
+| telhado | `cobertura_posto_b` | - | 32×136 | (16, 120) | 1×1 | 120 | n | P2 | Cobertura com poça e sujeira (elevação 100) |
+| telhado | `cobertura_posto_luz` | x/y | 32×136 | (16, 120) | 1×1 | 120 | n | P1 | Cobertura com luminária pendurada na borda +A (usar na borda da frente) (elevação 96) |
+| objeto | `ilha_bombas` | x/y | 112×73 | (32, 17) | 5×2 | 25 | s | P1 | Ilha das bombas (borda zebrada, protetores) |
+| objeto | `bomba` | x/y | 48×75 | (32, 51) | 1×2 | 56 | s | P1 | Bomba de combustível (visor e bicos em +A) (elevação 5, sobre `ilha_bombas`) |
+| objeto | `bomba_mangueira` | x/y | 48×75 | (32, 51) | 1×2 | 56 | s | P1 | Bomba com um bico fora do suporte (mangueira desce para +A) (elevação 5, sobre `ilha_bombas`) |
+| objeto | `mangueira_chao` | x/y | 96×48 | (32, 0) | 4×2 | 3 | n | P1 | Mangueira e bico largados no chão (sai da bomba_mangueira) |
+| objeto | `placa_precos` | x/y | 80×215 | (16, 175) | 4×1 | 178 | s | P1 | Placa alta do posto com nome e preços (TEXTO_POSTO, PRECOS) |
+| sobreposicao | `letreiro_loja` | x/y | 144×158 | (16, 86) | 8×1 | 88 | n | P1 | Faixa CONVENIÊNCIA na platibanda (mesmas células da parede) (elevação 68) |
+| objeto | `compressor_ar` | - | 32×48 | (16, 32) | 1×1 | 36 | s | P1 | Compressor de ar (AR) com mangueira enrolada |
+| objeto | `lixeira_posto` | - | 32×41 | (16, 25) | 1×1 | 29 | s | P1 | Lixeira do posto com toalhas de papel |
+| objeto | `balde_rodo` | - | 32×42 | (16, 26) | 1×1 | 32 | n | P2 | Balde com rodo de limpar para-brisa |
+| objeto | `bau_gelo` | x/y | 48×67 | (16, 43) | 2×1 | 44 | s | P1 | Baú de gelo da loja (GELO) |
+| parede | `parede_loja_ext_lisa` | x/y | 32×108 | (16, 92) | 1×1 | 92 | s | P1 | Parede da loja de conveniência, face frente: lisa (bloco embaixo, pintura creme) |
+| parede | `parede_loja_ext_vitrine` | x/y | 32×108 | (16, 92) | 1×1 | 92 | s | P1 | Parede da loja de conveniência, face frente: vitrine de vidro |
+| parede | `parede_loja_ext_vitrine_cartaz` | x/y | 32×108 | (16, 92) | 1×1 | 92 | s | P1 | Parede da loja de conveniência, face frente: vitrine com cartaz colado |
+| parede | `parede_loja_ext_vitrine_quebrada` | x/y | 32×108 | (16, 92) | 1×1 | 92 | s | P1 | Parede da loja de conveniência, face frente: vitrine quebrada |
+| parede | `parede_loja_ext_porta` | x/y | 32×108 | (16, 92) | 1×1 | 92 | n | P1 | Parede da loja de conveniência, face frente: porta de vidro (24H) |
+| parede | `parede_loja_ext_porta_fundos` | x/y | 32×108 | (16, 92) | 1×1 | 92 | n | P1 | Parede da loja de conveniência, face frente: porta de aço dos fundos |
+| parede | `canto_loja_ext` | - | 32×108 | (16, 92) | 1×1 | 92 | s | P1 | Pilar de canto externo da loja |
+| telhado | `telhado_loja` | - | 32×100 | (16, 84) | 1×1 | 84 | n | P1 | Laje da loja (manta e brita) (elevação 80) |
+| telhado | `telhado_loja_b` | - | 32×100 | (16, 84) | 1×1 | 84 | n | P2 | Laje da loja com poça e lixo (elevação 80) |
+| parede | `parede_loja_int_lisa` | x/y | 32×96 | (16, 80) | 1×1 | 80 | s | P1 | Parede da loja cheia (fundo do interior): lisa |
+| parede | `parede_loja_int_porta` | x/y | 32×96 | (16, 80) | 1×1 | 80 | n | P1 | Parede da loja cheia (fundo do interior): porta fechada |
+| parede | `parede_loja_int_porta_aberta` | x/y | 32×96 | (16, 80) | 1×1 | 80 | n | P1 | Parede da loja cheia (fundo do interior): porta aberta (folha girada para dentro, +A) |
+| parede | `parede_loja_int_porta_banheiro` | x/y | 32×96 | (16, 80) | 1×1 | 80 | n | P1 | Parede da loja cheia (fundo do interior): porta do banheiro (placa WC) |
+| parede | `parede_loja_int_porta_fundos` | x/y | 32×96 | (16, 80) | 1×1 | 80 | n | P1 | Parede da loja cheia (fundo do interior): porta de aço dos fundos (placa verde de saída) |
+| parede | `parede_loja_int_janela_noite` | x/y | 32×96 | (16, 80) | 1×1 | 80 | s | P1 | Parede da loja cheia (fundo do interior): janela com luz de fora à noite (chuva) |
+| parede | `parede_loja_int_janela_dia` | x/y | 32×96 | (16, 80) | 1×1 | 80 | s | P1 | Parede da loja cheia (fundo do interior): janela com luz de fora de dia (nublado) |
+| parede | `parede_loja_int_janela_interna` | x/y | 32×96 | (16, 80) | 1×1 | 80 | s | P1 | Parede da loja cheia (fundo do interior): janela interna com persiana (sala do gerente <-> loja) |
+| parede | `parede_loja_int_vitrine_noite` | x/y | 32×96 | (16, 80) | 1×1 | 80 | s | P1 | Parede da loja cheia (fundo do interior): vitrine vista de dentro, noite (contínua de célula em célula) |
+| parede | `parede_loja_int_vitrine_dia` | x/y | 32×96 | (16, 80) | 1×1 | 80 | s | P1 | Parede da loja cheia (fundo do interior): vitrine vista de dentro, dia (contínua de célula em célula) |
+| parede | `parede_loja_int_porta_vidro` | x/y | 32×96 | (16, 80) | 1×1 | 80 | n | P1 | Parede da loja cheia (fundo do interior): porta de vidro da entrada vista de dentro |
+| parede | `parede_loja_int_cartazes` | x/y | 32×96 | (16, 80) | 1×1 | 80 | s | P1 | Parede da loja cheia (fundo do interior): cartazes de promoção |
+| parede | `parede_loja_int_azulejo` | x/y | 32×96 | (16, 80) | 1×1 | 80 | s | P1 | Parede da loja cheia (fundo do interior), azulejo: lisa |
+| parede | `parede_loja_int_azulejo_porta` | x/y | 32×96 | (16, 80) | 1×1 | 80 | n | P1 | Parede da loja cheia (fundo do interior), azulejo: porta fechada |
+| parede | `parede_loja_int_azulejo_porta_aberta` | x/y | 32×96 | (16, 80) | 1×1 | 80 | n | P1 | Parede da loja cheia (fundo do interior), azulejo: porta aberta (folha girada para dentro, +A) |
+| parede | `parede_loja_int_azulejo_porta_banheiro` | x/y | 32×96 | (16, 80) | 1×1 | 80 | n | P1 | Parede da loja cheia (fundo do interior), azulejo: porta do banheiro (placa WC) |
+| parede | `parede_loja_corte_rodape` | x/y | 32×24 | (16, 8) | 1×1 | 8 | s | P1 | Parede da loja cortada (só o rodapé, 8 px): frente do mapa interno ou divisória |
+| parede | `parede_loja_corte_rodape_porta` | x/y | 32×24 | (16, 8) | 1×1 | 8 | n | P1 | Parede da loja cortada (só o rodapé) com vão de porta e soleira |
+| parede | `canto_loja_corte_rodape` | - | 32×24 | (16, 8) | 1×1 | 8 | s | P1 | Pilar que fecha o encontro de duas paredes cortadas da loja (só o rodapé) |
+| parede | `parede_loja_corte_meia` | x/y | 32×40 | (16, 24) | 1×1 | 24 | s | P1 | Parede da loja cortada (meia altura, 24 px): frente do mapa interno ou divisória |
+| parede | `parede_loja_corte_meia_porta` | x/y | 32×40 | (16, 24) | 1×1 | 24 | n | P1 | Parede da loja cortada (meia altura) com vão de porta e soleira |
+| parede | `canto_loja_corte_meia` | - | 32×40 | (16, 24) | 1×1 | 24 | s | P1 | Pilar que fecha o encontro de duas paredes cortadas da loja (meia altura) |
+| objeto | `gondola` | x/y | 64×78 | (16, 46) | 3×1 | 46 | s | P1 | Gôndola dupla com produtos (4 prateleiras dos dois lados) |
+| objeto | `gondola_saqueada` | x/y | 64×78 | (16, 46) | 3×1 | 46 | s | P1 | Gôndola saqueada (quase vazia, produtos caídos) |
+| objeto | `gondola_tombada` | x/y | 96×56 | (48, 8) | 3×3 | 12 | s | P1 | Gôndola tombada com produtos espalhados |
+| objeto | `geladeira_bebidas` | x/y | 48×96 | (16, 72) | 2×1 | 72 | s | P1 | Geladeira de bebidas com 2 portas de vidro (BEBIDAS) |
+| objeto | `geladeira_bebidas_aberta` | x/y | 64×104 | (32, 72) | 2×2 | 72 | s | P1 | Geladeira de bebidas com a porta aberta e prateleiras saqueadas |
+| objeto | `balcao_loja` | x/y | 32×43 | (16, 27) | 1×1 | 28 | s | P1 | Balcão do caixa da loja (módulo, tampo em 28) |
+| objeto | `balcao_loja_ponta` | x/y | 32×43 | (16, 27) | 1×1 | 28 | s | P1 | Ponta do balcão da loja (fecha em +L) |
+| objeto | `caixa_loja` | - | 32×51 | (16, 35) | 1×1 | 40 | n | P1 | Caixa registradora com a gaveta aberta e só um curativo dentro (decisão 50) (elevação 28, sobre `balcao_loja`) |
+| objeto | `expositor_balas` | - | 32×51 | (16, 35) | 1×1 | 37 | n | P2 | Expositor de balas no balcão (faltando caixas) (elevação 28, sobre `balcao_loja`) |
+| objeto | `prateleira_cigarros` | x/y | 64×104 | (16, 72) | 3×1 | 72 | s | P1 | Armário de cigarros atrás do balcão (TABACARIA), maços faltando |
+| objeto | `revisteiro` | x/y | 48×57 | (16, 33) | 2×1 | 34 | s | P1 | Revisteiro de arame com revistas |
+| objeto | `estacao_cafe` | x/y | 48×67 | (16, 43) | 2×1 | 46 | s | P1 | Bancada do café: máquina, jarras, copos e sachês |
+| objeto | `fardos_agua` | - | 32×31 | (16, 15) | 1×1 | 18 | s | P1 | Fardos de garrafas de água (estoque) |
+| objeto | `cesta_compras` | - | 32×19 | (16, 3) | 1×1 | 8 | n | P1 | Cesta de compras largada no chão |
+| objeto | `mesa_escritorio` | x/y | 48×56 | (16, 32) | 2×1 | 35 | s | P1 | Mesa do gerente: monitor, teclado, papéis, caneca, gaveta aberta |
+| objeto | `radio_comunicacao` | x/y | 32×54 | (16, 38) | 1×1 | 46 | n | P1 | Rádio de comunicação com microfone de mesa (mensagem oficial, decisão 50) (elevação 26, sobre `mesa_escritorio`) |
+| objeto | `cadeira_escritorio` | x/y | 32×46 | (16, 30) | 1×1 | 32 | s | P1 | Cadeira giratória do escritório |
+| objeto | `arquivo` | x/y | 32×59 | (16, 43) | 1×1 | 44 | s | P1 | Arquivo de aço de 4 gavetas |
+| objeto | `arquivo_aberto` | x/y | 32×59 | (16, 43) | 1×1 | 44 | s | P1 | Arquivo com uma gaveta aberta (pastas) |
+| objeto | `cofre` | x/y | 32×40 | (16, 24) | 1×1 | 26 | s | P1 | Cofre de aço com segredo (fechado) |
+| objeto | `quadro_avisos` | x/y | 48×76 | (16, 52) | 2×1 | 54 | n | P1 | Quadro de avisos de cortiça com escala e recados (elevação 30) |

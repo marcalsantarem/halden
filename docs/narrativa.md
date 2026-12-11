@@ -28,6 +28,8 @@ Fonte da verdade: dono > `docs/roteiro.md` > `docs/decisoes.md` > este arquivo. 
 | Cerca da Halden / área de captação | Faixa cercada de proteção da captação de água, junto ao riacho; ligação Halden–captação confirmada (decisão 48) | Floresta (T-069) |
 | Casa de manutenção | Barracão da madeireira; onde está o pé de cabra | Floresta (T-069) |
 | Estrada de serviço | Estrada com portões da Halden, todos abertos, até a entrada de Ashford | Floresta (T-069) |
+| Entrada de Ashford | Trecho curto da entrada norte: carros abandonados, malas, barreira da polícia tombada | Posto (T-083) |
+| Posto Serra Norte | Posto de gasolina 24 horas na entrada norte; loja de conveniência e sala do gerente | Posto (T-083) |
 
 ## Empresa e termos
 | Termo | O que é | Status |
@@ -36,10 +38,16 @@ Fonte da verdade: dono > `docs/roteiro.md` > `docs/decisoes.md` > este arquivo. 
 | Projeto ECHO | Pesquisa da Halden que causa o surto | Provisório; não citar no prólogo |
 | Prefeitura de Ashford — Serviço de Água | Quem assina o aviso de ferver a água | Novo (T-057) |
 | Madeireira Kessler | Madeireira que opera na trilha; corte suspenso "a pedido do proprietário vizinho" | Novo (T-069) |
+| Prefeitura de Ashford — Defesa Civil | Assina o aviso de evacuação da zona norte | Novo (T-083) |
+| Ponto de triagem | Destino da evacuação no aviso; ninguém diz onde fica | Novo (T-083) |
+| Operação de emergência / bloqueio | O que o rádio oficial cita, sem detalhe | Roteiro 7.4 (T-083) |
+| Água mineral da Halden | A Halden compra galões no posto (registro de entregas); pista discreta da água, sem explicação | Novo (T-083) |
 
 ## Personagens
 | Nome | Quem é | Status |
 |---|---|---|
+| Jonah Kerr | Protagonista; ~40, mecânico, separado | Decisão 49 (T-082) |
+| Nora | Filha do Jonah, 9 anos; mora com a mãe além da serra | Decisão 49; citada no prólogo, não aparece |
 | Elena Morris | Enfermeira do hospital | Roteiro 10; citada pelo primeiro nome no bilhete do caixa |
 | Thomas Reed | Chefe de polícia | Roteiro 10; "a polícia mandou fechar" no livro do motel é alusão |
 | Daniel Voss | Pesquisador do ECHO | Roteiro 10; não aparece no prólogo |
@@ -52,40 +60,61 @@ Fonte da verdade: dono > `docs/roteiro.md` > `docs/decisoes.md` > este arquivo. 
 | Técnico da Halden | Hóspede do quarto 6, sem nome | Novo (T-057) |
 | Hollis | Madeireiro sumido perto da cerca (anotação) | Novo (T-069), figurante |
 | Brann | Madeireiro dono do cachorro (anotação) | Novo (T-069), figurante |
+| Homem ferido | Sem nome; arranhado na estrada, estágio 1; primeiro infectado que ataca | Roteiro 7.4 (T-083) |
+| Cal | Funcionário do turno da noite do posto; escreve o bilhete e sai | Novo (T-083), figurante |
+| Ivo | Colega do turno seguinte; destinatário do bilhete | Novo (T-083), figurante |
+| Sr. Pell | Gerente do posto; foi embora com a família | Novo (T-083), figurante |
 
 ## Dúvidas para o dono
-1. Protagonista: escolher uma das opções da proposta abaixo (nome, passado, motivo da viagem) e definir o retrato.
+1. ~~Protagonista~~ — Jonah Kerr (decisão 49). Falta aprovar o texto do roteiro 6.1–6.3 (proposta abaixo).
+4. Aprovar o ajuste do roteiro 7.4 (proposta abaixo).
 2. ~~Gênero do protagonista~~ — homem (decisão 46).
 3. ~~Walt reaparece no hospital?~~ — não; só citado (decisão 47).
 
-## Proposta: protagonista (aguarda o dono)
-Todas: homem comum, sem treino, sem ligação com a Halden (roteiro 1.3 e 6.3). Ele pega a estrada da serra porque a rodovia principal está fechada pela tempestade.
-
-### Opção A — Jonah Kerr (recomendada)
-- **Idade/profissão:** ~40, mecânico de oficina pequena.
-- **Passado:** separado há dois anos. A filha, Nora (9), mora com a mãe do outro lado da serra. Ele falhou em promessas demais; desta vez jurou chegar.
-- **Motivo da viagem:** dirige a noite toda para estar no aniversário da Nora de manhã. Sem sinal, nem consegue avisar que vai atrasar.
-- **Peso no Ato V:** Final 1 é voltar para a filha; Final 3 é nunca mais vê-la; Final 2 é o meio-termo. A dúvida se a água já saiu de Ashford vira medo concreto: "e se chegar lá?".
+## Protagonista: Jonah Kerr (decisão 49)
+- **Idade/profissão:** ~40, mecânico de oficina pequena. Homem comum, sem treino, sem ligação com a Halden.
+- **Passado:** separado há dois anos. A filha, Nora (9), mora com a mãe do outro lado da serra. Falhou em promessas demais; desta vez jurou chegar.
+- **Motivo da viagem:** dirige a noite toda para o aniversário da Nora de manhã. A rodovia principal fechou com a tempestade; pega a estrada da serra. Sem sinal, não consegue avisar.
+- **Voz:** fala pouco, constata. Pensa na Nora em momentos de pausa (telefone, cama, acordar), nunca em combate.
+- **Peso no Ato V:** Final 1 é voltar para a filha; Final 3 é nunca mais vê-la; Final 2 é o meio-termo. A dúvida se a água saiu de Ashford vira medo concreto.
 - **Sarah:** ela perdeu a família; ele tem uma esperando. Protegê-la é o que ele não conseguiu ser em casa. A escolha final opõe as duas lealdades.
+- **Prólogo (T-082):** Nora citada em `telefone`, `cama` e `acordar`.
 
-### Opção B — Elias Crane
-- **Idade/profissão:** ~34, representante comercial de peças agrícolas.
-- **Passado:** vive na estrada, de cidade em cidade. Sem família próxima, sem ninguém esperando. Bom de conversa, ruim de ficar.
-- **Motivo da viagem:** visita a um cliente do outro lado da serra; atrasado, cortou caminho à noite.
-- **Peso no Ato V:** ninguém espera por ele, então a decisão é só dele e da Sarah. Conhece o jeito como empresas vendem promessa, o que pesa no Final 2.
-- **Sarah:** primeiro laço real em anos. Ficar (Final 3) ou partir com ela (Final 1) é decidir se, pela primeira vez, ele fica.
+## Proposta para o roteiro (aprovada e aplicada, decisão 51)
 
-### Opção C — Owen Lark
-- **Idade/profissão:** ~58, motorista de ônibus aposentado.
-- **Passado:** viúvo há um ano. Leva as cinzas da esposa para espalhar no lago onde se conheceram, além da serra.
-- **Motivo da viagem:** adiou a viagem um ano; saiu de madrugada para não desistir de novo.
-- **Peso no Ato V:** já perdeu o que tinha; o sacrifício do Final 3 pesa menos para ele e mais para o jogador. Cansaço e corpo mais lento reforçam o "sem herói".
-- **Sarah:** quase uma filha. Tirá-la viva vira o sentido que ele perdeu.
+### 6.1. Perfil (substitui o texto atual)
+O protagonista é Jonah Kerr, ~40 anos, mecânico de uma oficina pequena. Viaja sozinho, à noite, por um motivo pessoal.
 
-### Ajustes em falas já escritas se a Opção A for aprovada (não alterados)
-Nenhuma fala contradiz as opções (os textos não têm marca de gênero). Sugestões para dar presença à Nora, todas dentro de ~60 caracteres:
-- `prologo` › `falas.telefone[1]`: "E o celular sem sinal. Nem pra avisar a Nora."
-- `prologo` › `falas.acordar` (nova linha após a 1ª): "Já perdi a festa."
-- `prologo` › `falas.cama` (opcional, nova linha): "A Nora vai entender. Vai ter que entender."
-- `prologo` › `abertura.linhas[0]` (opcional): mencionar a hora/destino ("Faltam três horas até a Nora.").
-Opções B e C: só ajustes equivalentes no `telefone` e no `acordar`.
+Não possui treinamento militar, experiência policial ou conhecimentos científicos.
+- Não sabe usar armas profissionalmente.
+- Não possui habilidades extraordinárias.
+- Tem dificuldades para lidar com situações extremas.
+- Sente medo, cansaço e insegurança.
+- Pode tomar decisões ruins sob pressão.
+
+Sua evolução acontece pela experiência: aprende a usar armas, improvisar, interpretar situações e enfrentar os infectados.
+
+No gameplay, ele se defende empurrando e com ferramentas improvisadas (o pé de cabra da floresta); as armas de fogo vêm depois, encontradas pelo caminho (decisão 28).
+
+### 6.2. Motivação (substitui o texto atual)
+Separado há dois anos, Jonah tem uma filha, Nora, de 9 anos, que mora com a mãe do outro lado da serra. Ele já faltou a muita coisa; desta vez prometeu estar no aniversário dela de manhã. Com a rodovia principal fechada pela tempestade, pega a estrada de Ashford.
+
+A motivação inicial é simples: continuar a viagem e chegar até a filha. Com os acontecimentos, os objetivos mudam:
+1. Encontrar abrigo e um meio de comunicação.
+2. Descobrir uma maneira de sair da cidade.
+3. Encontrar outros sobreviventes, especialmente Sarah.
+4. Obter informações sobre o surto.
+5. Encontrar uma rota de evacuação.
+6. Decidir o que fazer com as informações, uma decisão que pesa por causa de Sarah e da Nora.
+
+### 6.3. O vínculo com Sarah (substitui o texto atual)
+Sarah Bennett é o motivo emocional da segunda metade da campanha.
+- Ela é a primeira pessoa sã que Jonah encontra, no Ato II.
+- Os dois passam a depender um do outro: ela conhece a cidade, ele tem as armas.
+- Ela perdeu a família; ele tem uma esperando. Protegê-la é o que ele não conseguiu ser em casa.
+- No Ato V, voltar para a Nora (Final 1), expor a verdade (Final 2) ou ficar e conter (Final 3) opõe as duas lealdades.
+
+O passado de Jonah não tem ligação com a Halden.
+
+### 7.4. A chegada à cidade (ajuste; decisão 50)
+Trocar o parágrafo do revólver por: "Na gaveta do caixa, ele encontra só um curativo. A primeira arma de fogo vem depois." Ajustar também o combate: "O protagonista o empurra ou usa o pé de cabra; pode lutar ou fugir pela loja." O resto do 7.4 fica.

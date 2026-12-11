@@ -8,7 +8,8 @@ extends RefCounted
 ## T-071: pé de cabra vai em "weapons"/"equipped" (ITEM_PROPS); passagens forçadas em
 ## world["opened"] (Interactions.state()).
 ## Infectados: os vivos no momento (mortos ficam mortos), com posição e vida; ao
-## restaurar voltam calmos (o estado da IA não é guardado).
+## restaurar voltam calmos (o estado da IA não é guardado; ferido volta sentado, T-085).
+## Retrato sem "infected" (viagem da CAMPANHA: é de outro mapa) não mexe nos infectados.
 
 const VERSION := 1
 const PLAYER_PROPS := ["hp", "max_hp", "mag", "reserve", "has_flashlight", "flashlight_on", "dir8"]
@@ -69,8 +70,18 @@ static func apply(room: Node, snap: Dictionary) -> void:
 	p.set_flashlight(p.flashlight_on)
 	_revive(p)
 
+	if snap.has("infected"):
+		_apply_infected(room, snap["infected"])
+	var reached: Array = snap.get("reached", [])
+	for c in room.checkpoints():
+		c.reached = reached.has(String(c.get_id()))
+	if snap.has("world") and room.has_method(&"apply_world_state"):
+		room.apply_world_state(snap["world"])
+
+
+static func _apply_infected(room: Node, list: Array) -> void:
 	var saved := {}
-	for info in snap.get("infected", []):
+	for info in list:
 		saved[String(info["id"])] = info
 	var alive := {}
 	for e in room.infected_list():
@@ -91,12 +102,6 @@ static func apply(room: Node, snap: Dictionary) -> void:
 		_set_pos(e, to_vec(info["pos"]))
 		_calm(e, info)
 
-	var reached: Array = snap.get("reached", [])
-	for c in room.checkpoints():
-		c.reached = reached.has(String(c.get_id()))
-	if snap.has("world") and room.has_method(&"apply_world_state"):
-		room.apply_world_state(snap["world"])
-
 
 static func _calm(e: Node2D, info: Dictionary) -> void:
 	e.home = to_vec(info.get("home", info["pos"]))
@@ -112,7 +117,10 @@ static func _calm(e: Node2D, info: Dictionary) -> void:
 	e.screamed = false
 	e.shot_by_player = false
 	e.lost_track = false
-	e.state = Infected.State.IDLE if e.kind == &"runner" else Infected.State.WANDER
+	if e.has_method(&"reset_state"):
+		e.reset_state()
+	else:
+		e.state = Infected.State.IDLE if e.kind == &"runner" else Infected.State.WANDER
 	e._timer = 0.0
 	e._lose_t = 0.0
 	e._blind_t = 0.0

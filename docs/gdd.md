@@ -1,6 +1,6 @@
 # ASHFORD
 ## Game Design Document (GDD)
-**Versão:** 1.1 — 10/12/2026 (M2: combate, cura, morte, armas e visão isométrica; decisões 20 a 32)  
+**Versão:** 1.2 — 11/12/2026 (M4/M5: sem fôlego, marcos renumerados, interiores, Jonah Kerr, posto, arte v2; decisões 33 a 51)  
 **Status:** Pré-produção  
 **Documento irmão:** `roteiro.md` (história, lore e personagens)
 
@@ -10,13 +10,14 @@
 
 ## 1.1. Resumo
 
-Ashford é um survival horror visto de cima, em pixel art isométrica (decisão 32). A exploração é em tempo real e o combate é por turnos no próprio cenário (decisão 10). Uma pessoa comum fica presa numa cidade isolada por deslizamentos e tomada por moradores infectados por um tratamento experimental. O jogador explora uma cidade semiaberta, sobrevive com recursos limitados e descobre, por documentos e encontros, o que a empresa Halden escondeu.
+Ashford é um survival horror visto de cima, em pixel art isométrica (decisão 32). A exploração é em tempo real e o combate é por turnos no próprio cenário (decisão 10). Uma pessoa comum, Jonah Kerr (decisão 49), fica presa numa cidade isolada por deslizamentos e tomada por moradores infectados por um tratamento experimental. O jogador explora uma cidade semiaberta, sobrevive com recursos limitados e descobre, por documentos e encontros, o que a empresa Halden escondeu.
 
 ## 1.2. Ficha
 
 | Item | Definição |
 |---|---|
 | Gênero | Survival horror isométrico (decisão 32), campanha semiaberta |
+| Protagonista | Jonah Kerr, homem, ~40 anos, mecânico, separado; viaja para o aniversário da filha Nora (decisões 46 e 49; `roteiro.md` 6) |
 | Câmera | Isométrica em pixel art (estilo Project Zomboid), próxima do personagem (decisão 32). A visão 2D saiu do jogo (decisão 34) |
 | Combate | Híbrido: exploração em tempo real, luta por turnos no mesmo cenário (decisões 10 e 26) |
 | Referências | Resident Evil 1 a 3, Silent Hill, Darkwood |
@@ -62,7 +63,7 @@ Ashford é um survival horror visto de cima, em pixel art isométrica (decisão 
 | Mapa (previsto, ainda não existe) | M | Botão MAPA |
 | Pausa (prevista, ainda não existe) | Esc ou P | Botão II |
 
-**Menu inicial (decisão 34):** SALA DE TESTE (sala iso para testar combate e sistemas) e CAMPANHA (estrada, lanchonete e motel, para testar mundo e arte). PC: setas e Enter, ou clique; celular: toque.
+**Menu inicial (decisão 34):** SALA DE TESTE (sala iso para testar combate e sistemas) e CAMPANHA (o mundo da campanha, para testar mundo e arte). PC: setas e Enter, ou clique; celular: toque.
 
 No celular, o jogo pede para girar o aparelho e entra em tela cheia. Os joysticks aparecem onde o polegar toca.
 
@@ -160,6 +161,13 @@ Detalhes e números: `docs/design/combate-turnos.md`, `docs/design/combate-simpl
 - **Dia:** menos infectados nas ruas, mais lentos e menos atentos. Luz ambiente mais alta.
 - **Noite:** mais infectados, alcance de percepção maior, luz ambiente baixa.
 
+## 4.13. Mapas e interiores
+
+- **Interiores em mapas próprios (decisão 44):** ao passar pela porta, fade e o mapa troca para o interior; ao sair, o jogador volta para a frente da porta.
+- Prédios vistos por fora ficam fechados (o telhado não some).
+- As interações de dentro (telefone, caixa, rádio, livro, cama, pé de cabra etc.) ficam nos interiores.
+- Trocar de mapa (trilha → floresta, interiores, entrada de Ashford) é carregamento direto, sem tela de fim (decisão 41).
+
 ---
 
 # 5. Inimigos
@@ -168,10 +176,10 @@ Os infectados são pessoas vivas (ver `roteiro.md`, seção 4). Mantêm aparênc
 
 | Inimigo | Estágio | Comportamento | Vida | Passo / dano por rodada | Aparece |
 |---|---|---|---|---|---|
-| Infectado em incubação | 1 | Fala, pede ajuda, ataca de repente. Pode ser acalmado. Só em cenas de roteiro. | 20 | 50 px / 10 | Ato I (posto) |
-| Infectado comum | 2 | Lento, vaga, reage muito ao som. Alerta, avança e agarra. | 30 | 40 px / 15 | Ato I |
-| Infectado agachado | 2 | Comendo ou parado; percebe menos, dá o bote quando incomodado. | 30 | 50 px / 20 no bote, 15 depois | Ato I |
-| Corredor | 2 | Parado até ouvir algo, então grita, corre muito e salta para trás. | 20 | 110 px / 12 | Ato I (fim) |
+| Infectado em incubação | 1 | Fala, pede ajuda, ataca de repente. Pode ser acalmado (Falar), exceto o homem ferido do posto (decisão 50). Só em cenas de roteiro. | 20 | 50 px / 10 | Ato I (posto: só o homem ferido) |
+| Infectado comum | 2 | Lento, vaga, reage muito ao som. Alerta, avança e agarra. | 30 | 40 px / 15 | Ato I (primeiras ruas) |
+| Infectado agachado | 2 | Comendo ou parado; percebe menos, dá o bote quando incomodado. | 30 | 50 px / 20 no bote, 15 depois | Ato I (primeiras ruas) |
+| Corredor | 2 | Parado até ouvir algo, então grita, corre muito e salta para trás. | 20 | 110 px / 12 | Ato I (fim, primeiras ruas) |
 | Colapsado | 3 | Espasmos, movimento imprevisível, muita resistência; tiros não o empurram. | 100 | 0, 40 ou 90 px (sorteio) / 25 | Atos III a V |
 
 Vida em pontos (`data/combate_ato1.json`): o comum cai com 2 tiros de pistola ou 3 golpes de pé de cabra.
@@ -186,9 +194,9 @@ Variações de roupa e cor a partir de um mesmo corpo aumentam a variedade sem n
 
 | Arma | Ato | Tipo | Números (Ato I) | Função |
 |---|---|---|---|---|
-| Pé de cabra | I (floresta) | Branca e ferramenta | Dano 10; empurra 56 px | Golpe que abre distância e solta agarrão; força passagens (4.7) |
+| Pé de cabra | I (casa de manutenção, floresta) | Branca e ferramenta | Dano 10; empurra 56 px | Golpe que abre distância e solta agarrão; força passagens (4.7) |
 | Faca | II | Branca | Dano 15; contra-ataque 25%, mesmo errando | Mais dano, mais exposição |
-| Pistola | I (posto de gasolina) | Fogo | Dano 15 (×1,5 a Perto); 6 balas; recarga 3 por rodada; barulho 200 px | Primeira arma de fogo (substitui o revólver) |
+| Pistola | I (depois do posto, nas ruas; local a definir) | Fogo | Dano 15 (×1,5 a Perto); 6 balas; recarga 3 por rodada; barulho 200 px | Primeira arma de fogo (substitui o revólver) |
 | Rifle | II | Fogo | A definir | Longa distância |
 | Metralhadora | III | Fogo | A definir | Rajada; gasta muita munição |
 | Magnum | IV | Fogo | A definir | Dano muito alto; munição rara |
@@ -200,7 +208,7 @@ Números dos Atos II a IV: propostas em `docs/design/equilibrio-m2.md`, a valida
 | Item | Onde aparece primeiro | Função |
 |---|---|---|
 | Sinalizador | Ato II | Luz forte que afasta infectados por alguns segundos |
-| Curativo | Desde o Ato I | +35 de vida (decisão 21) |
+| Curativo | Desde o Ato I (o primeiro na gaveta do caixa do posto; decisão 50) | +35 de vida (decisão 21) |
 | Kit médico | Desde o Ato I | +75 de vida (decisão 21) |
 | Lanterna | Carros (Ato I) | Luz; sem bateria limitada |
 
@@ -210,23 +218,34 @@ Números dos Atos II a IV: propostas em `docs/design/equilibrio-m2.md`, a valida
 
 Duração estimada: 40 minutos. O Ato I vai das 3h da madrugada ao anoitecer do primeiro dia.
 
-| Trecho | Hora no jogo | Tempo de jogo | O que acontece | Mecânica ensinada | Inimigos |
-|---|---|---|---|---|---|
-| Estrada e parada | 3h | 0–3 min | Deslizamento na estrada, lanchonete e motel escuros, dois carros abandonados | Andar, interagir | Nenhum |
-| Carros | 3h | 3–4 min | Lanterna no porta-luvas de um dos carros | Lanterna | Nenhum |
-| Lanchonete e motel | 3h | 4–8 min | Telefone mudo, sinais de fuga, rádio chiando. Ele dorme no motel | Documentos, salvar | Nenhum |
-| Manhã | 12h | 8–10 min | Acorda, neblina, placa da trilha de serviço | — | Nenhum |
-| Floresta | 12h–15h | 10–18 min | Madeireira, cervo morto, cerca da Halden, sons na mata | Ondas de som | Nenhum visível |
-| Casa de manutenção | — | 15–17 min | Pé de cabra, bilhete de madeireiro | Ferramentas | Nenhum |
-| Deslizamento | — | 18 min | Terreno cede atrás dele; precisa correr | Correr (e o barulho dos passos) | Nenhum |
-| Estrada de serviço | 15h | 18–22 min | Portões da Halden abertos, entrada da cidade | — | 1 ao longe |
-| Posto de gasolina | 15h–17h | 22–30 min | Homem ferido ataca (luta com pé de cabra, empurrão ou fuga); pistola no caixa; rádio oficial | Combate por turnos: empurrar, golpear, fugir; depois atirar, recarregar, barulho do tiro | 1 em incubação, 2 comuns |
-| Primeiras ruas | 17h–19h | 30–40 min | A luz cai, infectados mais ativos, documentos sobre a água | Furtividade, mapa da região | 4 a 6 comuns, 1 corredor |
-| Abrigo | 19h | 40 min | Primeira noite em Ashford (local a definir) | Abrigo seguro, baú | — |
+| Trecho | Marco | Hora no jogo | Tempo de jogo | O que acontece | Mecânica ensinada | Inimigos |
+|---|---|---|---|---|---|---|
+| Estrada e parada | M4 | 3h | 0–3 min | Tela curta do carro parado no deslizamento; lanchonete e motel escuros, dois carros abandonados (decisão 36) | Andar, interagir | Nenhum |
+| Carros | M4 | 3h | 3–4 min | Lanterna no porta-luvas de um dos carros | Lanterna | Nenhum |
+| Lanchonete e motel (interiores) | M4 | 3h | 4–8 min | Telefone mudo, sinais de fuga, rádio chiando. Jonah dorme na cama do motel | Documentos, salvar, portas-transição (4.13) | Nenhum |
+| Manhã | M4 | 12h | 8–10 min | Fade, "12h": a mesma parada de dia, neblina, placa da trilha liberada (decisão 36) | — | Nenhum |
+| Floresta | M4 | 12h–15h | 10–18 min | Mapa próprio: madeireira, cervo morto, cerca da Halden, sons sem origem (decisão 41) | Ondas de som | Nenhum |
+| Casa de manutenção (interior) | M4 | — | 15–17 min | Pé de cabra, bilhete de madeireiro; o pé de cabra força 1 a 2 passagens (cadeado/portão) | Ferramentas | Nenhum |
+| Deslizamento | M4 | — | 18 min | Cena sem perigo: tremor, fade e a trilha atrás aparece soterrada (decisão 41) | — | Nenhum |
+| Estrada de serviço | M4 | 15h | 18–22 min | Portões da Halden abertos até a entrada de Ashford | — | Nenhum |
+| Entrada de Ashford e posto | M5 | 15h–17h | 22–30 min | Mapa curto (carros abandonados, malas, barreiras tombadas) e posto; loja e sala do gerente são interiores. Homem ferido fala uma ou duas linhas e ataca, sem opção de acalmar; só um curativo na gaveta do caixa; rádio oficial interrompido; saída pelos fundos (decisão 50) | Combate por turnos: empurrar, golpear com o pé de cabra, fugir; derrota = morte e checkpoint | Só o homem ferido (1 em incubação) |
+| Primeiras ruas | M6 | 17h–19h | 30–40 min | A luz cai, infectados mais ativos, documentos sobre a água; primeira arma de fogo (pistola, local a definir) | Furtividade, mapa da região; atirar, recarregar, barulho do tiro | 4 a 6 comuns, 1 corredor |
+| Abrigo | M6 | 19h | 40 min | Primeira noite em Ashford (local a definir) | Abrigo seguro, baú | — |
 
-**Recursos no Ato I:** pé de cabra (floresta) e pistola (posto); 36 balas no total, espalhadas (decisão 31; rebalancear depois); 3 curativos; 1 kit médico; cerca de 8 documentos.
+**Recursos no Ato I:** pé de cabra (casa de manutenção, floresta); pistola depois do posto, nas ruas (carro de polícia, decisão 52); 36 balas no total, espalhadas pelas ruas (decisão 31; rebalancear depois); 3 curativos (o primeiro no caixa do posto); 1 kit médico; cerca de 8 documentos. O posto não tem arma de fogo nem munição (decisão 50).
 
-**Curva de tensão:** calma e solidão até o minuto 18 (deslizamento) → primeiro susto real no posto (minuto 25) → subida constante nas ruas ao anoitecer → alívio no abrigo.
+**Curva de tensão:** calma e solidão até o minuto 18 (deslizamento, sem perigo) → estranheza na estrada de serviço e na entrada de Ashford → primeiro susto real no posto (minuto 25), só com empurrão e pé de cabra → primeira arma de fogo e subida constante nas ruas ao anoitecer → alívio no abrigo.
+
+**Locais do Ato I:**
+
+| Local | Mapa | Interiores (decisão 44) | Marco |
+|---|---|---|---|
+| Parada da estrada (estrada, deslizamento, estacionamento, carros) | Campanha | Lanchonete (salão, balcão, cozinha, banheiros, depósito); motel (recepção, corredor e todos os quartos num mapa) | M4 |
+| Floresta (trilha, talhão 7, cervo, cerca da Halden, estrada de serviço) | Floresta | Casa de manutenção | M4 |
+| Entrada de Ashford e Posto Serra Norte | Entrada de Ashford | Loja e sala do gerente | M5 |
+| Primeiras ruas da entrada norte | A definir | A definir | M6 |
+| Abrigo da primeira noite | A definir | A definir | M6 |
+
 
 ---
 
@@ -235,8 +254,8 @@ Duração estimada: 40 minutos. O Ato I vai das 3h da madrugada ao anoitecer do 
 ## 8.1. Estilo
 
 - Pixel art isométrica, no estilo de Project Zomboid (decisão 32). A visão 2D em 3/4 do M1 saiu do jogo (decisão 34).
-- Arte completa gerada pelos agentes por script (modelos `.lua` do Aseprite); o dono só roda o script e exporta (decisão 35).
-- Atmosfera fria e úmida: chuva, neblina e sujeira. Vermelho reservado para sangue e olhos dos infectados.
+- Arte completa gerada pelos agentes por script; o dono só roda o script e exporta (decisão 35). O kit de cenário v2 sai pronto em PNG, com paleta `.gpl` para retoque no Aseprite (`docs/arte-kit-iso.md`).
+- Atmosfera fria e úmida: chuva, neblina e sujeira. Vermelho reservado para sangue e olhos dos infectados; o cenário não usa vermelho (néons em âmbar apagado; decisão 38) e a cor `sangue` (5a201b) é de uso restrito: cervo morto e marcas de sangue (decisão 45).
 - A imagem de referência original define o tom: câmera próxima, interiores sujos e iluminação pela lanterna.
 
 ## 8.2. Especificações
@@ -244,16 +263,19 @@ Duração estimada: 40 minutos. O Ato I vai das 3h da madrugada ao anoitecer do 
 | Elemento | Especificação |
 |---|---|
 | Resolução interna | 216 px de altura; largura acompanha a tela (mínimo 320 px, sem máximo); tela cheia, ampliada sem suavização, escala fracionária; telas mais estreitas que 320:216 ganham faixas em cima e embaixo (decisão 20) |
-| Projeção | Isométrica 2:1; grade do mundo de 16 px (protótipo); tamanho final dos tiles no M3 |
-| Personagens | 32 × 48 px (decisão 18); 8 direções no protótipo isométrico; quadros de animação definidos no M3 |
-| Paleta | Cerca de 32 cores por região, compartilhando tons base |
+| Projeção | Isométrica 2:1; tile do chão 32×16, célula do mundo de 16 px (≈ 0,6 m); paredes finas de 64 px na borda da célula no protótipo (decisões 33 e 38) |
+| Personagens | 32 × 48 px (decisão 18) em quadro 48 × 48 com o pé em (24, 46); a sombra é desenhada pelo jogo (decisão 33); 8 direções; lista de animações pendente |
+| Escala do cenário (kit v2) | Andar de 76 px (1,6 personagem); motel de 2 andares com passarela e escada; carro de 7 × 3 células (~2,6 personagens na tela) (decisão 38) |
+| Textos do cenário | Em pt-BR (MOTEL, VAGAS, LANCHONETE, ESTRADA FECHADA) (decisão 38) |
+| Paleta | Cenário da parada: 40 cores (kit v2, decisão 38) + `sangue` de uso restrito (decisão 45); outras regiões compartilham os tons base |
 | Chefes e colapsados | Até 48 × 64 px |
 
 ## 8.3. Cenário
 
 - **Abordagem:** tiles isométricos, montando a cidade inteira com peças reaproveitáveis. Primeiros cenários (M3): estrada, lanchonete e motel (decisão 32).
-- **Cenário v2 (decisão 37):** o do M3 foi reprovado. Refazer no estilo de Project Zomboid (só referência; arte original): peças mais detalhadas e realistas, mapa maior e cheio de objetos, prédios e carros maiores em relação ao personagem (motel de 2 andares com passarela e escada, lanchonete maior); a luz fica como está.
+- **Cenário v2 (decisões 37 e 38):** o do M3 foi reprovado; o kit v2 (T-066) foi aprovado. Refeito no estilo de Project Zomboid (só referência; arte original): peças mais detalhadas e realistas, mapa maior e cheio de objetos, prédios e carros maiores em relação ao personagem (motel de 2 andares com passarela e escada, lanchonete maior); a luz fica como está.
 - **Camadas:** chão, decoração do chão (sangue, sujeira, objetos), paredes, objetos sólidos e sobreposições (copas de árvores, letreiros).
+- **Interiores (decisão 44):** mapas próprios, mais detalhados; por fora, prédios fechados com telhado (4.13).
 - **Ordem de desenho:** objetos e personagens ordenados pela profundidade isométrica.
 - **Paredes:** paredes entre o jogador e a câmera ficam transparentes para não esconder o personagem.
 - **Áreas externas:** asfalto, terra, grama, cascalho, água e copas de árvores bloqueando a visão.
@@ -313,6 +335,7 @@ Duração estimada: 40 minutos. O Ato I vai das 3h da madrugada ao anoitecer do 
 - **Light2D + LightOccluder2D** para a lanterna e as luzes do cenário; CanvasModulate para a escuridão de base.
 - **Navegação:** NavigationRegion2D ou mapa de distâncias por tiles para os infectados contornarem obstáculos.
 - **Cenas reutilizáveis:** cada local (lanchonete, posto, casas) é uma cena montável em várias regiões.
+- **Interiores:** mapas próprios ligados ao exterior por portas-transição com fade (decisão 44).
 - **Exportação:** Windows e Linux (Steam), Web e Android/iOS.
 
 ## 10.4. Desempenho no celular
@@ -353,7 +376,7 @@ Duração estimada: 40 minutos. O Ato I vai das 3h da madrugada ao anoitecer do 
 | Volume de arte para uma pessoa | Atraso | Geração por scripts, reaproveitamento de tiles, variações por paleta |
 | Controles de toque | Experiência ruim no celular | Ajuda de mira, joysticks flutuantes, testes cedo |
 | Desempenho da iluminação no celular | Queda de quadros | Limitar luzes e resolução interna |
-| Ritmo lento do prólogo (18 min sem inimigos) | Jogador desiste | Testar versão curta; manter estranheza constante e documentos interessantes |
+| Ritmo lento do prólogo (cerca de 22 min sem inimigos) | Jogador desiste | Testar versão curta; manter estranheza constante e documentos interessantes |
 | Combate por turnos lento ou burocrático | Perde a tensão | Poucas ações, rodadas rápidas, modo simplificado como alternativa, simulador de equilíbrio |
 | Arte isométrica feita por uma pessoa | Atraso | Guias, modelos e importação pelos agentes; reaproveitamento de tiles |
 
@@ -372,4 +395,6 @@ Duração estimada: 40 minutos. O Ato I vai das 3h da madrugada ao anoitecer do 
 - [ ] Aprovação final do combate: refino do clássico e do simplificado (decisões 11 e 26).
 - [ ] Números de rifle, metralhadora e magnum (decisão 28).
 - [ ] Rebalancear a munição do Ato I (decisão 31).
-- [ ] Tamanho dos tiles e quadros de animação isométricos (M3).
+- [ ] Lista de animações e quadros isométricos (decisão 33).
+- [ ] Local da primeira arma de fogo (pistola), nas primeiras ruas (decisão 50).
+- [ ] Mapa e interiores das primeiras ruas (M6).

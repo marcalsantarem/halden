@@ -14825,6 +14825,5240 @@
    "provisorio": false,
    "descricao": "Beliche simples com escada",
    "tarefa": "T-078"
+  },
+  {
+   "nome": "chao_posto",
+   "arquivo": "chao_posto.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Pátio de concreto do posto (placas de 1 célula)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "chao_posto_b",
+   "arquivo": "chao_posto_b.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Pátio do posto com mancha de óleo",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "chao_posto_c",
+   "arquivo": "chao_posto_c.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Pátio do posto com marcas de pneu",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "chao_gramado",
+   "arquivo": "chao_gramado.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Gramado de casa aparado (faixas)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "chao_gramado_b",
+   "arquivo": "chao_gramado_b.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Gramado alto, sem cortar, com capim seco",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "chao_asfalto_bueiro",
+   "arquivo": "chao_asfalto_bueiro.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Asfalto com tampa de bueiro",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "chao_loja",
+   "arquivo": "chao_loja.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Piso vinílico da loja de conveniência",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "chao_loja_b",
+   "arquivo": "chao_loja_b.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Piso da loja sujo de barro",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "chao_escritorio",
+   "arquivo": "chao_escritorio.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Carpete em placas da sala do gerente",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "decal_mercadoria",
+   "arquivo": "decal_mercadoria.png",
+   "grupo": "decoracao",
+   "camada": "decoracao",
+   "prioridade": 1,
+   "tamanho": [
+    96,
+    48
+   ],
+   "ancora": [
+    48,
+    0
+   ],
+   "celulas": [
+    3,
+    3
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    48,
+    48
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Mercadoria espalhada no chão (saque)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "decal_mercadoria_b",
+   "arquivo": "decal_mercadoria_b.png",
+   "grupo": "decoracao",
+   "camada": "decoracao",
+   "prioridade": 1,
+   "tamanho": [
+    64,
+    32
+   ],
+   "ancora": [
+    32,
+    0
+   ],
+   "celulas": [
+    2,
+    2
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    32,
+    32
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Mercadoria espalhada (pouca)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "decal_sangue",
+   "arquivo": "decal_sangue.png",
+   "grupo": "decoracao",
+   "camada": "decoracao",
+   "prioridade": 1,
+   "tamanho": [
+    96,
+    48
+   ],
+   "ancora": [
+    48,
+    0
+   ],
+   "celulas": [
+    3,
+    3
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    48,
+    48
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Rastro de gotas de sangue e mancha de mão (cor sangue, decisão 45)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "decal_combustivel",
+   "arquivo": "decal_combustivel.png",
+   "grupo": "decoracao",
+   "camada": "decoracao",
+   "prioridade": 1,
+   "tamanho": [
+    96,
+    48
+   ],
+   "ancora": [
+    48,
+    0
+   ],
+   "celulas": [
+    3,
+    3
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    48,
+    48
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Poça de combustível com reflexo",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "carro_g_x",
+   "arquivo": "carro_g_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    192,
+    116
+   ],
+   "ancora": [
+    80,
+    20
+   ],
+   "celulas": [
+    7,
+    5
+   ],
+   "altura": 46,
+   "caixa_mundo": [
+    -1,
+    2,
+    113,
+    70
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Sedã cinza com a porta aberta e malas no teto (porta ocupa até A 70)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "carro_g_y",
+   "arquivo": "carro_g_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    192,
+    116
+   ],
+   "ancora": [
+    112,
+    20
+   ],
+   "celulas": [
+    5,
+    7
+   ],
+   "altura": 46,
+   "caixa_mundo": [
+    2,
+    -1,
+    70,
+    113
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Sedã cinza com a porta aberta e malas no teto (porta ocupa até A 70)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "carro_h_x",
+   "arquivo": "carro_h_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    192,
+    130
+   ],
+   "ancora": [
+    80,
+    34
+   ],
+   "celulas": [
+    7,
+    5
+   ],
+   "altura": 50,
+   "caixa_mundo": [
+    -1,
+    2,
+    113,
+    70
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Perua azul com as duas portas abertas e malas amarradas no bagageiro (porta ocupa até A 70)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "carro_h_y",
+   "arquivo": "carro_h_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    192,
+    130
+   ],
+   "ancora": [
+    112,
+    34
+   ],
+   "celulas": [
+    5,
+    7
+   ],
+   "altura": 50,
+   "caixa_mundo": [
+    2,
+    -1,
+    70,
+    113
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Perua azul com as duas portas abertas e malas amarradas no bagageiro (porta ocupa até A 70)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "carro_i_x",
+   "arquivo": "carro_i_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    192,
+    123
+   ],
+   "ancora": [
+    80,
+    27
+   ],
+   "celulas": [
+    7,
+    5
+   ],
+   "altura": 39,
+   "caixa_mundo": [
+    -1,
+    2,
+    113,
+    68
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Picape marrom com a porta aberta e malas na caçamba (porta ocupa até A 70)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "carro_i_y",
+   "arquivo": "carro_i_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    192,
+    123
+   ],
+   "ancora": [
+    112,
+    27
+   ],
+   "celulas": [
+    5,
+    7
+   ],
+   "altura": 39,
+   "caixa_mundo": [
+    2,
+    -1,
+    68,
+    113
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Picape marrom com a porta aberta e malas na caçamba (porta ocupa até A 70)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "carro_posto_x",
+   "arquivo": "carro_posto_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    192,
+    115
+   ],
+   "ancora": [
+    80,
+    19
+   ],
+   "celulas": [
+    7,
+    5
+   ],
+   "altura": 37,
+   "caixa_mundo": [
+    -1,
+    2,
+    113,
+    70
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Sedã bege parado na bomba: porta aberta e tampa do tanque aberta (porta ocupa até A 70)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "carro_posto_y",
+   "arquivo": "carro_posto_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    192,
+    115
+   ],
+   "ancora": [
+    112,
+    19
+   ],
+   "celulas": [
+    5,
+    7
+   ],
+   "altura": 37,
+   "caixa_mundo": [
+    2,
+    -1,
+    70,
+    113
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Sedã bege parado na bomba: porta aberta e tampa do tanque aberta (porta ocupa até A 70)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "barreira_concreto_x",
+   "arquivo": "barreira_concreto_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    80,
+    62
+   ],
+   "ancora": [
+    16,
+    22
+   ],
+   "celulas": [
+    4,
+    1
+   ],
+   "altura": 24,
+   "caixa_mundo": [
+    0,
+    2,
+    64,
+    14
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Barreira de concreto (New Jersey) com faixa refletiva",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "barreira_concreto_y",
+   "arquivo": "barreira_concreto_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    80,
+    62
+   ],
+   "ancora": [
+    64,
+    22
+   ],
+   "celulas": [
+    1,
+    4
+   ],
+   "altura": 24,
+   "caixa_mundo": [
+    2,
+    0,
+    14,
+    64
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Barreira de concreto (New Jersey) com faixa refletiva",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "barreira_concreto_tombada_x",
+   "arquivo": "barreira_concreto_tombada_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    96,
+    61
+   ],
+   "ancora": [
+    32,
+    13
+   ],
+   "celulas": [
+    4,
+    2
+   ],
+   "altura": 13,
+   "caixa_mundo": [
+    0,
+    0,
+    64,
+    26
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Barreira de concreto tombada de lado",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "barreira_concreto_tombada_y",
+   "arquivo": "barreira_concreto_tombada_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    96,
+    61
+   ],
+   "ancora": [
+    64,
+    13
+   ],
+   "celulas": [
+    2,
+    4
+   ],
+   "altura": 13,
+   "caixa_mundo": [
+    0,
+    0,
+    26,
+    64
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Barreira de concreto tombada de lado",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "barreira_plastico_x",
+   "arquivo": "barreira_plastico_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    50
+   ],
+   "ancora": [
+    16,
+    26
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 30,
+   "caixa_mundo": [
+    0,
+    3,
+    32,
+    13
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Barreira plástica laranja e branca",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "barreira_plastico_y",
+   "arquivo": "barreira_plastico_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    50
+   ],
+   "ancora": [
+    32,
+    26
+   ],
+   "celulas": [
+    1,
+    2
+   ],
+   "altura": 30,
+   "caixa_mundo": [
+    3,
+    0,
+    13,
+    32
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Barreira plástica laranja e branca",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "barreira_plastico_tombada_x",
+   "arquivo": "barreira_plastico_tombada_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    64,
+    42
+   ],
+   "ancora": [
+    32,
+    10
+   ],
+   "celulas": [
+    2,
+    2
+   ],
+   "altura": 11,
+   "caixa_mundo": [
+    0,
+    0,
+    32,
+    28
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Barreira plástica tombada",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "barreira_plastico_tombada_y",
+   "arquivo": "barreira_plastico_tombada_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    64,
+    42
+   ],
+   "ancora": [
+    32,
+    10
+   ],
+   "celulas": [
+    2,
+    2
+   ],
+   "altura": 11,
+   "caixa_mundo": [
+    0,
+    0,
+    28,
+    32
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Barreira plástica tombada",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "cavalete_policia_x",
+   "arquivo": "cavalete_policia_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    80,
+    78
+   ],
+   "ancora": [
+    16,
+    38
+   ],
+   "celulas": [
+    4,
+    1
+   ],
+   "altura": 42,
+   "caixa_mundo": [
+    0,
+    2,
+    64,
+    14
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Cavalete da polícia (POLÍCIA)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "cavalete_policia_y",
+   "arquivo": "cavalete_policia_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    80,
+    78
+   ],
+   "ancora": [
+    64,
+    38
+   ],
+   "celulas": [
+    1,
+    4
+   ],
+   "altura": 42,
+   "caixa_mundo": [
+    2,
+    0,
+    14,
+    64
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Cavalete da polícia (POLÍCIA)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "cavalete_policia_tombado_x",
+   "arquivo": "cavalete_policia_tombado_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    112,
+    58
+   ],
+   "ancora": [
+    48,
+    2
+   ],
+   "celulas": [
+    4,
+    3
+   ],
+   "altura": 4,
+   "caixa_mundo": [
+    0,
+    0,
+    64,
+    36
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Cavalete da polícia caído no chão",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "cavalete_policia_tombado_y",
+   "arquivo": "cavalete_policia_tombado_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    112,
+    58
+   ],
+   "ancora": [
+    64,
+    2
+   ],
+   "celulas": [
+    3,
+    4
+   ],
+   "altura": 4,
+   "caixa_mundo": [
+    0,
+    0,
+    36,
+    64
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Cavalete da polícia caído no chão",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "placa_bem_vindo_x",
+   "arquivo": "placa_bem_vindo_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    112,
+    134
+   ],
+   "ancora": [
+    16,
+    78
+   ],
+   "celulas": [
+    6,
+    1
+   ],
+   "altura": 80,
+   "caixa_mundo": [
+    -2,
+    2,
+    98,
+    16
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Placa BEM-VINDO A / ASHFORD em postes de madeira (texto em TEXTO_BEM_VINDO)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "placa_bem_vindo_y",
+   "arquivo": "placa_bem_vindo_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    112,
+    134
+   ],
+   "ancora": [
+    96,
+    78
+   ],
+   "celulas": [
+    1,
+    6
+   ],
+   "altura": 80,
+   "caixa_mundo": [
+    2,
+    -2,
+    16,
+    98
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Placa BEM-VINDO A / ASHFORD em postes de madeira (texto em TEXTO_BEM_VINDO)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "poste_rua_x",
+   "arquivo": "poste_rua_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    64,
+    154
+   ],
+   "ancora": [
+    48,
+    122
+   ],
+   "celulas": [
+    1,
+    3
+   ],
+   "altura": 128,
+   "caixa_mundo": [
+    4,
+    4,
+    12,
+    40
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Poste urbano com braço para a rua (+A) e luminária apagada",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "poste_rua_y",
+   "arquivo": "poste_rua_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    64,
+    154
+   ],
+   "ancora": [
+    16,
+    122
+   ],
+   "celulas": [
+    3,
+    1
+   ],
+   "altura": 128,
+   "caixa_mundo": [
+    4,
+    4,
+    40,
+    12
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Poste urbano com braço para a rua (+A) e luminária apagada",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "hidrante",
+   "arquivo": "hidrante.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    31
+   ],
+   "ancora": [
+    16,
+    15
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 22,
+   "caixa_mundo": [
+    2,
+    3.43,
+    14,
+    14.6
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Hidrante (amarelo âmbar, sem vermelho)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "caixa_correio_x",
+   "arquivo": "caixa_correio_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    47
+   ],
+   "ancora": [
+    16,
+    31
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 37,
+   "caixa_mundo": [
+    2,
+    4,
+    14,
+    16
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Caixa de correio no poste, bandeira âmbar",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "caixa_correio_y",
+   "arquivo": "caixa_correio_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    47
+   ],
+   "ancora": [
+    16,
+    31
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 37,
+   "caixa_mundo": [
+    4,
+    2,
+    16,
+    14
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Caixa de correio no poste, bandeira âmbar",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "caixa_correio_aberta_x",
+   "arquivo": "caixa_correio_aberta_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 2,
+   "tamanho": [
+    64,
+    63
+   ],
+   "ancora": [
+    32,
+    31
+   ],
+   "celulas": [
+    2,
+    2
+   ],
+   "altura": 37,
+   "caixa_mundo": [
+    2,
+    4,
+    23,
+    18.41
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Caixa de correio aberta com cartas no chão",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "caixa_correio_aberta_y",
+   "arquivo": "caixa_correio_aberta_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 2,
+   "tamanho": [
+    64,
+    63
+   ],
+   "ancora": [
+    32,
+    31
+   ],
+   "celulas": [
+    2,
+    2
+   ],
+   "altura": 37,
+   "caixa_mundo": [
+    4,
+    2,
+    18.41,
+    23
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Caixa de correio aberta com cartas no chão",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "cerca_madeira_x",
+   "arquivo": "cerca_madeira_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    51
+   ],
+   "ancora": [
+    16,
+    27
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 29,
+   "caixa_mundo": [
+    0,
+    5,
+    32,
+    9
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Cerca de estacas branca (módulo de 2 células, mourão no início)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "cerca_madeira_y",
+   "arquivo": "cerca_madeira_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    51
+   ],
+   "ancora": [
+    32,
+    27
+   ],
+   "celulas": [
+    1,
+    2
+   ],
+   "altura": 29,
+   "caixa_mundo": [
+    5,
+    0,
+    9,
+    32
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Cerca de estacas branca (módulo de 2 células, mourão no início)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "cerca_madeira_quebrada_x",
+   "arquivo": "cerca_madeira_quebrada_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    64,
+    59
+   ],
+   "ancora": [
+    32,
+    27
+   ],
+   "celulas": [
+    2,
+    2
+   ],
+   "altura": 29,
+   "caixa_mundo": [
+    0,
+    5,
+    32,
+    21
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Cerca de estacas quebrada",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "cerca_madeira_quebrada_y",
+   "arquivo": "cerca_madeira_quebrada_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    64,
+    59
+   ],
+   "ancora": [
+    32,
+    27
+   ],
+   "celulas": [
+    2,
+    2
+   ],
+   "altura": 29,
+   "caixa_mundo": [
+    5,
+    0,
+    21,
+    32
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Cerca de estacas quebrada",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "cerca_madeira_fim_x",
+   "arquivo": "cerca_madeira_fim_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    43
+   ],
+   "ancora": [
+    16,
+    27
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 29,
+   "caixa_mundo": [
+    0,
+    5,
+    3,
+    9
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Mourão que fecha a cerca de estacas",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "cerca_madeira_fim_y",
+   "arquivo": "cerca_madeira_fim_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    43
+   ],
+   "ancora": [
+    16,
+    27
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 29,
+   "caixa_mundo": [
+    5,
+    0,
+    9,
+    3
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Mourão que fecha a cerca de estacas",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "mala_tombada",
+   "arquivo": "mala_tombada.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    21
+   ],
+   "ancora": [
+    16,
+    5
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 7,
+   "caixa_mundo": [
+    1,
+    3,
+    15,
+    14.5
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Mala deitada no chão",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "mala_tombada_b",
+   "arquivo": "mala_tombada_b.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    21
+   ],
+   "ancora": [
+    16,
+    5
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 7,
+   "caixa_mundo": [
+    1,
+    3,
+    15,
+    14.5
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Mala azul deitada no chão",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "bolsa_viagem",
+   "arquivo": "bolsa_viagem.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    28
+   ],
+   "ancora": [
+    16,
+    4
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 9,
+   "caixa_mundo": [
+    2,
+    4.03,
+    17,
+    12
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Bolsa de viagem largada, roupa para fora",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "pilar_cobertura",
+   "arquivo": "pilar_cobertura.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    112
+   ],
+   "ancora": [
+    16,
+    96
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 100,
+   "caixa_mundo": [
+    3,
+    3,
+    13,
+    13
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Pilar da cobertura das bombas (base zebrada)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "cobertura_posto",
+   "arquivo": "cobertura_posto.png",
+   "grupo": "telhado",
+   "camada": "telhado",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    136
+   ],
+   "ancora": [
+    16,
+    120
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 120,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Cobertura das bombas (módulo; testeira branca e azul)",
+   "elevacao": 100,
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "cobertura_posto_b",
+   "arquivo": "cobertura_posto_b.png",
+   "grupo": "telhado",
+   "camada": "telhado",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    136
+   ],
+   "ancora": [
+    16,
+    120
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 120,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Cobertura com poça e sujeira",
+   "elevacao": 100,
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "cobertura_posto_luz_x",
+   "arquivo": "cobertura_posto_luz_x.png",
+   "grupo": "telhado",
+   "camada": "telhado",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    136
+   ],
+   "ancora": [
+    16,
+    120
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 120,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Cobertura com luminária pendurada na borda +A (usar na borda da frente)",
+   "elevacao": 96,
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "cobertura_posto_luz_y",
+   "arquivo": "cobertura_posto_luz_y.png",
+   "grupo": "telhado",
+   "camada": "telhado",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    136
+   ],
+   "ancora": [
+    16,
+    120
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 120,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Cobertura com luminária pendurada na borda +A (usar na borda da frente)",
+   "elevacao": 96,
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "ilha_bombas_x",
+   "arquivo": "ilha_bombas_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    112,
+    73
+   ],
+   "ancora": [
+    32,
+    17
+   ],
+   "celulas": [
+    5,
+    2
+   ],
+   "altura": 25,
+   "caixa_mundo": [
+    0,
+    6,
+    80,
+    26
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Ilha das bombas (borda zebrada, protetores)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "ilha_bombas_y",
+   "arquivo": "ilha_bombas_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    112,
+    73
+   ],
+   "ancora": [
+    80,
+    17
+   ],
+   "celulas": [
+    2,
+    5
+   ],
+   "altura": 25,
+   "caixa_mundo": [
+    6,
+    0,
+    26,
+    80
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Ilha das bombas (borda zebrada, protetores)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "bomba_x",
+   "arquivo": "bomba_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    75
+   ],
+   "ancora": [
+    32,
+    51
+   ],
+   "celulas": [
+    1,
+    2
+   ],
+   "altura": 56,
+   "caixa_mundo": [
+    2,
+    9,
+    14,
+    25
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Bomba de combustível (visor e bicos em +A)",
+   "elevacao": 5,
+   "sobre": "ilha_bombas",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "bomba_y",
+   "arquivo": "bomba_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    75
+   ],
+   "ancora": [
+    16,
+    51
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 56,
+   "caixa_mundo": [
+    9,
+    2,
+    25,
+    14
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Bomba de combustível (visor e bicos em +A)",
+   "elevacao": 5,
+   "sobre": "ilha_bombas",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "bomba_mangueira_x",
+   "arquivo": "bomba_mangueira_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    75
+   ],
+   "ancora": [
+    32,
+    51
+   ],
+   "celulas": [
+    1,
+    2
+   ],
+   "altura": 56,
+   "caixa_mundo": [
+    2,
+    9,
+    14,
+    32
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Bomba com um bico fora do suporte (mangueira desce para +A)",
+   "elevacao": 5,
+   "sobre": "ilha_bombas",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "bomba_mangueira_y",
+   "arquivo": "bomba_mangueira_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    75
+   ],
+   "ancora": [
+    16,
+    51
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 56,
+   "caixa_mundo": [
+    9,
+    2,
+    32,
+    14
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Bomba com um bico fora do suporte (mangueira desce para +A)",
+   "elevacao": 5,
+   "sobre": "ilha_bombas",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "mangueira_chao_x",
+   "arquivo": "mangueira_chao_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    96,
+    48
+   ],
+   "ancora": [
+    32,
+    0
+   ],
+   "celulas": [
+    4,
+    2
+   ],
+   "altura": 3,
+   "caixa_mundo": [
+    11.9,
+    -0.6,
+    54,
+    21
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Mangueira e bico largados no chão (sai da bomba_mangueira)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "mangueira_chao_y",
+   "arquivo": "mangueira_chao_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    96,
+    48
+   ],
+   "ancora": [
+    64,
+    0
+   ],
+   "celulas": [
+    2,
+    4
+   ],
+   "altura": 3,
+   "caixa_mundo": [
+    -0.6,
+    11.9,
+    21,
+    54
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Mangueira e bico largados no chão (sai da bomba_mangueira)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "placa_precos_x",
+   "arquivo": "placa_precos_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    80,
+    215
+   ],
+   "ancora": [
+    16,
+    175
+   ],
+   "celulas": [
+    4,
+    1
+   ],
+   "altura": 178,
+   "caixa_mundo": [
+    0,
+    4,
+    64,
+    12
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Placa alta do posto com nome e preços (TEXTO_POSTO, PRECOS)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "placa_precos_y",
+   "arquivo": "placa_precos_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    80,
+    215
+   ],
+   "ancora": [
+    64,
+    175
+   ],
+   "celulas": [
+    1,
+    4
+   ],
+   "altura": 178,
+   "caixa_mundo": [
+    4,
+    0,
+    12,
+    64
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Placa alta do posto com nome e preços (TEXTO_POSTO, PRECOS)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "letreiro_loja_x",
+   "arquivo": "letreiro_loja_x.png",
+   "grupo": "objeto",
+   "camada": "sobreposicao",
+   "prioridade": 1,
+   "tamanho": [
+    144,
+    158
+   ],
+   "ancora": [
+    16,
+    86
+   ],
+   "celulas": [
+    8,
+    1
+   ],
+   "altura": 88,
+   "caixa_mundo": [
+    0,
+    4,
+    128,
+    6
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Faixa CONVENIÊNCIA na platibanda (mesmas células da parede)",
+   "elevacao": 68,
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "letreiro_loja_y",
+   "arquivo": "letreiro_loja_y.png",
+   "grupo": "objeto",
+   "camada": "sobreposicao",
+   "prioridade": 1,
+   "tamanho": [
+    144,
+    158
+   ],
+   "ancora": [
+    128,
+    86
+   ],
+   "celulas": [
+    1,
+    8
+   ],
+   "altura": 88,
+   "caixa_mundo": [
+    4,
+    0,
+    6,
+    128
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Faixa CONVENIÊNCIA na platibanda (mesmas células da parede)",
+   "elevacao": 68,
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "compressor_ar",
+   "arquivo": "compressor_ar.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    48
+   ],
+   "ancora": [
+    16,
+    32
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 36,
+   "caixa_mundo": [
+    2,
+    3,
+    15,
+    13
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Compressor de ar (AR) com mangueira enrolada",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "lixeira_posto",
+   "arquivo": "lixeira_posto.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    41
+   ],
+   "ancora": [
+    16,
+    25
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 29,
+   "caixa_mundo": [
+    2,
+    2,
+    14,
+    15
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Lixeira do posto com toalhas de papel",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "balde_rodo",
+   "arquivo": "balde_rodo.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    42
+   ],
+   "ancora": [
+    16,
+    26
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 32,
+   "caixa_mundo": [
+    3,
+    4.03,
+    11,
+    11.97
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Balde com rodo de limpar para-brisa",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "bau_gelo_x",
+   "arquivo": "bau_gelo_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    67
+   ],
+   "ancora": [
+    16,
+    43
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 44,
+   "caixa_mundo": [
+    1,
+    0,
+    31,
+    14
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Baú de gelo da loja (GELO)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "bau_gelo_y",
+   "arquivo": "bau_gelo_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    67
+   ],
+   "ancora": [
+    32,
+    43
+   ],
+   "celulas": [
+    1,
+    2
+   ],
+   "altura": 44,
+   "caixa_mundo": [
+    0,
+    1,
+    14,
+    31
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Baú de gelo da loja (GELO)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_ext_lisa_x",
+   "arquivo": "parede_loja_ext_lisa_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    108
+   ],
+   "ancora": [
+    16,
+    92
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 92,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede da loja de conveniência, face frente: lisa (bloco embaixo, pintura creme)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_ext_lisa_y",
+   "arquivo": "parede_loja_ext_lisa_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    108
+   ],
+   "ancora": [
+    16,
+    92
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 92,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede da loja de conveniência, face frente: lisa (bloco embaixo, pintura creme)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_ext_vitrine_x",
+   "arquivo": "parede_loja_ext_vitrine_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    108
+   ],
+   "ancora": [
+    16,
+    92
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 92,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede da loja de conveniência, face frente: vitrine de vidro",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_ext_vitrine_y",
+   "arquivo": "parede_loja_ext_vitrine_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    108
+   ],
+   "ancora": [
+    16,
+    92
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 92,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede da loja de conveniência, face frente: vitrine de vidro",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_ext_vitrine_cartaz_x",
+   "arquivo": "parede_loja_ext_vitrine_cartaz_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    108
+   ],
+   "ancora": [
+    16,
+    92
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 92,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede da loja de conveniência, face frente: vitrine com cartaz colado",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_ext_vitrine_cartaz_y",
+   "arquivo": "parede_loja_ext_vitrine_cartaz_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    108
+   ],
+   "ancora": [
+    16,
+    92
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 92,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede da loja de conveniência, face frente: vitrine com cartaz colado",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_ext_vitrine_quebrada_x",
+   "arquivo": "parede_loja_ext_vitrine_quebrada_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    108
+   ],
+   "ancora": [
+    16,
+    92
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 92,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede da loja de conveniência, face frente: vitrine quebrada",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_ext_vitrine_quebrada_y",
+   "arquivo": "parede_loja_ext_vitrine_quebrada_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    108
+   ],
+   "ancora": [
+    16,
+    92
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 92,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede da loja de conveniência, face frente: vitrine quebrada",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_ext_porta_x",
+   "arquivo": "parede_loja_ext_porta_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    108
+   ],
+   "ancora": [
+    16,
+    92
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 92,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede da loja de conveniência, face frente: porta de vidro (24H)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_ext_porta_y",
+   "arquivo": "parede_loja_ext_porta_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    108
+   ],
+   "ancora": [
+    16,
+    92
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 92,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede da loja de conveniência, face frente: porta de vidro (24H)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_ext_porta_fundos_x",
+   "arquivo": "parede_loja_ext_porta_fundos_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    108
+   ],
+   "ancora": [
+    16,
+    92
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 92,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede da loja de conveniência, face frente: porta de aço dos fundos",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_ext_porta_fundos_y",
+   "arquivo": "parede_loja_ext_porta_fundos_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    108
+   ],
+   "ancora": [
+    16,
+    92
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 92,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede da loja de conveniência, face frente: porta de aço dos fundos",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "canto_loja_ext",
+   "arquivo": "canto_loja_ext.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    108
+   ],
+   "ancora": [
+    16,
+    92
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 92,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    4
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Pilar de canto externo da loja",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "telhado_loja",
+   "arquivo": "telhado_loja.png",
+   "grupo": "telhado",
+   "camada": "telhado",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    100
+   ],
+   "ancora": [
+    16,
+    84
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 84,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Laje da loja (manta e brita)",
+   "elevacao": 80,
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "telhado_loja_b",
+   "arquivo": "telhado_loja_b.png",
+   "grupo": "telhado",
+   "camada": "telhado",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    100
+   ],
+   "ancora": [
+    16,
+    84
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 84,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Laje da loja com poça e lixo",
+   "elevacao": 80,
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_int_lisa_x",
+   "arquivo": "parede_loja_int_lisa_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    96
+   ],
+   "ancora": [
+    16,
+    80
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 80,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede da loja cheia (fundo do interior): lisa",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_int_lisa_y",
+   "arquivo": "parede_loja_int_lisa_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    96
+   ],
+   "ancora": [
+    16,
+    80
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 80,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede da loja cheia (fundo do interior): lisa",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_int_porta_x",
+   "arquivo": "parede_loja_int_porta_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    96
+   ],
+   "ancora": [
+    16,
+    80
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 80,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede da loja cheia (fundo do interior): porta fechada",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_int_porta_y",
+   "arquivo": "parede_loja_int_porta_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    96
+   ],
+   "ancora": [
+    16,
+    80
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 80,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede da loja cheia (fundo do interior): porta fechada",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_int_porta_aberta_x",
+   "arquivo": "parede_loja_int_porta_aberta_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    96
+   ],
+   "ancora": [
+    16,
+    80
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 80,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    14
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede da loja cheia (fundo do interior): porta aberta (folha girada para dentro, +A)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_int_porta_aberta_y",
+   "arquivo": "parede_loja_int_porta_aberta_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    96
+   ],
+   "ancora": [
+    16,
+    80
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 80,
+   "caixa_mundo": [
+    0,
+    0,
+    14,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede da loja cheia (fundo do interior): porta aberta (folha girada para dentro, +A)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_int_porta_banheiro_x",
+   "arquivo": "parede_loja_int_porta_banheiro_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    96
+   ],
+   "ancora": [
+    16,
+    80
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 80,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede da loja cheia (fundo do interior): porta do banheiro (placa WC)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_int_porta_banheiro_y",
+   "arquivo": "parede_loja_int_porta_banheiro_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    96
+   ],
+   "ancora": [
+    16,
+    80
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 80,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede da loja cheia (fundo do interior): porta do banheiro (placa WC)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_int_porta_fundos_x",
+   "arquivo": "parede_loja_int_porta_fundos_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    96
+   ],
+   "ancora": [
+    16,
+    80
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 80,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede da loja cheia (fundo do interior): porta de aço dos fundos (placa verde de saída)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_int_porta_fundos_y",
+   "arquivo": "parede_loja_int_porta_fundos_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    96
+   ],
+   "ancora": [
+    16,
+    80
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 80,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede da loja cheia (fundo do interior): porta de aço dos fundos (placa verde de saída)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_int_janela_noite_x",
+   "arquivo": "parede_loja_int_janela_noite_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    96
+   ],
+   "ancora": [
+    16,
+    80
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 80,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede da loja cheia (fundo do interior): janela com luz de fora à noite (chuva)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_int_janela_noite_y",
+   "arquivo": "parede_loja_int_janela_noite_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    96
+   ],
+   "ancora": [
+    16,
+    80
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 80,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede da loja cheia (fundo do interior): janela com luz de fora à noite (chuva)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_int_janela_dia_x",
+   "arquivo": "parede_loja_int_janela_dia_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    96
+   ],
+   "ancora": [
+    16,
+    80
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 80,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede da loja cheia (fundo do interior): janela com luz de fora de dia (nublado)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_int_janela_dia_y",
+   "arquivo": "parede_loja_int_janela_dia_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    96
+   ],
+   "ancora": [
+    16,
+    80
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 80,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede da loja cheia (fundo do interior): janela com luz de fora de dia (nublado)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_int_janela_interna_x",
+   "arquivo": "parede_loja_int_janela_interna_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    96
+   ],
+   "ancora": [
+    16,
+    80
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 80,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede da loja cheia (fundo do interior): janela interna com persiana (sala do gerente <-> loja)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_int_janela_interna_y",
+   "arquivo": "parede_loja_int_janela_interna_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    96
+   ],
+   "ancora": [
+    16,
+    80
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 80,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede da loja cheia (fundo do interior): janela interna com persiana (sala do gerente <-> loja)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_int_vitrine_noite_x",
+   "arquivo": "parede_loja_int_vitrine_noite_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    96
+   ],
+   "ancora": [
+    16,
+    80
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 80,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede da loja cheia (fundo do interior): vitrine vista de dentro, noite (contínua de célula em célula)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_int_vitrine_noite_y",
+   "arquivo": "parede_loja_int_vitrine_noite_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    96
+   ],
+   "ancora": [
+    16,
+    80
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 80,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede da loja cheia (fundo do interior): vitrine vista de dentro, noite (contínua de célula em célula)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_int_vitrine_dia_x",
+   "arquivo": "parede_loja_int_vitrine_dia_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    96
+   ],
+   "ancora": [
+    16,
+    80
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 80,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede da loja cheia (fundo do interior): vitrine vista de dentro, dia (contínua de célula em célula)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_int_vitrine_dia_y",
+   "arquivo": "parede_loja_int_vitrine_dia_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    96
+   ],
+   "ancora": [
+    16,
+    80
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 80,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede da loja cheia (fundo do interior): vitrine vista de dentro, dia (contínua de célula em célula)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_int_porta_vidro_x",
+   "arquivo": "parede_loja_int_porta_vidro_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    96
+   ],
+   "ancora": [
+    16,
+    80
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 80,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede da loja cheia (fundo do interior): porta de vidro da entrada vista de dentro",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_int_porta_vidro_y",
+   "arquivo": "parede_loja_int_porta_vidro_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    96
+   ],
+   "ancora": [
+    16,
+    80
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 80,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede da loja cheia (fundo do interior): porta de vidro da entrada vista de dentro",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_int_cartazes_x",
+   "arquivo": "parede_loja_int_cartazes_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    96
+   ],
+   "ancora": [
+    16,
+    80
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 80,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede da loja cheia (fundo do interior): cartazes de promoção",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_int_cartazes_y",
+   "arquivo": "parede_loja_int_cartazes_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    96
+   ],
+   "ancora": [
+    16,
+    80
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 80,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede da loja cheia (fundo do interior): cartazes de promoção",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_int_azulejo_x",
+   "arquivo": "parede_loja_int_azulejo_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    96
+   ],
+   "ancora": [
+    16,
+    80
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 80,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede da loja cheia (fundo do interior), azulejo: lisa",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_int_azulejo_y",
+   "arquivo": "parede_loja_int_azulejo_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    96
+   ],
+   "ancora": [
+    16,
+    80
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 80,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede da loja cheia (fundo do interior), azulejo: lisa",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_int_azulejo_porta_x",
+   "arquivo": "parede_loja_int_azulejo_porta_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    96
+   ],
+   "ancora": [
+    16,
+    80
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 80,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede da loja cheia (fundo do interior), azulejo: porta fechada",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_int_azulejo_porta_y",
+   "arquivo": "parede_loja_int_azulejo_porta_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    96
+   ],
+   "ancora": [
+    16,
+    80
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 80,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede da loja cheia (fundo do interior), azulejo: porta fechada",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_int_azulejo_porta_aberta_x",
+   "arquivo": "parede_loja_int_azulejo_porta_aberta_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    96
+   ],
+   "ancora": [
+    16,
+    80
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 80,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    14
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede da loja cheia (fundo do interior), azulejo: porta aberta (folha girada para dentro, +A)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_int_azulejo_porta_aberta_y",
+   "arquivo": "parede_loja_int_azulejo_porta_aberta_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    96
+   ],
+   "ancora": [
+    16,
+    80
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 80,
+   "caixa_mundo": [
+    0,
+    0,
+    14,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede da loja cheia (fundo do interior), azulejo: porta aberta (folha girada para dentro, +A)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_int_azulejo_porta_banheiro_x",
+   "arquivo": "parede_loja_int_azulejo_porta_banheiro_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    96
+   ],
+   "ancora": [
+    16,
+    80
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 80,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede da loja cheia (fundo do interior), azulejo: porta do banheiro (placa WC)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_int_azulejo_porta_banheiro_y",
+   "arquivo": "parede_loja_int_azulejo_porta_banheiro_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    96
+   ],
+   "ancora": [
+    16,
+    80
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 80,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede da loja cheia (fundo do interior), azulejo: porta do banheiro (placa WC)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_corte_rodape_x",
+   "arquivo": "parede_loja_corte_rodape_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    24
+   ],
+   "ancora": [
+    16,
+    8
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 8,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede da loja cortada (só o rodapé, 8 px): frente do mapa interno ou divisória",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_corte_rodape_y",
+   "arquivo": "parede_loja_corte_rodape_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    24
+   ],
+   "ancora": [
+    16,
+    8
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 8,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede da loja cortada (só o rodapé, 8 px): frente do mapa interno ou divisória",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_corte_rodape_porta_x",
+   "arquivo": "parede_loja_corte_rodape_porta_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    24
+   ],
+   "ancora": [
+    16,
+    8
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 8,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede da loja cortada (só o rodapé) com vão de porta e soleira",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_corte_rodape_porta_y",
+   "arquivo": "parede_loja_corte_rodape_porta_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    24
+   ],
+   "ancora": [
+    16,
+    8
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 8,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede da loja cortada (só o rodapé) com vão de porta e soleira",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "canto_loja_corte_rodape",
+   "arquivo": "canto_loja_corte_rodape.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    24
+   ],
+   "ancora": [
+    16,
+    8
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 8,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    4
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Pilar que fecha o encontro de duas paredes cortadas da loja (só o rodapé)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_corte_meia_x",
+   "arquivo": "parede_loja_corte_meia_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    40
+   ],
+   "ancora": [
+    16,
+    24
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 24,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede da loja cortada (meia altura, 24 px): frente do mapa interno ou divisória",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_corte_meia_y",
+   "arquivo": "parede_loja_corte_meia_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    40
+   ],
+   "ancora": [
+    16,
+    24
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 24,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede da loja cortada (meia altura, 24 px): frente do mapa interno ou divisória",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_corte_meia_porta_x",
+   "arquivo": "parede_loja_corte_meia_porta_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    40
+   ],
+   "ancora": [
+    16,
+    24
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 24,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede da loja cortada (meia altura) com vão de porta e soleira",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "parede_loja_corte_meia_porta_y",
+   "arquivo": "parede_loja_corte_meia_porta_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    40
+   ],
+   "ancora": [
+    16,
+    24
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 24,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede da loja cortada (meia altura) com vão de porta e soleira",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "canto_loja_corte_meia",
+   "arquivo": "canto_loja_corte_meia.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    40
+   ],
+   "ancora": [
+    16,
+    24
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 24,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    4
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Pilar que fecha o encontro de duas paredes cortadas da loja (meia altura)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "gondola_x",
+   "arquivo": "gondola_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    64,
+    78
+   ],
+   "ancora": [
+    16,
+    46
+   ],
+   "celulas": [
+    3,
+    1
+   ],
+   "altura": 46,
+   "caixa_mundo": [
+    -0.01,
+    2,
+    48.6,
+    14
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Gôndola dupla com produtos (4 prateleiras dos dois lados)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "gondola_y",
+   "arquivo": "gondola_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    64,
+    78
+   ],
+   "ancora": [
+    48,
+    46
+   ],
+   "celulas": [
+    1,
+    3
+   ],
+   "altura": 46,
+   "caixa_mundo": [
+    2,
+    -0.01,
+    14,
+    48.6
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Gôndola dupla com produtos (4 prateleiras dos dois lados)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "gondola_saqueada_x",
+   "arquivo": "gondola_saqueada_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    64,
+    78
+   ],
+   "ancora": [
+    16,
+    46
+   ],
+   "celulas": [
+    3,
+    1
+   ],
+   "altura": 46,
+   "caixa_mundo": [
+    -0.01,
+    2,
+    48,
+    14
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Gôndola saqueada (quase vazia, produtos caídos)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "gondola_saqueada_y",
+   "arquivo": "gondola_saqueada_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    64,
+    78
+   ],
+   "ancora": [
+    48,
+    46
+   ],
+   "celulas": [
+    1,
+    3
+   ],
+   "altura": 46,
+   "caixa_mundo": [
+    2,
+    -0.01,
+    14,
+    48
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Gôndola saqueada (quase vazia, produtos caídos)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "gondola_tombada_x",
+   "arquivo": "gondola_tombada_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    96,
+    56
+   ],
+   "ancora": [
+    48,
+    8
+   ],
+   "celulas": [
+    3,
+    3
+   ],
+   "altura": 12,
+   "caixa_mundo": [
+    0,
+    4,
+    48.45,
+    40.81
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Gôndola tombada com produtos espalhados",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "gondola_tombada_y",
+   "arquivo": "gondola_tombada_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    96,
+    56
+   ],
+   "ancora": [
+    48,
+    8
+   ],
+   "celulas": [
+    3,
+    3
+   ],
+   "altura": 12,
+   "caixa_mundo": [
+    4,
+    0,
+    40.81,
+    48.45
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Gôndola tombada com produtos espalhados",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "geladeira_bebidas_x",
+   "arquivo": "geladeira_bebidas_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    96
+   ],
+   "ancora": [
+    16,
+    72
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 72,
+   "caixa_mundo": [
+    0,
+    0,
+    32,
+    14
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Geladeira de bebidas com 2 portas de vidro (BEBIDAS)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "geladeira_bebidas_y",
+   "arquivo": "geladeira_bebidas_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    96
+   ],
+   "ancora": [
+    32,
+    72
+   ],
+   "celulas": [
+    1,
+    2
+   ],
+   "altura": 72,
+   "caixa_mundo": [
+    0,
+    0,
+    14,
+    32
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Geladeira de bebidas com 2 portas de vidro (BEBIDAS)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "geladeira_bebidas_aberta_x",
+   "arquivo": "geladeira_bebidas_aberta_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    64,
+    104
+   ],
+   "ancora": [
+    32,
+    72
+   ],
+   "celulas": [
+    2,
+    2
+   ],
+   "altura": 72,
+   "caixa_mundo": [
+    0,
+    0,
+    32,
+    28
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Geladeira de bebidas com a porta aberta e prateleiras saqueadas",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "geladeira_bebidas_aberta_y",
+   "arquivo": "geladeira_bebidas_aberta_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    64,
+    104
+   ],
+   "ancora": [
+    32,
+    72
+   ],
+   "celulas": [
+    2,
+    2
+   ],
+   "altura": 72,
+   "caixa_mundo": [
+    0,
+    0,
+    28,
+    32
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Geladeira de bebidas com a porta aberta e prateleiras saqueadas",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "balcao_loja_x",
+   "arquivo": "balcao_loja_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    43
+   ],
+   "ancora": [
+    16,
+    27
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 28,
+   "caixa_mundo": [
+    0,
+    2,
+    16,
+    14
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Balcão do caixa da loja (módulo, tampo em 28)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "balcao_loja_y",
+   "arquivo": "balcao_loja_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    43
+   ],
+   "ancora": [
+    16,
+    27
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 28,
+   "caixa_mundo": [
+    2,
+    0,
+    14,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Balcão do caixa da loja (módulo, tampo em 28)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "balcao_loja_ponta_x",
+   "arquivo": "balcao_loja_ponta_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    43
+   ],
+   "ancora": [
+    16,
+    27
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 28,
+   "caixa_mundo": [
+    0,
+    2,
+    16,
+    14
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Ponta do balcão da loja (fecha em +L)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "balcao_loja_ponta_y",
+   "arquivo": "balcao_loja_ponta_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    43
+   ],
+   "ancora": [
+    16,
+    27
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 28,
+   "caixa_mundo": [
+    2,
+    0,
+    14,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Ponta do balcão da loja (fecha em +L)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "caixa_loja",
+   "arquivo": "caixa_loja.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    51
+   ],
+   "ancora": [
+    16,
+    35
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 40,
+   "caixa_mundo": [
+    3,
+    3,
+    13,
+    15
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Caixa registradora com a gaveta aberta e só um curativo dentro (decisão 50)",
+   "elevacao": 28,
+   "sobre": "balcao_loja",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "expositor_balas",
+   "arquivo": "expositor_balas.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    51
+   ],
+   "ancora": [
+    16,
+    35
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 37,
+   "caixa_mundo": [
+    2,
+    3,
+    14,
+    13
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Expositor de balas no balcão (faltando caixas)",
+   "elevacao": 28,
+   "sobre": "balcao_loja",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "prateleira_cigarros_x",
+   "arquivo": "prateleira_cigarros_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    64,
+    104
+   ],
+   "ancora": [
+    16,
+    72
+   ],
+   "celulas": [
+    3,
+    1
+   ],
+   "altura": 72,
+   "caixa_mundo": [
+    0,
+    0,
+    48,
+    10
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Armário de cigarros atrás do balcão (TABACARIA), maços faltando",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "prateleira_cigarros_y",
+   "arquivo": "prateleira_cigarros_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    64,
+    104
+   ],
+   "ancora": [
+    48,
+    72
+   ],
+   "celulas": [
+    1,
+    3
+   ],
+   "altura": 72,
+   "caixa_mundo": [
+    0,
+    0,
+    10,
+    48
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Armário de cigarros atrás do balcão (TABACARIA), maços faltando",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "revisteiro_x",
+   "arquivo": "revisteiro_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    57
+   ],
+   "ancora": [
+    16,
+    33
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 34,
+   "caixa_mundo": [
+    0,
+    3,
+    32,
+    12
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Revisteiro de arame com revistas",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "revisteiro_y",
+   "arquivo": "revisteiro_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    57
+   ],
+   "ancora": [
+    32,
+    33
+   ],
+   "celulas": [
+    1,
+    2
+   ],
+   "altura": 34,
+   "caixa_mundo": [
+    3,
+    0,
+    12,
+    32
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Revisteiro de arame com revistas",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "estacao_cafe_x",
+   "arquivo": "estacao_cafe_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    67
+   ],
+   "ancora": [
+    16,
+    43
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 46,
+   "caixa_mundo": [
+    0,
+    2,
+    32,
+    14
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Bancada do café: máquina, jarras, copos e sachês",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "estacao_cafe_y",
+   "arquivo": "estacao_cafe_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    67
+   ],
+   "ancora": [
+    32,
+    43
+   ],
+   "celulas": [
+    1,
+    2
+   ],
+   "altura": 46,
+   "caixa_mundo": [
+    2,
+    0,
+    14,
+    32
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Bancada do café: máquina, jarras, copos e sachês",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "fardos_agua",
+   "arquivo": "fardos_agua.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    31
+   ],
+   "ancora": [
+    16,
+    15
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 18,
+   "caixa_mundo": [
+    2,
+    2,
+    14,
+    14
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Fardos de garrafas de água (estoque)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "cesta_compras",
+   "arquivo": "cesta_compras.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    19
+   ],
+   "ancora": [
+    16,
+    3
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 8,
+   "caixa_mundo": [
+    3,
+    4,
+    13,
+    12
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Cesta de compras largada no chão",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "mesa_escritorio_x",
+   "arquivo": "mesa_escritorio_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    56
+   ],
+   "ancora": [
+    16,
+    32
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 35,
+   "caixa_mundo": [
+    0,
+    1,
+    32,
+    19
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Mesa do gerente: monitor, teclado, papéis, caneca, gaveta aberta",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "mesa_escritorio_y",
+   "arquivo": "mesa_escritorio_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    56
+   ],
+   "ancora": [
+    32,
+    32
+   ],
+   "celulas": [
+    1,
+    2
+   ],
+   "altura": 35,
+   "caixa_mundo": [
+    1,
+    0,
+    19,
+    32
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Mesa do gerente: monitor, teclado, papéis, caneca, gaveta aberta",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "radio_comunicacao_x",
+   "arquivo": "radio_comunicacao_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    54
+   ],
+   "ancora": [
+    16,
+    38
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 46,
+   "caixa_mundo": [
+    3,
+    3,
+    14,
+    14
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Rádio de comunicação com microfone de mesa (mensagem oficial, decisão 50)",
+   "elevacao": 26,
+   "sobre": "mesa_escritorio",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "radio_comunicacao_y",
+   "arquivo": "radio_comunicacao_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    54
+   ],
+   "ancora": [
+    16,
+    38
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 46,
+   "caixa_mundo": [
+    3,
+    3,
+    14,
+    14
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Rádio de comunicação com microfone de mesa (mensagem oficial, decisão 50)",
+   "elevacao": 26,
+   "sobre": "mesa_escritorio",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "cadeira_escritorio_x",
+   "arquivo": "cadeira_escritorio_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    46
+   ],
+   "ancora": [
+    16,
+    30
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 32,
+   "caixa_mundo": [
+    2,
+    2,
+    14,
+    13
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Cadeira giratória do escritório",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "cadeira_escritorio_y",
+   "arquivo": "cadeira_escritorio_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    46
+   ],
+   "ancora": [
+    16,
+    30
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 32,
+   "caixa_mundo": [
+    2,
+    2,
+    13,
+    14
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Cadeira giratória do escritório",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "arquivo_x",
+   "arquivo": "arquivo_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    59
+   ],
+   "ancora": [
+    16,
+    43
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 44,
+   "caixa_mundo": [
+    2,
+    0,
+    14,
+    10
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Arquivo de aço de 4 gavetas",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "arquivo_y",
+   "arquivo": "arquivo_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    59
+   ],
+   "ancora": [
+    16,
+    43
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 44,
+   "caixa_mundo": [
+    0,
+    2,
+    10,
+    14
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Arquivo de aço de 4 gavetas",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "arquivo_aberto_x",
+   "arquivo": "arquivo_aberto_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    59
+   ],
+   "ancora": [
+    16,
+    43
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 44,
+   "caixa_mundo": [
+    2,
+    0,
+    14,
+    16
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Arquivo com uma gaveta aberta (pastas)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "arquivo_aberto_y",
+   "arquivo": "arquivo_aberto_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    59
+   ],
+   "ancora": [
+    16,
+    43
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 44,
+   "caixa_mundo": [
+    0,
+    2,
+    16,
+    14
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Arquivo com uma gaveta aberta (pastas)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "cofre_x",
+   "arquivo": "cofre_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    40
+   ],
+   "ancora": [
+    16,
+    24
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 26,
+   "caixa_mundo": [
+    2,
+    2,
+    14,
+    14
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Cofre de aço com segredo (fechado)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "cofre_y",
+   "arquivo": "cofre_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    40
+   ],
+   "ancora": [
+    16,
+    24
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 26,
+   "caixa_mundo": [
+    2,
+    2,
+    14,
+    14
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Cofre de aço com segredo (fechado)",
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "quadro_avisos_x",
+   "arquivo": "quadro_avisos_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    76
+   ],
+   "ancora": [
+    16,
+    52
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 54,
+   "caixa_mundo": [
+    0,
+    4,
+    32,
+    5
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Quadro de avisos de cortiça com escala e recados",
+   "elevacao": 30,
+   "tarefa": "T-084"
+  },
+  {
+   "nome": "quadro_avisos_y",
+   "arquivo": "quadro_avisos_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    76
+   ],
+   "ancora": [
+    32,
+    52
+   ],
+   "celulas": [
+    1,
+    2
+   ],
+   "altura": 54,
+   "caixa_mundo": [
+    4,
+    0,
+    5,
+    32
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Quadro de avisos de cortiça com escala e recados",
+   "elevacao": 30,
+   "tarefa": "T-084"
   }
  ]
 }

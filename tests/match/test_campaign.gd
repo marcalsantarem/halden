@@ -256,3 +256,74 @@ func test_weighted_floor_is_fixed() -> void:
 
 func test_menu_campaign_available() -> void:
 	assert_true(ResourceLoader.exists(MainMenu.SCENE_CAMPAIGN), "botão CAMPANHA abre a cena")
+
+
+class FakeUi extends Node:
+	var reading := false
+
+	func is_reading() -> bool:
+		return reading
+
+
+func _push(ev: InputEvent) -> void:
+	Input.parse_input_event(ev)
+	Input.flush_buffered_events()
+
+
+func _mouse(pressed: bool) -> void:
+	var m := InputEventMouseButton.new()
+	m.button_index = MOUSE_BUTTON_LEFT
+	m.pressed = pressed
+	m.button_mask = MOUSE_BUTTON_MASK_LEFT if pressed else 0
+	_push(m)
+
+
+func _touch(pressed: bool) -> void:
+	var t := InputEventScreenTouch.new()
+	t.index = 0
+	t.pressed = pressed
+	_push(t)
+
+
+## T-092 (J5 do qa-M5): o toque/clique/tecla que fecha a leitura não chega à luta nem a outra
+## ação. A sala segue "lendo" até o gesto soltar; a luta do ferido (que espera is_reading) só
+## abre depois.
+func test_closing_gesture_holds_reading() -> void:
+	var world := CampaignWorld.new()
+	var ui := FakeUi.new()
+	world.ui = ui
+	assert_false(world.is_reading())
+	# Toque: fecha no aperto; até soltar, ainda lendo.
+	ui.reading = true
+	assert_true(world.is_reading())
+	_touch(true)
+	ui.reading = false
+	assert_true(world.is_reading(), "toque que fechou ainda na tela")
+	_touch(false)
+	assert_false(world.is_reading(), "soltou: a partida segue")
+	# Clique (PC).
+	ui.reading = true
+	world.is_reading()
+	_mouse(true)
+	ui.reading = false
+	assert_true(world.is_reading(), "clique que fechou ainda apertado")
+	_mouse(false)
+	assert_false(world.is_reading())
+	# E (interact).
+	ui.reading = true
+	world.is_reading()
+	Input.action_press(&"interact")
+	ui.reading = false
+	assert_true(world.is_reading(), "E que fechou ainda apertado")
+	Input.action_release(&"interact")
+	assert_false(world.is_reading())
+	# Fechou sem gesto (código) e um clique depois não volta a travar.
+	ui.reading = true
+	world.is_reading()
+	ui.reading = false
+	assert_false(world.is_reading(), "sem gesto: segue na hora")
+	_mouse(true)
+	assert_false(world.is_reading(), "clique novo não é o gesto que fechou")
+	_mouse(false)
+	ui.free()
+	world.free()

@@ -38,6 +38,10 @@ from PIL import Image, ImageDraw  # noqa: E402
 
 W, H = 48, 48
 FOOT = (24, 46)  # pé (origem do modelo) dentro do quadro; vai no slice `pe` do JSON
+# T-090: folha em grade de COLS colunas (linha a linha, como o "Por linhas" do Aseprite), para
+# nenhuma dimensão passar de MAX_SIDE px (limite de textura do WebGL).
+COLS = 16
+MAX_SIDE = 8192
 THETA = math.radians(30)  # elevação da câmera
 VIEW = np.array([0.0, math.cos(THETA), -math.sin(THETA)])  # direção do olhar
 RIGHT = np.array([1.0, 0.0, 0.0])
@@ -121,6 +125,40 @@ INFECTED = {
     },
     "extra": [(EYE_DARK, "olhos (o jogo faz brilhar)"), (EYE_LIGHT, "olhos (o jogo faz brilhar)")]
     + [(c, "sangue") for c in BLOOD],
+}
+# T-084: homem ferido (frentista no estágio 1). Mais humano que o comum: postura quase ereta,
+# olhos e pele de gente; ferimento no braço esquerdo com a cor `sangue` da paleta do cenário
+# (decisão 45). idle: sentado encostado, apertando o braço; fala: gesticula sentado; levantar.
+# idle_em_pe (T-089): de pé, curvado, segura o braço ferido; respiração curta com pontada de dor.
+SANGUE = "5a201b"
+FERIDO_ANIMS = [
+    ("idle", [420] * 4, True),
+    ("fala", [220] * 4, True),
+    ("levantar", [220, 200, 220, 300], False),
+    ("walk", [200, 180, 220, 180], True),
+    ("alert", [200, 400], False),
+    ("attack", [280, 120, 120, 250], False),
+    ("grab", [250, 250], True),
+    ("hit", [80, 200], False),
+    ("stun", [150, 250, 300], False),
+    ("death", [150, 150, 200, 1000], False),
+    ("idle_em_pe", [380, 380, 460, 380], True),  # T-089: parado em pé, respira com dor
+]
+FERIDO = {
+    "name": "homem_ferido_iso_48x48",
+    "anims": FERIDO_ANIMS,
+    "ramps": {
+        "skin": ["8c6c58", "a8846c", "c09c82", "d3b39a"],
+        "hair": ["2b231c", "3a2f25", "4a3d30"],
+        "shirt": ["2a3440", "36434f", "465563", "58697a", "6c7e8e"],
+        "pants": ["1f2226", "2a2e33", "383d43", "4a5057"],
+        "boots": ["2c2620", "443d33", "62594c"],
+        "cap": ["6b5524", "8a6e30", "a8893f"],
+        "rag": ["9c9584", "b8b19e", "d0cab6"],
+    },
+    "extra": [(SANGUE, "sangue (cor da paleta do cenário, decisão 45)")],
+    # sentado, o corpo cobre o pé de verdade (não é sombra pintada): sem a checagem da sombra
+    "sentado": ("idle", "fala", "levantar"),
 }
 
 
@@ -552,6 +590,152 @@ def infected(anim, i, dip=0.0):
     return rig
 
 
+# ---------------------------------------------------------------- homem ferido (T-084)
+
+def F0(**kw):
+    p = dict(bob=0.0, lean=6.0, roll=0.0, twist=0.0, nod=4.0, root=(0, 0, 0), fall=0.0, hz=20.0,
+             feet=((0.5, 0.0), (-0.5, 0.0)), lh=(-8.0, 2.0, 22.0), lpole=(-0.3, -1.0, 0.0),
+             rh=(-4.6, 4.0, 29.5), rpole=(0.6, 0.2, -1.0))
+    p.update(kw)
+    return p
+
+
+# sentado no chão, encostado (costas para trás), pernas para a frente, braço ferido no colo
+SIT = dict(hz=7.0, lean=-16.0, feet=((11.0, 0.0, -3.5), (14.0, 0.0, 3.5)), lh=(-6.5, 7.5, 21.5),
+           lpole=(-1.0, -0.3, -0.2))
+HANDS_UP = dict(lpole=(-1.0, -0.2, -1.0), rpole=(1.0, -0.2, -1.0))
+RFREE = (1.0, -0.3, -0.6)
+
+
+def ferido_pose(anim, i):
+    if anim == "idle":  # respira curto, cabeça caída, aperta o ferimento
+        return F0(**dict(SIT, bob=[0, -0.3, -0.5, -0.3][i], nod=[12, 14, 16, 14][i], roll=[3, 4, 5, 4][i]))
+    if anim == "fala":  # olha para cima e gesticula com a mão boa
+        rh = [(5.0, 9.0, 31.0), (6.5, 10.0, 36.0), (3.5, 9.5, 29.0), (7.0, 8.5, 33.5)][i]
+        return F0(**dict(SIT, lean=-6, nod=[-4, -8, -2, -6][i], roll=[2, 0, 3, 1][i], twist=[4, 8, 2, 6][i],
+                         rh=rh, rpole=RFREE))
+    if anim == "levantar":
+        k = [dict(hz=8.0, lean=18, nod=6, feet=((6.0, 0.0, -1.5), (8.0, 0.0, 1.5)), rh=(5.0, 10.0, 14.0),
+                  rpole=(1, -0.3, -0.4), lh=(-6.5, 7.0, 21.0)),
+             dict(hz=12.0, lean=34, nod=-2, feet=((3.5, 0.0, -1.5), (4.5, 0.0, 1.5)), rh=(4.0, 10.5, 16.0),
+                  rpole=(1, -0.3, -0.4)),
+             dict(hz=16.0, lean=24, nod=0, feet=((1.5, 0.0, -1.0), (0.5, 0.0, 1.0))),
+             dict(hz=19.0, lean=10, nod=4)][i]
+        return F0(**k)
+    if anim == "walk":  # cambaleia segurando o braço; o ferido balança solto
+        ph = i * math.pi / 2
+        c, s = math.cos(ph), math.sin(ph)
+        return F0(bob=-0.8 * abs(c), lean=9 + 2 * s, roll=4 * c, twist=-4 * c, nod=6 + 2 * s,
+                  feet=((4.5 * c, 1.8 * max(0.0, s)), (-4.0 * c, 0.8 * max(0.0, -s))),
+                  lh=(-8.2, 2.0 + 1.5 * c, 21.5))
+    if anim == "alert":
+        return F0(lean=[2, -2][i], nod=[-12, -20][i], roll=[1, -2][i],
+                  rh=[(-4.6, 4.0, 29.5), (5.5, 6.0, 27.0)][i], rpole=RFREE, feet=((0.5, 0.0), (-1.5, 0.0)))
+    if anim == "attack":
+        k = [dict(lean=-2, nod=-14, root=(0, -1.0, 0), lh=(-5.5, 5.0, 39.0), rh=(5.5, 5.0, 40.0),
+                  feet=((1.0, 0.0), (-2.0, 0.0))),
+             dict(lean=24, nod=6, root=(0, 2.2, 0), bob=-0.8, lh=(-4.0, 12.5, 33.0), rh=(4.0, 12.5, 33.5),
+                  feet=((5.0, 0.0), (-3.0, 0.0))),
+             dict(lean=30, nod=10, root=(0, 3.0, 0), bob=-1.2, lh=(-2.6, 12.8, 30.0), rh=(2.6, 12.8, 30.0),
+                  feet=((6.0, 0.0), (-3.0, 0.0))),
+             dict(lean=18, nod=6, root=(0, 2.2, 0), bob=-0.8, lh=(-5.0, 10.5, 30.0), rh=(5.0, 10.5, 31.0),
+                  feet=((4.5, 0.0), (-2.5, 0.0)))][i]
+        return F0(**HANDS_UP, **k)
+    if anim == "grab":
+        k = [dict(lean=20, nod=4, roll=-3, lh=(-3.6, 11.5, 34.0), rh=(3.6, 11.5, 34.0)),
+             dict(lean=24, nod=14, roll=4, bob=-0.6, root=(0, 2.6, 0), lh=(-3.0, 10.8, 33.0), rh=(3.2, 11.0, 33.4))][i]
+        base = dict(HANDS_UP, feet=((3.5, 0.0), (-2.5, 0.0)), root=(0, 2.0, 0))
+        base.update(k)
+        return F0(**base)
+    if anim == "hit":
+        if i == 0:
+            return F0(lean=-8, nod=-22, root=(0, -2.6, 0), roll=-6, lh=(-9.5, 3.0, 31.0), rh=(9.0, 5.0, 35.0),
+                      rpole=RFREE, feet=((0.5, 0.0), (-1.5, 0.0)))
+        return F0(lean=4, nod=-6, root=(0, -1.6, 0), roll=-2, bob=-0.5, lh=(-8.0, 4.0, 26.0),
+                  feet=((0.5, 0.0), (-1.0, 0.0)))
+    if anim == "stun":
+        k = [dict(lean=-8, roll=-10, nod=-16, root=(-0.8, -2.2, 0), lh=(-10.0, 2.0, 30.0), rh=(8.0, 6.0, 33.0),
+                  rpole=RFREE, feet=((0.0, 0.0, -1.0), (-2.0, 1.5))),
+             dict(lean=2, roll=9, nod=10, root=(0.8, -3.0, 0), bob=-0.8, lh=(-7.0, 5.0, 26.0), rh=(9.0, 3.0, 29.0),
+                  rpole=RFREE, feet=((-1.5, 1.0, 1.5), (-3.0, 0.0))),
+             dict(lean=12, roll=3, nod=8, root=(0.2, -2.4, 0), bob=-0.4, feet=((0.5, 0.0), (-2.5, 0.0)))][i]
+        return F0(**k)
+    if anim == "death":
+        k = [dict(lean=-10, nod=-26, root=(0, -1.8, 0), roll=-5, lh=(-9.5, 2.0, 32.0), rh=(9.5, 4.0, 34.0)),
+             dict(lean=18, nod=22, bob=-7.0, fall=28, root=(0, -0.8, 0), feet=((2.0, 0.0, -0.5), (-1.0, 0.0, 0.5)),
+                  lh=(-8.0, 5.0, 22.0), rh=(8.0, 5.5, 22.5)),
+             dict(lean=8, nod=10, bob=-6.0, fall=62, root=(0, -0.4, 0), feet=((1.5, 0.0, -1.0), (-0.5, 0.0, 1.0)),
+                  lh=(-10.0, 3.0, 26.0), rh=(10.0, 3.5, 27.0)),
+             dict(lean=0, nod=-12, bob=-1.0, fall=FALL_FULL, roll=-3, feet=((0.5, 0.0, -1.5), (-0.5, 0.0, 1.5)),
+                  lh=(-10.0, 2.0, 25.0), rh=(10.5, 4.0, 27.0))][i]
+        return F0(rpole=RFREE, **k)
+    if anim == "idle_em_pe":  # de pé, curvado para o lado ferido, a mão boa aperta o braço
+        k = [dict(bob=0.0, lean=8, nod=6, roll=3, rh=(-4.6, 4.0, 29.5), lh=(-8.0, 2.0, 22.0)),
+             dict(bob=-0.3, lean=9, nod=8, roll=4, rh=(-4.8, 4.2, 30.0), lh=(-8.0, 2.2, 22.3)),
+             dict(bob=-0.6, lean=12, nod=13, roll=6, twist=-3, rh=(-5.2, 4.4, 29.0), lh=(-7.4, 3.0, 22.8)),
+             dict(bob=-0.3, lean=9, nod=8, roll=4, rh=(-4.8, 4.2, 30.0), lh=(-8.0, 2.2, 22.3))][i]
+        return F0(feet=((1.0, 0.0), (-0.8, 0.0)), **k)
+    raise ValueError(anim)
+
+
+def ferido(anim, i, dip=0.0):
+    p = ferido_pose(anim, i)
+    rig = Rig()
+    rig.root = np.array(p["root"], float)
+    rig.fall = p["fall"]
+    hz = p["hz"] + p["bob"] + dip
+    legs(rig, "pants", "boots", p["feet"], hip_z=hz, hip_x=3.0)
+    rig.frame("up", body_rot(p["lean"], p["roll"], p["twist"]), (0, 0, 20), (0, 0, hz - 20))
+    rig.frame("head", body_rot(p["nod"]), (0, 0.2, 37.5), parent="up")
+    # camisa de frentista (manga curta), bolsos, crachá, cinto
+    rig.box((0, 0, 28.6), (6.4, 3.5, 9.0), 3.0, "shirt", "up")
+    rig.box((0, 0.1, 20.4), (6.0, 3.2, 1.1), 0.8, "pants", "up")
+    rig.ell((0, -0.3, 37.0), (4.2, 3.3, 1.5), "shirt", "up")  # gola
+    for x in (-3.2, 3.2):
+        rig.box((x, 3.3, 31.8), (1.6, 0.5, 1.6), 0.4, "shirt", "up")
+    for q in (2.4, 3.2, 4.0):
+        rig.decal((q, 3.95, 33.6), "d0cab6", "up")  # crachá
+    for q in ((-5.4, 3.3, 30.5), (-4.6, 3.6, 27.0), (-5.9, 2.8, 24.5), (-3.9, 3.7, 24.0), (-6.3, 1.0, 33.0)):
+        rig.decal(q, SANGUE, "up")  # sangue escorrido na camisa
+    # cabeça: pescoço, rosto, orelhas, cabelo curto e boné
+    rig.cap((0, 0, 37), (0, 0.4, 40), 1.8, "skin", "up")
+    rig.ell((0, 0.7, 43.4), (3.7, 3.8, 4.6), "skin", "head")
+    for x in (-3.7, 3.7):
+        rig.ell((x, 0.2, 43.0), (0.9, 1.1, 1.4), "skin", "head")
+    rig.ell((0, -1.2, 44.6), (4.0, 3.8, 3.6), "hair", "head")
+    rig.ell((0, -0.2, 46.4), (4.3, 4.2, 2.5), "cap", "head")
+    rig.box((0, 4.3, 46.0), (3.0, 1.7, 0.45), 0.3, "cap", "head")  # aba
+    for x in (-1.5, 1.5):
+        rig.decal((x, 4.3, 43.0), OUTLINE, "head")
+    rig.decal((0, 4.25, 41.0), "a8846c", "head")  # boca
+    # braço direito (bom) e esquerdo (ferido: atadura com sangue, sangue no antebraço)
+    for side, h, pole in ((1, p["rh"], p["rpole"]), (-1, p["lh"], p["lpole"])):
+        sh = np.array([side * 7.6, 0.3, 35.2])
+        el, ha = ik(sh, h, 7.4, 6.8, pole)
+        rig.cap(sh, el, 2.2, "shirt", "up")
+        rig.cap(el, ha, 1.9, "skin", "up")
+        rig.ell(ha, (1.8, 1.8, 1.8), "skin", "up")
+        if side < 0:
+            a, b = sh + (el - sh) * 0.55, sh + (el - sh) * 0.95
+            rig.cap(a, b, 2.55, "rag", "up")
+            ax = unit(b - a)
+            for t in (0.2, 0.5, 0.8):
+                c = a + (b - a) * t
+                for ang in range(0, 360, 40):
+                    v = np.array([math.cos(math.radians(ang)), math.sin(math.radians(ang)), 0.3])
+                    v = unit(v - ax * (v @ ax))
+                    if (ang // 40 + int(t * 10)) % 3 != 0:
+                        rig.decal(c + v * 2.6, SANGUE, "up")
+            fx = unit(ha - el)
+            for t in (0.15, 0.45, 0.7):
+                c = el + (ha - el) * t
+                for ang in (60, 100, 140, 200, 300):
+                    v = np.array([math.cos(math.radians(ang)), math.sin(math.radians(ang)), 0.0])
+                    v = unit(v - fx * (v @ fx))
+                    rig.decal(c + v * 2.0, SANGUE, "up")
+    return rig
+
+
 # ---------------------------------------------------------------- render
 
 def heading(f):
@@ -702,6 +886,18 @@ def render(rig, f, ramps):
 
 # ---------------------------------------------------------------- folha
 
+def cell(k):
+    """Canto (x, y) do quadro k na grade da folha."""
+    return (k % COLS) * W, (k // COLS) * H
+
+
+def sheet_size(n):
+    """(largura, altura) da folha com n quadros; nenhuma acima de MAX_SIDE."""
+    w, h = W * min(n, COLS), H * -(-n // COLS)
+    if max(w, h) > MAX_SIDE:
+        raise SystemExit("folha %dx%d passa de %d px" % (w, h, MAX_SIDE))
+    return w, h
+
 def frame_list(char):
     """[(direção, animação, quadro, ms)] na ordem da folha (a mesma do modelo .lua)."""
     out = []
@@ -729,7 +925,7 @@ def aseprite_json(char, ms_list):
     for k, ms in enumerate(ms_list):
         L += ['   {',
               '    "filename": "%s %d.aseprite",' % (name, k),
-              '    "frame": { "x": %d, "y": 0, "w": %d, "h": %d },' % (k * W, W, H),
+              '    "frame": { "x": %d, "y": %d, "w": %d, "h": %d },' % (cell(k) + (W, H)),
               '    "rotated": false,',
               '    "trimmed": false,',
               '    "spriteSourceSize": { "x": 0, "y": 0, "w": %d, "h": %d },' % (W, H),
@@ -741,7 +937,7 @@ def aseprite_json(char, ms_list):
           '  "version": "%s",' % ASEPRITE_VERSION,
           '  "image": "%s.png",' % name,
           '  "format": "I8",',
-          '  "size": { "w": %d, "h": %d },' % (W * n, H),
+          '  "size": { "w": %d, "h": %d },' % sheet_size(n),
           '  "scale": "1",',
           '  "frameTags": [']
     tags = tags_of(char)
@@ -786,9 +982,9 @@ def build(char, rig_fn):
                 break
         images.append(im)
         ms_list.append(ms)
-    sheet = Image.new("RGBA", (W * len(images), H), (0, 0, 0, 0))
+    sheet = Image.new("RGBA", sheet_size(len(images)), (0, 0, 0, 0))
     for k, im in enumerate(images):
-        sheet.paste(im, (k * W, 0))
+        sheet.paste(im, cell(k))
     return sheet, ms_list
 
 
@@ -804,10 +1000,11 @@ def check(sheet, char):
                 ell.append((y, x))
     for t in tags_of(char):
         for k in range(t["from"], t["to"] + 1):
-            fr = a[:, k * W:(k + 1) * W]
+            x0, y0 = cell(k)
+            fr = a[y0:y0 + H, x0:x0 + W]
             if fr[0].any() or fr[:, 0].any() or fr[:, -1].any():
                 print("  aviso: %s quadro %d encosta na borda" % (t["name"], k - t["from"]))
-            if all(fr[y, x] for y, x in ell):
+            if t["name"].rsplit("_", 1)[0] not in char.get("sentado", ()) and all(fr[y, x] for y, x in ell):
                 raise SystemExit("%s quadro %d cobre a sombra do pé" % (t["name"], k - t["from"]))
 
 
@@ -817,21 +1014,23 @@ def previews(sheet, char, folder, z=4):
     bg = (30, 29, 27, 255)  # chão escuro, como no jogo
     name = char["name"]
 
-    def ground(w):
-        b = Image.new("RGBA", (w, H), bg)
+    def ground(w, h):
+        b = Image.new("RGBA", (w, h), bg)
         dr = ImageDraw.Draw(b)
-        for k in range(w // W):
-            cx = k * W + FOOT[0]
-            dr.ellipse((cx - 7, FOOT[1] - 3, cx + 7, FOOT[1] + 3), fill=(26, 24, 20, 230))
+        for r in range(h // H):
+            for k in range(w // W):
+                cx, cy = k * W + FOOT[0], r * H + FOOT[1]
+                dr.ellipse((cx - 7, cy - 3, cx + 7, cy + 3), fill=(26, 24, 20, 230))
         return b
 
     def flat(im):
-        b = ground(im.width)
+        b = ground(im.width, im.height)
         b.alpha_composite(im)
         return b.resize((im.width * z, im.height * z), Image.NEAREST)
 
     def crop(k, mirror=False):
-        im = sheet.crop((k * W, 0, k * W + W, H))
+        x0, y0 = cell(k)
+        im = sheet.crop((x0, y0, x0 + W, y0 + H))
         return im.transpose(Image.FLIP_LEFT_RIGHT) if mirror else im
 
     flat(sheet).save(os.path.join(folder, name + "_folha_x4.png"))
@@ -865,9 +1064,14 @@ def main():
     ap.add_argument("--saida", default=os.path.join(root, "assets", "sprites", "iso"))
     ap.add_argument("--modelos", default=os.path.join(root, "art-source", "iso"))
     ap.add_argument("--previa")
+    ap.add_argument("--personagem", default="todos",
+                    help="protagonista, infectado, ferido ou todos (padrão)")
     a = ap.parse_args()
     os.makedirs(a.saida, exist_ok=True)
-    for char, fn in ((PROTAGONIST, protagonist), (INFECTED, infected)):
+    todos = {"protagonista": (PROTAGONIST, protagonist), "infectado": (INFECTED, infected),
+             "ferido": (FERIDO, ferido)}
+    escolha = list(todos) if a.personagem == "todos" else [a.personagem]
+    for char, fn in (todos[k] for k in escolha):
         sheet, ms_list = build(char, fn)
         check(sheet, char)
         indexed(sheet, char).save(os.path.join(a.saida, char["name"] + ".png"), transparency=0)

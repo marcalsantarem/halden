@@ -59,7 +59,7 @@ func _ready() -> void:
 	var enemies: Dictionary = data.get("enemies", {})
 	for e in infected_list():
 		e.room = self
-		e.setup(enemies.get(String(e.kind), {}))
+		e.setup(Infected.stats_for(enemies, e.kind))
 		e.spacing_px = float(data.get("encounter", {}).get("spacing_px", e.spacing_px))
 	setup_view()
 	turn.setup(self, player, data)
@@ -201,7 +201,7 @@ func respawn_infected(info: Dictionary) -> Infected:
 	e.position = SaveState.to_vec(info["pos"])
 	$Actors.add_child(e)
 	e.room = self
-	e.setup(data.get("enemies", {}).get(String(e.kind), {}))
+	e.setup(Infected.stats_for(data.get("enemies", {}), e.kind))
 	e.spacing_px = float(data.get("encounter", {}).get("spacing_px", e.spacing_px))
 	IsoActorView.attach(e)
 	return e

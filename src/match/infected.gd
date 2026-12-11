@@ -6,12 +6,15 @@ extends CharacterBody2D
 ## No modo turno (in_turn) para; o TurnController move e aplica dano.
 ## Animações (T-056): base idle/walk (grab enquanto agarra o jogador); ações de uma vez (alert,
 ## attack, hit, stun) por play_action; derrubado toca death, some aos poucos e sai da árvore.
+## T-085 (decisão 50): "ferido" (homem ferido, estágio 1, folha própria) começa sentado (SEATED,
+## idle sentado), não ouve nem persegue; fala (TALK, "fala") e levanta (RISE, "levantar") pelo
+## CampaignEnemies; acordado (awake) age como o comum. Sentado é "interactable" (USAR fala).
 
 signal downed(infected: Infected)
 
-enum State { WANDER, IDLE, INVESTIGATE, CHASE, SCREAM }
+enum State { WANDER, IDLE, INVESTIGATE, CHASE, SCREAM, SEATED, TALK, RISE }
 
-@export var kind: StringName = &"common"  # &"common" ou &"runner"
+@export var kind: StringName = &"common"  # &"common", &"runner" ou &"ferido"
 @export var wander_radius := 56.0
 
 const RADIUS := 5.0
@@ -39,6 +42,9 @@ const DEATH_FADE_S := 0.5  # depois do último quadro de death, some (decisão 1
 const DEAD_GAP_PX := 44.0
 const STAND_OFF_SPEED := 36.0
 const SPEEDS := {&"common": [14.0, 32.0, 44.0], &"runner": [0.0, 96.0, 104.0]}
+const WOUNDED := &"ferido"
+## Estados do ferido antes de acordar (parado, sem percepção).
+const CALM_STATES := [State.SEATED, State.TALK, State.RISE]
 
 var state := State.WANDER
 var stats: Dictionary = {}  # inimigo do CombatData (padrão, vida, passo, dano)
@@ -89,11 +95,16 @@ var look := Vector2.DOWN
 ## Ação de uma vez tocando agora (base da tag, ex.: "attack"); vazio = animação base.
 var action_anim := ""
 var dying := false  # derrubado, tocando death antes de sumir
+## Ferido: false = ainda sentado/conversando (não levantou).
+var awake := true
 
 
 func _ready() -> void:
 	add_to_group(&"infected")
 	add_to_group(NoiseEmitter.LISTENERS)
+	if is_wounded():
+		sheet = SpriteSheet.WOUNDED
+		awake = false
 	collision_layer = 4
 	collision_mask = 1 | 2 | 4
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
@@ -114,13 +125,13 @@ func _ready() -> void:
 	_rng.randomize()
 	home = global_position if is_inside_tree() else position
 	target_point = home
-	state = State.IDLE if kind == &"runner" else State.WANDER
+	reset_state()
 	_moan_t = _rng.randf_range(1.0, MOAN_MAX_S)
 	if stats.is_empty():
 		setup({})
 
 
-## Números do combate para este tipo (CombatData.enemies[kind]).
+## Números do combate para este tipo (CombatData.enemies[kind]; use stats_for).
 func setup(enemy: Dictionary) -> void:
 	if not enemy.is_empty():
 		stats = enemy
@@ -128,6 +139,78 @@ func setup(enemy: Dictionary) -> void:
 		stats = {"pattern": String(kind), "hp": 30, "step_px": 40, "damage": 15}
 	max_hp = int(stats.get("hp", 30))
 	hp = max_hp
+	if stats.has("agitation_start"):
+		set_meta(&"agitation", int(stats["agitation_start"]))
+
+
+## Números do tipo em enemies (CombatData): o item do kind; com "base", o item base
+## completado pelos campos dele (ex.: ferido = incubating sem acalmar).
+static func stats_for(enemies: Dictionary, p_kind: StringName) -> Dictionary:
+	var own: Dictionary = enemies.get(String(p_kind), {})
+	if not own.has("base"):
+		return own
+	var out: Dictionary = (enemies.get(String(own["base"]), {}) as Dictionary).duplicate(true)
+	out.merge(own, true)
+	out.erase("base")
+	return out
+
+
+func is_wounded() -> bool:
+	return kind == WOUNDED
+
+
+## Ferido ainda sentado ou conversando (não levantou nem foi atacado).
+func is_calm_wounded() -> bool:
+	return is_wounded() and not awake and hp > 0 and not dying
+
+
+## Estado de repouso do tipo: corredor parado, ferido sentado (se não acordou), o resto vaga.
+func reset_state() -> void:
+	action_anim = ""
+	if is_wounded() and not awake:
+		state = State.SEATED
+		if not is_in_group(&"interactable"):
+			add_to_group(&"interactable")
+	else:
+		state = State.IDLE if kind == &"runner" else State.WANDER
+		if is_in_group(&"interactable"):
+			remove_from_group(&"interactable")
+
+
+## Ferido: começa a falar (olha para o jogador; anima "fala").
+func start_talk() -> void:
+	if is_calm_wounded():
+		state = State.TALK
+
+
+## Ferido: levanta (anima "levantar") e acorda. Retorna a duração (s).
+func rise() -> float:
+	if not is_calm_wounded():
+		return 0.0
+	state = State.RISE
+	awake = true
+	if is_in_group(&"interactable"):
+		remove_from_group(&"interactable")
+	return play_action(&"levantar")
+
+
+## Acorda o ferido sem a conversa (foi puxado para a luta, ou já fugiram dele).
+func wake() -> void:
+	if not is_wounded() or awake:
+		return
+	awake = true
+	reset_state()
+
+
+## USAR no ferido sentado: o CampaignEnemies começa a conversa.
+func can_interact() -> bool:
+	return is_calm_wounded() and state == State.SEATED
+
+
+func interact(_p: Node) -> void:
+	var f: Variant = room.get(&"foes") if room else null
+	if f != null and can_interact():
+		f.start_talk(self)
 
 
 func is_alert() -> bool:
@@ -140,7 +223,7 @@ func is_chasing() -> bool:
 
 ## Ouve um barulho (NoiseEmitter): fica alerta e vai até a origem.
 func hear(origin: Vector2, radius: float, source: Node) -> void:
-	if hp <= 0 or not Perception.hears(global_position.distance_to(origin), radius):
+	if hp <= 0 or not awake or not Perception.hears(global_position.distance_to(origin), radius):
 		return
 	if state == State.CHASE:
 		if source != null and source.is_in_group(&"player"):
@@ -157,6 +240,7 @@ func hear(origin: Vector2, radius: float, source: Node) -> void:
 
 ## Começa a perseguir o jogador (viu ou foi puxado para a luta).
 func chase(point: Vector2) -> void:
+	wake()
 	target_point = point
 	lost_track = false
 	_lose_t = 0.0
@@ -229,7 +313,7 @@ func _physics_process(delta: float) -> void:
 	_moan_tick(delta)
 	if not in_turn:
 		_blind_t = maxf(0.0, _blind_t - delta)
-	if in_turn or hp <= 0:
+	if in_turn or hp <= 0 or state in CALM_STATES:
 		velocity = Vector2.ZERO
 		return
 	var player: Node2D = room.player if room else null
@@ -279,7 +363,7 @@ func _process(delta: float) -> void:
 ## Parado, mantém a última direção.
 func update_facing(move: Vector2, player_pos: Variant = null) -> void:
 	var v := move
-	if player_pos is Vector2 and (in_turn or state == State.CHASE):
+	if player_pos is Vector2 and (in_turn or state == State.CHASE or state == State.TALK or state == State.RISE):
 		v = player_pos - global_position
 	if v.length_squared() >= 0.0001:
 		look = v
@@ -300,8 +384,29 @@ func update_animation(speed: float) -> void:
 		SpriteSheet.play_anim(sprite, "grab", dir8)
 		sprite.speed_scale = 1.0
 		return
+	if is_wounded() and not walking:
+		_wounded_pose()
+		return
 	SpriteSheet.apply(sprite, walking, dir8)
 	sprite.speed_scale = clampf(speed / WALK_ANIM_SPEED, 0.35, 2.6) if walking else 1.0
+
+
+## Ferido parado: sentado (idle), falando (fala); em pé, `idle_em_pe` (T-089; sem ela, o 1º quadro do walk
+## — o idle da folha é sentado).
+func _wounded_pose() -> void:
+	sprite.speed_scale = 1.0
+	if state == State.SEATED or (state == State.RISE and not awake):
+		SpriteSheet.play_anim(sprite, "idle", dir8)
+	elif state == State.TALK and SpriteSheet.has_anim(sprite, "fala"):
+		SpriteSheet.play_anim(sprite, "fala", dir8)
+	elif not awake:
+		SpriteSheet.play_anim(sprite, "idle", dir8)
+	elif SpriteSheet.has_anim(sprite, "idle_em_pe"):
+		SpriteSheet.play_anim(sprite, "idle_em_pe", dir8)
+	else:
+		SpriteSheet.play_anim(sprite, "walk", dir8)
+		sprite.pause()
+		sprite.frame = 0
 
 
 func _perceive(player: Node2D, delta: float) -> void:
@@ -457,7 +562,7 @@ func _moan_tick(delta: float) -> void:
 		_moan_show = maxf(0.0, _moan_show - delta)
 		_reveal.modulate.a = _moan_show / MOAN_SHOW_S
 		_reveal.visible = _moan_show > 0.0
-	if economy and not in_turn:
+	if (economy and not in_turn) or is_wounded():
 		return
 	_moan_t -= delta
 	if _moan_t <= 0.0:

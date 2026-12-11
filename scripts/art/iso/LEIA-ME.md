@@ -4,17 +4,19 @@
 
 ## Como rodar
 `python3 -I scripts/art/iso/gerar_iso.py [--saida <pasta>] [--modelos <pasta>|nao] [--previa <pasta>]`
-- Grava `assets/sprites/iso/protagonista_iso_48x48.png/.json` e `infectado_comum_iso_48x48.png/.json` (o jogo já usa) e, em seguida, os modelos `art-source/iso/protagonista_iso.lua` e `infectado_comum_iso.lua` (chama `gerar_modelos_iso.py`).
+- Grava `assets/sprites/iso/protagonista_iso_48x48.png/.json` e `infectado_comum_iso_48x48.png/.json` (o jogo já usa) e, em seguida, os modelos `art-source/iso/protagonista_iso.lua`, `infectado_comum_iso.lua` e `homem_ferido_iso.lua` (chama `gerar_modelos_iso.py`).
 - `--previa <pasta>`: folha ×4, um GIF ×4 por animação e direção, e as 8 direções por animação (PNG e GIF).
 - Determinístico: mesma entrada, mesma saída (~30 s).
 - Avisa se um quadro encosta na borda e para se algum quadro cobrir a sombra do pé.
 
 ## Formato (igual ao do `exportar_iso.lua`)
-- Quadro 48×48, pé em (24, 46), no slice `pe` do JSON (o jogo lê ali, `SpriteSheet.foot_of`); faixa horizontal.
+- Quadro 48×48, pé em (24, 46), no slice `pe` do JSON (o jogo lê ali, `SpriteSheet.foot_of`); folha em grade de 16 colunas, por linhas (T-090: nenhum lado acima de 8192 px, limite do WebGL; `COLS` e `MAX_SIDE` em `gerar_iso.py`).
 - PNG indexado com a paleta do modelo (0 transparente, contorno, rampas, cores extras, 3 cores de guia).
 - JSON "json-array" do Aseprite, texto idêntico ao exportado pelo dono (mesma versão no `meta`); tags `<anim>_<d>`, `d` em `s, se, e, ne, n`, na ordem do modelo; `"repeat": "1"` nas que tocam uma vez.
 - **Sem sombra**: o jogo desenha a elipse no pé (`IsoActorView`, decisão 33).
 - Protagonista: 11 animações, 170 quadros. Infectado: 8 animações, 125 quadros. Lista e tempos em `PROTAGONIST_ANIMS` e `INFECTED_ANIMS`.
+- Homem ferido (T-084, estágio 1, frentista): 11 animações, 185 quadros (`FERIDO_ANIMS`): `idle` (sentado encostado, apertando o braço), `fala` (sentado, gesticula), `levantar`, `walk`, `alert`, `attack`, `grab`, `hit`, `stun`, `death`, `idle_em_pe` (T-089: parado em pé, curvado, a mão boa aperta o braço; respiração curta com pontada de dor). Mais humano que o comum (postura quase ereta, olhos e pele de gente); atadura e sangue no braço esquerdo só com a cor `sangue` do cenário (`5a201b`, decisão 45). Sentado, o corpo cobre o pé: `idle`, `fala` e `levantar` não passam pela checagem da sombra.
+- `--personagem protagonista|infectado|ferido|todos` (padrão `todos`). Os modelos `.lua` dos três (incl. `art-source/iso/homem_ferido_iso.lua`, T-089) são regravados das folhas em disco.
 
 ## Direções e espelho
 - `d` é a direção da tela para onde o personagem olha: `s` de frente para a câmera, `e` perfil direito, `n` de costas; `se` e `ne` a 45° no chão (inclinação 2:1 na tela).

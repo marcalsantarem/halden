@@ -21,6 +21,11 @@ extends RefCounted
 ##   Aberto: o objeto some (colisão e desenho) ou vira "peca_aberta" (sólida ou não pelo kit).
 ##   open_objects(objetos, opened) aplica isso à lista crua de "objetos" antes de montar o
 ##   mapa (ao carregar o save e ao abrir: refazer Walls.rects e o desenho).
+##
+## T-089 placas: "placas" dos textos (objeto chave → texto) viram fala curta pela chave
+## "placa:<textos>.<placa>" (ex.: "placa:posto.entrada" lê placas.entrada de
+## data/i18n/posto_pt_BR.json). "+" junta chaves numa leitura só: "placa:posto.posto+posto_avistar"
+## mostra a placa e depois a fala.
 
 const TEXTS_PATH := "res://data/i18n/prologo_pt_BR.json"
 const ITEM_FLASHLIGHT := &"lanterna"
@@ -30,10 +35,16 @@ const LINE_TRAIL_DAY := "placa_trilha"
 const LINE_BED := "cama"
 ## T-071: item do mapa → arma de CombatData; barulho ao forçar (entre corrida 85 e tiro 200).
 const ITEM_CROWBAR := &"pe_de_cabra"
+## T-086: curativo da gaveta do caixa do posto (decisão 50): +1 em player.bandages.
+const ITEM_BANDAGE := &"curativo"
 const WEAPON_CROWBAR := &"crowbar"
 const FORCE_NOISE_PX := 140.0
+## T-089: chave de fala que lê "placas" de SIGN_TEXTS_FMT % <textos>.
+const SIGN_PREFIX := "placa:"
+const SIGN_TEXTS_FMT := "res://data/i18n/%s_pt_BR.json"
 
 var lines_by_key: Dictionary = {}  # "falas"
+var signs: Dictionary = {}  # T-089: <textos> -> "placas" (lido na primeira vez)
 var documents: Dictionary = {}  # "documentos"
 var docs_read: Array[StringName] = []
 var no_light_said := false
@@ -54,12 +65,35 @@ static func load_file(path := TEXTS_PATH) -> Interactions:
 	return it
 
 
-## Falas da chave (vazio se não existe).
+## Falas da chave (vazio se não existe). T-089: "placa:<textos>.<placa>" e chaves juntas por "+".
 func lines(key: String) -> Array[String]:
 	var out: Array[String] = []
-	for l in lines_by_key.get(key, []):
-		out.append(String(l))
+	for k in key.split("+", false):
+		if k.begins_with(SIGN_PREFIX):
+			var t := sign_text(k)
+			if t != "":
+				out.append(t)
+		else:
+			for l in lines_by_key.get(k, []):
+				out.append(String(l))
 	return out
+
+
+## Texto da placa "placa:<textos>.<placa>" (vazio se não existe).
+func sign_text(key: String) -> String:
+	var rest := key.trim_prefix(SIGN_PREFIX)
+	var dot := rest.find(".")
+	if dot <= 0:
+		return ""
+	var file := rest.left(dot)
+	if not signs.has(file):
+		var path := SIGN_TEXTS_FMT % file
+		var parsed: Variant = null
+		if FileAccess.file_exists(path):
+			parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
+		var placas: Variant = parsed.get("placas", {}) if parsed is Dictionary else {}
+		signs[file] = placas if placas is Dictionary else {}
+	return String((signs[file] as Dictionary).get(rest.substr(dot + 1), ""))
 
 
 func documents_total() -> int:
@@ -128,13 +162,15 @@ func run(obj: Interactable, player: Node) -> Dictionary:
 
 
 ## Dá o item ao jogador. Lanterna: passa a ter e já acende. Pé de cabra: arma branca (equipa
-## se estiver sem arma em mãos).
+## se estiver sem arma em mãos). Curativo: mais um item de cura.
 static func give_item(item: StringName, player: Node) -> void:
 	if player == null:
 		return
 	if item == ITEM_FLASHLIGHT:
 		player.has_flashlight = true
 		player.set_flashlight(true)
+	elif item == ITEM_BANDAGE:
+		player.bandages += 1
 	elif item == ITEM_CROWBAR:
 		player.add_weapon(WEAPON_CROWBAR)
 		if player.equipped == &"":

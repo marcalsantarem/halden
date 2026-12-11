@@ -1,4 +1,5 @@
-"""Modelos iso para o Aseprite (T-049, T-050, T-053): protagonista e infectado comum.
+"""Modelos iso para o Aseprite (T-049, T-050, T-053, T-089): protagonista, infectado comum e
+homem ferido.
 
 Lê as folhas prontas (assets/sprites/iso/*_iso_48x48.png/.json, geradas por gerar_iso.py;
 só leitura) e gera um script Lua por personagem em art-source/iso/. Rodado no Aseprite 1.3.x,
@@ -32,7 +33,8 @@ FOOT = iso.FOOT
 DIRS = [d for d, _ in iso.DIRS]
 KEYS = ".#abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 GUIDE = iso.GUIDE
-CHARS = [("protagonista_iso", iso.PROTAGONIST), ("infectado_comum_iso", iso.INFECTED)]
+CHARS = [("protagonista_iso", iso.PROTAGONIST), ("infectado_comum_iso", iso.INFECTED),
+         ("homem_ferido_iso", iso.FERIDO)]
 
 
 def body_of(im):

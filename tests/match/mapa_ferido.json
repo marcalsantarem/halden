@@ -1,0 +1,23 @@
+{
+  "versao": 1,
+  "tarefa": "T-085",
+  "descricao": "Mapa de teste do homem ferido: sala com o ferido sentado no fundo (contrato \"inimigos\" do AG07).",
+  "tamanho": [12, 10],
+  "interior": true,
+  "textos": "posto",
+  "telhado_some": false,
+  "jogador": [6.5, 8.5],
+  "entradas": [
+    {"id": "porta", "celula": [6.5, 8.5], "dir": "n"}
+  ],
+  "chao": [
+    {"area": [0, 0, 12, 10], "peca": "chao_motel_carpete"}
+  ],
+  "paredes": [
+    {"estilo": "motel_int", "eixo": "x", "linha": 0, "de": 0, "ate": 12},
+    {"estilo": "motel_int", "eixo": "y", "linha": 0, "de": 0, "ate": 10}
+  ],
+  "inimigos": [
+    {"id": "ferido", "tipo": "ferido", "celula": [6, 2], "dir": "s"}
+  ]
+}

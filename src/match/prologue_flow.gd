@@ -8,7 +8,7 @@ extends CanvasLayer
 ## - Viagem (T-072, trilha com destino): espera a fala fechar, escurece e chama
 ##   world.travel(mapa, entrada) no escuro (a cena nova clareia na entrada, sem tela de fim).
 ## - Fim (trilha sem destino / "fim", hoje a saída da floresta: fim provisório): espera a fala
-##   fechar, escurece, "FIM DO PRÓLOGO", apaga o save e volta ao menu.
+##   fechar, escurece, "CONTINUA…", apaga o save e volta ao menu.
 ## - T-077: porta (start_travel com DOOR_FADE_S): igual à viagem, com fade curto; a cena nova
 ##   clareia com start_fade_in("", DOOR_FADE_S).
 ## A sala (`world`) dá: is_reading(), show_line(key), set_phase(fase), save_game(), travel().

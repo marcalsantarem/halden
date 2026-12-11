@@ -155,7 +155,7 @@ while x < FENCE_X:
     if x == GATE_X:
         place('portao_tela_x', x, FENCE_Y, extra={'bloqueio': 'portao_captacao', 'peca_aberta': 'portao_tela_aberto_x'}, force=True)
         x += 3; continue
-    if x == 24:
+    if x == GATE_X + 3:  # T-089: placa logo depois do portão (antes, x == 24 nunca caía no passo)
         place('cerca_placa_x', x, FENCE_Y, force=True); x += INFO['cerca_placa_x']['celulas'][0]; continue
     if x + 1 >= FENCE_X or x + 1 == GATE_X:
         place('cerca_arame_fim', x, FENCE_Y, force=True); x += 1; continue
@@ -209,6 +209,8 @@ place('cervo_morto_x', 53, 36, force=True)
 
 # --- Chegada: placa da trilha ---
 place('placa_trilha_ashford_x', 88, 82, force=True)
+# --- T-089: placa da madeireira (talhão 7), na borda da clareira junto da trilha ---
+place('placa_trilha', 84, 66, force=True)
 
 # --- Estrada de serviço: portão da Halden aberto atravessando a pista, cerca dos dois lados ---
 GH = 30
@@ -273,21 +275,24 @@ it('equipamentos', (77, 61), 'fala', fala='equipamentos')
 it('ordem_servico', (72, 62), 'documento', documento='ordem_servico')
 it('cervo', (54, 38), 'fala', fala='cervo_morto')
 it('cerca_halden', (45, 34), 'fala', fala='cerca_halden')
-it('placa_halden', (45, 25), 'fala', fala='placa_halden')
+it('placa_halden', (45, 25), 'fala', fala='placa:floresta.halden+placa_halden')
 it('aviso_cerca', (45, 23), 'documento', documento='aviso_cerca')
-it('casa_porta', (53, 25), 'fala', fala='casa_manutencao_trancada')
+it('casa_porta', (53, 25), 'fala', fala='placa:floresta.manutencao+casa_manutencao_trancada')
 it('casa_fundos', (58, 21), 'fala', fala='casa_manutencao_aberta')
 # T-079: porta dos fundos (aberta) leva ao interior; célula do vão, do lado de dentro.
 it('porta_manutencao', (56, 21), 'porta', destino='manutencao', entrada='porta')
 it('portao_cerca', (45, 28), 'forcar', fala_sem='cadeado_sem_ferramenta', fala='forcar_cadeado', abre='portao_cerca')
 it('portao_captacao', (21, 15), 'forcar', fala_sem='cadeado_sem_ferramenta', fala='forcar_cadeado', abre='portao_captacao')
-it('portoes_estrada', (29, 6), 'fala', fala='estrada_servico')
-it('saida_estrada', (1, 6), 'trilha', fala='fim_trecho', destino='fim')
+it('portoes_estrada', (29, 6), 'fala', fala='placa:floresta.estrada_servico+estrada_servico')
+# T-089: placas de floresta_pt_BR.json ("placas") como fala curta
+it('placa_talhao', (83, 67), 'fala', fala='placa:floresta.talhao')
+it('placa_captacao', (25, 15), 'fala', fala='placa:floresta.captacao')
+it('saida_estrada', (1, 6), 'trilha', fala='fim_trecho', destino='entrada_ashford', entrada='estrada')  # T-086
 
 data = {
     'versao': 1,
-    'tarefa': 'T-079',
-    'descricao': 'Floresta (roteiro 7.3, decisão 41): trilha sinuosa da placa (SE) até a estrada de serviço (NO); madeireira, cervo morto, cerca da Halden com placa e portão de tela forçável, casa de manutenção (fechada por fora; a porta dos fundos leva ao interior, com o pé de cabra na bancada), cerca da área de captação com portão de tela, estrada de serviço de cascalho com o portão da Halden aberto (fim provisório a oeste). Peças da T-070. Gerado por scripts/mundo/gerar_floresta.py (T-072/T-076/T-079).',
+    'tarefa': 'T-086',
+    'descricao': 'Floresta (roteiro 7.3, decisão 41): trilha sinuosa da placa (SE) até a estrada de serviço (NO); madeireira, cervo morto, cerca da Halden com placa e portão de tela forçável, casa de manutenção (fechada por fora; a porta dos fundos leva ao interior, com o pé de cabra na bancada), cerca da área de captação com portão de tela, estrada de serviço de cascalho com o portão da Halden aberto (a oeste, leva à entrada de Ashford). Peças da T-070. Gerado por scripts/mundo/gerar_floresta.py (T-072/T-076/T-079/T-086).',
     'tamanho': [W, H],
     'fase': 'dia',
     'textos': 'floresta',

@@ -176,6 +176,7 @@ FONT = {
     "Z": ["111", "001", "010", "100", "111"], "-": ["000", "000", "111", "000", "000"],
     "—": ["000", "000", "111", "000", "000"], ".": ["000", "000", "000", "000", "010"],
     "/": ["001", "001", "010", "100", "100"],
+    ",": ["000", "000", "000", "010", "100"],  # T-084 (preços)
 }
 
 # Acentos (T-070): letra base + marca em 2 linhas acima (v -2, -1) ou cedilha abaixo (v 5, 6)
@@ -1008,10 +1009,17 @@ CAR_COLORS = {"azul": ("azul", 1), "creme": ("creme", 2), "verde": ("verde", 3),
               "cinza": ("conc", 2), "marrom": ("marrom", 2)}
 
 
-def car_boxes(kind, color, seed, mud=0.25):
+def car_boxes(kind, color, seed, mud=0.25, abertas=(), bagagem=0, tanque=False):
+    """abertas: portas abertas ('dianteira', 'traseira'; T-084); bagagem: malas no teto (ou na
+    caçamba da picape); tanque: tampa do combustível aberta."""
     ramp, base = CAR_COLORS[color]
     LEN = 112
     wheels = (22, 90)
+    DOORS = ({"dianteira": (56, 80)} if kind == "picape" else {"dianteira": (66, 92), "traseira": (40, 66)})
+    vaos = [DOORS[d] for d in abertas]
+
+    def no_vao(L):
+        return any(d0 + 1 <= L < d1 - 1 for d0, d1 in vaos)
 
     def paint(k, L, A, z, lvl=0):
         i, zi = int(L), int(z)
@@ -1039,6 +1047,10 @@ def car_boxes(kind, color, seed, mud=0.25):
                 d = (L - c) ** 2 + ((z - 9) * 1.1) ** 2
                 if d < 110 and z < 17:
                     return ("escuro", 0)  # caixa de roda
+            if vaos and z >= 8 and no_vao(L):  # T-084: porta aberta, vê-se o banco
+                return ("escuro", 1) if z < 11 else (("marrom", 1) if z < 19 else ("marrom", 0))
+            if tanque and 9 <= L < 14 and 16 <= z < 21:
+                return ("escuro", 0)  # bocal do tanque aberto
             if 17 <= z < 18:
                 return ("conc", 2)  # friso
             if kind != "picape" and i in (40, 66) and z >= 8:
@@ -1064,6 +1076,8 @@ def car_boxes(kind, color, seed, mud=0.25):
             pill += [36, 37, 60, 61]
         if int(L) in pill or z >= z1 - 1.5 or z < z0 + 1:
             return paint(k, L, A, z)
+        if vaos and no_vao(L):  # T-084: sem o vidro da porta: interior escuro e encosto
+            return ("marrom", 0) if z < z0 + 7 and int(L) % 12 < 9 else ("escuro", 1)
         return ("vidro", 2) if (L + z) % 16 < 2 else ("vidro", 0 + (z > (z0 + z1) / 2))
 
     b = []
@@ -1100,6 +1114,52 @@ def car_boxes(kind, color, seed, mud=0.25):
         if kind == "perua":
             b.append(Box(16, 8, z1, 70, 10, z1 + 2, ("conc", 2)))  # bagageiro
             b.append(Box(16, 38, z1, 70, 40, z1 + 2, ("conc", 2)))
+    if vaos or bagagem or tanque:
+        b += car_extras(kind, paint, glass, vaos, bagagem, tanque, seed)
+    return b
+
+
+def car_extras(kind, paint, glass, vaos, bagagem, tanque, seed):
+    """T-084: folhas das portas abertas (giradas 90° para +A, face externa em +L), malas
+    amarradas no teto (ou na caçamba) e tampa do tanque aberta."""
+    b = []
+    ztop = {"sedan": 37, "perua": 38, "picape": 39}[kind]
+    for d0, d1 in vaos:
+        Lh, n = d1, d1 - d0  # dobradiça na frente da porta
+
+        def folha(k, L, A, z, n=n):
+            if k == "end":
+                if 19 <= z < 20 and 44 + n - 6 <= A < 44 + n - 4:
+                    return ("conc", 3)  # maçaneta
+                if 17 <= z < 18:
+                    return ("conc", 2)
+                if A >= 44 + n - 1:
+                    return paint("side", L, A, z, -1) if z >= 8 else None
+            return paint(k, L, A, z)
+        b.append(Box(Lh - 2, 44, 8, Lh, 44 + n, 22, folha))
+        b.append(Box(Lh - 2, 44, 22, Lh, 46, ztop - 3, lambda k, L, A, z: paint(k, L, A, z)))
+        b.append(Box(Lh - 2, 46, ztop - 5, Lh, 44 + n - 4, ztop - 3, lambda k, L, A, z: paint(k, L, A, z)))
+        b.append(Box(Lh - 1.6, 46, 22, Lh - 0.4, 44 + n - 4, ztop - 5,
+                     lambda k, L, A, z: ("vidro", 2) if (A + z) % 9 < 1.5 else ("vidro", 1)))
+    if tanque:
+        b.append(Box(14, 44, 16, 15, 49, 21, lambda k, L, A, z: paint(k, L, A, z)))
+    cores = [("marrom", 2), ("azul", 1), ("verde", 3), ("creme", 2)]
+    if kind == "sedan":
+        slots, zb = [(40, 9, 57, 27, 7), (56, 15, 74, 35, 6), (44, 28, 58, 40, 5)], ztop
+    elif kind == "perua":
+        slots, zb = [(18, 11, 36, 31, 8), (36, 9, 54, 27, 7), (52, 15, 70, 37, 6), (24, 30, 40, 39, 5)], ztop + 2
+    else:
+        slots, zb = [(8, 9, 26, 27, 8), (26, 14, 44, 36, 7), (10, 28, 24, 40, 6)], 23
+    for q, (l0, a0, l1, a1, h) in enumerate(slots[:bagagem]):
+        c = cores[(q + seed) % len(cores)]
+
+        def mala(k, L, A, z, c=c, l0=l0, l1=l1, zb=zb, h=h):
+            if abs(L - (l0 + l1) / 2) < 0.8 or (k != "top" and abs(z - zb - h / 2) < 0.6):
+                return ("conc", 3) if c[0] != "creme" else ("marrom", 1)  # zíper / costura
+            r = rnd(int(L), int(A), int(z), seed + 7)
+            return (c[0], c[1] + (1 if k == "top" else 0) - (r < 0.08))
+        b.append(Box(l0, a0, zb, l1, a1, zb + h, mala))
+        b.append(Box(l0 + 4, a0 + 2, zb + h, l1 - 4, a0 + 3, zb + h + 1.5, ("escuro", 1)))  # alça
     return b
 
 
@@ -3207,6 +3267,12 @@ def int_window(predio, L, z, luz, seed=0):
         if abs(z - 40.5) < 0.6:
             return ("creme", 3)  # travessa
         return win_light(L, z, 3, 13, 26, 55, luz, seed)
+    if predio == "loja":  # T-084
+        if not (1 <= L < 15 and 26 <= z < 60):
+            return None
+        if z < 28 or z >= 58 or L < 2 or L >= 14:
+            return ("conc", 3)
+        return win_light(L, z, 2, 14, 28, 58, luz, seed)
     if not (3 <= L < 13 and 30 <= z < 54):
         return None
     if L < 4 or L >= 12 or z < 31 or z >= 53 or abs(L - 8) < 0.5 or abs(z - 42) < 0.5:
@@ -3221,6 +3287,8 @@ def azulejo_int(predio):
     H = INT_H[predio]
     if predio == "lanchonete":
         tile, alt, faixa = ("branco", 2), ("branco", 1), ("azul", 1)
+    elif predio == "loja":  # T-084
+        tile, alt, faixa = ("branco", 2), ("conc", 3), ("ambar", 1)
     else:
         tile, alt, faixa = ("creme", 3), ("creme", 2), ("verde", 3)
 
@@ -3245,7 +3313,8 @@ def azulejo_int(predio):
 def int_finish(predio, acab=""):
     if acab == "azulejo":
         return azulejo_int(predio)
-    return {"lanchonete": wall_lanch_int, "motel": wall_motel_int, "manutencao": wall_manut_int}[predio]("lisa")
+    return {"lanchonete": wall_lanch_int, "motel": wall_motel_int, "manutencao": wall_manut_int,
+            "loja": lambda t: wall_loja_int(t)}[predio]("lisa")
 
 
 def door_closed(predio, L, z, orient, numero=None, placa=None):
@@ -3253,7 +3322,7 @@ def door_closed(predio, L, z, orient, numero=None, placa=None):
     if not (2 <= L < 14 and z < DOOR_H + 1):
         return None
     if L < 3 or L >= 13 or z >= DOOR_H:
-        return {"lanchonete": ("conc", 2), "motel": ("marrom", 3), "manutencao": ("marrom", 1)}[predio]
+        return {"lanchonete": ("conc", 2), "motel": ("marrom", 3), "manutencao": ("marrom", 1), "loja": ("conc", 2)}[predio]
     if numero is not None and 6 <= L < 10 and 42 <= z < 50:
         if label_on(str(numero), L, z, 8, 48, orient):
             return ("escuro", 0)
@@ -3264,6 +3333,10 @@ def door_closed(predio, L, z, orient, numero=None, placa=None):
         return ("branco", 2) if z >= 44 else ("conc", 3)
     if 10.5 <= L < 11.5 and 26 <= z < 29:
         return ("ambar", 1) if predio != "lanchonete" else ("conc", 4)  # maçaneta
+    if predio == "loja":  # T-084: porta lisa pintada com chapa de chute
+        if z < 6:
+            return ("conc", 3)
+        return ("creme", 1) if rnd(int(L), int(z), 941) < 0.06 else ("creme", 2)
     if predio == "lanchonete":
         if placa is None and (L - 8) ** 2 + (z - 40) ** 2 < 7:
             return ("vidro", 2) if L < 8 else ("vidro", 1)  # visor (vai e vem)
@@ -3301,7 +3374,7 @@ def int_wall_boxes(predio, acab, tipo, o):
     H = INT_H[predio]
     base = int_finish(predio, acab)
     T = WALL_T
-    frame = {"lanchonete": ("conc", 2), "motel": ("marrom", 3), "manutencao": ("marrom", 1)}[predio]
+    frame = {"lanchonete": ("conc", 2), "motel": ("marrom", 3), "manutencao": ("marrom", 1), "loja": ("conc", 2)}[predio]
     if tipo == "porta_aberta":
         def m(k, L, A, z):
             if k == "end" and L <= 3.5 and z < DOOR_H:
@@ -4635,7 +4708,7 @@ def catalog_interiores(P, floor, obj):
                    lambda o, p=predio, a=acab, t=tipo: int_wall_boxes(p, a, t, o), not tipo.startswith("porta"),
                    f"Parede {nomes[predio]} cheia (fundo do interior){', azulejo' if acab else ''}: {d}")
     # paredes cortadas (frente do mapa e divisórias)
-    for predio in INT_H:
+    for predio in ("lanchonete", "motel", "manutencao"):  # T-084: "loja" tem o próprio catálogo
         for corte, h in CORTE_H.items():
             alt = "meia altura" if corte == "meia" else "só o rodapé"
             parede(f"parede_{predio}_corte_{corte}", h, lambda o, p=predio, c=corte: corte_boxes(p, c), True,
@@ -4753,6 +4826,1332 @@ def catalog_interiores(P, floor, obj):
     obj("lampiao_mesa", 1, 1, 1, Z_MESA_MAPA + 16, lampiao_boxes(Z_MESA_MAPA), "Lampião sobre a mesa do mapa",
         elevacao=Z_MESA_MAPA, sobre="mesa_mapa", solido=False)
     obj("beliche", 1, 3, 2, 56, beliche_boxes(), "Beliche simples com escada", ("x", "y"))
+
+
+# --------------------------------------------------------------------------------------
+# Kit do posto e da entrada de Ashford (T-084, decisões 44, 45 e 50; roteiro 7.4): rua urbana com
+# carros abandonados, malas, barreiras e cavaletes; posto com cobertura, ilhas de bombas, placa de
+# preços e loja de conveniência; interiores da loja e da sala do gerente; bagunça de saque.
+# --------------------------------------------------------------------------------------
+
+LOJA_H = 92  # fachada da loja de conveniência (platibanda)
+LOJA_ROOF = 84  # topo da laje
+LOJA_INT_H = 80  # paredes cheias por dentro
+COB_Z0, COB_Z1 = 100, 120  # cobertura das bombas: forro (~3,7 m) e topo da testeira
+Z_ILHA = 5  # topo da ilha das bombas
+Z_MESA_ESC = 26  # tampo da mesa do gerente
+TEXTO_POSTO = "SERRA NORTE"  # nome inventado (sem marca real); 2 palavras = 2 linhas na placa
+TEXTO_BEM_VINDO = "BEM-VINDO A|ASHFORD|DIRIJA COM CUIDADO"  # linhas separadas por "|"
+PRECOS = (("GASOLINA", "6,29"), ("ETANOL", "4,19"), ("DIESEL", "6,05"))
+INT_H["loja"] = LOJA_INT_H
+CORES_PRODUTO = [("ambar", 2), ("azul", 2), ("verde", 4), ("laranja", 1), ("branco", 2), ("creme", 3),
+                 ("marrom", 3), ("vidro", 2), ("azul", 1), ("ambar", 1)]
+
+
+def label_pt(s, u, ztop, z, scale=1):
+    return text_on_pt(s, u, ztop - z, scale)
+
+
+# --- chão ---
+
+def floor_posto(seed, oleo=False, marcas=False):
+    """Pátio de concreto do posto: placas de 1 célula, juntas escuras, encardido, óleo, pneus."""
+    def m(k, L, A, z):
+        i, j = int(L), int(A)
+        r = rnd(i, j, seed)
+        if i == 0 or j == 0:
+            return ("conc", 0) if r > 0.12 else ("asf", 3)
+        if oleo and (L - 8) ** 2 + ((A - 9) * 1.4) ** 2 < 12 + (vnoise(L / 2, A / 2, seed + 1) - 0.5) * 18:
+            return ("escuro", 1) if r > 0.3 else ("asf", 1)
+        if marcas and (4 <= A < 6 or 11 <= A < 13) and vnoise(L / 3, A, seed + 2) > 0.35:
+            return ("conc", 0) if r > 0.4 else ("asf", 4)  # marca de pneu
+        n = vnoise(L / 4, A / 4, seed, period=4)
+        if r < 0.03:
+            return ("conc", 1)
+        if n < 0.14 and r < 0.6:
+            return ("conc", 1)
+        return ("conc", 3) if n > 0.78 and r < 0.7 else ("conc", 2)
+    return m
+
+
+def floor_gramado(seed, alto=False):
+    """Gramado de casa: aparado em faixas (8 px) ou alto, com capim seco e trevos."""
+    def m(k, L, A, z):
+        i, j = int(L), int(A)
+        r = rnd(i, j, seed)
+        n = vnoise(L / 4, A / 4, seed, period=4)
+        if alto:
+            if r < 0.1:
+                return ("creme", 1) if r < 0.05 else ("ambar", 0)  # capim seco
+            if r < 0.14:
+                return ("verde", 5)
+            return ("verde", 2) if n < 0.35 else (("verde", 3) if n < 0.7 else ("verde", 4))
+        faixa = (i // 8) % 2
+        if r < 0.05:
+            return ("verde", 5) if r < 0.02 else ("verde", 2)
+        return ("verde", 4 if faixa else 3) if n > 0.25 else ("verde", 3 if faixa else 2)
+    return m
+
+
+def floor_bueiro(seed):
+    base = asphalt(seed)
+
+    def m(k, L, A, z):
+        d = math.hypot(L - 8, A - 8)
+        if d < 6.2:
+            if d >= 5.4:
+                return ("conc", 1)  # aro
+            r = rnd(int(L), int(A), seed)
+            if (int(L) + int(A)) % 3 == 0:
+                return ("asf", 0)  # ranhuras
+            return ("asf", 2) if r > 0.15 else ("terra", 1)
+        return base(k, L, A, z)
+    return m
+
+
+def floor_loja(seed, sujo=False):
+    """Piso vinílico 8 x 8 (creme e branco), pintinhas; sujo: barro e marcas de saque."""
+    def m(k, L, A, z):
+        i, j = int(L), int(A)
+        r = rnd(i, j, seed)
+        if i % 8 == 0 or j % 8 == 0:
+            return ("conc", 2)
+        if sujo and vnoise(L / 4, A / 4, seed, period=4) < 0.3 and r < 0.6:
+            return ("creme", 1) if r < 0.3 else ("terra", 3)
+        if r < 0.06:
+            return ("conc", 3)
+        return ("branco", 1) if (i // 8 + j // 8) % 2 else ("creme", 3)
+    return m
+
+
+def floor_escritorio(seed):
+    """Carpete em placas cinza (sala do gerente)."""
+    def m(k, L, A, z):
+        i, j = int(L), int(A)
+        if i % 8 == 0 or j % 8 == 0:
+            return ("asf", 2)
+        horiz = (i // 8 + j // 8) % 2
+        if (j if horiz else i) % 2 == 0:
+            return ("asf", 3)
+        return ("asf", 4) if rnd(i, j, seed) > 0.06 else ("conc", 0)
+    return m
+
+
+def decal_posto(seed, lx, ly, kind):
+    """mercadoria (latas, pacotes, garrafas), sangue (gotas e mão arrastada), combustivel (poça)."""
+    g = {}
+    R = 2
+
+    def put(x, y, col):
+        if 0 <= x < lx and 0 <= y < ly:
+            g[(int(x * R), int(y * R))] = col
+
+    def rect(cx, cy, w, h, ang, colf):
+        ca, sa = math.cos(ang), math.sin(ang)
+        rr = int(max(w, h) * R) + 2
+        for a in range(-rr, rr + 1):
+            for b in range(-rr, rr + 1):
+                x, y = cx + a / R, cy + b / R
+                u = (x - cx) * ca + (y - cy) * sa
+                v = -(x - cx) * sa + (y - cy) * ca
+                if abs(u) <= w / 2 and abs(v) <= h / 2:
+                    c = colf(u, v)
+                    if c:
+                        put(x, y, c)
+
+    if kind == "mercadoria":
+        for t in range(int(lx * ly / 40)):
+            cx, cy = 2 + rnd(seed, t, 1) * (lx - 4), 2 + rnd(seed, t, 2) * (ly - 4)
+            ang = rnd(seed, t, 3) * 3.14
+            c = CORES_PRODUTO[int(rnd(seed, t, 4) * len(CORES_PRODUTO))]
+            esc = (c[0], max(0, c[1] - 1))
+            tipo = t % 4
+            if tipo == 0:  # lata deitada
+                rect(cx, cy, 3, 1.6, ang, lambda u, v, c=c, e=esc: ("conc", 3) if abs(u) > 1.2 else (c if v < 0.3 else e))
+            elif tipo == 1:  # pacote de salgadinho
+                rect(cx, cy, 3.6, 2.6, ang, lambda u, v, c=c, e=esc: e if abs(u) > 1.4 else c)
+            elif tipo == 2:  # caixa amassada
+                rect(cx, cy, 2.6, 2.6, ang, lambda u, v, c=c, e=esc: e if u + v > 0.8 else c)
+            else:  # garrafa
+                rect(cx, cy, 3.6, 1.2, ang, lambda u, v, c=c: ("vidro", 2) if u > 1.1 else c)
+    elif kind == "sangue":
+        for t in range(14):  # gotas em fila (alguém ferido passou)
+            f = t / 13
+            x = lx * (0.12 + 0.76 * f) + (rnd(seed, t, 1) - 0.5) * 2.5
+            y = ly * (0.8 - 0.55 * f) + (rnd(seed, t, 2) - 0.5) * 2.5
+            r0 = 0.5 + rnd(seed, t, 3) * 0.9
+            for a in range(-3, 4):
+                for b in range(-3, 4):
+                    if (a / R) ** 2 + (b / R) ** 2 < r0 * r0:
+                        put(x + a / R, y + b / R, ("sangue", 0))
+        cx, cy = lx * 0.72, ly * 0.35  # mão arrastada e mancha
+        for a in range(int(-6 * R), int(6 * R)):
+            for b in range(int(-3 * R), int(3 * R)):
+                x, y = cx + a / R, cy + b / R
+                d = math.hypot((x - cx) / 4.5, (y - cy) / 2.2) + (vnoise(x, y, seed) - 0.5) * 0.5
+                if d < 1 and (int(a) % 3 != 0 or d < 0.5):
+                    put(x, y, ("sangue", 0) if d < 0.75 or rnd(a, b, seed) < 0.5 else ("terra", 0))
+    elif kind == "combustivel":
+        cx, cy = lx / 2, ly / 2
+        for a in range(int(lx * R)):
+            for b in range(int(ly * R)):
+                x, y = a / R, b / R
+                d = math.hypot((x - cx) / (lx * 0.42), (y - cy) / (ly * 0.4)) + (vnoise(x / 3, y / 3, seed) - 0.5) * 0.5
+                if d < 1:
+                    s = (x * 0.7 + y * 0.4 + vnoise(x / 4, y / 4, seed + 1) * 6) % 6
+                    col = ("escuro", 1) if d > 0.85 else (("vidro", 2) if s < 0.8 else (("ambar", 0) if s < 1.3 else
+                                                         (("azul", 0) if s < 2 else ("vidro", 1))))
+                    put(x, y, col)
+
+    def m(k, L, A, z):
+        return g.get((int(L * R), int(A * R)))
+    return m
+
+
+# --- rua: barreiras, cavaletes, placas, postes, hidrante, correio, cercas, malas ---
+
+def barreira_concreto_boxes(tombada=False):
+    """Barreira New Jersey de concreto (4 células); tombada: caída de lado para +A."""
+    def m(k, L, A, z):
+        i, zi = int(L), int(z)
+        r = rnd(i, int(A), zi, 901)
+        if r < 0.05:
+            return ("conc", 0)  # lascado
+        if not tombada and k == "side" and 15 <= z < 18 and 4 <= L % 32 < 14:
+            return ("ambar", 1) if int(L + z) % 4 < 2 else ("asf", 1)  # faixa refletiva
+        if tombada and k == "top" and 2 <= A < 5 and 4 <= L % 32 < 14:
+            return ("ambar", 1) if int(L + A) % 4 < 2 else ("asf", 1)
+        if r < 0.2 and (z < 5 if not tombada else True):
+            return ("terra", 2) if r < 0.12 else ("conc", 1)  # sujeira
+        return ("conc", 2) if k == "top" else ("conc", 1)
+    if tombada:
+        b = [Box(0, 0, 0, 64, 6, 13, m), Box(0, 6, 1, 64, 14, 11, m), Box(0, 14, 2, 64, 24, 9, m)]
+        b.append(Box(52, 16, 0, 58, 22, 2, ("conc", 0)))  # pedaço solto
+        b.append(Box(30, 24, 0, 32, 26, 1, ("conc", 1)))
+        return b
+    return [Box(0, 2, 0, 64, 14, 6, m), Box(0, 4, 6, 64, 12, 14, m), Box(0, 5.5, 14, 64, 10.5, 24, m)]
+
+
+def barreira_plastico_boxes(tombada=False):
+    """Barreira plástica de água (2 células), laranja com faixa branca; tombada: deitada."""
+    def m(k, L, A, z):
+        u = z if not tombada else A
+        hi = 30 if not tombada else 28
+        if rnd(int(L), int(A), int(z), 902) < 0.06:
+            return ("terra", 2)
+        if 18 <= u < 23 or (k == "top" and not tombada):
+            return ("branco", 2) if k == "top" else ("branco", 1)
+        if not tombada and k == "side" and 9 <= z < 14 and int(L) % 16 in range(4, 12):
+            return ("escuro", 1)  # alça vazada
+        return ("laranja", 2) if k == "top" or u > hi * 0.4 else ("laranja", 1)
+    if tombada:
+        return [Box(0, 0, 0, 32, 28, 9, m), Box(1, 2, 9, 31, 26, 11, m)]
+    return [Box(0, 3, 0, 32, 13, 6, m), Box(1, 5, 6, 31, 11, 28, m), Box(2, 6, 28, 30, 10, 30, m)]
+
+
+def cavalete_policia_boxes(orient, tombado=False):
+    """Cavalete da polícia (4 células): tábuas listradas azul e branco, POLÍCIA no meio."""
+    n = 64
+
+    def board(k, L, A, z, texto=False):
+        if tombado:
+            u = L if orient == "x" else n - L
+            if k != "top":
+                return ("branco", 1)
+            v = A
+            if texto:
+                if text_on_pt("POLÍCIA", u - (n / 2 - text_width("POLÍCIA") / 2), v - 13):
+                    return ("azul", 0)
+                return ("branco", 2)
+            return ("azul", 1) if int((u + v) // 4) % 2 == 0 else ("branco", 2)
+        u = L if orient == "x" else n - L
+        if k != "side":
+            return ("branco", 1)
+        if texto:
+            if label_on("POLÍCIA", L, z, n / 2, 27, orient, pt=True):
+                return ("azul", 0)
+            return ("branco", 2) if rnd(int(L), int(z), 903) > 0.08 else ("creme", 2)
+        return ("azul", 1) if int((u + z) // 4) % 2 == 0 else ("branco", 2)
+    b = []
+    if tombado:
+        b.append(Box(0, 2, 0, n, 9, 2, board))
+        b.append(Box(8, 11, 0, n - 8, 20, 2, lambda k, L, A, z: board(k, L, A, z, True)))
+        b.append(Box(0, 22, 0, n, 28, 2, board))
+        for l in (4, 57):
+            b.append(Box(l, 0, 2, l + 3, 30, 4, ("branco", 1)))
+        b.append(Box(5, 30, 0, 9, 36, 3, ("conc", 0)))
+        return b
+    for l in (4, 57):
+        for a0 in (2, 12):
+            b.append(Box(l, a0, 0, l + 3, a0 + 2, 38, ("branco", 1)))
+        b.append(Box(l, 2, 10, l + 3, 14, 12, ("branco", 1)))
+    b.append(Box(0, 7, 32, n, 8, 38, board))
+    b.append(Box(8, 7, 20, n - 8, 8, 30, lambda k, L, A, z: board(k, L, A, z, True)))
+    b.append(Box(0, 7, 12, n, 8, 18, board))
+    b.append(Box(4, 4, 38, 8, 8, 42, ("azul", 2)))  # pisca apagado
+    return b
+
+
+def placa_bem_vindo_boxes(orient):
+    """Placa BEM-VINDO A / ASHFORD em 2 postes de madeira, com telhadinho e canteiro."""
+    n = 96
+    linhas = TEXTO_BEM_VINDO.split("|")
+
+    def board(k, L, A, z):
+        u = L if orient == "x" else n - L
+        if k != "side":
+            return ("marrom", 2)
+        if u < 3 or u >= n - 3 or z < 35 or z >= 75:
+            return ("marrom", 3) if rnd(int(L), int(z), 904) > 0.15 else ("marrom", 1)  # moldura
+        if label_on(linhas[0], L, z, n / 2, 71, orient, pt=True):
+            return ("creme", 3)
+        if len(linhas) > 1:
+            w = text_width(linhas[1], 2)
+            uu = (L - (n / 2 - w / 2)) if orient == "x" else ((n / 2 + w / 2) - L)
+            if text_on_pt(linhas[1], uu, 63 - z, 2):
+                return ("branco", 2) if z > 57 else ("creme", 3)
+        if len(linhas) > 2 and label_on(linhas[2], L, z, n / 2, 45, orient, pt=True):
+            return ("creme", 2)
+        if 47 <= z < 48 and 12 <= u < n - 12:
+            return ("creme", 1)  # filete
+        if 36 <= z < 39 and abs(((u * 0.5) % 6) - 3) < (z - 35):
+            return ("verde", 1)  # pinheirinhos no rodapé
+        r = rnd(int(L), int(z) // 3, 905)
+        return ("verde", 1) if r < 0.07 else ("verde", 2)
+
+    def post(k, L, A, z):
+        return wood(k, L, A, z, 2)
+    b = [Box(14, 7, 0, 18, 11, 80, post), Box(78, 7, 0, 82, 11, 80, post),
+         Box(0, 9, 33, n, 11, 77, board),
+         Box(-2, 6, 77, n + 2, 13, 80, lambda k, L, A, z: ("marrom", 1) if k != "top" else ("marrom", 2))]
+    b.append(Box(6, 2, 0, 90, 16, 4, lambda k, L, A, z: ("conc", 1 + (rnd(int(L) // 4, int(A) // 3, 906) > 0.5))))
+
+    def canteiro(k, L, A, z):
+        r = rnd(int(L), int(A), int(z), 907)
+        return ("verde", 3 + (r > 0.6)) if r > 0.12 else ("ambar", 1)  # flores secas
+    for l in range(10, 88, 7):
+        h = 4 + rnd(l, 908) * 5
+        b.append(Box(l, 4 + rnd(l, 909) * 4, 4, l + 5, 13, 4 + h, canteiro))
+    return b
+
+
+def poste_rua_boxes():
+    """Poste urbano de concreto com braço para a rua (+A) e luminária apagada."""
+    def head(k, L, A, z):
+        if k != "top" and z < 120:
+            return ("branco", 1) if A < 38 else ("conc", 3)
+        return ("asf", 2)
+    return [Box(4, 4, 0, 12, 12, 5, ("conc", 1)), Box(6, 6, 5, 10, 10, 128, ("conc", 2)),
+            Box(7, 10, 124, 9, 32, 127, ("conc", 1)), Box(5, 28, 118, 11, 40, 124, head),
+            Box(5, 9, 40, 11, 10, 52, ("conc", 3))]
+
+
+def hidrante_boxes():
+    mat = cyl_mat("ambar", 1, 8, 3.6, rust=0.08, seed=910)
+    b = cyl(8, 8, 4.6, 0, 2, cyl_mat("asf", 2, 8, 4.6)) + cyl(8, 8, 3.6, 2, 15, mat)
+    b += cyl(8, 8, 4.0, 15, 17, mat) + cyl(8, 8, 2.8, 17, 20, mat)
+    b.append(Box(7, 7, 20, 9, 9, 22, ("ambar", 0)))
+    b.append(Box(2, 6.5, 8, 4.5, 9.5, 12, ("ambar", 0)))  # bocais
+    b.append(Box(11.5, 6.5, 8, 14, 9.5, 12, ("ambar", 0)))
+    b.append(Box(6, 11.5, 7, 10, 14, 13, ("ambar", 0)))
+    b.append(Box(7, 14, 9, 9, 14.6, 11, ("conc", 3)))
+    return b
+
+
+def caixa_correio_boxes(aberta=False):
+    """Caixa de correio de metal num poste de madeira (bandeira âmbar)."""
+    metal = cyl_mat("conc", 2, 8, 4, seed=911, rust=0.06)
+
+    def body(k, L, A, z):
+        if k == "end" and aberta and L > 13.5:
+            return ("escuro", 0)
+        return metal(k, L, A, z) if k != "end" else ("conc", 1)
+    b = [Box(7, 7, 0, 9, 9, 26, lambda k, L, A, z: wood(k, L, A, z, 2)),
+         Box(5, 5, 24, 11, 11, 26, lambda k, L, A, z: wood(k, L, A, z, 2)),
+         Box(2, 4, 26, 14, 12, 31, body)]
+    b += cyl_h(2, 14, 8, 31, 4, body)
+    b.append(Box(12, 12, 29, 13, 13, 37, ("ambar", 1)))  # bandeira
+    b.append(Box(12, 12, 34, 13, 16, 37, ("ambar", 2)))
+    if aberta:
+        b.append(Box(14, 4.5, 20, 15, 11.5, 27, ("conc", 2)))  # tampa caída
+        for q in range(3):
+            l, a = 13 + q * 3, 12 + rnd(q, 912) * 4
+            b.append(Box(l, a, 0, l + 4, a + 3, 0.6, ("branco", 2) if q != 1 else ("creme", 3)))
+    return b
+
+
+def cerca_madeira_boxes(quebrada=False):
+    """Cerca de estacas de madeira pintada de branco (módulo de 2 células, mourão no início)."""
+    def tinta(k, L, A, z):
+        r = rnd(int(L), int(A), int(z), 913)
+        if r < 0.12:
+            return ("marrom", 2) if r < 0.07 else ("creme", 1)  # descascado
+        return ("branco", 2) if k != "end" else ("branco", 1)
+    b = [Box(0, 5, 0, 3, 9, 28, tinta), Box(0, 5, 28, 3, 9, 29, ("branco", 1))]
+    b.append(Box(3, 7, 7, 32, 8, 9, tinta))
+    if quebrada:
+        b.append(Box(3, 7, 19, 14, 8, 21, tinta))
+        b.append(Box(14, 8, 0, 30, 9, 2, tinta))  # trave caída
+    else:
+        b.append(Box(3, 7, 19, 32, 8, 21, tinta))
+    for q, l in enumerate(range(4, 32, 4)):
+        if quebrada and q in (3, 4):
+            if q == 3:
+                b.append(Box(l - 1, 9, 0, l + 1.5, 21, 1.5, tinta))  # estaca no chão
+            continue
+        h = 24 if not (quebrada and q == 5) else 15
+        b.append(Box(l, 6, 0, l + 2.5, 8, h, tinta))
+        b.append(Box(l + 0.6, 6, h, l + 1.9, 8, h + 2, tinta))
+    return b
+
+
+def mala_tombada_boxes(cor=("marrom", 2), seed=914):
+    def m(k, L, A, z):
+        if abs(A - 8) < 0.6 and k == "top":
+            return ("conc", 3)
+        if k != "top" and abs(z - 3.5) < 0.5:
+            return ("conc", 3)
+        return (cor[0], cor[1] + (k == "top") - (rnd(int(L), int(A), int(z), seed) < 0.08))
+    return [Box(1, 3, 0, 15, 13, 7, m), Box(5, 13, 2, 11, 14.5, 4, ("escuro", 1))]
+
+
+def bolsa_viagem_boxes():
+    mat = cyl_mat("verde", 2, 8, 3.5, seed=915)
+    b = [Box(2, 4.5, 0, 14, 11.5, 3, mat)] + cyl_h(2, 14, 8, 4, 4, lambda k, L, A, z: ("verde", 3 if k == "top" else 2))
+    b.append(Box(4, 7.5, 8, 12, 8.5, 9, ("escuro", 1)))  # alça
+    b.append(Box(13, 9, 0, 17, 12, 1, ("creme", 2)))  # camiseta para fora
+    return b
+
+
+# --- posto ---
+
+def hazard(L, z, a=("ambar", 1), b=("asf", 1)):
+    return a if int((L + z) // 3) % 2 == 0 else b
+
+
+def pilar_cobertura_boxes():
+    def m(k, L, A, z):
+        u = L if k != "end" else A
+        if z < 14:
+            return hazard(u, z)
+        if z >= COB_Z0 - 6:
+            return ("azul", 1)
+        r = rnd(int(u), int(z), 916)
+        if r < 0.05 or (z < 30 and r < (30 - z) / 60):
+            return ("creme", 1)  # sujeira
+        return ("branco", 2) if k == "top" or k == "side" else ("branco", 1)
+    return [Box(4, 4, 0, 12, 12, COB_Z0, m), Box(3, 3, 0, 13, 13, 3, ("conc", 1))]
+
+
+def cobertura_posto_boxes(luz=False, suja=False):
+    """Módulo da cobertura (1 célula): forro em COB_Z0, testeira branca com faixa azul e filete
+    âmbar nas faces visíveis (as internas ficam sob as vizinhas). luz: luminárias na borda +A."""
+    def m(k, L, A, z):
+        i = int(L if k != "end" else A)
+        if k == "top":
+            r = rnd(int(L), int(A), 917)
+            if suja and (L - 8) ** 2 + ((A - 9) * 1.3) ** 2 < 18:
+                return ("vidro", 1) if r > 0.25 else ("vidro", 2)  # poça
+            if suja and r < 0.05:
+                return ("terra", 2)
+            if int(L) % 8 == 0:
+                return ("conc", 1)  # junta da telha metálica
+            return ("conc", 2) if r > 0.1 else ("conc", 1)
+        if z >= COB_Z1 - 2:
+            return ("conc", 3)
+        if z < COB_Z0 + 2:
+            return ("conc", 2)
+        if 104 <= z < 112:
+            return ("azul", 1) if rnd(i, int(z), 918) > 0.05 else ("azul", 0)
+        if 113 <= z < 114:
+            return ("ambar", 1)
+        if rnd(i, 919) < 0.18 and z < 104 and rnd(i, int(z), 920) < 0.6:
+            return ("creme", 1)  # escorrido
+        return ("branco", 2) if k == "side" else ("branco", 1)
+    b = [Box(0, 0, COB_Z0, CELL, CELL, COB_Z1, m)]
+    if luz:
+        def lamp(k, L, A, z):
+            if k == "top":
+                return ("conc", 3)
+            return ("branco", 2) if z < COB_Z0 - 1 else ("conc", 3)
+        b.append(Box(3, 10, COB_Z0 - 4, 13, 15, COB_Z0, lamp))
+    return b
+
+
+def ilha_bombas_boxes():
+    """Ilha das bombas (5 x 2 células): concreto com borda zebrada e protetores nas pontas."""
+    def m(k, L, A, z):
+        if k == "top":
+            r = rnd(int(L), int(A), 921)
+            if (L - 40) ** 2 + ((A - 16) * 2) ** 2 < 30 and r < 0.7:
+                return ("asf", 2)  # mancha de combustível
+            return ("conc", 3) if r > 0.08 else ("conc", 2)
+        return hazard(L if k == "side" else A, z)
+    b = [Box(4, 6, 0, 76, 26, Z_ILHA, m), Box(0, 9, 0, 80, 23, Z_ILHA, m)]
+    for l in (4, 76):
+        b += cyl(l, 16, 2.4, Z_ILHA, Z_ILHA + 20, cyl_mat("ambar", 1, l, 2.4, bands=(Z_ILHA + 14,), band=("asf", 1)))
+    return b
+
+
+def bomba_boxes(orient="x", mangueira=False):
+    """Bomba de combustível sobre a ilha (elevação Z_ILHA), visor e bicos na face +A."""
+    zb = Z_ILHA
+
+    def body(k, L, A, z):
+        if k == "top":
+            return ("conc", 3)
+        if z < zb + 4:
+            return ("asf", 2)
+        if k == "side":
+            if zb + 30 <= z < zb + 40 and 4 <= L < 12:  # visor
+                if L < 4.6 or L >= 11.4 or z < zb + 30.6 or z >= zb + 39.4:
+                    return ("conc", 3)
+                txt = "0,00" if z >= zb + 35 else "12,4"
+                u = L if orient == "x" else 16 - L
+                if text_on(txt, u - 4.5, (zb + 39 if z >= zb + 35 else zb + 34) - z):
+                    return ("ambar", 1)
+                return ("escuro", 0)
+            if zb + 22 <= z < zb + 27 and 5 <= L < 11:
+                return ("asf", 1) if int(L) % 2 else ("conc", 2)  # teclado
+            if zb + 8 <= z < zb + 18 and (3 <= L < 5 or 11 <= L < 13):
+                if mangueira and L >= 11:
+                    return ("escuro", 0)  # suporte vazio
+                return ("asf", 0) if z >= zb + 15 else ("asf", 1)  # bicos no suporte
+            if zb + 42 <= z < zb + 44:
+                return ("ambar", 1)
+        r = rnd(int(L), int(A), int(z), 922)
+        if r < 0.05:
+            return ("creme", 1)
+        return ("branco", 2) if k == "side" else ("branco", 1)
+
+    def topo(k, L, A, z):
+        if k == "top":
+            return ("conc", 3)
+        return ("azul", 1) if z < zb + 50 else ("conc", 3)
+    b = [Box(3, 10, zb, 13, 22, zb + 44, body), Box(2, 9, zb + 44, 14, 23, zb + 51, topo)]
+    hose = ("escuro", 1)
+    b.append(Box(3, 22, zb + 12, 4, 23, zb + 30, hose))  # mangueira da esquerda (laço)
+    b.append(Box(3, 22, zb + 6, 4, 25, zb + 7, hose))
+    b.append(Box(3, 24, zb + 6, 4, 25, zb + 12, hose))
+    if mangueira:  # a da direita saiu do suporte e desce para o chão (+A)
+        b.append(Box(12, 22, zb + 2, 13, 23, zb + 30, hose))
+        b.append(Box(12, 23, zb + 1, 13, 26, zb + 2, hose))
+        b.append(Box(12, 26, 0, 13, 32, 2, hose))
+    else:
+        b.append(Box(12, 22, zb + 12, 13, 23, zb + 30, hose))
+        b.append(Box(12, 22, zb + 6, 13, 25, zb + 7, hose))
+        b.append(Box(12, 24, zb + 6, 13, 25, zb + 12, hose))
+    return b
+
+
+def mangueira_chao_boxes():
+    """Mangueira largada no chão com o bico (continua a da bomba; começa em A 0)."""
+    b = []
+    pts = [(12.5, 0), (13, 6), (16, 12), (22, 16), (30, 18), (38, 16), (44, 18)]
+    for (l0, a0), (l1, a1) in zip(pts, pts[1:]):
+        n = int(max(abs(l1 - l0), abs(a1 - a0)) * 2) + 1
+        for q in range(n):
+            t = q / n
+            l, a = l0 + (l1 - l0) * t, a0 + (a1 - a0) * t
+            b.append(Box(l - 0.6, a - 0.6, 0, l + 0.6, a + 0.6, 1.6, ("escuro", 1)))
+    b.append(Box(44, 16.5, 0, 50, 19.5, 2.5, lambda k, L, A, z: ("conc", 3) if L > 47 else ("asf", 1)))  # bico
+    b.append(Box(50, 17.5, 0.5, 54, 18.5, 1.5, ("conc", 2)))
+    b.append(Box(46, 19.5, 0, 48, 21, 1.5, ("asf", 1)))  # gatilho
+    return b
+
+
+def placa_precos_boxes(orient):
+    """Placa alta do posto (4 células): nome em 2 linhas e preços em âmbar (um dígito caído)."""
+    n = 64
+    nome = TEXTO_POSTO.split(" ", 1)
+
+    def board(k, L, A, z):
+        u = L if orient == "x" else n - L
+        if k != "side":
+            return ("conc", 3) if k == "top" else ("azul", 0)
+        if u < 2 or u >= n - 2 or z < 98 or z >= 176:
+            return ("conc", 3)
+        if z >= 140:
+            for q, ln in enumerate(nome):
+                w = text_width(ln, 2)
+                if text_on_pt(ln, u - (n / 2 - w / 2), (171 - q * 14) - z, 2):
+                    return ("branco", 2)
+            if 140 <= z < 141:
+                return ("ambar", 1)
+            return ("azul", 1) if rnd(int(L), int(z), 923) > 0.04 else ("azul", 0)
+        for q, (comb, preco) in enumerate(PRECOS):
+            zt = 134 - q * 12
+            if zt - 8 <= z < zt + 2:
+                if text_on_pt(comb, u - 5, zt - z):
+                    return ("branco", 2)
+                if 38 <= u < 60:
+                    pv = preco if q != 1 else preco[:-1] + " "  # dígito queimado
+                    if text_on(pv, u - 42, zt - z):
+                        return ("ambar", 2)
+                    return ("escuro", 0)
+        return ("asf", 1)
+    leg = metal_rust("conc", 1, 924, 0.06)
+    return [Box(14, 6, 0, 18, 10, 98, leg), Box(46, 6, 0, 50, 10, 98, leg),
+            Box(0, 7, 96, n, 11, 178, board), Box(10, 4, 0, 54, 12, 3, ("conc", 2))]
+
+
+def wall_loja_ext(tipo, o="x"):
+    """Fachada da loja: bloco aparente embaixo, pintura creme, vitrine, porta de vidro, platibanda."""
+    def m(k, L, A, z):
+        i, zi = int(L), int(z)
+        if k != "side":
+            return ("conc", 3) if k == "top" else ("creme", 2)
+        if z >= LOJA_H - 2:
+            return ("conc", 3)  # rufo
+        if z >= 66:
+            if 68 <= z < 70 or LOJA_H - 7 <= z < LOJA_H - 5:
+                return ("azul", 1)
+            return ("creme", 3) if rnd(i, zi, 925) > 0.08 else ("creme", 2)
+        if tipo in ("vitrine", "vitrine_cartaz", "vitrine_quebrada"):
+            if z < 6 or z >= 63 or L < 1:
+                return ("conc", 3)  # caixilho (montante em L 0, contínuo de célula em célula)
+            if 44 <= z < 45:
+                return ("conc", 3)
+            if tipo == "vitrine_cartaz" and 3 <= L < 11 and 18 <= z < 38:  # cartaz colado por dentro
+                if L < 3.6 or L >= 10.4 or z < 18.6 or z >= 37.4:
+                    return ("creme", 2)
+                if z >= 29:
+                    return ("ambar", 2) if not (31 <= z < 35 and 5 <= L < 9) else ("asf", 1)
+                return ("asf", 3) if int(z) % 3 == 0 and 4 <= L < 10 else ("creme", 3)
+            c = window_glass(L, z, 1, 16, 6, 63, curtain=False, broken=tipo == "vitrine_quebrada", seed=i + 3)
+            if c in (("vidro", 0), ("vidro", 1)) and int(z) % 11 == 0 and z < 40:
+                return ("asf", 1)  # prateleiras lá dentro
+            return c
+        if tipo == "porta" and 1 <= L < 15 and DOOR_H + 2 <= z < DOOR_H + 8:  # placa 24H sobre a porta
+            if L < 1.6 or L >= 14.4 or z < DOOR_H + 2.6 or z >= DOOR_H + 7.4:
+                return ("conc", 3)
+            return ("ambar", 1) if text_on("24H", (L if o == "x" else 16 - L) - 2.5, DOOR_H + 6.5 - z) else ("escuro", 0)
+        if tipo == "porta" and 2 <= L < 14 and z < DOOR_H + 2:
+            if L < 3 or L >= 13 or z >= DOOR_H:
+                return ("conc", 3)
+            if 27 <= z < 29:
+                return ("conc", 4)  # barra
+            return window_glass(L, z, 3, 13, 0, DOOR_H, curtain=False)
+        if tipo == "porta_fundos" and 2 <= L < 14 and z < DOOR_H + 2:
+            if L < 3 or L >= 13 or z >= DOOR_H:
+                return ("conc", 1)
+            if 27 <= z < 29 and 4 <= L < 12:
+                return ("conc", 4)
+            return ("conc", 2) if rnd(i, zi, 926) > 0.1 else ("terra", 2)
+        if z < 20:
+            if zi % 5 == 0 or (i + (zi // 5) * 4) % 8 == 0:
+                return ("conc", 1)  # bloco aparente
+            return ("conc", 2) if rnd(i, zi, 927) > 0.15 else ("creme", 1)
+        if 20 <= z < 22:
+            return ("azul", 1)
+        if z < 30 and rnd(i, zi, 928) < (30 - z) / 20:
+            return ("creme", 1)
+        return ("creme", 3) if rnd(i, zi, 929) > 0.05 else ("creme", 2)
+    return m
+
+
+def wall_loja_int(tipo):
+    """Parede da loja por dentro: barrado azul, filete âmbar, pintura clara; 'cartazes'."""
+    def m(k, L, A, z):
+        i, zi = int(L), int(z)
+        if k != "side":
+            return ("creme", 2)
+        if z < 4:
+            return ("asf", 2)  # rodapé de borracha
+        if z >= LOJA_INT_H - 3:
+            return ("conc", 3)
+        if 24 <= z < 26:
+            return ("ambar", 1)
+        if z < 24:
+            return ("azul", 1) if rnd(i, zi, 931) > 0.06 else ("azul", 0)
+        if tipo == "cartazes":
+            if 2 <= L < 8 and 32 <= z < 56:
+                if L < 2.6 or L >= 7.4 or z < 32.6 or z >= 55.4:
+                    return ("creme", 2)
+                if 46 <= z < 52:
+                    return ("ambar", 0) if int(L) % 2 else ("asf", 1)  # título
+                return ("ambar", 2) if z >= 40 else (("branco", 2) if int(z) % 3 else ("asf", 3))
+            if 9 <= L < 15 and 36 <= z < 52:
+                if (L - 12) ** 2 + (z - 45) ** 2 < 6:
+                    return ("laranja", 1)
+                return ("branco", 2) if z >= 40 else ("azul", 1)
+        if rnd(i, zi // 2, 932) < 0.04 or (z < 40 and rnd(i, zi, 933) < (40 - z) / 120):
+            return ("creme", 2)  # encardido
+        return ("creme", 3)
+    return m
+
+
+def loja_feature(tipo, L, z):
+    """Tipos de parede só da loja (face +A); None = parede lisa."""
+    if tipo == "porta_fundos":
+        if 2 <= L < 14 and z < DOOR_H + 1:
+            if L < 3 or L >= 13 or z >= DOOR_H:
+                return ("conc", 1)
+            if 27 <= z < 29 and 4 <= L < 12:
+                return ("conc", 4)  # barra antipânico
+            if z < 6:
+                return ("conc", 3)
+            return ("conc", 2) if rnd(int(L), int(z), 934) > 0.06 else ("conc", 1)
+        if 4 <= L < 12 and 62 <= z < 68:  # placa de saída (verde, seta)
+            if (z - 65) ** 2 * 3 + 0 < 4 and 5 <= L < 10 or (L >= 8 and abs(z - 65) < 11 - L):
+                return ("branco", 2)
+            return ("verde", 4)
+        return None
+    if tipo == "janela_interna":
+        if not (1 <= L < 15 and 26 <= z < 60):
+            return None
+        if z < 28 or z >= 58 or L < 2 or L >= 14:
+            return ("conc", 3)
+        if z >= 47:
+            return ("creme", 2) if int(z) % 2 else ("creme", 3)  # persiana meio fechada
+        if (L * 2 + (58 - z)) % 13 < 1.3:
+            return ("vidro", 2)
+        if 30 <= z < 40 and (3 <= L < 6 or 9 <= L < 12):
+            return ("asf", 1)  # silhuetas (prateleiras / mesa)
+        return ("vidro", 0) if z < 38 else ("vidro", 1)
+    if tipo in ("vitrine_noite", "vitrine_dia"):
+        if z >= 64 or L < 1:
+            return ("conc", 3) if z < 66 or L < 1 else None
+        if z < 6:
+            return ("conc", 3)
+        if 44 <= z < 45:
+            return ("conc", 3)
+        return win_light(L, z, 1, 16, 6, 64, tipo[8:], seed=5)
+    if tipo == "porta_vidro":
+        if not (2 <= L < 14 and z < DOOR_H + 1):
+            return None
+        if L < 3 or L >= 13 or z >= DOOR_H:
+            return ("conc", 3)
+        if 10.5 <= L < 11.5 and 20 <= z < 40:
+            return ("conc", 4)  # puxador
+        if z < 5:
+            return ("conc", 3)
+        return win_light(L, z, 3, 13, 5, DOOR_H, "dia", seed=6)
+    return None
+
+
+LOJA_TIPOS_NOVOS = ("porta_fundos", "janela_interna", "vitrine_noite", "vitrine_dia", "porta_vidro", "cartazes")
+
+
+def loja_int_boxes(acab, tipo, o):
+    if tipo not in LOJA_TIPOS_NOVOS:
+        return int_wall_boxes("loja", acab, tipo, o)
+    base = wall_loja_int("cartazes") if tipo == "cartazes" else int_finish("loja", acab)
+
+    def m(k, L, A, z):
+        if k == "side":
+            c = loja_feature(tipo, L, z)
+            if c:
+                return c
+        return base(k, L, A, z)
+    return [Box(0, 0, 0, CELL, WALL_T, LOJA_INT_H, m)]
+
+
+def corner_loja_ext_boxes():
+    face = wall_loja_ext("lisa")
+
+    def m(k, L, A, z):
+        if k == "top":
+            return face("top", L, A, z)
+        return face("side", (L if k == "side" else A) + 6, A, z)
+    return [Box(0, 0, 0, WALL_T, WALL_T, LOJA_H, m)]
+
+
+def telhado_loja_boxes(seed, dirty=False):
+    mat = roof_flat_boxes(seed, dirty)[0].mat
+    return [Box(0, 0, LOJA_ROOF - 4, CELL, CELL, LOJA_ROOF, mat)]
+
+
+def letreiro_loja_boxes(orient, n_cel=8):
+    """Faixa CONVENIÊNCIA presa na platibanda (na frente da parede, A 4..6)."""
+    n = n_cel * CELL
+    s = "CONVENIÊNCIA"
+
+    def band(k, L, A, z):
+        u = L if orient == "x" else n - L
+        if k != "side":
+            return ("azul", 0)
+        if z < 70 or z >= 86 or u < 1 or u >= n - 1:
+            return ("conc", 3)
+        w = text_width(s, 2)
+        uu = (L - (n / 2 - w / 2)) if orient == "x" else ((n / 2 + w / 2) - L)
+        if text_on_pt(s, uu, 81 - z, 2):
+            return ("branco", 2) if rnd(int(L), int(z), 935) > 0.06 else ("creme", 2)
+        return ("azul", 1)
+    return [Box(0, WALL_T, 68, n, WALL_T + 2, 88, band)]
+
+
+def compressor_ar_boxes():
+    def m(k, L, A, z):
+        if k == "top":
+            return ("conc", 3)
+        if k == "side":
+            if 26 <= z < 33 and 3 <= L < 13:
+                return ("branco", 2) if not text_on("AR", L - 5, 31 - z) else ("azul", 0)
+            if (L - 8) ** 2 + (z - 19) ** 2 < 6:
+                return ("branco", 2) if (L - 8) ** 2 + (z - 19) ** 2 > 1 else ("asf", 0)  # manômetro
+        r = rnd(int(L), int(A), int(z), 936)
+        if r < 0.07:
+            return ("terra", 2)
+        return ("azul", 1) if k == "side" else ("azul", 0)
+    b = [Box(2, 3, 0, 14, 13, 2, ("conc", 1)), Box(4, 5, 2, 12, 11, 34, m), Box(3.5, 4.5, 34, 12.5, 11.5, 36, ("conc", 3))]
+    hose = ("escuro", 1)
+    b.append(Box(12, 7, 8, 13, 8, 26, hose))  # mangueira enrolada no gancho
+    b += [Box(12, 6, 24, 15, 9, 25, hose), Box(14, 6, 10, 15, 9, 25, hose), Box(12, 6, 10, 15, 9, 11, hose)]
+    return b
+
+
+def lixeira_posto_boxes():
+    def m(k, L, A, z):
+        if k == "side" and 14 <= z < 20 and 4 <= L < 12:
+            return ("escuro", 0)  # boca
+        r = rnd(int(L), int(A), int(z), 937)
+        if r < 0.06:
+            return ("terra", 2)
+        return ("azul", 1) if k != "end" else ("azul", 0)
+    return [Box(3, 3, 0, 13, 13, 24, m), Box(2, 2, 24, 14, 14, 27, ("conc", 3)), Box(4, 4, 27, 12, 12, 29, ("conc", 2)),
+            Box(5, 13, 5, 11, 15, 12, lambda k, L, A, z: ("branco", 2) if k != "top" else ("conc", 3))]  # toalhas
+
+
+def balde_rodo_boxes():
+    b = cyl(7, 8, 4, 0, 9, cyl_mat("azul", 1, 7, 4, top=("vidro", 1)))
+    b.append(Box(9, 7.5, 9, 10, 8.5, 30, ("conc", 2)))  # cabo
+    b.append(Box(8, 5, 29, 11, 11, 32, ("asf", 1)))  # rodo
+    return b
+
+
+def bau_gelo_boxes(orient):
+    """Baú de gelo da loja (2 células): portas, GELO em azul, condensação."""
+    def m(k, L, A, z):
+        u = L if orient == "x" else 32 - L
+        if k == "top":
+            return ("conc", 3) if int(L) % 4 else ("conc", 2)
+        if z < 3:
+            return ("asf", 2)
+        if k == "side":
+            if 30 <= z < 42 and 1 <= u < 31:
+                w = text_width("GELO", 2)
+                if text_on("GELO", u - (16 - w / 2), 40 - z, 2):
+                    return ("azul", 1)
+                return ("branco", 2)
+            if 15.5 <= u < 16.5:
+                return ("conc", 2)  # junta das portas
+            if 22 <= z < 25 and (12 <= u < 14 or 18 <= u < 20):
+                return ("conc", 4)  # puxadores
+            if 5 <= z < 14 and rnd(int(L), int(z), 938) < 0.25:
+                return ("vidro", 2)
+        return ("branco", 1) if k == "side" else ("conc", 3)
+    return [Box(1, 2, 0, 31, 14, 44, m), Box(2, 0, 0, 6, 2, 2, ("escuro", 1))]
+
+
+# --- loja por dentro ---
+
+def gondola_boxes(saqueada=False, seed=941):
+    """Gôndola dupla (3 células): 4 prateleiras dos 2 lados, produtos coloridos; saqueada: vazia."""
+    n = 48
+    b = [Box(0, 2, 0, n, 14, 4, ("asf", 2)), Box(0, 7, 4, n, 9, 44, lambda k, L, A, z: ("conc", 3) if int(L + z) % 3 else ("conc", 2))]
+
+    def borda(k, L, A, z):
+        if k == "top":
+            return ("conc", 4)
+        return ("ambar", 1) if int(L) % 8 in (2, 3) else ("branco", 2)  # etiquetas de preço
+    for zs in (4, 14, 24, 34):
+        b.append(Box(0, 2, zs, n, 14, zs + 1.2, borda))
+        for lado, (a0, a1) in enumerate(((9.3, 13.5), (2.5, 6.7))):
+            l = 0.5
+            q = 0
+            while l < n - 3:
+                q += 1
+                w = 2.5 + int(rnd(seed, zs, lado, q, 1) * 3)
+                r = rnd(seed, zs, lado, q, 2)
+                vazio = r < (0.65 if saqueada else 0.08)
+                if not vazio:
+                    c = CORES_PRODUTO[int(rnd(seed, zs, lado, q, 3) * len(CORES_PRODUTO))]
+                    h = 4 + int(rnd(seed, zs, lado, q, 4) * 5)
+                    if saqueada and rnd(seed, zs, lado, q, 5) < 0.3:  # caído de lado
+                        b.append(Box(l, a0, zs + 1.2, min(n, l + h), a1, zs + 1.2 + w * 0.7,
+                                     lambda k, L, A, z, c=c: (c[0], c[1] - (k == "end"))))
+                        l += h + 0.5
+                        continue
+                    b.append(Box(l, a0, zs + 1.2, l + w - 0.4, a1, zs + 1.2 + h,
+                                 lambda k, L, A, z, c=c, h=h, zs=zs: (c[0], c[1] - 1) if (k == "side" and int(z - zs) == int(h / 2)) else c))
+                l += w
+    b.append(Box(n - 1.5, 2, 4, n, 14, 46, lambda k, L, A, z: ("azul", 1) if z < 40 else ("branco", 2)))  # ponta
+    b.append(Box(-0.01, 2, 4, 1.5, 14, 46, ("azul", 1)))
+    return b
+
+
+def gondola_tombada_boxes(seed=944):
+    b = [Box(0, 4, 0, 48, 18, 3, ("conc", 3)), Box(0, 18, 0, 48, 22, 6, ("asf", 2))]
+    for a in (6, 10, 14):
+        b.append(Box(0, a, 3, 48, a + 1, 11, ("conc", 4)))
+    b.append(Box(46.5, 4, 0, 48, 22, 12, ("azul", 1)))
+    for q in range(18):
+        l, a = rnd(seed, q, 1) * 44, 22 + rnd(seed, q, 2) * 18
+        c = CORES_PRODUTO[int(rnd(seed, q, 3) * len(CORES_PRODUTO))]
+        w = 2 + rnd(seed, q, 4) * 3
+        b.append(Box(l, a, 0, l + w, a + 2.5, 2 + rnd(seed, q, 5) * 2, lambda k, L, A, z, c=c: (c[0], c[1] - (k != "top"))))
+    return b
+
+
+def geladeira_bebidas_boxes(orient="x", aberta=False, seed=945):
+    """Geladeira de bebidas com 2 portas de vidro (2 células, encostar na parede)."""
+    def garrafas(L, z, z0, vazio):
+        """Garrafas em 5 prateleiras; L local da porta."""
+        if int(z - z0) % 11 == 0:
+            return ("conc", 3)  # prateleira
+        sl = int((z - z0) // 11)
+        col = int(L // 3)
+        if rnd(seed, sl, col, 1) < vazio:
+            return ("escuro", 1) if aberta else ("vidro", 0)
+        c = [("verde", 3), ("ambar", 1), ("azul", 2), ("branco", 2), ("laranja", 1), ("vidro", 2)][int(rnd(seed, sl, col, 2) * 6)]
+        hz = (z - z0) % 11
+        if L % 3 < 0.6 or (hz > 7 and abs(L % 3 - 1.6) > 0.6):
+            return ("escuro", 1)
+        return c
+
+    def m(k, L, A, z):
+        if k == "top":
+            return ("conc", 3)
+        if z >= 62:
+            if k == "side" and 64 <= z < 70:
+                return ("branco", 2) if text_on("BEBIDAS", (L if orient == "x" else 32 - L) - 2.5, 69 - z) else ("azul", 1)
+            return ("azul", 1)
+        if z < 4:
+            return ("asf", 1)
+        if k != "side":
+            return ("conc", 2)
+        u = L % 16
+        if u < 1.2 or u >= 14.8 or z < 5 or z >= 60:
+            return ("conc", 4)  # caixilho
+        if 12.5 <= u < 13.5 and 22 <= z < 44 and L < 16:
+            return ("conc", 3)  # puxador
+        if 2.5 <= u < 3.5 and 22 <= z < 44 and L >= 16 and not aberta:
+            return ("conc", 3)
+        c = garrafas(u, z, 5, 0.6 if (aberta and L >= 16) else 0.15)
+        if not (aberta and L >= 16) and (L + (60 - z)) % 15 < 1.6:
+            return ("vidro", 2)  # reflexo
+        return c
+    b = [Box(0, 0, 0, 32, 14, 72, m)]
+    if aberta:
+        def porta(k, L, A, z):
+            if k == "top":
+                return ("conc", 4)
+            if A < 15.2 or A >= 27.8 or z < 5 or z >= 60:
+                return ("conc", 4)
+            return ("vidro", 2) if (A + z) % 12 < 1.5 else ("vidro", 1)
+        b.append(Box(30.5, 14, 4, 32, 28, 61, porta))
+    return b
+
+
+def balcao_loja_boxes(ponta=False):
+    def body(k, L, A, z):
+        if z < 3:
+            return ("asf", 1)
+        if k == "side":
+            if int(L) % 8 == 0 or 14 <= z < 15:
+                return ("marrom", 1)
+            return ("marrom", 2) if rnd(int(L), int(z), 946) > 0.07 else ("terra", 2)
+        if k == "end" and ponta:
+            return ("marrom", 2) if int(A) % 6 else ("marrom", 1)
+        return ("marrom", 1)
+
+    def tampo(k, L, A, z):
+        if k == "top":
+            return ("creme", 3) if rnd(int(L), int(A), 947) > 0.1 else ("creme", 2)
+        return ("conc", 3)
+    return [Box(0, 3, 0, CELL, 13, Z_BALCAO - 2, body), Box(0, 2, Z_BALCAO - 2, CELL, 14, Z_BALCAO, tampo)]
+
+
+def caixa_loja_boxes():
+    """Caixa registradora da loja com a gaveta aberta (só um curativo dentro, decisão 50)."""
+    zb = Z_BALCAO
+
+    def gaveta(k, L, A, z):
+        if k != "top":
+            return ("asf", 2)
+        if 5 <= L < 10 and 11.5 <= A < 13.5:  # curativo
+            return ("creme", 1) if 6.8 <= L < 8.2 else ("creme", 3)
+        if int(L) % 3 == 0 or A < 10.6:
+            return ("asf", 1)  # divisórias
+        return ("asf", 0)
+    return [Box(3, 3, zb, 13, 10, zb + 5, lambda k, L, A, z: ("asf", 2) if k == "top" else ("asf", 1)),
+            Box(4, 3.5, zb + 5, 12, 5.5, zb + 6, ("asf", 1)),
+            Box(6, 4, zb + 6, 10, 5, zb + 12, lambda k, L, A, z: ("vidro", 1) if k == "side" else ("asf", 1)),
+            Box(3, 10, zb, 13, 15, zb + 3, gaveta)]
+
+
+def expositor_balas_boxes():
+    zb = Z_BALCAO
+
+    def degrau(k, L, A, z):
+        if k == "top":
+            c = CORES_PRODUTO[int(L // 2.5) % len(CORES_PRODUTO)]
+            return c if rnd(int(L // 2.5), int(z), 948) > 0.35 else ("asf", 3)  # caixas faltando
+        return ("conc", 2)
+    return [Box(2, 3, zb, 14, 13, zb + 3, degrau), Box(2, 3, zb + 3, 14, 10, zb + 6, degrau),
+            Box(2, 3, zb + 6, 14, 7, zb + 9, degrau)]
+
+
+def prateleira_cigarros_boxes(orient="x", seed=949):
+    """Armário atrás do balcão (3 células): gaveteiro embaixo, maços em cima (muitos faltando)."""
+    n = 48
+
+    def rack(k, L, A, z):
+        if k == "top":
+            return ("marrom", 2)
+        if k == "side":
+            if z >= 66:
+                return ("branco", 2) if text_on("TABACARIA", (L if orient == "x" else 48 - L) - 6.5, 70 - z) else ("azul", 1)
+            zz = z - 30
+            if zz < 0:
+                return ("marrom", 1)
+            if int(zz) % 6 == 0:
+                return ("marrom", 1)  # prateleira
+            col = int(L // 3)
+            sl = int(zz // 6)
+            if rnd(seed, col, sl) < 0.45 or L % 3 < 0.5:
+                return ("escuro", 1)  # vazio (saque)
+            c = [("branco", 2), ("creme", 3), ("ambar", 1), ("azul", 2), ("verde", 4), ("conc", 3)][int(rnd(seed, col, sl, 1) * 6)]
+            return c if zz % 6 > 2 else ("branco", 2)
+        return ("marrom", 1)
+
+    def base(k, L, A, z):
+        if k == "side":
+            if int(L) % 16 == 0 or int(z) in (12, 13):
+                return ("marrom", 0)
+            if 6 <= L % 16 < 10 and 18 <= z < 19:
+                return ("conc", 3)
+            return ("marrom", 2)
+        return ("marrom", 3) if k == "top" else ("marrom", 1)
+    return [Box(0, 0, 0, n, 10, 26, base), Box(0, 0, 30, n, 6, 72, rack), Box(0, 0, 26, n, 3, 30, ("marrom", 1))]
+
+
+def revisteiro_boxes(seed=950):
+    def revistas(k, L, A, z):
+        if k != "side":
+            return ("conc", 2)
+        col = int(L // 5)
+        if L % 5 < 0.6:
+            return ("conc", 1)
+        if rnd(seed, col, int(z // 10)) < 0.3:
+            return ("conc", 1)  # faltando
+        c = CORES_PRODUTO[int(rnd(seed, col, int(z // 10), 1) * len(CORES_PRODUTO))]
+        return ("branco", 2) if int(z) % 10 == 7 else c
+    b = [Box(0, 4, 0, 32, 12, 2, ("conc", 1))]
+    for q, (a0, z0) in enumerate(((9, 4), (6.5, 14), (4, 24))):
+        b.append(Box(1, a0, z0, 31, a0 + 3, z0 + 9, revistas))
+    b.append(Box(0, 3, 0, 1, 5, 34, ("conc", 1)))
+    b.append(Box(31, 3, 0, 32, 5, 34, ("conc", 1)))
+    return b
+
+
+def estacao_cafe_boxes():
+    zb = Z_BALCAO
+    b = balcao_loja_boxes() + [Box(b0.l0 + CELL, b0.a0, b0.z0, b0.l1 + CELL, b0.a1, b0.z1, b0.mat) for b0 in balcao_loja_boxes()]
+
+    def maq(k, L, A, z):
+        if k == "side" and zb + 10 <= z < zb + 14 and 5 <= L < 11:
+            return ("ambar", 0) if int(L) % 2 else ("escuro", 0)
+        return ("asf", 1) if k != "top" else ("asf", 2)
+    b.append(Box(3, 3, zb, 13, 10, zb + 18, maq))
+    for l in (4, 9):
+        b.append(Box(l, 10, zb, l + 3, 13, zb + 5, lambda k, L, A, z: ("marrom", 0) if z < zb + 2 else ("vidro", 1)))
+    b += cyl(20, 7, 2, zb, zb + 8, cyl_mat("branco", 1, 20, 2))  # copos empilhados
+    b += cyl(25, 6, 2, zb, zb + 5, cyl_mat("branco", 1, 25, 2))
+    b.append(Box(22, 9, zb, 30, 13, zb + 0.6, lambda k, L, A, z: ("marrom", 0) if (L - 26) ** 2 + (A - 11) ** 2 < 5 else None))
+    b.append(Box(27, 3, zb, 31, 7, zb + 3, ("branco", 2)))  # sachês
+    return b
+
+
+def fardos_agua_boxes():
+    def m(k, L, A, z):
+        if k == "top":
+            return ("azul", 2) if (int(L) % 3 == 1 and int(A) % 3 == 1) else ("vidro", 2)
+        if int(z) % 6 in (2, 3):
+            return ("azul", 1)  # rótulo
+        return ("vidro", 2) if int(L + A) % 3 else ("vidro", 1)
+    return [Box(2, 2, 0, 14, 14, 6, m), Box(2, 2, 6, 14, 14, 12, m), Box(3, 3, 12, 13, 13, 18, m)]
+
+
+def cesta_compras_boxes():
+    def m(k, L, A, z):
+        if k != "top" and int(L + z) % 2 == 0 and 1 <= z < 5:
+            return ("azul", 0)
+        return ("azul", 1) if k != "top" else ("azul", 2)
+    return [Box(3, 4, 0, 13, 12, 6, m), Box(4, 5, 0.5, 12, 11, 1, ("ambar", 2)),
+            Box(5, 7.5, 6, 11, 8.5, 8, ("asf", 1))]
+
+
+# --- sala do gerente ---
+
+def mesa_escritorio_boxes():
+    z = Z_MESA_ESC
+    wood3 = lambda k, L, A, zz: wood(k, L, A, zz, 2)
+    b = [Box(0, 1, z - 2, 32, 15, z, wood3), Box(1, 2, 0, 3, 14, z - 2, wood3), Box(3, 2, 4, 21, 3, z - 2, wood3)]
+
+    def gav(k, L, A, zz):
+        if k == "side" and int(zz) in (8, 16):
+            return ("marrom", 0)
+        if k == "side" and 25 <= L < 28 and int(zz) in (5, 12, 20):
+            return ("conc", 3)
+        return wood(k, L, A, zz, 2)
+    b.append(Box(22, 2, 0, 31, 14, z - 2, gav))
+    b.append(Box(23, 14, 9, 30, 19, 15, lambda k, L, A, zz: ("creme", 3) if k == "top" and L > 24 else ("marrom", 2)))  # gaveta aberta
+    # monitor de tubo, teclado, papéis, caneca
+    b.append(Box(4, 2, z, 13, 10, z + 9, lambda k, L, A, zz: ("vidro", 0) if (k == "side" and 5 <= L < 12 and z + 2 <= zz < z + 8) else ("creme", 2)))
+    b.append(Box(4, 11, z, 13, 14, z + 1, lambda k, L, A, zz: ("creme", 3) if k == "top" and int(L + A) % 2 else ("creme", 2)))
+    for q, (l, a, ang) in enumerate(((16, 4, 0), (20, 8, 1), (26, 3, 0))):
+        b.append(Box(l, a, z, l + 5, a + 6, z + 0.6 + q * 0.3, lambda k, L, A, zz, q=q: ("branco", 2) if int(A) % 2 or q == 1 else ("asf", 3)))
+    b += cyl(29, 11, 1.6, z, z + 4, cyl_mat("ambar", 1, 29, 1.6, top=("marrom", 0)))
+    return b
+
+
+def radio_comunicacao_boxes():
+    """Rádio de comunicação sobre a mesa (elevação Z_MESA_ESC): visor âmbar, microfone de mesa."""
+    z = Z_MESA_ESC
+
+    def corpo(k, L, A, zz):
+        if k == "top":
+            return ("asf", 2)
+        if k == "side":
+            if 4 <= L < 9 and z + 2 <= zz < z + 4:
+                return ("ambar", 2)  # visor
+            if 10 <= L < 13 and z + 1 <= zz < z + 5:
+                return ("asf", 0) if int(L + zz) % 2 else ("asf", 2)  # alto-falante
+            if int(L) in (4, 6, 8) and z + 0.5 <= zz < z + 1.5:
+                return ("conc", 3)  # botões
+        return ("asf", 1)
+    return [Box(3, 3, z, 14, 10, z + 6, corpo), Box(12, 4, z + 6, 13, 5, z + 20, ("asf", 0)),
+            Box(3, 11, z, 7, 14, z + 1, ("asf", 1)), Box(4.5, 12, z + 1, 5.5, 13, z + 6, ("conc", 2)),
+            Box(4, 11.5, z + 6, 6.5, 13.5, z + 8.5, ("asf", 2)), Box(7, 12, z, 12, 13, z + 0.6, ("escuro", 1))]
+
+
+def cadeira_escritorio_boxes():
+    estofo = lambda k, L, A, z: ("asf", 2) if k == "top" else ("asf", 1)
+    return [Box(3, 7, 0, 13, 9, 1, ("asf", 1)), Box(7, 3, 0, 9, 13, 1, ("asf", 1)),
+            Box(7.5, 7.5, 1, 8.5, 8.5, 12, ("conc", 2)), Box(3, 3, 12, 13, 13, 15, estofo),
+            Box(3, 2, 15, 13, 4, 32, estofo), Box(2, 5, 17, 3, 12, 19, ("asf", 1)), Box(13, 5, 17, 14, 12, 19, ("asf", 1))]
+
+
+def arquivo_boxes(aberto=False):
+    def m(k, L, A, z):
+        if k == "top":
+            return ("conc", 3)
+        if k == "side":
+            if int(z) % 11 == 0:
+                return ("conc", 0)
+            if 6 <= L < 10 and int(z) % 11 == 8:
+                return ("branco", 2)  # etiqueta
+            if 7 <= L < 9 and int(z) % 11 == 5:
+                return ("conc", 4)
+        return ("conc", 2) if rnd(int(L), int(z), 951) > 0.05 else ("conc", 1)
+    b = [Box(2, 0, 0, 14, 10, 44, m)]
+    if aberto:
+        def gav(k, L, A, z):
+            if k == "top":
+                return ("ambar", 1) if int(L) % 3 else ("creme", 3)  # pastas
+            return ("conc", 2)
+        b.append(Box(3, 10, 23, 13, 16, 32, gav))
+    return b
+
+
+def cofre_boxes():
+    def m(k, L, A, z):
+        if k == "top":
+            return ("asf", 2)
+        if k == "side":
+            if 2.5 <= L < 13.5 and 3 <= z < 23 and (L < 3.2 or L >= 12.8 or z < 3.6 or z >= 22.4):
+                return ("asf", 0)  # porta
+            d = (L - 8) ** 2 + (z - 15) ** 2
+            if d < 8:
+                return ("conc", 3) if d > 2 else ("conc", 1)  # segredo
+            if 6 <= L < 10 and 8 <= z < 9:
+                return ("conc", 4)  # maçaneta
+        return ("asf", 1)
+    return [Box(2, 2, 0, 14, 14, 26, m)]
+
+
+def quadro_avisos_boxes(orient="x"):
+    """Quadro de avisos de cortiça (2 células, na célula da parede, elevação 30)."""
+    def m(k, L, A, z):
+        if k != "side":
+            return ("marrom", 3)
+        if L < 1 or L >= 31 or z < 31 or z >= 53:
+            return ("marrom", 3)
+        for q, (l0, z0, w, h, c) in enumerate(((3, 40, 8, 10, ("branco", 2)), (13, 42, 7, 9, ("creme", 3)),
+                                                (22, 38, 7, 12, ("ambar", 2)), (6, 32, 10, 6, ("branco", 1)),
+                                                (19, 32, 9, 5, ("azul", 2)))):
+            if l0 <= L < l0 + w and z0 <= z < z0 + h:
+                if q == 0 and 45 <= z < 50 and text_on("ESC", (L if orient == "x" else 32 - L) - (3.5 if orient == "x" else 17.5), 49 - z):
+                    return ("asf", 1)
+                if int(z - z0) % 2 == 0 and l0 + 1 <= L < l0 + w - 1 and z < z0 + h - 2:
+                    return ("asf", 3)  # linhas de texto
+                if abs(L - l0 - w / 2) < 0.6 and z >= z0 + h - 1:
+                    return ("ambar", 0)  # tachinha
+                return c
+        return ("terra", 3) if rnd(int(L), int(z), 952) > 0.3 else ("terra", 2)
+    return [Box(0, WALL_T, 30, 32, WALL_T + 1, 54, m)]
+
+
+def catalog_posto(P, floor, obj, nat):
+    """Peças da T-084 (no fim do catálogo; nenhuma peça existente muda)."""
+    def decal(nome, nl, na, mat, desc, prio=1):
+        obj(nome, prio, nl, na, 0, [Box(0, 0, 0, nl * CELL, na * CELL, 0, mat)], desc, contorno=False,
+            camada="decoracao", solido=False, grupo="decoracao")
+
+    def parede(nome, h, boxes, solido, desc, orients=("x", "y"), prio=1):
+        P.append(dict(nome=nome, grupo="parede", camada="parede", prioridade=prio, nl=1, na=1, altura=h,
+                      orients=orients, boxes=boxes, contorno=False, solido=solido, descricao=desc))
+
+    # chão
+    floor("chao_posto", 1, floor_posto(951), "Pátio de concreto do posto (placas de 1 célula)")
+    floor("chao_posto_b", 1, floor_posto(952, oleo=True), "Pátio do posto com mancha de óleo")
+    floor("chao_posto_c", 2, floor_posto(953, marcas=True), "Pátio do posto com marcas de pneu")
+    floor("chao_gramado", 1, floor_gramado(954), "Gramado de casa aparado (faixas)")
+    floor("chao_gramado_b", 1, floor_gramado(955, alto=True), "Gramado alto, sem cortar, com capim seco")
+    floor("chao_asfalto_bueiro", 2, floor_bueiro(956), "Asfalto com tampa de bueiro")
+    floor("chao_loja", 1, floor_loja(957), "Piso vinílico da loja de conveniência")
+    floor("chao_loja_b", 1, floor_loja(958, sujo=True), "Piso da loja sujo de barro")
+    floor("chao_escritorio", 1, floor_escritorio(959), "Carpete em placas da sala do gerente")
+
+    # decalques
+    decal("decal_mercadoria", 3, 3, decal_posto(961, 48, 48, "mercadoria"), "Mercadoria espalhada no chão (saque)")
+    decal("decal_mercadoria_b", 2, 2, decal_posto(962, 32, 32, "mercadoria"), "Mercadoria espalhada (pouca)")
+    decal("decal_sangue", 3, 3, decal_posto(963, 48, 48, "sangue"),
+          "Rastro de gotas de sangue e mancha de mão (cor sangue, decisão 45)")
+    decal("decal_combustivel", 3, 3, decal_posto(964, 48, 48, "combustivel"), "Poça de combustível com reflexo")
+
+    # rua
+    for nome, kind, color, seed, mud, ab, bag, tq, desc in (
+            ("carro_g", "sedan", "cinza", 107, 0.15, ("dianteira",), 2, False, "Sedã cinza com a porta aberta e malas no teto"),
+            ("carro_h", "perua", "azul", 108, 0.2, ("dianteira", "traseira"), 4, False,
+             "Perua azul com as duas portas abertas e malas amarradas no bagageiro"),
+            ("carro_i", "picape", "marrom", 109, 0.3, ("dianteira",), 3, False, "Picape marrom com a porta aberta e malas na caçamba"),
+            ("carro_posto", "sedan", "creme", 110, 0.1, ("dianteira",), 0, True,
+             "Sedã bege parado na bomba: porta aberta e tampa do tanque aberta")):
+        obj(nome, 1, 7, 5, 40, car_boxes(kind, color, seed, mud, ab, bag, tq), desc + " (porta ocupa até A 70)", ("x", "y"))
+    obj("barreira_concreto", 1, 4, 1, 24, barreira_concreto_boxes(), "Barreira de concreto (New Jersey) com faixa refletiva",
+        ("x", "y"))
+    obj("barreira_concreto_tombada", 1, 4, 2, 13, barreira_concreto_boxes(True), "Barreira de concreto tombada de lado",
+        ("x", "y"))
+    obj("barreira_plastico", 1, 2, 1, 30, barreira_plastico_boxes(), "Barreira plástica laranja e branca", ("x", "y"))
+    obj("barreira_plastico_tombada", 1, 2, 2, 11, barreira_plastico_boxes(True), "Barreira plástica tombada",
+        ("x", "y"), solido=False)
+    obj("cavalete_policia", 1, 4, 1, 42, lambda o: cavalete_policia_boxes(o), "Cavalete da polícia (POLÍCIA)", ("x", "y"))
+    obj("cavalete_policia_tombado", 1, 4, 3, 4, lambda o: cavalete_policia_boxes(o, True),
+        "Cavalete da polícia caído no chão", ("x", "y"), solido=False)
+    obj("placa_bem_vindo", 1, 6, 1, 80, placa_bem_vindo_boxes,
+        "Placa BEM-VINDO A / ASHFORD em postes de madeira (texto em TEXTO_BEM_VINDO)", ("x", "y"))
+    obj("poste_rua", 1, 1, 3, 128, poste_rua_boxes(), "Poste urbano com braço para a rua (+A) e luminária apagada",
+        ("x", "y"), contorno=False)
+    obj("hidrante", 1, 1, 1, 22, hidrante_boxes(), "Hidrante (amarelo âmbar, sem vermelho)")
+    obj("caixa_correio", 1, 1, 1, 37, caixa_correio_boxes(), "Caixa de correio no poste, bandeira âmbar", ("x", "y"))
+    obj("caixa_correio_aberta", 2, 2, 2, 37, caixa_correio_boxes(True), "Caixa de correio aberta com cartas no chão",
+        ("x", "y"))
+    obj("cerca_madeira", 1, 2, 1, 29, cerca_madeira_boxes(), "Cerca de estacas branca (módulo de 2 células, mourão no início)",
+        ("x", "y"))
+    obj("cerca_madeira_quebrada", 1, 2, 2, 29, cerca_madeira_boxes(True), "Cerca de estacas quebrada", ("x", "y"))
+    obj("cerca_madeira_fim", 1, 1, 1, 29, [Box(0, 5, 0, 3, 9, 28, ("branco", 2)), Box(0, 5, 28, 3, 9, 29, ("branco", 1))],
+        "Mourão que fecha a cerca de estacas", ("x", "y"))
+    obj("mala_tombada", 1, 1, 1, 7, mala_tombada_boxes(), "Mala deitada no chão", solido=False)
+    obj("mala_tombada_b", 2, 1, 1, 7, mala_tombada_boxes(("azul", 1), 917), "Mala azul deitada no chão", solido=False)
+    obj("bolsa_viagem", 1, 2, 1, 9, bolsa_viagem_boxes(), "Bolsa de viagem largada, roupa para fora", solido=False)
+
+    # posto
+    obj("pilar_cobertura", 1, 1, 1, COB_Z0, pilar_cobertura_boxes(), "Pilar da cobertura das bombas (base zebrada)")
+    obj("cobertura_posto", 1, 1, 1, COB_Z1, cobertura_posto_boxes(), "Cobertura das bombas (módulo; testeira branca e azul)",
+        contorno=False, camada="telhado", solido=False, grupo="telhado", elevacao=COB_Z0)
+    obj("cobertura_posto_b", 2, 1, 1, COB_Z1, cobertura_posto_boxes(suja=True), "Cobertura com poça e sujeira",
+        contorno=False, camada="telhado", solido=False, grupo="telhado", elevacao=COB_Z0)
+    obj("cobertura_posto_luz", 1, 1, 1, COB_Z1, cobertura_posto_boxes(luz=True),
+        "Cobertura com luminária pendurada na borda +A (usar na borda da frente)", ("x", "y"), contorno=False,
+        camada="telhado", solido=False, grupo="telhado", elevacao=COB_Z0 - 4)
+    obj("ilha_bombas", 1, 5, 2, Z_ILHA + 20, ilha_bombas_boxes(), "Ilha das bombas (borda zebrada, protetores)", ("x", "y"))
+    obj("bomba", 1, 1, 2, Z_ILHA + 51, lambda o: bomba_boxes(o), "Bomba de combustível (visor e bicos em +A)", ("x", "y"),
+        elevacao=Z_ILHA, sobre="ilha_bombas")
+    obj("bomba_mangueira", 1, 1, 2, Z_ILHA + 51, lambda o: bomba_boxes(o, True), "Bomba com um bico fora do suporte (mangueira desce para +A)",
+        ("x", "y"), elevacao=Z_ILHA, sobre="ilha_bombas")
+    obj("mangueira_chao", 1, 4, 2, 3, mangueira_chao_boxes(), "Mangueira e bico largados no chão (sai da bomba_mangueira)",
+        ("x", "y"), solido=False)
+    obj("placa_precos", 1, 4, 1, 178, placa_precos_boxes, "Placa alta do posto com nome e preços (TEXTO_POSTO, PRECOS)",
+        ("x", "y"))
+    obj("letreiro_loja", 1, 8, 1, 88, letreiro_loja_boxes, "Faixa CONVENIÊNCIA na platibanda (mesmas células da parede)",
+        ("x", "y"), camada="sobreposicao", solido=False, elevacao=68)
+    obj("compressor_ar", 1, 1, 1, 36, compressor_ar_boxes(), "Compressor de ar (AR) com mangueira enrolada")
+    obj("lixeira_posto", 1, 1, 1, 29, lixeira_posto_boxes(), "Lixeira do posto com toalhas de papel")
+    obj("balde_rodo", 2, 1, 1, 32, balde_rodo_boxes(), "Balde com rodo de limpar para-brisa", solido=False)
+    obj("bau_gelo", 1, 2, 1, 44, bau_gelo_boxes, "Baú de gelo da loja (GELO)", ("x", "y"))
+    # loja: paredes de fora e telhado
+    for tipo, sol, desc in (("lisa", True, "lisa (bloco embaixo, pintura creme)"), ("vitrine", True, "vitrine de vidro"),
+                            ("vitrine_cartaz", True, "vitrine com cartaz colado"),
+                            ("vitrine_quebrada", True, "vitrine quebrada"), ("porta", False, "porta de vidro (24H)"),
+                            ("porta_fundos", False, "porta de aço dos fundos")):
+        parede(f"parede_loja_ext_{tipo}", LOJA_H, lambda o, t=tipo: [Box(0, 0, 0, CELL, WALL_T, LOJA_H, wall_loja_ext(t, o))], sol,
+               f"Parede da loja de conveniência, face frente: {desc}")
+    parede("canto_loja_ext", LOJA_H, corner_loja_ext_boxes(), True, "Pilar de canto externo da loja", orients=("-",))
+    obj("telhado_loja", 1, 1, 1, LOJA_ROOF, telhado_loja_boxes(965), "Laje da loja (manta e brita)",
+        contorno=False, camada="telhado", solido=False, grupo="telhado", elevacao=LOJA_ROOF - 4)
+    obj("telhado_loja_b", 2, 1, 1, LOJA_ROOF, telhado_loja_boxes(966, True), "Laje da loja com poça e lixo",
+        contorno=False, camada="telhado", solido=False, grupo="telhado", elevacao=LOJA_ROOF - 4)
+
+    # loja por dentro: paredes cheias (fundo) e cortadas
+    desc_t = {"lisa": "lisa", "porta": "porta fechada", "porta_aberta": "porta aberta (folha girada para dentro, +A)",
+              "porta_banheiro": "porta do banheiro (placa WC)", "porta_fundos": "porta de aço dos fundos (placa verde de saída)",
+              "janela_noite": "janela com luz de fora à noite (chuva)", "janela_dia": "janela com luz de fora de dia (nublado)",
+              "janela_interna": "janela interna com persiana (sala do gerente <-> loja)",
+              "vitrine_noite": "vitrine vista de dentro, noite (contínua de célula em célula)",
+              "vitrine_dia": "vitrine vista de dentro, dia (contínua de célula em célula)",
+              "porta_vidro": "porta de vidro da entrada vista de dentro", "cartazes": "cartazes de promoção"}
+    for acab, tipo in [("", t) for t in desc_t] + [("azulejo", t) for t in ("lisa", "porta", "porta_aberta", "porta_banheiro")]:
+        nome_t = tipo if not acab else (acab if tipo == "lisa" else f"{acab}_{tipo}")
+        solido = not tipo.startswith("porta")
+        parede(f"parede_loja_int_{nome_t}", LOJA_INT_H, lambda o, a=acab, t=tipo: loja_int_boxes(a, t, o), solido,
+               f"Parede da loja cheia (fundo do interior){', azulejo' if acab else ''}: {desc_t[tipo]}")
+    for corte, h in CORTE_H.items():
+        alt = "meia altura" if corte == "meia" else "só o rodapé"
+        parede(f"parede_loja_corte_{corte}", h, lambda o, c=corte: corte_boxes("loja", c), True,
+               f"Parede da loja cortada ({alt}, {h} px): frente do mapa interno ou divisória")
+        parede(f"parede_loja_corte_{corte}_porta", h, lambda o, c=corte: corte_boxes("loja", c, True), False,
+               f"Parede da loja cortada ({alt}) com vão de porta e soleira")
+        parede(f"canto_loja_corte_{corte}", h, corte_boxes("loja", corte, canto=True), True,
+               f"Pilar que fecha o encontro de duas paredes cortadas da loja ({alt})", orients=("-",))
+
+    # loja por dentro: objetos
+    obj("gondola", 1, 3, 1, 46, gondola_boxes(), "Gôndola dupla com produtos (4 prateleiras dos dois lados)", ("x", "y"))
+    obj("gondola_saqueada", 1, 3, 1, 46, gondola_boxes(True, 942), "Gôndola saqueada (quase vazia, produtos caídos)", ("x", "y"))
+    obj("gondola_tombada", 1, 3, 3, 12, gondola_tombada_boxes(), "Gôndola tombada com produtos espalhados", ("x", "y"))
+    obj("geladeira_bebidas", 1, 2, 1, 72, lambda o: geladeira_bebidas_boxes(o), "Geladeira de bebidas com 2 portas de vidro (BEBIDAS)",
+        ("x", "y"))
+    obj("geladeira_bebidas_aberta", 1, 2, 2, 72, lambda o: geladeira_bebidas_boxes(o, True, 946),
+        "Geladeira de bebidas com a porta aberta e prateleiras saqueadas", ("x", "y"))
+    obj("balcao_loja", 1, 1, 1, Z_BALCAO, balcao_loja_boxes(), "Balcão do caixa da loja (módulo, tampo em 28)", ("x", "y"))
+    obj("balcao_loja_ponta", 1, 1, 1, Z_BALCAO, balcao_loja_boxes(True), "Ponta do balcão da loja (fecha em +L)", ("x", "y"))
+    obj("caixa_loja", 1, 1, 1, Z_BALCAO + 12, caixa_loja_boxes(),
+        "Caixa registradora com a gaveta aberta e só um curativo dentro (decisão 50)", elevacao=Z_BALCAO,
+        sobre="balcao_loja", solido=False)
+    obj("expositor_balas", 2, 1, 1, Z_BALCAO + 9, expositor_balas_boxes(), "Expositor de balas no balcão (faltando caixas)",
+        elevacao=Z_BALCAO, sobre="balcao_loja", solido=False)
+    obj("prateleira_cigarros", 1, 3, 1, 72, lambda o: prateleira_cigarros_boxes(o),
+        "Armário de cigarros atrás do balcão (TABACARIA), maços faltando", ("x", "y"))
+    obj("revisteiro", 1, 2, 1, 34, revisteiro_boxes(), "Revisteiro de arame com revistas", ("x", "y"))
+    obj("estacao_cafe", 1, 2, 1, Z_BALCAO + 18, estacao_cafe_boxes(), "Bancada do café: máquina, jarras, copos e sachês",
+        ("x", "y"))
+    obj("fardos_agua", 1, 1, 1, 18, fardos_agua_boxes(), "Fardos de garrafas de água (estoque)")
+    obj("cesta_compras", 1, 1, 1, 8, cesta_compras_boxes(), "Cesta de compras largada no chão", solido=False)
+    # sala do gerente
+    obj("mesa_escritorio", 1, 2, 1, Z_MESA_ESC + 9, mesa_escritorio_boxes(),
+        "Mesa do gerente: monitor, teclado, papéis, caneca, gaveta aberta", ("x", "y"))
+    obj("radio_comunicacao", 1, 1, 1, Z_MESA_ESC + 20, radio_comunicacao_boxes(),
+        "Rádio de comunicação com microfone de mesa (mensagem oficial, decisão 50)", ("x", "y"),
+        elevacao=Z_MESA_ESC, sobre="mesa_escritorio", solido=False)
+    obj("cadeira_escritorio", 1, 1, 1, 32, cadeira_escritorio_boxes(), "Cadeira giratória do escritório", ("x", "y"))
+    obj("arquivo", 1, 1, 1, 44, arquivo_boxes(), "Arquivo de aço de 4 gavetas", ("x", "y"))
+    obj("arquivo_aberto", 1, 1, 1, 44, arquivo_boxes(True), "Arquivo com uma gaveta aberta (pastas)", ("x", "y"))
+    obj("cofre", 1, 1, 1, 26, cofre_boxes(), "Cofre de aço com segredo (fechado)", ("x", "y"))
+    obj("quadro_avisos", 1, 2, 1, 54, lambda o: quadro_avisos_boxes(o), "Quadro de avisos de cortiça com escala e recados",
+        ("x", "y"), solido=False, elevacao=30)
+
 
 
 def catalog():
@@ -4975,6 +6374,10 @@ def catalog():
     catalog_interiores(P, floor, obj)
     for p in P[n1:]:
         p["tarefa"] = "T-078"
+    n2 = len(P)
+    catalog_posto(P, floor, obj, nat)
+    for p in P[n2:]:
+        p["tarefa"] = "T-084"
     return P
 
 
@@ -5090,9 +6493,10 @@ class Scene:
         z0 = p.get("elevacao", 0)
         self.items.append(dict(nome=nome, wx=wx, wy=wy, aabb=(wx + x0, wy + y0, z0, wx + x1, wy + y1, p["altura"])))
 
-    def actor(self, ci, cj):
+    def actor(self, ci, cj, img=None):
+        """Personagem para a escala (padrão: protagonista; img: outro quadro 48 x 48, T-084)."""
         wx, wy = ci * CELL, cj * CELL
-        self.items.append(dict(nome=None, wx=wx, wy=wy, aabb=(wx - 5, wy - 5, 0, wx + 5, wy + 5, 46)))
+        self.items.append(dict(nome=None, wx=wx, wy=wy, aabb=(wx - 5, wy - 5, 0, wx + 5, wy + 5, 46), img=img))
 
     def wall(self, style, axis, line, a, b, doors=(), windows=(), special=None):
         special = special or {}
@@ -5181,8 +6585,9 @@ class Scene:
                 continue
             sx, sy = it["wx"] - it["wy"], (it["wx"] + it["wy"]) // 2
             if it["nome"] is None:
-                if self.prota:
-                    blits.append((self.prota, int(sx) - 24, int(sy) - 46))
+                im = it.get("img") or self.prota
+                if im:
+                    blits.append((im, int(sx) - 24, int(sy) - 46))
                 continue
             ax, ay = self.info[it["nome"]]["ancora"]
             blits.append((self.imgs[it["nome"]], int(sx) - ax, int(sy) - ay))
@@ -5818,6 +7223,238 @@ def scene_int_manutencao(manifest, imgs, repo):
     return s
 
 
+# --- prévias do posto e da entrada de Ashford (T-084) ---
+
+def _ferido_img(repo, k=0):
+    path = os.path.join(repo, "assets", "sprites", "iso", "homem_ferido_iso_48x48.png")
+    if not os.path.exists(path):
+        return None
+    return Image.open(path).convert("RGBA").crop((k * 48, 0, k * 48 + 48, 48))
+
+
+def scene_entrada(manifest, imgs, repo):
+    """Entrada de Ashford: rua de duas faixas, calçadas, casas com gramado e cerca, carros
+    abandonados com portas abertas e malas, barreiras tombadas, cavaletes, placa de boas-vindas."""
+    s = Scene(manifest, imgs, repo)
+    W, H = 60, 44
+    s.ground(["chao_gramado", "chao_gramado", "chao_gramado_b"], 0, 0, W, 12, 101)
+    s.ground(["chao_gramado_b", "chao_gramado", "chao_grama_b"], 0, 30, W, H, 102)
+    s.ground(["chao_calcada", "chao_calcada_b"], 0, 12, W, 14, 103, (0.75, 0.25))
+    s.ground("chao_calcada_meiofio_x", 0, 14, W, 15)
+    asf = ["chao_asfalto_a", "chao_asfalto_b", "chao_asfalto_c", "chao_asfalto_e", "chao_asfalto_bueiro"]
+    s.ground(asf, 0, 15, W, 27, 104, (0.84, 0.06, 0.05, 0.03, 0.02))
+    s.ground("chao_asfalto_borda_x", 0, 15, W, 16)
+    s.ground("chao_asfalto_borda_x", 0, 26, W, 27)
+    s.ground("chao_asfalto_faixa_x", 0, 21, W, 22)
+    s.ground(["chao_calcada", "chao_calcada_b"], 0, 27, W, 30, 105, (0.7, 0.3))
+    for i0 in (22, 42):  # entradas de garagem
+        s.ground("chao_calcada", i0, 0, i0 + 4, 12)
+    s.ground("chao_calcada", 14, 30, 18, H)
+    # cercas e correio
+    for i in range(10, W - 1, 2):
+        if 22 <= i < 26 or 42 <= i < 46:
+            continue
+        s.put("cerca_madeira_quebrada_x" if i in (30, 52) else "cerca_madeira_x", i, 10)
+    s.put("cerca_madeira_fim_x", 22, 10)
+    s.put("cerca_madeira_fim_x", 42, 10)
+    for i in range(0, W - 1, 2):
+        if 14 <= i < 18:
+            continue
+        s.put("cerca_madeira_quebrada_x" if i in (8, 36) else "cerca_madeira_x", i, 31)
+    s.put("caixa_correio_x", 21, 11)
+    s.put("caixa_correio_aberta_x", 40, 11)
+    s.put("caixa_correio_x", 13, 30)
+    # postes, hidrante, placa
+    for i in (10, 24, 38, 52):
+        s.put("poste_rua_x", i, 12)
+    s.put("hidrante", 31, 13)
+    s.put("placa_bem_vindo_x", 1, 8)
+    # carros abandonados, portas abertas
+    s.put("carro_h_x", 4, 16)
+    s.put("carro_g_x", 22, 22)
+    s.put("carro_i_y", 44, 15)
+    s.put("carro_d_x", 51, 22)
+    # barreiras e cavaletes tombados
+    s.put("barreira_concreto_tombada_x", 31, 16)
+    s.put("barreira_concreto_x", 34, 23)
+    s.put("barreira_plastico_x", 17, 16)
+    s.put("barreira_plastico_tombada_x", 15, 23)
+    s.put("cavalete_policia_x", 37, 19)
+    s.put("cavalete_policia_tombado_y", 54, 16)
+    s.put("cone", 40, 22)
+    s.put("cone", 13, 20)
+    # malas, roupas e lixo
+    for nome, i, j in (("decal_roupas", 12, 21), ("decal_roupas", 29, 24), ("decal_papeis", 39, 19),
+                       ("decal_lixo_a", 46, 27), ("decal_rachadura_a", 8, 23), ("decal_poca_b", 26, 18),
+                       ("decal_folhas", 4, 28), ("decal_lixo_b", 55, 13)):
+        s.put(nome, i, j)
+    s.put("mala_tombada", 14, 21)
+    s.put("mala_tombada_b", 13, 25)
+    s.put("bolsa_viagem", 28, 20)
+    s.put("mala_aberta_x", 31, 26)
+    s.put("mala", 19, 27)
+    s.put("mala_tombada", 47, 24)
+    # árvores e arbustos dos quintais
+    for k, (i, j) in enumerate(((6, 2), (16, 4), (30, 1), (36, 5), (50, 2), (57, 6), (5, 37), (24, 36), (44, 39), (54, 35))):
+        s.put(("arvore_a", "arvore_b", "pinheiro_b")[k % 3], i, j)
+    for k, (i, j) in enumerate(((12, 8), (19, 7), (28, 8), (34, 3), (48, 8), (2, 34), (20, 33), (32, 34), (48, 33))):
+        s.put(("arbusto_a", "arbusto_b", "tufo_grama_b")[k % 3], i, j)
+    s.actor(19.5, 21.5)
+    return s
+
+
+def scene_posto(manifest, imgs, repo):
+    """Posto: pátio, cobertura com pilares e luminárias, 2 ilhas com bombas, carro na bomba com a
+    mangueira no chão, placa de preços, loja de conveniência com vitrine, letreiro e baú de gelo."""
+    s = Scene(manifest, imgs, repo)
+    W, H = 48, 42
+    s.ground(["chao_grama", "chao_grama_b", "chao_grama_c"], 0, 0, W, H, 111, (0.55, 0.3, 0.15))
+    s.ground(["chao_posto", "chao_posto_b", "chao_posto_c"], 2, 2, 44, 29, 112, (0.8, 0.06, 0.14))
+    s.ground(["chao_calcada", "chao_calcada_b"], 0, 29, W, 31, 113, (0.75, 0.25))
+    asf = ["chao_asfalto_a", "chao_asfalto_b", "chao_asfalto_c", "chao_asfalto_e"]
+    s.ground(asf, 0, 31, W, 42, 114, (0.86, 0.06, 0.05, 0.03))
+    s.ground(asf, 4, 29, 14, 31, 115, (0.86, 0.06, 0.05, 0.03))  # entrada
+    s.ground(asf, 30, 29, 38, 31, 116, (0.86, 0.06, 0.05, 0.03))
+    s.ground("chao_asfalto_borda_x", 0, 31, W, 32)
+    s.ground("chao_asfalto_faixa_trac_x", 0, 36, W, 37)
+    # loja: i 26..40, j 2..10
+    s.ground("chao_loja", 26, 2, 40, 10)
+    _paredes(s, "loja", "x", 2, 26, 40)
+    _paredes(s, "loja", "y", 26, 2, 10)
+    for i in range(26, 40):
+        t = {30: "porta", 33: "vitrine_quebrada", 28: "vitrine_cartaz", 35: "vitrine_cartaz"}.get(i, "vitrine" if i < 36 else "lisa")
+        s.put(f"parede_loja_ext_{t}_x", i, 10)
+    for j in range(2, 10):
+        s.put("parede_loja_ext_porta_fundos_y" if j == 4 else "parede_loja_ext_lisa_y", 40, j)
+    s.put("canto_loja_ext", 40, 10)
+    for i in range(26, 40):
+        for j in range(2, 10):
+            s.put("telhado_loja_b" if rnd(i, j, 117) < 0.15 else "telhado_loja", i, j)
+    s.put("letreiro_loja_x", 28, 10)
+    s.put("bau_gelo_x", 37, 10)
+    s.put("lixeira_posto", 26, 11)
+    s.put("compressor_ar", 41, 12)
+    s.put("decal_lixo_a", 34, 12)
+    # cobertura i 4..18, j 11..24, pilares e ilhas
+    for i, j in ((6, 13), (15, 13), (6, 21), (15, 21)):
+        s.put("pilar_cobertura", i, j)
+    s.put("ilha_bombas_x", 8, 13)
+    s.put("ilha_bombas_x", 8, 19)
+    s.put("bomba_x", 9, 13)
+    s.put("bomba_x", 11, 13)
+    s.put("bomba_x", 9, 19)
+    s.put("bomba_mangueira_x", 11, 19)
+    s.put("lixeira_posto", 13, 14)
+    s.put("balde_rodo", 13, 20)
+    s.put("mangueira_chao_x", 11, 21)
+    s.put("decal_combustivel", 12, 21)
+    s.put("carro_posto_x", 4, 23)
+    s.put("carro_a_y", 17, 13)
+    for i in range(4, 18):
+        for j in range(11, 25):
+            if j == 24:
+                nome = "cobertura_posto_luz_x"
+            elif i == 17:
+                nome = "cobertura_posto_luz_y"
+            else:
+                nome = "cobertura_posto_b" if rnd(i, j, 118) < 0.06 else "cobertura_posto"
+            s.put(nome, i, j)
+    s.put("placa_precos_x", 0, 27)
+    for i in (22, 42):
+        s.put("poste_rua_x", i, 29)
+    for nome, i, j in (("decal_oleo", 20, 20), ("decal_rachadura_b", 24, 26), ("decal_lixo_b", 2, 24),
+                       ("decal_poca_b", 28, 22), ("decal_rachadura_a", 10, 37), ("decal_folhas", 42, 3)):
+        s.put(nome, i, j)
+    s.put("cone", 22, 24)
+    for k, (i, j) in enumerate(((1, 1), (20, 0), (44, 1), (46, 8), (45, 22), (0, 12))):
+        s.put(("pinheiro_a", "arvore_a", "pinheiro_b")[k % 3], i, j)
+    for k, (i, j) in enumerate(((3, 8), (23, 4), (42, 18), (1, 20), (46, 27))):
+        s.put(("arbusto_a", "tufo_grama_b", "arbusto_b")[k % 3], i, j)
+    s.actor(21.5, 18.5)
+    return s
+
+
+def scene_int_posto(manifest, imgs, repo, cheia=True):
+    """Loja do posto por dentro: salão (gôndolas, geladeiras, balcão com caixa, cigarros, revistas,
+    café), banheiro, estoque com a porta dos fundos e sala do gerente (mesa, rádio, arquivo, cofre,
+    quadro de avisos, janela para a loja). Bagunça de saque, rastro de sangue e o homem ferido."""
+    s = Scene(manifest, imgs, repo)
+    W, H, J = 22, 16, 6
+    s.ground(["chao_loja", "chao_loja", "chao_loja_b"], 0, J, W, H, 121)
+    s.ground("chao_banheiro", 0, 0, 5, J)
+    s.ground(["chao_concreto", "chao_concreto_b"], 5, 0, 13, J, 122, (0.7, 0.3))
+    s.ground("chao_escritorio", 13, 0, W, J)
+    # fundo e esquerda (vitrine de dia, porta de vidro)
+    _paredes(s, "loja", "x", 0, 0, 5, {i: "azulejo" for i in range(5)})
+    _paredes(s, "loja", "x", 0, 5, 13, {9: "porta_fundos", 6: "cartazes"})
+    _paredes(s, "loja", "x", 0, 13, W, {18: "janela_dia"})
+    _paredes(s, "loja", "y", 0, 0, J, {j: "azulejo" for j in range(J)})
+    _paredes(s, "loja", "y", 0, J, H, {j: ("porta_vidro" if j == 12 else "vitrine_dia") for j in range(J, H)})
+    # divisória salão | fundos
+    _paredes(s, "loja", "x", J, 0, W, {2: "porta_banheiro", 7: "porta_aberta", 17: "janela_interna",
+                                        18: "janela_interna", 20: "porta", 15: "cartazes"},
+             None if cheia else "meia")
+    for i in (5, 13):
+        _paredes(s, "loja", "y", i, 0, J, {2: "porta"} if i == 13 else None, corte="meia")
+    _paredes(s, "loja", "x", H, 0, W, corte="rodape")
+    _paredes(s, "loja", "y", W, 0, H, corte="rodape")
+    s.put("canto_loja_corte_rodape", W, H)
+    # banheiro
+    s.put("vaso_x", 1, 0)
+    s.put("pia_banheiro_x", 3, 0)
+    s.put("espelho_quebrado_x", 3, 0)
+    s.put("decal_cacos", 2, 2)
+    # estoque
+    s.put("prateleira_cozinha_x", 5, 0)
+    s.put("caixas_pilha", 7, 0)
+    s.put("caixas_pilha", 8, 0)
+    s.put("caixas_pilha", 7, 1)
+    s.put("fardos_agua", 11, 0)
+    s.put("fardos_agua", 12, 0)
+    s.put("fardos_agua", 11, 1)
+    s.put("caixa_papelao", 10, 3)
+    s.put("decal_papeis", 6, 3)
+    # sala do gerente
+    s.put("quadro_avisos_x", 14, 0)
+    s.put("arquivo_aberto_x", 19, 0)
+    s.put("arquivo_x", 20, 0)
+    s.put("cofre_x", 21, 0)
+    s.put("cadeira_escritorio_x", 15, 1)
+    s.put("mesa_escritorio_x", 15, 2)
+    s.put("radio_comunicacao_x", 16, 2)
+    s.put("decal_papeis", 18, 3)
+    # salão: geladeiras, cigarros e balcão no fundo; café e revistas na vitrine; gôndolas
+    s.put("geladeira_bebidas_x", 9, J)
+    s.put("geladeira_bebidas_aberta_x", 11, J)
+    s.put("prateleira_cigarros_x", 13, J)
+    for i in range(13, 17):
+        s.put("balcao_loja_x", i, 9)
+    s.put("balcao_loja_ponta_x", 17, 9)
+    s.put("caixa_loja", 14, 9)
+    s.put("expositor_balas", 16, 9)
+    s.put("estacao_cafe_y", 0, 7)
+    s.put("revisteiro_y", 0, 14)
+    s.put("gondola_x", 3, 11)
+    s.put("gondola_saqueada_x", 3, 14)
+    s.put("gondola_saqueada_x", 9, 11)
+    s.put("gondola_tombada_x", 13, 12)
+    s.put("gondola_y", 19, 11)
+    s.put("cesta_compras", 7, 9)
+    for nome, i, j in (("decal_mercadoria", 7, 12), ("decal_mercadoria_b", 16, 14), ("decal_mercadoria_b", 2, 9),
+                       ("decal_sangue", 8, 7), ("decal_sujeira", 4, 12), ("decal_cacos", 1, 8),
+                       ("decal_papeis", 18, 10)):
+        s.put(nome, i, j)
+    s.actor(9.5, 14.0)
+    s.actor(10.6, 7.9, _ferido_img(repo))  # homem ferido sentado no fundo, diante das geladeiras (idle_s)
+    return s
+
+
+def folha_posto(manifest, imgs):
+    m = dict(manifest)
+    m["pecas"] = [p for p in manifest["pecas"] if p.get("tarefa") == "T-084"]
+    return sheet(m, imgs)
+
+
 def folha_interiores(manifest, imgs):
     m = dict(manifest)
     m["pecas"] = [p for p in manifest["pecas"] if p.get("tarefa") == "T-078"]
@@ -5878,9 +7515,13 @@ def main():
     ap.add_argument("--saida", default=os.path.join(repo, "assets", "tiles", "iso"))
     ap.add_argument("--paleta", default=os.path.join(repo, "art-source", "iso", "tiles"))
     ap.add_argument("--previa", default=None)
+    ap.add_argument("--posto", default=None, help="nome do posto (2 palavras = 2 linhas); padrão: TEXTO_POSTO")
     ap.add_argument("--placa-halden", default=None,
                     help='texto da placa da cerca (linhas separadas por "|"); padrão: TEXTO_PLACA_HALDEN')
     a = ap.parse_args()
+    if a.posto:
+        global TEXTO_POSTO
+        TEXTO_POSTO = a.posto.upper()
     if a.placa_halden:
         global TEXTO_PLACA_HALDEN
         TEXTO_PLACA_HALDEN = a.placa_halden.upper()
@@ -5927,6 +7568,18 @@ def main():
             im, org = sc.render()
             save_preview(im, org, a.previa, nome, crops)
         folha_interiores(manifest, imgs).save(os.path.join(a.previa, "folha_interiores_x2.png"))
+        # T-084: entrada de Ashford, posto e loja (interior com o homem ferido)
+        sp = scene_posto(manifest, imgs, repo)
+        for nome, sc, crops, skip in (
+                ("entrada_ashford", scene_entrada(manifest, imgs, repo), [(14, 20, 520, 320), (40, 18, 520, 320)], None),
+                ("posto", sp, [(11, 18, 520, 340), (33, 8, 480, 320), (3, 27, 260, 260)], None),
+                ("posto_sem_cobertura", sp, [(11, 18, 460, 300)],
+                 lambda n: n.startswith("cobertura") or n.startswith("telhado")),
+                ("int_posto", scene_int_posto(manifest, imgs, repo), [(10, 9, 440, 280), (15, 9, 300, 200)], None),
+                ("int_posto_corte", scene_int_posto(manifest, imgs, repo, False), [(16, 2, 340, 220), (7, 2, 340, 220)], None)):
+            im, org = sc.render(skip) if skip else sc.render()
+            save_preview(im, org, a.previa, nome, crops)
+        folha_posto(manifest, imgs).save(os.path.join(a.previa, "folha_posto_x2.png"))
         print(f"prévias em {a.previa}")
 
 

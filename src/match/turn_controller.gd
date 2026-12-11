@@ -27,6 +27,11 @@ extends Node
 ## Animações (T-056): cada ação toca a animação do ator (play_action: shoot, melee, reload, push,
 ## use; infectado attack, hit, stun) e info.anim_s guarda a duração. Com animate, a vez seguinte
 ## espera a animação curta (até PLAYER_ANIM_MAX_S / ENEMY_ANIM_MAX_S), sem travar o turno.
+##
+## Fuga e atordoamento (T-091, QA J3): Fugir vale sem ninguém a Perto que não esteja atordoado,
+## ou logo depois de um Recuar que saiu do lugar (recuar e fugir) ou de um Empurrão que atordoou
+## (empurrar e fugir, mesmo contra a parede); nunca agarrado. Empurrão não atordoa quem estava atordoado na rodada anterior (info.resisted): contra
+## a parede a luta não trava em empurrões sem fim.
 
 signal encounter_started(kind: StringName)
 signal turn_changed(whose: StringName)
@@ -50,6 +55,7 @@ const ENEMY_STEP_S := 0.35  # simples: cada infectado age em ~0,35 s
 const MOVE_ANIM_S := 0.22
 const PLAYER_ANIM_MAX_S := 0.5  # a fase dos infectados espera a ação do jogador até isso
 const ENEMY_ANIM_MAX_S := 0.8  # cada infectado (ou a fase toda, no clássico) espera até isso
+const RETREAT_MIN_PX := 12.0  # Recuar que anda menos que isso (parede atrás) não abre a fuga
 
 var world: Object
 var player: Node2D
@@ -70,6 +76,7 @@ var _phase_id := 0
 var _plans := {}  # infectado -> {intent, seed, dist, ctx}
 var _order: Array = []  # ordem da rodada (jogador e infectados)
 var _hostile := {}  # simples: infectados atacados/iluminados pelo jogador nesta rodada
+var _disengaged := false  # última ação: Recuar que saiu do lugar ou Empurrão que atordoou (dá para fugir)
 
 
 func _init() -> void:
@@ -103,6 +110,7 @@ func start(p_kind: StringName, enemies: Array) -> void:
 	round_num = 1
 	participants.clear()
 	_hostile.clear()
+	_disengaged = false
 	for e in enemies:
 		_join(e)
 	if kind == &"surprise" and not is_simple():
@@ -148,17 +156,18 @@ func available_actions() -> Array[StringName]:
 	if near == 0 and not _player_lit():
 		out.append(&"quiet")
 	for e in participants:
-		if int(e.stats.get("stage", 2)) == 1 and not e.shot_by_player:
+		if _calmable(e) and not e.shot_by_player:
 			out.append(&"talk")
 			break
-	if CombatRules.can_flee(near):
+	if unavailable_reason(&"flee") == &"":
 		out.append(&"flee")
 	return out
 
 
 ## Por que a ação não dá agora (&"" = dá). target (opcional): alvo de shoot/push.
 ## Motivos: wait (fora da vez), not_in_mode, no_target, far, empty (tambor vazio: recarregue),
-## full_mag, no_ammo, no_weapon (sem arma em mãos / sem a pistola), nobody_near, someone_near, no_item, full_hp, aimed, lit, no_listener.
+## full_mag, no_ammo, no_weapon (sem arma em mãos / sem a pistola), nobody_near, someone_near, no_item, full_hp, aimed, lit, no_listener,
+## grabbed (fugir agarrado).
 func unavailable_reason(action: StringName, target: Node = null) -> StringName:
 	if not active or whose != &"player":
 		return &"wait"
@@ -214,12 +223,14 @@ func unavailable_reason(action: StringName, target: Node = null) -> StringName:
 		&"talk":
 			var ok := false
 			for e in participants:
-				if int(e.stats.get("stage", 2)) == 1 and not e.shot_by_player:
+				if _calmable(e) and not e.shot_by_player:
 					ok = true
 			if not ok:
 				return &"no_listener"
 		&"flee":
-			if near > 0:
+			if is_instance_valid(player.grabbed_by):
+				return &"grabbed"
+			if not _disengaged and not CombatRules.can_flee(_near_count(true)):
 				return &"someone_near"
 	return &""
 
@@ -325,6 +336,11 @@ func do_action(action: StringName, target: Node = null, point := Vector2.ZERO, i
 		info.grab_penalty = CombatRules.GRAB_PENALTY
 	if action in [&"shoot", &"push"] and info.target is Node2D:
 		_hostile[info.target] = true
+	if action == &"retreat":
+		_disengaged = not info.get("blocked", false) and (info.to as Vector2).distance_to(info.from) >= RETREAT_MIN_PX
+	else:
+		_disengaged = action == &"push" and info.target is Node2D and not info.get("resisted", false) \
+			and int(info.target.stunned) > 0
 	info.anim_s = _animate_player(info)
 	info.text_key = _text_key(info)
 	action_resolved.emit(info)
@@ -454,8 +470,14 @@ func _do_push(target: Node2D, info: Dictionary) -> void:
 	var push := _push()
 	info.target = target
 	_shove(target, player.global_position, float(push.get("push_px", 56)))
-	target.stunned = int(target.stats.get("push_stun", 1))
-	_actor_anim(target, &"stun")
+	var stun := int(target.stats.get("push_stun", 1))
+	# Atordoado na rodada anterior: não atordoa de novo (QA J3, empurrões sem fim na parede).
+	if stun > 0 and int(target.get_meta(&"stun_round", -100)) >= round_num - 1:
+		info.resisted = true
+	elif stun > 0:
+		target.stunned = maxi(int(target.stunned), stun)
+		target.set_meta(&"stun_round", round_num)
+		_actor_anim(target, &"stun")
 	if player.grabbed_by == target:
 		player.grabbed_by = null
 	_noise(player.global_position, float(push.get("noise_px", 40)), player)
@@ -495,7 +517,7 @@ func _do_quiet(info: Dictionary) -> void:
 
 func _do_talk(target: Node, info: Dictionary) -> void:
 	for e in participants:
-		if (target == null or e == target) and int(e.stats.get("stage", 2)) == 1:
+		if (target == null or e == target) and _calmable(e):
 			e.set_meta(&"agitation", CombatRules.calm_step(int(e.get_meta(&"agitation", 2)), &"talk"))
 			info.target = e
 			break
@@ -564,7 +586,7 @@ func _auto_talk() -> void:
 	for e in participants:
 		if not is_instance_valid(e) or _hostile.has(e) or e.shot_by_player:
 			continue
-		if int(e.stats.get("stage", 2)) == 1:
+		if _calmable(e):
 			e.set_meta(&"agitation", CombatRules.calm_step(int(e.get_meta(&"agitation", 2)), &"talk"))
 
 
@@ -680,6 +702,7 @@ func _join(e: Node2D) -> void:
 	e.in_turn = true
 	e.turn_round = 1 if e.screamed else 0  # corredor que já gritou não grita de novo
 	e.stunned = 0
+	e.remove_meta(&"stun_round")
 	e.last_action = &""
 	e.chase(player.global_position)
 
@@ -960,6 +983,11 @@ func _text_key(info: Dictionary) -> StringName:
 	return &""
 
 
+## Estágio 1 que dá para acalmar (falar); o ferido do posto não dá (decisão 50: "calmable": false).
+func _calmable(e: Node) -> bool:
+	return int(e.stats.get("stage", 2)) == 1 and bool(e.stats.get("calmable", true))
+
+
 func _nearest() -> Node2D:
 	var best: Node2D = null
 	for e in participants:
@@ -968,9 +996,12 @@ func _nearest() -> Node2D:
 	return best
 
 
-func _near_count() -> int:
+## Quantos estão a Perto (awake_only: sem contar os atordoados, que não seguram a fuga).
+func _near_count(awake_only := false) -> int:
 	var n := 0
 	for e in participants:
+		if awake_only and int(e.stunned) > 0:
+			continue
 		if CombatRules.band(_dist(e)) == CombatRules.BAND_NEAR:
 			n += 1
 	return n

@@ -58,7 +58,7 @@ class Mapa:
         for i in range(a, b):
             t = tipos.get(i, 'lisa')
             x, y = self._cell(axis, line, i)
-            if t.endswith('janela'):
+            if t.endswith('janela') or t == 'vitrine':  # T-086: vitrine da loja (dia/noite)
                 for f in ('noite', 'dia'):
                     self.put('parede_%s_int_%s_%s_%s' % (self.style, t, f, axis), x, y, fase=f, **(extra or {}))
             else:
@@ -407,7 +407,8 @@ def dump(d):
     return '\n'.join(out) + '\n'
 
 
-for name, fn in (('lanchonete', lanchonete), ('motel', motel), ('manutencao', manutencao)):
-    d = fn()
-    open('%s/data/mundo/%s.json' % (ROOT, name), 'w').write(dump(d))
-    print(name, 'objetos', len(d['objetos']), 'interacoes', len(d['interacoes']))
+if __name__ == '__main__':  # T-086: gerar_posto.py importa Mapa/dump daqui
+    for name, fn in (('lanchonete', lanchonete), ('motel', motel), ('manutencao', manutencao)):
+        d = fn()
+        open('%s/data/mundo/%s.json' % (ROOT, name), 'w').write(dump(d))
+        print(name, 'objetos', len(d['objetos']), 'interacoes', len(d['interacoes']))

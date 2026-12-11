@@ -1,6 +1,6 @@
 class_name SpriteSheet
 extends RefCounted
-## Folhas de sprite exportadas do Aseprite (PNG em faixa + JSON "json-array" com tags):
+## Folhas de sprite exportadas do Aseprite (PNG em grade + JSON "json-array" com tags):
 ## monta um SpriteFrames com uma animação por tag e o tempo (ms) de cada quadro.
 ## Tag com "repeat": "1" toca uma vez. Pé: pivô do slice "pe" do JSON (foot_of).
 ##
@@ -8,9 +8,13 @@ extends RefCounted
 ## jogo desenha). Tags <anim>_<dir> (dir: s, se, e, ne, n; sw, w e nw = se, e e ne com flip_h).
 ## T-056: play_anim toca qualquer animação base (run, aim, shoot, death...) na direção.
 ## Exportar do Aseprite por cima destes arquivos troca a arte sem mudar código.
+## T-090: a folha é uma grade (16 colunas, nenhum lado acima de 8192 px, limite do WebGL);
+## cada quadro sai do x/y/w/h do JSON, então faixa ou grade dão o mesmo resultado.
 
 const PROTAGONIST := "res://assets/sprites/iso/protagonista_iso_48x48.json"
 const INFECTED := "res://assets/sprites/iso/infectado_comum_iso_48x48.json"
+## Homem ferido (T-084/T-085): idle é sentado; tags extras fala e levantar.
+const WOUNDED := "res://assets/sprites/iso/homem_ferido_iso_48x48.json"
 ## dir8 (IsoMath: 0 = e ... 2 = s ... 6 = n) → [tag da folha, espelhar].
 const DIRS := [["e", false], ["se", false], ["s", false], ["se", true], ["e", true],
 	["ne", true], ["n", false], ["ne", false]]
