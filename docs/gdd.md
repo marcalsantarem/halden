@@ -230,9 +230,9 @@ Duração estimada: 40 minutos. O Ato I vai das 3h da madrugada ao anoitecer do 
 | Estrada de serviço | M4 | 15h | 18–22 min | Portões da Halden abertos até a entrada de Ashford | — | Nenhum |
 | Entrada de Ashford e posto | M5 | 15h–17h | 22–30 min | Mapa curto (carros abandonados, malas, barreiras tombadas) e posto; loja e sala do gerente são interiores. Homem ferido fala uma ou duas linhas e ataca, sem opção de acalmar; só um curativo na gaveta do caixa; rádio oficial interrompido; saída pelos fundos (decisão 50) | Combate por turnos: empurrar, golpear com o pé de cabra, fugir; derrota = morte e checkpoint | Só o homem ferido (1 em incubação) |
 | Primeiras ruas | M6 | 17h–19h | 30–40 min | A luz cai, infectados mais ativos, documentos sobre a água; primeira arma de fogo (pistola, local a definir) | Furtividade, mapa da região; atirar, recarregar, barulho do tiro | 4 a 6 comuns, 1 corredor |
-| Abrigo | M6 | 19h | 40 min | Primeira noite em Ashford (local a definir) | Abrigo seguro, baú | — |
+| Abrigo | M6 | 19h | 40 min | Primeira noite em Ashford (carro de polícia, decisão 52) | Abrigo seguro, baú | — |
 
-**Recursos no Ato I:** pé de cabra (casa de manutenção, floresta); pistola depois do posto, nas ruas (local a definir); 36 balas no total, espalhadas pelas ruas (decisão 31; rebalancear depois); 3 curativos (o primeiro no caixa do posto); 1 kit médico; cerca de 8 documentos. O posto não tem arma de fogo nem munição (decisão 50).
+**Recursos no Ato I:** pé de cabra (casa de manutenção, floresta); pistola depois do posto, nas ruas (carro de polícia, decisão 52); 36 balas no total, espalhadas pelas ruas (decisão 31; rebalancear depois); 3 curativos (o primeiro no caixa do posto); 1 kit médico; cerca de 8 documentos. O posto não tem arma de fogo nem munição (decisão 50).
 
 **Curva de tensão:** calma e solidão até o minuto 18 (deslizamento, sem perigo) → estranheza na estrada de serviço e na entrada de Ashford → primeiro susto real no posto (minuto 25), só com empurrão e pé de cabra → primeira arma de fogo e subida constante nas ruas ao anoitecer → alívio no abrigo.
 
