@@ -1,0 +1,55 @@
+{
+  "falas": {
+    "entrada_ashford": ["Ashford. Enfim.", "Nenhum carro andando. Nenhuma luz."],
+    "carros_abandonados": ["Portas abertas. Chave no contato.", "Ninguém larga o carro assim."],
+    "malas": ["Malas no asfalto. Roupa pra todo lado.", "Largaram no meio do caminho."],
+    "barreira_tombada": ["Barreira da polícia. Derrubada.", "Passaram por cima com pressa."],
+    "cidade_vazia": ["Cadê todo mundo?"],
+    "posto_avistar": ["Um posto. A porta da loja está aberta."],
+    "loja_aberta": ["Ninguém no balcão.", "As prateleiras ainda cheias."],
+    "sinais_recentes": ["Café ainda morno.", "Alguém esteve aqui agora há pouco."],
+    "ferido_ver": ["Tem alguém no fundo.", "Ferido. Sangue no chão todo."],
+    "ferido_1": ["\"Quem tá aí? ...Me ajuda. Não sinto a mão.\""],
+    "ferido_2": ["\"Para de olhar assim. Para. PARA!\""],
+    "ferido_ataque": ["Ei... calma. Calma!"],
+    "luta_vitoria": ["Ficou no chão. Não levanta.", "Pedia ajuda agora há pouco."],
+    "luta_fuga": ["Longe dele. Agora.", "Não veio atrás. Por enquanto."],
+    "gaveta_caixa": ["Um curativo. Melhor que nada."],
+    "gaveta_vazia": ["Mais nada na gaveta."],
+    "sala_gerente": ["Sala do gerente. O rádio está ligado."],
+    "radio_oficial": [
+      "\"...a todas as unidades. Operação de emergência...\"",
+      "\"...bloqueio mantido em toda a região de Ashford...\"",
+      "\"...moradores devem se dirigir aos pontos de—\"",
+      "Estática."
+    ],
+    "radio_depois": ["Pontos de quê?", "Ninguém vem tão cedo."],
+    "porta_fundos": ["Saída dos fundos."],
+    "fim_trecho": ["As ruas começam ali.", "Preciso de um lugar pra passar a noite."]
+  },
+  "documentos": {
+    "aviso_evacuacao": {
+      "titulo": "AVISO DE EVACUAÇÃO",
+      "local": "Barreira na entrada da cidade",
+      "texto": "Prefeitura de Ashford — Defesa Civil.\n\nMoradores da zona norte devem deixar suas casas até as 18h.\n\nLevem apenas documentos, remédios e água lacrada. Não usem a água da rede.\n\nSigam pela rodovia até o ponto de triagem. Não retornem sem autorização."
+    },
+    "bilhete_funcionario": {
+      "titulo": "BILHETE",
+      "local": "Balcão da loja",
+      "texto": "Ivo,\n\nO Sr. Pell foi embora ontem com a família. Mandou fechar tudo.\n\nFiquei. Não tenho carro.\n\nDe madrugada um homem bateu na porta, arranhado, tremendo. Disse que caiu na estrada. Deixei ele descansar lá no fundo.\n\nNão para de coçar o braço. Não responde direito.\n\nFui chamar alguém na delegacia. Volto logo.\n\n— Cal"
+    },
+    "registro_entregas": {
+      "titulo": "REGISTRO DE ENTREGAS",
+      "local": "Sala do gerente",
+      "texto": "Posto Serra Norte — semana\n\nSeg — combustível, tanque 2 — ok\nTer — Halden Biotechnologies: 60 galões de água mineral. Retirada no posto. Conta da empresa.\nQua — Halden: mais 80 galões. Motorista com pressa, sem nota.\nQui — gelo e refrigerante — não veio. Estrada fechada.\n\nPell: cobrar a Halden no fim do mês."
+    }
+  },
+  "placas": {
+    "entrada": "Ashford — Bem-vindos",
+    "barreira": "Polícia — Bloqueio",
+    "posto": "Posto Serra Norte — 24 horas",
+    "loja": "Loja de conveniência",
+    "gerente": "Gerência — Só funcionários",
+    "fundos": "Saída"
+  }
+}
