@@ -199,7 +199,7 @@ Roteiro 7.3 e decisão 41. Mesmo gerador, mesmo formato e convenções; peças n
 - **Chão com orientação:** `_borda_n` = mata no lado de A pequeno (fundo da célula), `_borda_s` = lado de A grande; `chao_lama_pneu` é uma roda (repita a 3–4 células para o par); `decal_marcas_pneu` já traz o par.
 - **Portões:** `portao_tela` (fechado, cadeado, sólido) e `portao_tela_aberto` (folha girada para +A, 3×3, não sólido); `portao_halden_aberto` (6×3, pilares nas duas pontas, folhas abertas para +A). Na estrada ao longo de x, use a versão `_y` atravessando a pista.
 - **Trilha soterrada:** `chao_soterrado` + `soterramento` (6×6) + `soterramento_b` (4×4) + `arvore_caida`.
-- **Prévias** (`--previa`): `floresta_trilha` (mata, trilha, lama com marcas, madeireira, cervo, cerca com placa), `floresta_manutencao` e `floresta_manutencao_corte` (casa, bancada, pé de cabra, portões de tela), `floresta_estrada` (estrada de serviço, portões da Halden, trilha soterrada) e `folha_floresta_x2.png`, sempre com o protagonista.
+- **Prévias** (`--previa`): `floresta_trilha` (mata, trilha, lama com marcas, madeireira, cervo, cerca com placa), `floresta_manutencao` e `floresta_manutencao_corte` (casa, bancada, pé de cabra, portões de tela), `floresta_estrada` (estrada de serviço, portões da Halden, trilha soterrada) e `folha_floresta_x2.png`, sempre com o protagonista. Interiores (T-078): ver seção 8.
 
 | Camada | Peça | Or. | Tamanho | Âncora | Células | Altura | Sól. | Prior. | Descrição |
 |---|---|---|---|---|---|---|---|---|---|
@@ -267,3 +267,138 @@ Roteiro 7.3 e decisão 41. Mesmo gerador, mesmo formato e convenções; peças n
 | objeto | `pe_de_cabra_bancada` | x/y | 48×45 | (16, 21) | 2×1 | 31 | n | P1 | Pé de cabra sobre a bancada |
 | objeto | `soterramento` | - | 192×113 | (96, 17) | 6×6 | 35 | s | P1 | Trilha soterrada: terra, pedras e troncos (6 x 6) |
 | objeto | `soterramento_b` | - | 128×64 | (64, 0) | 4×4 | 15 | s | P1 | Terra do deslizamento na borda da trilha (4 x 4) |
+
+## 8. Kit de interiores (T-078)
+
+Decisão 44: interiores são mapas próprios, com muito mais detalhe. Mesmo gerador, formato e escala (tile 32×16); peças novas têm `"tarefa": "T-078"` no manifesto. Nenhuma peça existente mudou (PNG e manifesto idênticos). **Paleta sem cores novas** (41); sem vermelho: o extintor é laranja apagado. Textos em pt-BR: `CARDÁPIO` (CAFÉ, TORTA, OVOS), `GELO`, `WC`, números dos quartos.
+
+- **Paredes cheias (fundo):** mesma família e altura das `_int` (lanchonete 84, motel e manutenção 76), na borda de trás da célula. Tipos novos: `porta_aberta` (vão real + folha girada para dentro, +A), `janela_noite` / `janela_dia` (luz de fora: chuva e pinheiros à noite; céu nublado de dia), `porta_banheiro` (placa WC), `porta_quarto_1`…`_8` (motel, `QUARTOS_MOTEL`), e acabamento `azulejo` (cozinha e banheiros; lanchonete branco/azul, motel creme/verde) com `azulejo_porta`, `azulejo_porta_aberta` etc. A `porta` fechada continua a das `_int`. Portas não são sólidas.
+- **Paredes cortadas:** `parede_{predio}_corte_{rodape|meia}` (8 / 24 px), `_porta` (vão com soleira) e `canto_{predio}_corte_*`; tampa escura = corte. Servem para a frente do mapa e para divisórias. Sugestão para a T-077: a divisória fica **cheia** quando o jogador está no cômodo da frente e vira **corte** quando ele entra no de trás (prévias `int_*` × `int_*_corte`).
+- **Encostar na parede:** objetos com fundo em A 0 (estantes, geladeira, camas, cômoda…) só nas paredes de trás (x na borda de cima, y na borda esquerda). Itens de parede (`menu_parede`, `espelho`, `quadro_chaves`, `luminaria_parede`, `extintor`, `cortina`, `quadro`, `toalha`, `quadro_ferramentas`) vão na **célula da parede**, com `elevacao`; a `cortina` vai na célula da janela do motel.
+- **Bagunça de fuga:** `cama_casal_desfeita`, `cama_solteiro_desfeita`, `comoda_aberta`, `mala_aberta`, `decal_roupas`, `decal_lencol`, `cadeira_tombada`.
+- **Prévias** (`--previa`): `int_lanchonete` / `int_lanchonete_corte`, `int_motel` / `int_motel_corte`, `int_manutencao` e `folha_interiores_x2.png`, com o protagonista.
+
+| Camada | Peça | Or. | Tamanho | Âncora | Células | Altura | Sól. | Prior. | Descrição |
+|---|---|---|---|---|---|---|---|---|---|
+| parede | `parede_lanchonete_int_porta_aberta` | x/y | 32×100 | (16, 84) | 1×1 | 84 | n | P1 | Parede lanchonete cheia (fundo do interior): porta aberta (folha girada para dentro, +A) |
+| parede | `parede_lanchonete_int_porta_banheiro` | x/y | 32×100 | (16, 84) | 1×1 | 84 | n | P1 | Parede lanchonete cheia (fundo do interior): porta do banheiro (placa WC) |
+| parede | `parede_lanchonete_int_janela_noite` | x/y | 32×100 | (16, 84) | 1×1 | 84 | s | P1 | Parede lanchonete cheia (fundo do interior): janela com luz de fora à noite (chuva) |
+| parede | `parede_lanchonete_int_janela_dia` | x/y | 32×100 | (16, 84) | 1×1 | 84 | s | P1 | Parede lanchonete cheia (fundo do interior): janela com luz de fora de dia (nublado) |
+| parede | `parede_lanchonete_int_azulejo` | x/y | 32×100 | (16, 84) | 1×1 | 84 | s | P1 | Parede lanchonete cheia (fundo do interior), azulejo: lisa |
+| parede | `parede_lanchonete_int_azulejo_porta` | x/y | 32×100 | (16, 84) | 1×1 | 84 | n | P1 | Parede lanchonete cheia (fundo do interior), azulejo: porta fechada |
+| parede | `parede_lanchonete_int_azulejo_porta_aberta` | x/y | 32×100 | (16, 84) | 1×1 | 84 | n | P1 | Parede lanchonete cheia (fundo do interior), azulejo: porta aberta (folha girada para dentro, +A) |
+| parede | `parede_lanchonete_int_azulejo_porta_banheiro` | x/y | 32×100 | (16, 84) | 1×1 | 84 | n | P1 | Parede lanchonete cheia (fundo do interior), azulejo: porta do banheiro (placa WC) |
+| parede | `parede_lanchonete_int_azulejo_janela_noite` | x/y | 32×100 | (16, 84) | 1×1 | 84 | s | P1 | Parede lanchonete cheia (fundo do interior), azulejo: janela com luz de fora à noite (chuva) |
+| parede | `parede_lanchonete_int_azulejo_janela_dia` | x/y | 32×100 | (16, 84) | 1×1 | 84 | s | P1 | Parede lanchonete cheia (fundo do interior), azulejo: janela com luz de fora de dia (nublado) |
+| parede | `parede_motel_int_porta_aberta` | x/y | 32×92 | (16, 76) | 1×1 | 76 | n | P1 | Parede motel cheia (fundo do interior): porta aberta (folha girada para dentro, +A) |
+| parede | `parede_motel_int_janela_noite` | x/y | 32×92 | (16, 76) | 1×1 | 76 | s | P1 | Parede motel cheia (fundo do interior): janela com luz de fora à noite (chuva) |
+| parede | `parede_motel_int_janela_dia` | x/y | 32×92 | (16, 76) | 1×1 | 76 | s | P1 | Parede motel cheia (fundo do interior): janela com luz de fora de dia (nublado) |
+| parede | `parede_motel_int_porta_quarto_1` | x/y | 32×92 | (16, 76) | 1×1 | 76 | n | P1 | Parede motel cheia (fundo do interior): porta do quarto 1 (número na placa) |
+| parede | `parede_motel_int_porta_quarto_2` | x/y | 32×92 | (16, 76) | 1×1 | 76 | n | P1 | Parede motel cheia (fundo do interior): porta do quarto 2 (número na placa) |
+| parede | `parede_motel_int_porta_quarto_3` | x/y | 32×92 | (16, 76) | 1×1 | 76 | n | P1 | Parede motel cheia (fundo do interior): porta do quarto 3 (número na placa) |
+| parede | `parede_motel_int_porta_quarto_4` | x/y | 32×92 | (16, 76) | 1×1 | 76 | n | P1 | Parede motel cheia (fundo do interior): porta do quarto 4 (número na placa) |
+| parede | `parede_motel_int_porta_quarto_5` | x/y | 32×92 | (16, 76) | 1×1 | 76 | n | P1 | Parede motel cheia (fundo do interior): porta do quarto 5 (número na placa) |
+| parede | `parede_motel_int_porta_quarto_6` | x/y | 32×92 | (16, 76) | 1×1 | 76 | n | P1 | Parede motel cheia (fundo do interior): porta do quarto 6 (número na placa) |
+| parede | `parede_motel_int_porta_quarto_7` | x/y | 32×92 | (16, 76) | 1×1 | 76 | n | P1 | Parede motel cheia (fundo do interior): porta do quarto 7 (número na placa) |
+| parede | `parede_motel_int_porta_quarto_8` | x/y | 32×92 | (16, 76) | 1×1 | 76 | n | P1 | Parede motel cheia (fundo do interior): porta do quarto 8 (número na placa) |
+| parede | `parede_motel_int_azulejo` | x/y | 32×92 | (16, 76) | 1×1 | 76 | s | P1 | Parede motel cheia (fundo do interior), azulejo: lisa |
+| parede | `parede_motel_int_azulejo_porta` | x/y | 32×92 | (16, 76) | 1×1 | 76 | n | P1 | Parede motel cheia (fundo do interior), azulejo: porta fechada |
+| parede | `parede_motel_int_azulejo_porta_aberta` | x/y | 32×92 | (16, 76) | 1×1 | 76 | n | P1 | Parede motel cheia (fundo do interior), azulejo: porta aberta (folha girada para dentro, +A) |
+| parede | `parede_manutencao_int_porta_aberta` | x/y | 32×92 | (16, 76) | 1×1 | 76 | n | P1 | Parede manutenção cheia (fundo do interior): porta aberta (folha girada para dentro, +A) |
+| parede | `parede_manutencao_int_janela_noite` | x/y | 32×92 | (16, 76) | 1×1 | 76 | s | P1 | Parede manutenção cheia (fundo do interior): janela com luz de fora à noite (chuva) |
+| parede | `parede_manutencao_int_janela_dia` | x/y | 32×92 | (16, 76) | 1×1 | 76 | s | P1 | Parede manutenção cheia (fundo do interior): janela com luz de fora de dia (nublado) |
+| parede | `parede_lanchonete_corte_rodape` | x/y | 32×24 | (16, 8) | 1×1 | 8 | s | P1 | Parede lanchonete cortada (só o rodapé, 8 px): frente do mapa interno ou divisória |
+| parede | `parede_lanchonete_corte_rodape_porta` | x/y | 32×24 | (16, 8) | 1×1 | 8 | n | P1 | Parede lanchonete cortada (só o rodapé) com vão de porta e soleira |
+| parede | `canto_lanchonete_corte_rodape` | - | 32×24 | (16, 8) | 1×1 | 8 | s | P1 | Pilar que fecha o encontro de duas paredes cortadas (só o rodapé) |
+| parede | `parede_lanchonete_corte_meia` | x/y | 32×40 | (16, 24) | 1×1 | 24 | s | P1 | Parede lanchonete cortada (meia altura, 24 px): frente do mapa interno ou divisória |
+| parede | `parede_lanchonete_corte_meia_porta` | x/y | 32×40 | (16, 24) | 1×1 | 24 | n | P1 | Parede lanchonete cortada (meia altura) com vão de porta e soleira |
+| parede | `canto_lanchonete_corte_meia` | - | 32×40 | (16, 24) | 1×1 | 24 | s | P1 | Pilar que fecha o encontro de duas paredes cortadas (meia altura) |
+| parede | `parede_motel_corte_rodape` | x/y | 32×24 | (16, 8) | 1×1 | 8 | s | P1 | Parede motel cortada (só o rodapé, 8 px): frente do mapa interno ou divisória |
+| parede | `parede_motel_corte_rodape_porta` | x/y | 32×24 | (16, 8) | 1×1 | 8 | n | P1 | Parede motel cortada (só o rodapé) com vão de porta e soleira |
+| parede | `canto_motel_corte_rodape` | - | 32×24 | (16, 8) | 1×1 | 8 | s | P1 | Pilar que fecha o encontro de duas paredes cortadas (só o rodapé) |
+| parede | `parede_motel_corte_meia` | x/y | 32×40 | (16, 24) | 1×1 | 24 | s | P1 | Parede motel cortada (meia altura, 24 px): frente do mapa interno ou divisória |
+| parede | `parede_motel_corte_meia_porta` | x/y | 32×40 | (16, 24) | 1×1 | 24 | n | P1 | Parede motel cortada (meia altura) com vão de porta e soleira |
+| parede | `canto_motel_corte_meia` | - | 32×40 | (16, 24) | 1×1 | 24 | s | P1 | Pilar que fecha o encontro de duas paredes cortadas (meia altura) |
+| parede | `parede_manutencao_corte_rodape` | x/y | 32×24 | (16, 8) | 1×1 | 8 | s | P1 | Parede manutenção cortada (só o rodapé, 8 px): frente do mapa interno ou divisória |
+| parede | `parede_manutencao_corte_rodape_porta` | x/y | 32×24 | (16, 8) | 1×1 | 8 | n | P1 | Parede manutenção cortada (só o rodapé) com vão de porta e soleira |
+| parede | `canto_manutencao_corte_rodape` | - | 32×24 | (16, 8) | 1×1 | 8 | s | P1 | Pilar que fecha o encontro de duas paredes cortadas (só o rodapé) |
+| parede | `parede_manutencao_corte_meia` | x/y | 32×40 | (16, 24) | 1×1 | 24 | s | P1 | Parede manutenção cortada (meia altura, 24 px): frente do mapa interno ou divisória |
+| parede | `parede_manutencao_corte_meia_porta` | x/y | 32×40 | (16, 24) | 1×1 | 24 | n | P1 | Parede manutenção cortada (meia altura) com vão de porta e soleira |
+| parede | `canto_manutencao_corte_meia` | - | 32×40 | (16, 24) | 1×1 | 24 | s | P1 | Pilar que fecha o encontro de duas paredes cortadas (meia altura) |
+| chao | `chao_lanchonete_b` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Piso xadrez gasto e sujo de barro |
+| chao | `chao_cozinha` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Piso de lajota cerâmica da cozinha, com gordura |
+| chao | `chao_cozinha_ralo` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P2 | Piso da cozinha com ralo |
+| chao | `chao_banheiro` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Piso de pastilhas do banheiro da lanchonete |
+| chao | `chao_concreto` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Concreto liso (depósito, casa de manutenção) |
+| chao | `chao_concreto_b` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Concreto com mancha de óleo |
+| chao | `chao_motel_carpete_b` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Carpete do quarto manchado |
+| chao | `chao_motel_corredor` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Carpete do corredor do motel (losangos âmbar) |
+| chao | `chao_motel_recepcao` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Tacos de madeira da recepção do motel |
+| chao | `chao_motel_banheiro` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Ladrilho do banheiro do motel |
+| decoracao | `decal_sujeira` | - | 96×48 | (48, 0) | 3×3 | 0 | n | P1 | Barro e pegadas no piso |
+| decoracao | `decal_manchas` | - | 64×32 | (32, 0) | 2×2 | 0 | n | P1 | Manchas de café e água, anéis de copo |
+| decoracao | `decal_papeis` | - | 64×32 | (32, 0) | 2×2 | 0 | n | P1 | Papéis espalhados no chão |
+| decoracao | `decal_cacos` | - | 64×32 | (32, 0) | 2×2 | 0 | n | P1 | Cacos de vidro |
+| decoracao | `decal_roupas` | - | 64×32 | (32, 0) | 2×2 | 0 | n | P1 | Roupas jogadas no chão (fuga às pressas) |
+| decoracao | `decal_lencol` | - | 64×32 | (32, 0) | 2×2 | 0 | n | P1 | Lençol caído e amassado no chão |
+| objeto | `cabine` | x/y | 80×70 | (32, 30) | 3×2 | 32 | s | P1 | Cabine estofada (âmbar) com mesa; fundo encostado na parede (A 0) |
+| objeto | `cabine_rasgada` | x/y | 80×70 | (32, 30) | 3×2 | 32 | s | P2 | Cabine com o estofado rasgado |
+| objeto | `mesa_cadeiras` | x/y | 64×52 | (32, 20) | 2×2 | 26 | s | P1 | Mesa da lanchonete com duas cadeiras, prato e xícara |
+| objeto | `cadeira_lanchonete` | - | 32×38 | (16, 22) | 1×1 | 26 | s | P1 | Cadeira cromada com assento de vinil âmbar |
+| objeto | `cadeira_tombada` | x/y | 48×24 | (16, 0) | 2×1 | 9 | n | P2 | Cadeira da lanchonete caída |
+| objeto | `balcao_ponta` | x/y | 32×43 | (16, 27) | 1×1 | 28 | s | P1 | Ponta do balcão (fecha o módulo em +L) |
+| objeto | `vitrine_tortas` | - | 32×53 | (16, 37) | 1×1 | 41 | n | P1 | Vitrine de tortas (cúpula) sobre o balcão (elevação 28, sobre `balcao`) |
+| objeto | `maquina_cafe` | - | 32×57 | (16, 41) | 1×1 | 44 | n | P1 | Máquina de café com jarras, sobre o balcão (elevação 28, sobre `balcao`) |
+| objeto | `jukebox` | - | 32×53 | (16, 37) | 1×1 | 42 | s | P1 | Jukebox apagada (encostar na parede) |
+| objeto | `menu_parede` | x/y | 64×100 | (16, 68) | 3×1 | 71 | n | P1 | Quadro CARDÁPIO na parede (vai nas células da parede) (elevação 34, na célula da parede) |
+| objeto | `bancada_inox` | x/y | 32×38 | (16, 22) | 1×1 | 24 | s | P1 | Bancada de inox da cozinha (módulo, encostar na parede) |
+| objeto | `pia_cozinha` | x/y | 48×47 | (16, 23) | 2×1 | 33 | s | P1 | Pia de 2 cubas com pratos sujos |
+| objeto | `fogao` | x/y | 32×46 | (16, 30) | 1×1 | 32 | s | P1 | Fogão industrial de 4 bocas com panela |
+| objeto | `chapa` | x/y | 48×52 | (16, 28) | 2×1 | 30 | s | P1 | Chapa de lanches com espátula |
+| objeto | `fritadeira` | x/y | 32×48 | (16, 32) | 1×1 | 34 | s | P1 | Fritadeira de 2 cubas |
+| objeto | `geladeira` | x/y | 48×78 | (16, 54) | 2×1 | 56 | s | P1 | Geladeira comercial de inox (2 portas) |
+| objeto | `prateleira_cozinha` | x/y | 48×76 | (16, 52) | 2×1 | 54 | s | P1 | Estante de aço com panelas, latas e pratos |
+| objeto | `pratos_sujos` | - | 32×40 | (16, 24) | 1×1 | 29 | n | P1 | Pratos sujos e xícara caída (sobre a bancada de inox) (elevação 24, sobre `bancada_inox`) |
+| objeto | `vaso` | x/y | 32×36 | (16, 20) | 1×1 | 23 | s | P1 | Vaso sanitário (caixa encostada na parede) |
+| objeto | `pia_banheiro` | x/y | 32×37 | (16, 21) | 1×1 | 26 | s | P1 | Pia de coluna do banheiro |
+| objeto | `espelho` | x/y | 32×63 | (16, 47) | 1×1 | 50 | n | P1 | Espelho de parede (sobre a pia) (elevação 30, na célula da parede) |
+| objeto | `espelho_quebrado` | x/y | 32×63 | (16, 47) | 1×1 | 50 | n | P2 | Espelho trincado (elevação 30, na célula da parede) |
+| objeto | `caixas_pilha` | - | 32×40 | (16, 24) | 1×1 | 28 | s | P1 | Pilha de caixas de papelão |
+| objeto | `sacos` | - | 32×25 | (16, 9) | 1×1 | 12 | s | P1 | Sacos de farinha e batata (um furado) |
+| objeto | `vassoura` | x/y | 32×53 | (16, 37) | 1×1 | 43 | n | P1 | Vassoura encostada na parede |
+| objeto | `esfregao_balde` | - | 32×49 | (16, 33) | 1×1 | 40 | n | P1 | Balde com esfregão |
+| objeto | `freezer_deposito` | x/y | 48×46 | (16, 22) | 2×1 | 24 | s | P1 | Freezer horizontal do depósito |
+| objeto | `quadro_chaves` | x/y | 32×63 | (16, 47) | 1×1 | 50 | n | P1 | Quadro de chaves da recepção (faltam 2 chaves) (elevação 30, na célula da parede) |
+| objeto | `campainha` | - | 32×43 | (16, 27) | 1×1 | 34 | n | P1 | Campainha de balcão (elevação 30, sobre `balcao_recepcao`) |
+| objeto | `poltrona` | x/y | 32×40 | (16, 24) | 1×1 | 27 | s | P1 | Poltrona de espera, estofado gasto |
+| objeto | `vaso_planta` | - | 32×37 | (16, 21) | 1×1 | 28 | s | P1 | Vaso com planta murcha |
+| objeto | `folhetos` | - | 32×51 | (16, 35) | 1×1 | 39 | n | P2 | Expositor de folhetos sobre o balcão da recepção (elevação 30, sobre `balcao_recepcao`) |
+| objeto | `luminaria_parede` | x/y | 32×64 | (16, 48) | 1×1 | 53 | n | P1 | Arandela do corredor (apagada) (elevação 44, na célula da parede) |
+| objeto | `extintor` | x/y | 32×56 | (16, 40) | 1×1 | 44 | n | P1 | Extintor no suporte, com placa (laranja apagado) (elevação 10, na célula da parede) |
+| objeto | `maquina_gelo` | x/y | 48×74 | (16, 50) | 2×1 | 52 | s | P1 | Máquina de gelo do corredor (GELO) |
+| objeto | `cama_casal` | x/y | 96×76 | (48, 28) | 3×3 | 28 | s | P1 | Cama de casal arrumada |
+| objeto | `cama_casal_desfeita` | x/y | 96×76 | (48, 28) | 3×3 | 28 | s | P1 | Cama de casal desfeita (lençol amassado, colcha embolada) |
+| objeto | `cama_solteiro` | x/y | 80×66 | (32, 26) | 3×2 | 26 | s | P1 | Cama de solteiro |
+| objeto | `cama_solteiro_desfeita` | x/y | 80×66 | (32, 26) | 3×2 | 26 | s | P2 | Cama de solteiro desfeita |
+| objeto | `criado_mudo_abajur` | x/y | 32×42 | (16, 26) | 1×1 | 32 | s | P1 | Criado-mudo com abajur apagado |
+| objeto | `comoda` | x/y | 48×52 | (16, 28) | 2×1 | 30 | s | P1 | Cômoda de gavetas |
+| objeto | `comoda_aberta` | x/y | 48×52 | (16, 28) | 2×1 | 30 | s | P1 | Cômoda com gavetas abertas e roupas penduradas |
+| objeto | `tv_tubo` | x/y | 32×66 | (16, 50) | 1×1 | 55 | n | P1 | TV de tubo com antena (sobre a cômoda) (elevação 30, sobre `comoda`) |
+| objeto | `cadeira` | - | 32×40 | (16, 24) | 1×1 | 28 | s | P1 | Cadeira de madeira (quarto, casa de manutenção) |
+| objeto | `cortina` | x/y | 32×79 | (16, 63) | 1×1 | 65 | n | P1 | Cortinas abertas na janela (mesma célula da janela do motel) (elevação 18, na célula da parede) |
+| objeto | `quadro` | x/y | 32×61 | (16, 45) | 1×1 | 48 | n | P2 | Quadro de paisagem torto na parede (elevação 33, na célula da parede) |
+| objeto | `mala` | - | 32×30 | (16, 14) | 1×1 | 20 | s | P1 | Mala fechada em pé |
+| objeto | `mala_aberta` | x/y | 48×28 | (16, 4) | 2×1 | 7 | n | P1 | Mala aberta com roupas para fora (fuga) |
+| objeto | `box_chuveiro` | x/y | 64×78 | (32, 46) | 2×2 | 61 | s | P1 | Box do chuveiro com cortina meio aberta |
+| objeto | `toalha` | x/y | 32×58 | (16, 42) | 1×1 | 45 | n | P1 | Toalheiro com toalha (elevação 26, na célula da parede) |
+| objeto | `prateleira_latas` | x/y | 48×74 | (16, 50) | 2×1 | 55 | s | P1 | Prateleira de madeira com latas, galões e ferramentas |
+| objeto | `quadro_ferramentas` | x/y | 48×74 | (16, 50) | 2×1 | 52 | n | P1 | Painel de ferramentas com contornos (falta uma) (elevação 20, na célula da parede) |
+| objeto | `gerador` | x/y | 48×45 | (16, 21) | 2×1 | 26 | s | P1 | Gerador a gasolina |
+| objeto | `tambor` | - | 32×39 | (16, 23) | 1×1 | 26 | s | P1 | Tambor de 200 L azul |
+| objeto | `tambor_b` | - | 32×39 | (16, 23) | 1×1 | 26 | s | P2 | Tambor de 200 L verde |
+| objeto | `tambor_tombado` | x/y | 48×34 | (16, 10) | 2×1 | 13 | s | P1 | Tambor deitado vazando |
+| objeto | `armario_metal` | x/y | 48×78 | (16, 54) | 2×1 | 56 | s | P1 | Armário de metal verde de 2 portas |
+| objeto | `mesa_mapa` | x/y | 64×50 | (32, 18) | 2×2 | 25 | s | P1 | Mesa com mapa da região, caneca e lápis |
+| objeto | `lampiao` | - | 32×26 | (16, 10) | 1×1 | 16 | n | P1 | Lampião a querosene (apagado) |
+| objeto | `lampiao_mesa` | - | 32×46 | (16, 30) | 1×1 | 36 | n | P1 | Lampião sobre a mesa do mapa (elevação 20, sobre `mesa_mapa`) |
+| objeto | `beliche` | x/y | 80×94 | (32, 54) | 3×2 | 56 | s | P1 | Beliche simples com escada |
