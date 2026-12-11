@@ -52,3 +52,4 @@ Regras do método (`modo_trabalho/`) mantêm a numeração do RuneSling e são c
 | 46 | Protagonista | Decidido | O protagonista é homem. Passado, motivo da viagem e nome: o AG06 propõe e o dono aprova. | Dono, 2026-12-11 |
 | 47 | Walt | Decidido | O Walt (bilhete do caixa) não reaparece infectado no hospital; fica só como figurante citado. | Dono, 2026-12-11 |
 | 48 | Halden e a água | Decidido | Confirmada a ligação entre a Halden e a captação de água sugerida nos textos da floresta. | Dono, 2026-12-11 |
+| 49 | Protagonista: Jonah Kerr | Decidido | Escolhida a opção A do AG06: Jonah Kerr, ~40 anos, mecânico, separado, viaja à noite para o aniversário da filha Nora; no final, voltar para a filha pesa contra ficar com Sarah ou se sacrificar. | Dono, 2026-12-11 |
