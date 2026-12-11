@@ -79,7 +79,7 @@
 | T-078 | Kit de interiores por script: lanchonete (salão, cozinha, banheiros, depósito), motel (recepção, corredor, quartos com banheiro) e casa de manutenção, bem detalhados (tam. G) | M4 | AG08 | feita |
 | T-079 | Montar os interiores (lanchonete, motel único, casa de manutenção) e mover as interações para dentro; exteriores com portas-transição (tam. M; depois da T-077 e T-078) | M4 | AG07 | feita |
 | T-074 | Validação do M4 (prólogo e floresta) e roteiro de teste para o dono (tam. P; última) | M4 | AG03 | feita |
-| T-080 | Correções da validação do M4: deriva no toque após porta (I1), monte do deslizamento visível (I2), "º" na fonte (I3), dica sobre o documento (I4), fala da bancada vazia (I5), HUD 0 0 sem itens (I6) (tam. P) | M4 | AG02 + AG07 + AG08 | a fazer |
+| T-080 | Correções da validação do M4: deriva no toque após porta (I1), monte do deslizamento visível (I2), "º" na fonte (I3), dica sobre o documento (I4), fala da bancada vazia (I5), HUD 0 0 sem itens (I6) (tam. P) | M4 | AG02 + AG07 + AG08 | em andamento |
 
 ## Fora de marco
 | T-037 | Tela deslocada no iPhone com o app instalado (PWA): faixa em cima e botões cortados (tam. P) | Fora de marco | AG07 | feita (confirmar no iPhone) |
