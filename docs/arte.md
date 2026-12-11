@@ -130,18 +130,18 @@ Todas as animações abaixo já estão desenhadas por script (T-053), nas 5 dire
 3. Ele grava `assets/sprites/iso/protagonista_iso_48x48.png` e `.json`.
 4. Abra o jogo no modo isométrico: a arte nova já aparece, sem mudar código. Rode `./scripts/test.sh` para conferir as tags.
 
-- **O script** (`scripts/art/iso/exportar_iso.lua`): recusa quadro que não seja 48 × 48; esconde as camadas que começam com `_`; exporta a faixa horizontal no formato *Array*, com tags e slices; deixa `meta.image` só com o nome do PNG; mostra as camadas de novo. Fora de `art-source/iso/`, grava ao lado do `.aseprite`.
+- **O script** (`scripts/art/iso/exportar_iso.lua`): recusa quadro que não seja 48 × 48; esconde as camadas que começam com `_`; exporta a folha em grade de 16 colunas (por linhas) no formato *Array*, com tags e slices; deixa `meta.image` só com o nome do PNG; mostra as camadas de novo. Fora de `art-source/iso/`, grava ao lado do `.aseprite`.
 - **Pelo menu:**
   1. Abra Arquivo → Exportar folha de sprites.
-  2. Em *Layout*, escolha *Horizontal Strip*.
+  2. Em *Layout*, escolha *By Rows* com 16 colunas (*Constraints*: *Fixed # of Columns* = 16).
   3. Em *Sprite*, escolha camadas visíveis (esconda `_guia`) e todos os quadros.
   4. Em *Borders*, deixe tudo em 0 e sem *Trim*.
   5. Em *Output*, gere PNG e *JSON Data* no formato *Array*, com *Tags* e *Slices* marcados em *Meta*.
 - **Pela linha de comando** (`--ignore-layer` vem antes do arquivo):
-  `aseprite -b --ignore-layer _guia protagonista_iso_48x48.aseprite --sheet protagonista_iso_48x48.png --data protagonista_iso_48x48.json --format json-array --sheet-type horizontal --list-tags --list-slices`
+  `aseprite -b --ignore-layer _guia protagonista_iso_48x48.aseprite --sheet protagonista_iso_48x48.png --data protagonista_iso_48x48.json --format json-array --sheet-type rows --sheet-columns 16 --list-tags --list-slices`
 - **Nomes que o jogo lê** (`SpriteSheet`): `assets/sprites/iso/protagonista_iso_48x48.json` e `infectado_comum_iso_48x48.json`, com o PNG na mesma pasta (o jogo usa só o nome do arquivo de `meta.image`).
   - As tags novas só tocam quando o jogo passar a usá-las; hoje toca `idle` e `walk`.
-- A largura da faixa tem limite de 16 384 px: o protagonista em 48 × 48 dá 8 160 px.
+- Folha em grade de 16 colunas (T-090): nenhum lado passa de 8 192 px (limite de textura do WebGL). Hoje: protagonista 768 × 528, infectado 768 × 384, ferido 768 × 576. O teste `test_sprite_sheets_fit_webgl` confere.
 
 ### 11. Perguntas ao dono
 

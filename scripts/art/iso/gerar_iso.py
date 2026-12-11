@@ -38,6 +38,10 @@ from PIL import Image, ImageDraw  # noqa: E402
 
 W, H = 48, 48
 FOOT = (24, 46)  # pé (origem do modelo) dentro do quadro; vai no slice `pe` do JSON
+# T-090: folha em grade de COLS colunas (linha a linha, como o "Por linhas" do Aseprite), para
+# nenhuma dimensão passar de MAX_SIDE px (limite de textura do WebGL).
+COLS = 16
+MAX_SIDE = 8192
 THETA = math.radians(30)  # elevação da câmera
 VIEW = np.array([0.0, math.cos(THETA), -math.sin(THETA)])  # direção do olhar
 RIGHT = np.array([1.0, 0.0, 0.0])
@@ -882,6 +886,18 @@ def render(rig, f, ramps):
 
 # ---------------------------------------------------------------- folha
 
+def cell(k):
+    """Canto (x, y) do quadro k na grade da folha."""
+    return (k % COLS) * W, (k // COLS) * H
+
+
+def sheet_size(n):
+    """(largura, altura) da folha com n quadros; nenhuma acima de MAX_SIDE."""
+    w, h = W * min(n, COLS), H * -(-n // COLS)
+    if max(w, h) > MAX_SIDE:
+        raise SystemExit("folha %dx%d passa de %d px" % (w, h, MAX_SIDE))
+    return w, h
+
 def frame_list(char):
     """[(direção, animação, quadro, ms)] na ordem da folha (a mesma do modelo .lua)."""
     out = []
@@ -909,7 +925,7 @@ def aseprite_json(char, ms_list):
     for k, ms in enumerate(ms_list):
         L += ['   {',
               '    "filename": "%s %d.aseprite",' % (name, k),
-              '    "frame": { "x": %d, "y": 0, "w": %d, "h": %d },' % (k * W, W, H),
+              '    "frame": { "x": %d, "y": %d, "w": %d, "h": %d },' % (cell(k) + (W, H)),
               '    "rotated": false,',
               '    "trimmed": false,',
               '    "spriteSourceSize": { "x": 0, "y": 0, "w": %d, "h": %d },' % (W, H),
@@ -921,7 +937,7 @@ def aseprite_json(char, ms_list):
           '  "version": "%s",' % ASEPRITE_VERSION,
           '  "image": "%s.png",' % name,
           '  "format": "I8",',
-          '  "size": { "w": %d, "h": %d },' % (W * n, H),
+          '  "size": { "w": %d, "h": %d },' % sheet_size(n),
           '  "scale": "1",',
           '  "frameTags": [']
     tags = tags_of(char)
@@ -966,9 +982,9 @@ def build(char, rig_fn):
                 break
         images.append(im)
         ms_list.append(ms)
-    sheet = Image.new("RGBA", (W * len(images), H), (0, 0, 0, 0))
+    sheet = Image.new("RGBA", sheet_size(len(images)), (0, 0, 0, 0))
     for k, im in enumerate(images):
-        sheet.paste(im, (k * W, 0))
+        sheet.paste(im, cell(k))
     return sheet, ms_list
 
 
@@ -984,7 +1000,8 @@ def check(sheet, char):
                 ell.append((y, x))
     for t in tags_of(char):
         for k in range(t["from"], t["to"] + 1):
-            fr = a[:, k * W:(k + 1) * W]
+            x0, y0 = cell(k)
+            fr = a[y0:y0 + H, x0:x0 + W]
             if fr[0].any() or fr[:, 0].any() or fr[:, -1].any():
                 print("  aviso: %s quadro %d encosta na borda" % (t["name"], k - t["from"]))
             if t["name"].rsplit("_", 1)[0] not in char.get("sentado", ()) and all(fr[y, x] for y, x in ell):
@@ -997,21 +1014,23 @@ def previews(sheet, char, folder, z=4):
     bg = (30, 29, 27, 255)  # chão escuro, como no jogo
     name = char["name"]
 
-    def ground(w):
-        b = Image.new("RGBA", (w, H), bg)
+    def ground(w, h):
+        b = Image.new("RGBA", (w, h), bg)
         dr = ImageDraw.Draw(b)
-        for k in range(w // W):
-            cx = k * W + FOOT[0]
-            dr.ellipse((cx - 7, FOOT[1] - 3, cx + 7, FOOT[1] + 3), fill=(26, 24, 20, 230))
+        for r in range(h // H):
+            for k in range(w // W):
+                cx, cy = k * W + FOOT[0], r * H + FOOT[1]
+                dr.ellipse((cx - 7, cy - 3, cx + 7, cy + 3), fill=(26, 24, 20, 230))
         return b
 
     def flat(im):
-        b = ground(im.width)
+        b = ground(im.width, im.height)
         b.alpha_composite(im)
         return b.resize((im.width * z, im.height * z), Image.NEAREST)
 
     def crop(k, mirror=False):
-        im = sheet.crop((k * W, 0, k * W + W, H))
+        x0, y0 = cell(k)
+        im = sheet.crop((x0, y0, x0 + W, y0 + H))
         return im.transpose(Image.FLIP_LEFT_RIGHT) if mirror else im
 
     flat(sheet).save(os.path.join(folder, name + "_folha_x4.png"))

@@ -1,5 +1,5 @@
 -- Ashford: exporta o sprite iso aberto no Aseprite 1.3.x para o jogo (T-049, T-050).
--- Gera <nome>.png (faixa horizontal) + <nome>.json ("json-array", com tags e slices),
+-- Gera <nome>.png (grade de 16 colunas, por linhas; T-090: nenhum lado acima de 8192 px) + <nome>.json ("json-array", com tags e slices),
 -- o formato que src/match/sprite_sheet.gd lê (pé = pivô do slice "pe"; tag com repetir 1
 -- toca uma vez). Camadas com nome começando em "_" (ex.: _guia) ficam de fora.
 -- O nome sai do .aseprite: protagonista_iso_48x48.aseprite -> protagonista_iso_48x48.png/.json,
@@ -55,7 +55,8 @@ local okExport, err = pcall(function()
   app.command.ExportSpriteSheet {
     ui = false,
     askOverwrite = false,
-    type = SpriteSheetType.HORIZONTAL,
+    type = SpriteSheetType.ROWS,
+    columns = 16,
     textureFilename = png,
     dataFilename = json,
     dataFormat = SpriteSheetDataFormat.JSON_ARRAY,

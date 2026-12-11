@@ -10,7 +10,7 @@
 - Avisa se um quadro encosta na borda e para se algum quadro cobrir a sombra do pé.
 
 ## Formato (igual ao do `exportar_iso.lua`)
-- Quadro 48×48, pé em (24, 46), no slice `pe` do JSON (o jogo lê ali, `SpriteSheet.foot_of`); faixa horizontal.
+- Quadro 48×48, pé em (24, 46), no slice `pe` do JSON (o jogo lê ali, `SpriteSheet.foot_of`); folha em grade de 16 colunas, por linhas (T-090: nenhum lado acima de 8192 px, limite do WebGL; `COLS` e `MAX_SIDE` em `gerar_iso.py`).
 - PNG indexado com a paleta do modelo (0 transparente, contorno, rampas, cores extras, 3 cores de guia).
 - JSON "json-array" do Aseprite, texto idêntico ao exportado pelo dono (mesma versão no `meta`); tags `<anim>_<d>`, `d` em `s, se, e, ne, n`, na ordem do modelo; `"repeat": "1"` nas que tocam uma vez.
 - **Sem sombra**: o jogo desenha a elipse no pé (`IsoActorView`, decisão 33).

@@ -136,3 +136,34 @@ func test_moan_eyes_relative_to_iso_foot() -> void:
 			assert_true(q.y < -20.0 and absf(q.x) < 12.0, "olho na cabeça, relativo ao pé (%s)" % q)
 	assert_true(any, "olhos achados de frente")
 	_teardown()
+
+
+func _pngs_in(dir: String, out: Array) -> void:
+	for f in DirAccess.get_files_at(dir):
+		if f.get_extension() == "png":
+			out.append(dir.path_join(f))
+	for d in DirAccess.get_directories_at(dir):
+		_pngs_in(dir.path_join(d), out)
+
+
+func test_sprite_sheets_fit_webgl() -> void:
+	# T-090: o WebGL não aceita textura acima de 8192 px (mostra um quadrado preto).
+	var pngs: Array = []
+	_pngs_in("res://assets/sprites", pngs)
+	assert_true(pngs.size() >= 3, "folhas achadas")
+	for p in pngs:
+		var tex: Texture2D = load(p)
+		assert_true(tex != null, p)
+		if tex:
+			assert_true(tex.get_width() <= 8192 and tex.get_height() <= 8192, "%s %s" % [p, tex.get_size()])
+	# Em grade, os quadros saem do x/y do JSON: ferido e protagonista com todas as tags 48×48.
+	for path in [SpriteSheet.PROTAGONIST, SpriteSheet.WOUNDED]:
+		var sf := SpriteSheet.load_frames(path)
+		assert_true(sf.has_animation(&"idle_s") and sf.has_animation(&"walk_n"), path)
+		var tex: Texture2D = sf.get_frame_texture(&"idle_s", 0)
+		var size: Vector2 = (tex as AtlasTexture).atlas.get_size()
+		for anim in sf.get_animation_names():
+			for i in sf.get_frame_count(anim):
+				var r: Rect2 = (sf.get_frame_texture(anim, i) as AtlasTexture).region
+				assert_eq(r.size, Vector2(48, 48), "%s %s %d" % [path.get_file(), anim, i])
+				assert_true(r.end.x <= size.x and r.end.y <= size.y, "%s %s %d dentro" % [path.get_file(), anim, i])
