@@ -208,7 +208,11 @@ def entrada():
     m.it('barreira_tombada', (33, 34), 'fala', fala='barreira_tombada')
     m.it('aviso_evacuacao', (38, 35), 'documento', documento='aviso_evacuacao')
     m.it('cidade_vazia', (40, 28), 'fala', fala='cidade_vazia')
-    m.it('placa_posto', (PX + 2, 27), 'fala', fala='posto_avistar')
+    # T-089: placas de posto_pt_BR.json ("placas") lidas como fala curta (chave "placa:posto.<placa>")
+    m.it('placa_posto', (PX + 2, 27), 'fala', fala='placa:posto.posto+posto_avistar')
+    m.it('placa_entrada', (3, 25), 'fala', fala='placa:posto.entrada')  # placa BEM-VINDO
+    m.it('placa_barreira', (57, 33), 'fala', fala='placa:posto.barreira')  # cavalete da polícia tombado
+    m.it('placa_loja', (90, LY1 + 1), 'fala', fala='placa:posto.loja')  # faixa CONVENIÊNCIA
     # porta da loja: célula do vão, do lado de dentro
     m.it('porta_loja', (door_x, LY1 - 1), 'porta', destino='posto_loja', entrada='porta')
     data = {
@@ -315,7 +319,8 @@ def loja():
     m.it('sinais_recentes', (0, 8), 'fala', fala='sinais_recentes')
     m.it('bilhete_funcionario', (13, 9), 'documento', documento='bilhete_funcionario')
     m.it('gaveta_caixa', (14, 9), 'item', item='curativo', fala='gaveta_caixa', fala_depois='gaveta_vazia')
-    m.it('porta_fundos', (9, 0), 'trilha', fala='fim_trecho', destino='fim')
+    m.it('porta_fundos', (9, 0), 'trilha', fala='placa:posto.fundos+fim_trecho', destino='fim')
+    m.it('placa_gerente', (19, J), 'fala', fala='placa:posto.gerente')  # T-089: porta da gerência
     m.entries.append({'id': 'porta', 'celula': [2.5, 12.5], 'dir': 'e', 'fala': 'loja_aberta'})
     m.entries.append({'id': 'gerente', 'celula': [20.5, J + 1.5], 'dir': 's'})
     m.door_out('saida', (0, 12), 'entrada_ashford', 'posto_loja')

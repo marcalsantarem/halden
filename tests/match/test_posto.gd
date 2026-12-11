@@ -187,7 +187,7 @@ func test_posto_maps_data() -> void:
 	assert_eq(by_id["gaveta_caixa"].get("tipo"), "item")
 	assert_eq(by_id["gaveta_caixa"].get("item"), String(Interactions.ITEM_BANDAGE))
 	assert_eq(by_id["porta_fundos"].get("tipo"), "trilha")
-	assert_eq(by_id["porta_fundos"].get("fala"), "fim_trecho")
+	assert_eq(by_id["porta_fundos"].get("fala"), "placa:posto.fundos+fim_trecho", "placa Saída e a fala")
 	assert_eq(by_id["porta_fundos"].get("destino"), CampaignWorld.END)
 	var foes: Array = JSON.parse_string(FileAccess.get_file_as_string(WorldMap.path_for("posto_loja"))).get("inimigos", [])
 	assert_eq(foes.size(), 1, "só o ferido no M5")
@@ -326,7 +326,8 @@ func test_walk_forest_to_back_door() -> void:
 	world.flow.prologue_ended.connect(func(): ended[0] += 1)
 	r = _visit(world, nav, "porta_fundos")
 	assert_eq(r.get("event"), &"trail")
-	assert_eq(r.get("lines"), world.interactions.lines("fim_trecho"))
+	assert_eq(r.get("lines"), world.interactions.lines("placa:posto.fundos+fim_trecho"))
+	assert_eq((r.get("lines") as Array).back(), world.interactions.lines("fim_trecho").back())
 	_run_for(world.flow, 0.1 + PrologueFlow.FADE_S + 0.2)
 	assert_eq(world.flow.step, PrologueFlow.Step.END_SCREEN, "tela de fim provisória")
 	_run_for(world.flow, PrologueFlow.END_AUTO_S + 0.2)
@@ -334,3 +335,29 @@ func test_walk_forest_to_back_door() -> void:
 	assert_false(CampaignWorld.has_save(TEST_SAVE), "save apagado no fim")
 	_free(main)
 	SaveState.delete_file(TEST_SAVE)
+
+
+## T-089: "placas" dos textos (posto e floresta) lidas como fala curta ("placa:<textos>.<placa>"),
+## "+" junta placa e fala; toda placa dos dois arquivos está ligada a uma interação dos mapas.
+func test_signs_read_as_lines() -> void:
+	var inter := Interactions.load_file()
+	assert_eq(inter.lines("placa:posto.entrada"), ["Ashford — Bem-vindos"] as Array[String])
+	var both := inter.lines("placa:posto.posto+posto_avistar")
+	assert_eq(both.size(), 1, "sem os textos do posto, só a placa")
+	CampaignWorld.add_texts(inter, CampaignWorld.TEXTS_FMT % "posto")
+	both = inter.lines("placa:posto.posto+posto_avistar")
+	assert_eq(both, ["Posto Serra Norte — 24 horas", inter.lines("posto_avistar")[0]] as Array[String])
+	for bad in ["placa:posto.nao_existe", "placa:nao_existe.entrada", "placa:", "placa:posto", ""]:
+		assert_true(inter.lines(bad).is_empty(), "vazio: " + bad)
+	var keys := {"posto": ["entrada_ashford", "posto_loja", "posto_gerente"], "floresta": ["floresta"]}
+	for textos: String in keys:
+		var parsed: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(CampaignWorld.TEXTS_FMT % textos))
+		var used := {}
+		for id: String in keys[textos]:
+			for d in WorldMap.load_file(WorldMap.path_for(id)).interactions:
+				for k in String(d.get("fala", "")).split("+", false):
+					if k.begins_with(Interactions.SIGN_PREFIX):
+						assert_true(inter.sign_text(k) != "", "%s: placa %s" % [id, k])
+						used[k.trim_prefix(Interactions.SIGN_PREFIX + textos + ".")] = true
+		for placa: String in parsed.get("placas", {}):
+			assert_true(used.has(placa), "%s: placa %s ligada" % [textos, placa])

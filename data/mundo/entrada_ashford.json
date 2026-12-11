@@ -789,7 +789,10 @@
     {"id": "barreira_tombada", "celula": [33, 34], "tipo": "fala", "fala": "barreira_tombada"},
     {"id": "aviso_evacuacao", "celula": [38, 35], "tipo": "documento", "documento": "aviso_evacuacao"},
     {"id": "cidade_vazia", "celula": [40, 28], "tipo": "fala", "fala": "cidade_vazia"},
-    {"id": "placa_posto", "celula": [58, 27], "tipo": "fala", "fala": "posto_avistar"},
+    {"id": "placa_posto", "celula": [58, 27], "tipo": "fala", "fala": "placa:posto.posto+posto_avistar"},
+    {"id": "placa_entrada", "celula": [3, 25], "tipo": "fala", "fala": "placa:posto.entrada"},
+    {"id": "placa_barreira", "celula": [57, 33], "tipo": "fala", "fala": "placa:posto.barreira"},
+    {"id": "placa_loja", "celula": [90, 10], "tipo": "fala", "fala": "placa:posto.loja"},
     {"id": "porta_loja", "celula": [86, 8], "tipo": "porta", "destino": "posto_loja", "entrada": "porta"}
   ]
 }

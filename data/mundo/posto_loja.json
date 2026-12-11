@@ -212,7 +212,8 @@
     {"id": "sinais_recentes", "celula": [0, 8], "tipo": "fala", "fala": "sinais_recentes"},
     {"id": "bilhete_funcionario", "celula": [13, 9], "tipo": "documento", "documento": "bilhete_funcionario"},
     {"id": "gaveta_caixa", "celula": [14, 9], "tipo": "item", "item": "curativo", "fala": "gaveta_caixa", "fala_depois": "gaveta_vazia"},
-    {"id": "porta_fundos", "celula": [9, 0], "tipo": "trilha", "fala": "fim_trecho", "destino": "fim"},
+    {"id": "porta_fundos", "celula": [9, 0], "tipo": "trilha", "fala": "placa:posto.fundos+fim_trecho", "destino": "fim"},
+    {"id": "placa_gerente", "celula": [19, 6], "tipo": "fala", "fala": "placa:posto.gerente"},
     {"id": "saida", "celula": [0, 12], "tipo": "porta", "destino": "entrada_ashford", "entrada": "posto_loja"},
     {"id": "porta_gerente", "celula": [20, 5], "tipo": "porta", "destino": "posto_gerente", "entrada": "porta"}
   ],
