@@ -30,6 +30,8 @@ const LINE_TRAIL_DAY := "placa_trilha"
 const LINE_BED := "cama"
 ## T-071: item do mapa → arma de CombatData; barulho ao forçar (entre corrida 85 e tiro 200).
 const ITEM_CROWBAR := &"pe_de_cabra"
+## T-086: curativo da gaveta do caixa do posto (decisão 50): +1 em player.bandages.
+const ITEM_BANDAGE := &"curativo"
 const WEAPON_CROWBAR := &"crowbar"
 const FORCE_NOISE_PX := 140.0
 
@@ -128,13 +130,15 @@ func run(obj: Interactable, player: Node) -> Dictionary:
 
 
 ## Dá o item ao jogador. Lanterna: passa a ter e já acende. Pé de cabra: arma branca (equipa
-## se estiver sem arma em mãos).
+## se estiver sem arma em mãos). Curativo: mais um item de cura.
 static func give_item(item: StringName, player: Node) -> void:
 	if player == null:
 		return
 	if item == ITEM_FLASHLIGHT:
 		player.has_flashlight = true
 		player.set_flashlight(true)
+	elif item == ITEM_BANDAGE:
+		player.bandages += 1
 	elif item == ITEM_CROWBAR:
 		player.add_weapon(WEAPON_CROWBAR)
 		if player.equipped == &"":

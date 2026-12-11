@@ -148,7 +148,7 @@ func available_actions() -> Array[StringName]:
 	if near == 0 and not _player_lit():
 		out.append(&"quiet")
 	for e in participants:
-		if int(e.stats.get("stage", 2)) == 1 and not e.shot_by_player:
+		if _calmable(e) and not e.shot_by_player:
 			out.append(&"talk")
 			break
 	if CombatRules.can_flee(near):
@@ -214,7 +214,7 @@ func unavailable_reason(action: StringName, target: Node = null) -> StringName:
 		&"talk":
 			var ok := false
 			for e in participants:
-				if int(e.stats.get("stage", 2)) == 1 and not e.shot_by_player:
+				if _calmable(e) and not e.shot_by_player:
 					ok = true
 			if not ok:
 				return &"no_listener"
@@ -495,7 +495,7 @@ func _do_quiet(info: Dictionary) -> void:
 
 func _do_talk(target: Node, info: Dictionary) -> void:
 	for e in participants:
-		if (target == null or e == target) and int(e.stats.get("stage", 2)) == 1:
+		if (target == null or e == target) and _calmable(e):
 			e.set_meta(&"agitation", CombatRules.calm_step(int(e.get_meta(&"agitation", 2)), &"talk"))
 			info.target = e
 			break
@@ -564,7 +564,7 @@ func _auto_talk() -> void:
 	for e in participants:
 		if not is_instance_valid(e) or _hostile.has(e) or e.shot_by_player:
 			continue
-		if int(e.stats.get("stage", 2)) == 1:
+		if _calmable(e):
 			e.set_meta(&"agitation", CombatRules.calm_step(int(e.get_meta(&"agitation", 2)), &"talk"))
 
 
@@ -958,6 +958,11 @@ func _text_key(info: Dictionary) -> StringName:
 		&"flee":
 			return &"msg.flee"
 	return &""
+
+
+## Estágio 1 que dá para acalmar (falar); o ferido do posto não dá (decisão 50: "calmable": false).
+func _calmable(e: Node) -> bool:
+	return int(e.stats.get("stage", 2)) == 1 and bool(e.stats.get("calmable", true))
 
 
 func _nearest() -> Node2D:

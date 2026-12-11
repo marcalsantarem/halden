@@ -282,12 +282,12 @@ it('porta_manutencao', (56, 21), 'porta', destino='manutencao', entrada='porta')
 it('portao_cerca', (45, 28), 'forcar', fala_sem='cadeado_sem_ferramenta', fala='forcar_cadeado', abre='portao_cerca')
 it('portao_captacao', (21, 15), 'forcar', fala_sem='cadeado_sem_ferramenta', fala='forcar_cadeado', abre='portao_captacao')
 it('portoes_estrada', (29, 6), 'fala', fala='estrada_servico')
-it('saida_estrada', (1, 6), 'trilha', fala='fim_trecho', destino='fim')
+it('saida_estrada', (1, 6), 'trilha', fala='fim_trecho', destino='entrada_ashford', entrada='estrada')  # T-086
 
 data = {
     'versao': 1,
-    'tarefa': 'T-079',
-    'descricao': 'Floresta (roteiro 7.3, decisão 41): trilha sinuosa da placa (SE) até a estrada de serviço (NO); madeireira, cervo morto, cerca da Halden com placa e portão de tela forçável, casa de manutenção (fechada por fora; a porta dos fundos leva ao interior, com o pé de cabra na bancada), cerca da área de captação com portão de tela, estrada de serviço de cascalho com o portão da Halden aberto (fim provisório a oeste). Peças da T-070. Gerado por scripts/mundo/gerar_floresta.py (T-072/T-076/T-079).',
+    'tarefa': 'T-086',
+    'descricao': 'Floresta (roteiro 7.3, decisão 41): trilha sinuosa da placa (SE) até a estrada de serviço (NO); madeireira, cervo morto, cerca da Halden com placa e portão de tela forçável, casa de manutenção (fechada por fora; a porta dos fundos leva ao interior, com o pé de cabra na bancada), cerca da área de captação com portão de tela, estrada de serviço de cascalho com o portão da Halden aberto (a oeste, leva à entrada de Ashford). Peças da T-070. Gerado por scripts/mundo/gerar_floresta.py (T-072/T-076/T-079/T-086).',
     'tamanho': [W, H],
     'fase': 'dia',
     'textos': 'floresta',

@@ -1,0 +1,79 @@
+{
+  "versao": 1,
+  "tarefa": "T-086",
+  "descricao": "Sala do gerente do posto (roteiro 7.4, decisão 50): mesa com o rádio de comunicação (mensagem oficial interrompida), registro de entregas da Halden no arquivo, cofre, quadro de avisos e galões de água. Gerado por scripts/mundo/gerar_posto.py (T-086).",
+  "tamanho": [9, 7],
+  "interior": true,
+  "luz": {"noite": "interior_noite", "dia": "interior_dia"},
+  "telhado_some": false,
+  "fase": "dia",
+  "textos": "posto",
+  "jogador": [7.5, 4.5],
+  "entradas": [
+    {"id": "porta", "celula": [7.5, 4.5], "dir": "n", "fala": "sala_gerente"}
+  ],
+  "comodos": [
+    {"id": "sala", "area": [0, 0, 9, 7]}
+  ],
+  "chao": [
+    {"area": [0, 0, 9, 7], "peca": "chao_escritorio"}
+  ],
+  "objetos": [
+    {"peca": "parede_loja_int_lisa_x", "celula": [0, 0]},
+    {"peca": "parede_loja_int_lisa_x", "celula": [1, 0]},
+    {"peca": "parede_loja_int_lisa_x", "celula": [2, 0]},
+    {"peca": "parede_loja_int_lisa_x", "celula": [3, 0]},
+    {"peca": "parede_loja_int_lisa_x", "celula": [4, 0]},
+    {"peca": "parede_loja_int_janela_noite_x", "celula": [5, 0], "fase": "noite"},
+    {"peca": "parede_loja_int_janela_dia_x", "celula": [5, 0], "fase": "dia"},
+    {"peca": "parede_loja_int_lisa_x", "celula": [6, 0]},
+    {"peca": "parede_loja_int_lisa_x", "celula": [7, 0]},
+    {"peca": "parede_loja_int_lisa_x", "celula": [8, 0]},
+    {"peca": "parede_loja_int_lisa_y", "celula": [0, 0]},
+    {"peca": "parede_loja_int_lisa_y", "celula": [0, 1]},
+    {"peca": "parede_loja_int_lisa_y", "celula": [0, 2]},
+    {"peca": "parede_loja_int_cartazes_y", "celula": [0, 3]},
+    {"peca": "parede_loja_int_lisa_y", "celula": [0, 4]},
+    {"peca": "parede_loja_int_lisa_y", "celula": [0, 5]},
+    {"peca": "parede_loja_int_lisa_y", "celula": [0, 6]},
+    {"peca": "parede_loja_corte_rodape_x", "celula": [0, 7]},
+    {"peca": "parede_loja_corte_rodape_x", "celula": [1, 7]},
+    {"peca": "parede_loja_corte_rodape_x", "celula": [2, 7]},
+    {"peca": "parede_loja_corte_rodape_x", "celula": [3, 7]},
+    {"peca": "parede_loja_corte_rodape_x", "celula": [4, 7]},
+    {"peca": "parede_loja_corte_rodape_x", "celula": [5, 7]},
+    {"peca": "parede_loja_corte_rodape_x", "celula": [6, 7]},
+    {"peca": "parede_loja_corte_rodape_porta_x", "celula": [7, 7]},
+    {"peca": "parede_loja_corte_rodape_x", "celula": [8, 7]},
+    {"peca": "parede_loja_corte_rodape_y", "celula": [9, 0]},
+    {"peca": "parede_loja_corte_rodape_y", "celula": [9, 1]},
+    {"peca": "parede_loja_corte_rodape_y", "celula": [9, 2]},
+    {"peca": "parede_loja_corte_rodape_y", "celula": [9, 3]},
+    {"peca": "parede_loja_corte_rodape_y", "celula": [9, 4]},
+    {"peca": "parede_loja_corte_rodape_y", "celula": [9, 5]},
+    {"peca": "parede_loja_corte_rodape_y", "celula": [9, 6]},
+    {"peca": "canto_loja_corte_rodape", "celula": [9, 7]},
+    {"peca": "quadro_avisos_x", "celula": [1, 0]},
+    {"peca": "arquivo_aberto_x", "celula": [6, 0]},
+    {"peca": "arquivo_x", "celula": [7, 0]},
+    {"peca": "cofre_x", "celula": [8, 0]},
+    {"peca": "cadeira_escritorio_x", "celula": [2, 1]},
+    {"peca": "mesa_escritorio_x", "celula": [2, 2]},
+    {"peca": "radio_comunicacao_x", "celula": [3, 2]},
+    {"peca": "fardos_agua", "celula": [0, 5]},
+    {"peca": "fardos_agua", "celula": [1, 5]},
+    {"peca": "fardos_agua", "celula": [0, 4]},
+    {"peca": "caixa_papelao", "celula": [8, 3]},
+    {"peca": "decal_papeis", "celula": [5, 3]},
+    {"peca": "decal_papeis", "celula": [3, 4]}
+  ],
+  "solidos": [],
+  "luzes": [
+    {"tipo": "lampada", "celula": [4, 3]}
+  ],
+  "interacoes": [
+    {"id": "radio_oficial", "celula": [3, 2], "tipo": "fala", "fala": "radio_oficial", "fala_depois": "radio_depois"},
+    {"id": "registro_entregas", "celula": [6, 0], "tipo": "documento", "documento": "registro_entregas"},
+    {"id": "saida", "celula": [7, 6], "tipo": "porta", "destino": "posto_loja", "entrada": "gerente"}
+  ]
+}

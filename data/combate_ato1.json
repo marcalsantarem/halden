@@ -83,6 +83,11 @@
       "shot_knockback": true,
       "shows_intent": true
     },
+    "ferido": {
+      "base": "incubating",
+      "agitation_start": 3,
+      "calmable": false
+    },
     "common": {
       "pattern": "common",
       "stage": 2,

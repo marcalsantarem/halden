@@ -2,7 +2,7 @@ extends "res://tests/test_case.gd"
 ## Percurso completo do prólogo (T-063) na CAMPANHA: jogo novo, abertura e fala de início,
 ## porta-luvas, portas trancadas do motel, lanchonete por dentro (aviso, caixa, bilhete, rádio,
 ## pratos, telefone, panfleto), motel por dentro (livro de hóspedes, portas trancadas, cama),
-## dormir até o meio-dia, sair, a placa da trilha (T-072) e a floresta até o fim provisório,
+## dormir até o meio-dia, sair, a placa da trilha (T-072) e a floresta até a estrada para Ashford (T-086),
 ## passando pela casa de manutenção (pé de cabra). T-079: os 3 interiores são mapas próprios,
 ## com a troca de mapa ao pisar na porta. Teleporta o jogador para um ponto livre ao lado de cada
 ## objeto ou porta, mas confere que dá para chegar lá andando (navegação com o raio do jogador) e
@@ -142,7 +142,7 @@ func _visit_all(world: CampaignWorld, ids: Array) -> void:
 				assert_eq(world.ui.reading.mode, ReadingState.Mode.DOCUMENT, id)
 				assert_eq(world.ui.reading.doc_id, it.document)
 				assert_eq(world.ui.reading.docs_read, inter.docs_read.size())
-				assert_eq(world.ui.reading.docs_total, 7)
+				assert_eq(world.ui.reading.docs_total, 10)  # T-086: + 3 do posto
 			&"cama":
 				assert_eq(r.event, &"sleep")
 				assert_eq(_plain(world.ui.reading.lines), _plain(inter.lines("cama")))
@@ -224,7 +224,7 @@ func test_full_prologue_walk() -> void:
 	for id in ["pe_de_cabra", "anotacao_trabalhador"]:
 		assert_eq(all.get(id), "manutencao", "interação " + id)
 	# Contador de documentos já com o total.
-	assert_eq(world.ui.reading.docs_total, 7, "DOCUMENTOS 0/7")
+	assert_eq(world.ui.reading.docs_total, 10, "DOCUMENTOS 0/10 (T-086)")
 	assert_eq(world.ui.reading.docs_read, 0)
 
 	# Abertura e fala de início.
@@ -309,16 +309,13 @@ func test_full_prologue_walk() -> void:
 	nav = CampaignWorld.build_fast_nav(world.map.world_rect, world.map.solid_rects(), Player.RADIUS + 0.5)
 	_visit_all(world, ["portoes_estrada"])
 	assert_eq(world.interactions.docs_read.size(), 7, "7 documentos lidos")
-	var ended := [0]
-	world.flow.change_scene = false
-	world.flow.prologue_ended.connect(func(): ended[0] += 1)
+	# T-086: a estrada de serviço leva à entrada de Ashford (percurso do posto em test_posto.gd).
 	r = _visit(world, "saida_estrada")
 	assert_eq(r.get("event"), &"trail")
 	_close(world)
 	_run_for(world.flow, 0.1 + PrologueFlow.FADE_S + 0.2)
-	assert_eq(world.flow.step, PrologueFlow.Step.END_SCREEN, "fim provisório")
-	_run_for(world.flow, PrologueFlow.END_AUTO_S + 0.2)
-	assert_eq(ended[0], 1, "fim do prólogo")
+	assert_eq(world.flow.step, PrologueFlow.Step.TRAVEL_DARK, "viagem para Ashford")
+	assert_eq(CampaignWorld.pending.get("mapa"), "entrada_ashford")
 	_free_campaign(main)
 	CampaignWorld.pending = {}
 	SaveState.delete_file(TEST_SAVE)

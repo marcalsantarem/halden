@@ -209,14 +209,14 @@ func test_road_then_end() -> void:
 	world.player.position = _mark(world, "fim")
 	world.events.tick(0.05)
 	assert_eq(_line(world), world.interactions.lines("fim_trecho")[0])
-	assert_eq(world.flow.step, PrologueFlow.Step.END_WAIT)
+	assert_eq(world.flow.step, PrologueFlow.Step.TRAVEL_WAIT, "T-086: viagem, não o fim")
 	_close(world)
 	for i in int((PrologueFlow.FADE_S + 0.3) / 0.05):
 		world.flow.tick(0.05)
-	assert_eq(world.flow.step, PrologueFlow.Step.END_SCREEN, "tela de fim provisória")
-	for i in int((PrologueFlow.END_AUTO_S + 0.3) / 0.05):
-		world.flow.tick(0.05)
-	assert_eq(ended[0], 1)
+	assert_eq(world.flow.step, PrologueFlow.Step.TRAVEL_DARK)
+	assert_eq([world.flow.travel_map, world.flow.travel_entry], ["entrada_ashford", "estrada"], "para a entrada de Ashford")
+	assert_eq(ended[0], 0)
+	CampaignWorld.pending = {}
 	_free(world)
 	SaveState.delete_file(TEST_SAVE)
 

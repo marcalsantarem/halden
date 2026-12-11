@@ -2,7 +2,7 @@ extends "res://tests/test_case.gd"
 ## Troca de mapa e floresta (T-072, decisões 41/42): o mapa `floresta` (entrada, fase, textos,
 ## marcos, bloqueios), a viagem do PrologueFlow, a viagem prólogo → floresta com o save por mapa
 ## e CONTINUAR, e o percurso da floresta (pé de cabra, dois portões forçados, estrada de serviço
-## e fim provisório), conferindo que dá para chegar andando.
+## e saída para a entrada de Ashford, T-086), conferindo que dá para chegar andando.
 
 const TEST_SAVE := "user://test_t072.save"
 const FOREST := "res://data/mundo/floresta.json"
@@ -177,7 +177,7 @@ func test_forest_map_data() -> void:
 	for d in house.interactions:
 		items += 1 if String(d.get("tipo", "")) == "item" else 0
 	assert_eq(items, 1, "pé de cabra na casa")
-	assert_eq(kinds.get("trilha"), 1, "saída: fim provisório")
+	assert_eq(kinds.get("trilha"), 1, "saída: estrada para Ashford (T-086)")
 	# Bloqueios abertos viram a peça aberta (T-076: portão de tela aberto, não sólido).
 	var open := WorldMap.load_file(FOREST, null, ["portao_cerca", "portao_captacao"])
 	assert_eq(open.pieces.size(), m.pieces.size(), "portão trocado, não removido")
@@ -366,16 +366,14 @@ func test_forest_walk_crowbar_gates_and_end() -> void:
 	_run_for(world.flow, PrologueFlow.FADE_S + 0.1)
 	nav = _nav(world)
 
-	# Saída pela estrada: fim provisório (FIM), apaga o save.
-	var ended := [0]
-	world.flow.change_scene = false
-	world.flow.prologue_ended.connect(func(): ended[0] += 1)
+	# Saída pela estrada: T-086, leva à entrada de Ashford (o fim provisório passou para o posto).
 	r = _visit(world, nav, "saida_estrada")
 	assert_eq(r.get("event"), &"trail")
+	assert_eq(world.trail_target, {"destino": "entrada_ashford", "entrada": "estrada"})
 	_run_for(world.flow, 0.1 + PrologueFlow.FADE_S + 0.2)
-	assert_eq(world.flow.step, PrologueFlow.Step.END_SCREEN, "fim provisório")
-	_run_for(world.flow, PrologueFlow.END_AUTO_S + 0.2)
-	assert_eq(ended[0], 1)
-	assert_false(CampaignWorld.has_save(TEST_SAVE), "save apagado no fim")
+	assert_eq(world.flow.step, PrologueFlow.Step.TRAVEL_DARK, "viagem para Ashford")
+	assert_eq(CampaignWorld.pending.get("mapa"), "entrada_ashford")
+	assert_eq(SaveState.read_file(TEST_SAVE).get("mapa"), "entrada_ashford", "save na entrada")
+	CampaignWorld.pending = {}
 	_free(main)
 	SaveState.delete_file(TEST_SAVE)

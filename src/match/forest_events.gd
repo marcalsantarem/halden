@@ -9,8 +9,9 @@ extends Node
 ##   no escuro, a trilha atrás (marco "deslizamento_soterra") fica soterrada: peças
 ##   "soterramento"/"soterramento_b" (sólidas) e chão "chao_soterrado"; clareia e fala
 ##   "deslizamento_depois". Salva em arquivo depois (CONTINUAR já abre soterrado).
-## - "estrada_servico": fala "estrada_servico"; "fim" (depois dela): fala "fim_trecho" e o fim
-##   provisório do PrologueFlow (start_end).
+## - "estrada_servico": fala "estrada_servico"; "fim" (depois dela): fala "fim_trecho" e a viagem
+##   para o "destino" da interação "saida_estrada" (T-086: entrada de Ashford); sem destino (ou
+##   "fim"), o fim provisório do PrologueFlow (start_end).
 ## A sala (`world`, CampaignWorld) dá: player, map, kit, flow, show_line, is_reading,
 ## apply_map_view, save_game; e chama decorate(map) a cada mapa refeito.
 
@@ -159,7 +160,13 @@ func fire(tr: Dictionary) -> void:
 			_mark_used(END_INTERACTION)
 			world.show_line(String(tr["line"]))
 			var flow: Variant = world.get(&"flow")
-			if flow != null:
+			var d: Dictionary = world.interaction_data(END_INTERACTION) if world.has_method(&"interaction_data") else {}
+			var dest := String(d.get("destino", ""))
+			if flow == null:
+				pass
+			elif dest != "" and dest != "fim":
+				flow.start_travel(dest, String(d.get("entrada", "")))  # T-086: a estrada leva a Ashford
+			else:
 				flow.start_end()
 	fired.emit(id)
 

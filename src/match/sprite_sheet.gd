@@ -11,6 +11,8 @@ extends RefCounted
 
 const PROTAGONIST := "res://assets/sprites/iso/protagonista_iso_48x48.json"
 const INFECTED := "res://assets/sprites/iso/infectado_comum_iso_48x48.json"
+## Homem ferido (T-084/T-085): idle é sentado; tags extras fala e levantar.
+const WOUNDED := "res://assets/sprites/iso/homem_ferido_iso_48x48.json"
 ## dir8 (IsoMath: 0 = e ... 2 = s ... 6 = n) → [tag da folha, espelhar].
 const DIRS := [["e", false], ["se", false], ["s", false], ["se", true], ["e", true],
 	["ne", true], ["n", false], ["ne", false]]

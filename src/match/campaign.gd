@@ -6,7 +6,8 @@ extends TestRoom
 ## Reaproveita a sala de teste inteira (jogador, lanterna, luz, câmera iso, GameUi); muda só o
 ## mundo: colisão das peças sólidas no Walls (colisão, linha de visão e oclusores), desenho
 ## pelo IsoTiles (no lugar de Floor e IsoWalls) e luzes de cenário por tipo (data/luz.json
-## "cenario"). Sem combate nem infectados por enquanto; a navegação já sai das peças sólidas.
+## "cenario"). Navegação das peças sólidas. T-085: inimigos do mapa ("inimigos") e o homem
+## ferido (CampaignEnemies, em foes), com o combate por turnos da sala de teste.
 ## T-058/T-061: interações de "interacoes" (Interactable; efeito em Interactions) mostradas pela
 ## GameUi (show_dialogue/show_document; sem elas, só imprime); começa sem lanterna e sem arma
 ## (inventário "start_act1"); documentos lidos e lanterna entram no checkpoint (SaveState).
@@ -75,6 +76,8 @@ var door_armed := false
 var door_front := Vector2.ZERO
 ## Viagem em curso é por porta: {"volta": [x, y]?} (vazio: trilha).
 var door_trip: Dictionary = {}
+## T-085: inimigos do mapa e encontro do ferido.
+var foes: CampaignEnemies = null
 
 const SCENE := "res://src/core/campanha.tscn"
 const TEXTS_FMT := "res://data/i18n/%s_pt_BR.json"
@@ -100,6 +103,7 @@ func _ready() -> void:
 	add_backdrop()
 	add_interactables()
 	add_events()
+	add_foes()
 	super._ready()
 	start_without_items(player)
 	player.flashlight_missing.connect(_on_flashlight_missing)
@@ -192,6 +196,7 @@ func travel(dest: String, entry: String) -> Dictionary:
 	var snap := SaveState.capture(self, &"mapa")
 	snap["mapa"] = dest
 	snap["entrada"] = entry
+	snap.erase("infected")  # são do mapa que fica (T-085)
 	if door_trip.has("volta"):
 		snap["volta"] = door_trip["volta"]
 	SaveState.write_file(save_path, snap)
@@ -234,6 +239,8 @@ func load_game(snap: Dictionary) -> void:
 		for k in ["entrada", "chegando", "volta", "porta"]:
 			checkpoint.erase(k)
 		checkpoint["player"]["pos"] = SaveState.vec(p)
+	if not snap.has("infected"):
+		checkpoint["infected"] = SaveState.capture(self)["infected"]  # os deste mapa (T-085)
 
 
 ## Noite: chuva, ambiente escuro, luzes de cenário. Dia: neblina, ambiente "dia_neblina",
@@ -333,8 +340,10 @@ func is_reading() -> bool:
 	return ui != null and ui.has_method(&"is_reading") and ui.is_reading()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	player.locked = is_reading() or (flow != null and flow.locks_player()) or (events != null and events.locks_player())
+	if foes != null:
+		foes.tick(delta)
 	check_dark()
 	check_doors()
 
@@ -466,10 +475,37 @@ func _show_dialogue(lines: Array[String]) -> void:
 		print("[fala] ", " / ".join(lines))
 
 
-## Contador "DOCUMENTOS n/total" da interface (total = documentos de prologo_pt_BR.json).
+## Contador "DOCUMENTOS n/total" da interface (T-086: total = documentos da campanha inteira).
 func update_doc_counter() -> void:
 	if ui != null and ui.has_method(&"set_documents_read"):
-		ui.set_documents_read(interactions.docs_read.size(), interactions.documents_total())
+		ui.set_documents_read(interactions.docs_read.size(), maxi(interactions.documents_total(), documents_total()))
+
+
+static var _docs_total := -1
+
+
+## T-086: documentos da campanha: os do prólogo e os dos textos de todos os mapas
+## (data/mundo/*.json "textos"), sem repetir id. Calculado uma vez.
+static func documents_total() -> int:
+	if _docs_total >= 0:
+		return _docs_total
+	var files: Array[String] = [Interactions.TEXTS_PATH]
+	for f in DirAccess.get_files_at(WorldMap.DIR):
+		if f.get_extension() != "json":
+			continue
+		var m: Variant = JSON.parse_string(FileAccess.get_file_as_string(WorldMap.DIR + f))
+		if m is Dictionary and String(m.get("textos", "")) != "":
+			var t := TEXTS_FMT % String(m["textos"])
+			if not files.has(t):
+				files.append(t)
+	var ids := {}
+	for t in files:
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(t)) if FileAccess.file_exists(t) else null
+		if parsed is Dictionary and parsed.get("documentos") is Dictionary:
+			for k in parsed["documentos"]:
+				ids[String(k)] = true
+	_docs_total = ids.size()
+	return _docs_total
 
 
 func _show_document(id: StringName) -> void:
@@ -503,6 +539,8 @@ func world_state() -> Dictionary:
 	map_states[map_id()] = {"used": used.duplicate(), "opened": (s.get("opened", []) as Array).duplicate()}
 	if events != null:
 		map_states[map_id()]["eventos"] = events.state()
+	if foes != null:
+		map_states[map_id()]["inimigos"] = foes.state()
 	s["mapas"] = map_states.duplicate(true)
 	s["pilha"] = return_stack.duplicate(true)
 	return s
@@ -524,6 +562,8 @@ func apply_world_state(s: Dictionary) -> void:
 	refresh_map()
 	if events != null:
 		events.apply_state(map_states.get(map_id(), {}).get("eventos", []))
+	if foes != null:
+		foes.apply_state(map_states.get(map_id(), {}).get("inimigos", {}))
 	if map != null and map.phase != "":
 		set_phase(StringName(map.phase))
 	elif s.has("fase"):
@@ -562,6 +602,18 @@ func apply_map_view() -> void:
 			build_nav()
 	if tiles != null and tiles.map != null:
 		tiles.setup(map, kit, player)
+
+
+## T-085: inimigos de "inimigos" do mapa (em $Actors) e o encontro do ferido.
+func add_foes() -> void:
+	if foes != null:
+		return
+	foes = CampaignEnemies.new()
+	foes.name = "Foes"
+	foes.cell = map.cell
+	add_child(foes)
+	foes.bind(self)
+	foes.spawn(CampaignEnemies.read_list(map_path), $Actors)
 
 
 ## T-073: eventos por marco (só se o mapa tem gatilhos).
