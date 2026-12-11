@@ -55,6 +55,7 @@ var kit: IsoKit = null
 var interactions := Interactions.load_file()
 ## Interface com a caixa de diálogo/documento (a GameUi irmã); nula em teste.
 var ui: Node = null
+var _closing_gesture := false  # a leitura fechou e o gesto que a fechou ainda não soltou
 var phase: StringName = PHASE_NIGHT
 var save_path := PrologueFlow.SAVE_PATH
 var flow: PrologueFlow = null
@@ -335,9 +336,21 @@ func interactable_list() -> Array:
 	return holder.get_children() if holder else []
 
 
-## Lendo diálogo/documento: trava o jogador e o USAR.
+## Lendo diálogo/documento: trava o jogador e o USAR. Segue "lendo" até soltar o toque/clique/tecla
+## que fechou a leitura (T-092, J5 do qa-M5): o resto desse gesto não chega à luta nem a outra ação.
 func is_reading() -> bool:
-	return ui != null and ui.has_method(&"is_reading") and ui.is_reading()
+	if ui != null and ui.has_method(&"is_reading") and ui.is_reading():
+		_closing_gesture = true
+		return true
+	if _closing_gesture and not closing_gesture_held():
+		_closing_gesture = false
+	return _closing_gesture
+
+
+## Botão/tecla que fecha a leitura ainda apertado (o toque conta como clique emulado).
+static func closing_gesture_held() -> bool:
+	return Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.is_action_pressed(&"interact") \
+		or Input.is_action_pressed(&"ui_accept")
 
 
 func _process(delta: float) -> void:

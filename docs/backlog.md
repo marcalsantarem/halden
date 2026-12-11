@@ -93,6 +93,7 @@
 | T-088 | Validação do M5 e roteiro de teste para o dono (tam. P; última) | M5 | AG03 | feita |
 | T-090 | Folha do homem ferido acima de 8192 px vira quadrado preto no WebGL (J1 do qa-M5): organizar as folhas em várias linhas até 8192 px (tam. P) | M5 | AG08 | feita |
 | T-091 | Luta do ferido (qa-M5): fala de fuga e estado "fuga" ao sair (J2), fuga possível e empurrar sem travar a luta (J3), chave "enemy.ferido" (J4) (tam. P) | M5 | AG01 | feita |
+| T-092 | Toque: o toque que fecha a fala do ferido conta como ação e a luta abre na rodada 2 (J5 do qa-M5) (tam. P) | M5 | AG01 | feita (conferir no celular) |
 
 ## Fora de marco
 | T-037 | Tela deslocada no iPhone com o app instalado (PWA): faixa em cima e botões cortados (tam. P) | Fora de marco | AG07 | feita (confirmar no iPhone) |
