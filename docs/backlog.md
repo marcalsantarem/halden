@@ -90,7 +90,9 @@
 | T-086 | Mapas do M5: entrada de Ashford com o posto, interiores da loja e da sala do gerente, ligação vinda da floresta, rádio oficial e saída para as ruas (fim provisório) (tam. M) | M5 | AG07 | feita |
 | T-087 | GDD: posto sem arma de fogo, recursos do Ato I, interiores em mapas, M4+M5 e decisões 39–50 (tam. P) | M5 | AG04 | feita |
 | T-089 | Ajustes do M5: tela de fim provisória com texto certo (não "FIM DO PRÓLOGO"), placas do posto ligadas e animação parada em pé do homem ferido (tam. P) | M5 | AG00 + AG07 + AG08 | feita |
-| T-088 | Validação do M5 e roteiro de teste para o dono (tam. P; última) | M5 | AG03 | feito |
+| T-088 | Validação do M5 e roteiro de teste para o dono (tam. P; última) | M5 | AG03 | feita |
+| T-090 | Folha do homem ferido acima de 8192 px vira quadrado preto no WebGL (J1 do qa-M5): organizar as folhas em várias linhas até 8192 px (tam. P) | M5 | AG08 | feita |
+| T-091 | Luta do ferido (qa-M5): fala de fuga e estado "fuga" ao sair (J2), fuga possível e empurrar sem travar a luta (J3), chave "enemy.ferido" (J4) (tam. P) | M5 | AG01 | feita |
 
 ## Fora de marco
 | T-037 | Tela deslocada no iPhone com o app instalado (PWA): faixa em cima e botões cortados (tam. P) | Fora de marco | AG07 | feita (confirmar no iPhone) |

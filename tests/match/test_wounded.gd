@@ -13,6 +13,7 @@ class Room extends "res://src/match/test_room.gd":
 	var said: Array = []
 	var reading := false
 	var foes: CampaignEnemies
+	var wall := false  # true: ninguém sai do lugar (contra a parede)
 
 	func infected_list() -> Array:
 		return infected.filter(func(e): return is_instance_valid(e) and e.hp > 0)
@@ -32,8 +33,8 @@ class Room extends "res://src/match/test_room.gd":
 	func emit_noise(_o: Vector2, _r: float, _s: Node) -> void:
 		pass
 
-	func move_actor(_a: Node2D, to: Vector2) -> Vector2:
-		return to
+	func move_actor(a: Node2D, to: Vector2) -> Vector2:
+		return a.global_position if wall else to
 
 	func set_frozen(f: bool) -> void:
 		for e in infected_list():
@@ -221,22 +222,122 @@ func test_flee() -> void:
 		_to_fight(e)
 		assert_true(room.turn.active)
 		# Empurrado para longe; ninguém a Perto: dá para fugir.
-		e.position = room.player.position + Vector2(0, -120)
+		e.position = room.player.position + Vector2(0, -60)
 		assert_true(room.turn.available_actions().has(&"flee"))
 		room.turn.do_action(&"flee")
 		assert_false(room.turn.active)
+		assert_eq(room.foes.state(), {"ferido": "fuga"}, "fuga vale na hora (J2)")
+		room.player.position = e.position + Vector2(0, 30)
 		room.foes.tick(0.1)
-		assert_false(room.said.has("luta_fuga"), "ainda no alcance")
-		room.player.position = e.position + Vector2(0, 260)
+		assert_false(room.said.has("luta_fuga"), "ainda colado nele")
+		# A loja é pequena: ~4 células bastam (antes exigia 200 px).
+		room.player.position = e.position + Vector2(0, 64)
 		room.foes.tick(0.1)
 		assert_eq(room.said[-1], "luta_fuga")
-		assert_eq(room.foes.state(), {"ferido": "fuga"})
+		room.foes.tick(0.1)
+		assert_eq(room.said.count("luta_fuga"), 1, "fala uma vez")
 		# Volta ao mapa: em pé, sem a conversa.
 		var again := _wounded()
 		room.foes.apply_state({"ferido": "fuga"})
 		assert_true(again.awake)
 		assert_eq(again.state, Infected.State.WANDER)
 		assert_false(again.can_interact()))
+
+
+## J2: sair pela porta no meio da luta grava "fuga"; na volta, sem a conversa.
+func test_door_during_fight_saves_fled() -> void:
+	_run(func():
+		var e := _wounded()
+		_to_fight(e)
+		assert_true(room.turn.active)
+		var s := room.foes.state()
+		assert_eq(s, {"ferido": "fuga"}, "save do mapa no meio da luta")
+		room.turn.abort()
+		var again := _wounded()
+		room.foes.apply_state(s)
+		assert_true(again.awake and not again.can_interact(), "não repete a conversa"))
+
+
+## J3: recuar e fugir (ele volta ao contato, mas a fuga vale logo depois do recuo).
+func test_retreat_then_flee() -> void:
+	_run(func():
+		var e := _wounded()
+		_to_fight(e)
+		room.player.hp = 999
+		var t := room.turn
+		assert_false(t.available_actions().has(&"flee"), "colado nele: não foge")
+		assert_eq(t.unavailable_reason(&"flee"), &"someone_near")
+		var away: Vector2 = room.player.position + (room.player.position - e.position).normalized() * 48.0
+		t.do_action(&"retreat", null, away)
+		assert_true(t.active)
+		assert_eq(t.whose, &"player")
+		assert_true(t.available_actions().has(&"flee"), "recuou: dá para fugir")
+		t.do_action(&"flee")
+		assert_false(t.active)
+		assert_eq(room.foes.state(), {"ferido": "fuga"}))
+
+
+## J3: recuar contra a parede (não sai do lugar) não abre a fuga; agarrado nunca foge.
+func test_blocked_retreat_and_grab_keep_fight() -> void:
+	_run(func():
+		var e := _wounded()
+		_to_fight(e)
+		room.player.hp = 999
+		var t := room.turn
+		room.wall = true
+		t.do_action(&"retreat", null, room.player.position + Vector2(0, 48))
+		if t.whose == &"player" and e.stunned == 0:
+			assert_false(t.available_actions().has(&"flee"), "recuo travado não abre a fuga")
+		room.wall = false
+		e.stunned = 1
+		assert_true(t.available_actions().has(&"flee"), "atordoado a Perto não segura a fuga")
+		room.player.grabbed_by = e
+		assert_eq(t.unavailable_reason(&"flee"), &"grabbed")
+		room.player.grabbed_by = null)
+
+
+## J3: empurrar contra a parede atordoa, mas não duas rodadas seguidas: a luta não trava.
+func test_push_against_wall_does_not_stunlock() -> void:
+	_run(func():
+		var e := _wounded()
+		_to_fight(e)
+		room.player.hp = 999
+		room.wall = true
+		var t := room.turn
+		var hp0: int = room.player.hp
+		var info: Dictionary = t.do_action(&"push", e)
+		assert_true(info.ok)
+		assert_false(info.get("resisted", false), "1º empurrão atordoa")
+		assert_eq(room.player.hp, hp0, "atordoado não ataca")
+		info = t.do_action(&"push", e)
+		assert_true(info.ok)
+		assert_true(info.get("resisted", false), "não atordoa de novo na rodada seguinte")
+		assert_true(room.player.hp < hp0, "ele ataca")
+		var stunned := 0
+		for i in 20:
+			if not t.active:
+				break
+			info = t.do_action(&"push", e)
+			if not info.get("resisted", false):
+				stunned += 1
+		assert_true(stunned <= 11, "no máximo uma rodada sim, outra não")
+		if not t.active:
+			return
+		# Empurrar e fugir, mesmo contra a parede: o empurrão que atordoa abre a fuga.
+		info = t.do_action(&"push", e)
+		if info.get("resisted", false):
+			assert_false(t.available_actions().has(&"flee"), "empurrão sem efeito não abre a fuga")
+			info = t.do_action(&"push", e)
+		assert_false(info.get("resisted", false))
+		assert_true(t.available_actions().has(&"flee"), "empurrou: dá para fugir")
+		t.do_action(&"flee")
+		assert_false(t.active))
+
+
+## J4: nome do ferido no registro da luta.
+func test_wounded_name_in_log() -> void:
+	assert_eq(UiText.t("enemy.ferido"), "FERIDO")
+	assert_eq(CombatUiLogic.enemy_message(&"ferido", &"attack", 10), "FERIDO ATACA -10")
 
 
 func test_defeat_continue_from_checkpoint() -> void:

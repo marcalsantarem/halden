@@ -5,8 +5,10 @@ extends Node
 ## do infectado tem o nome = id (chave no retrato do SaveState).
 ## Homem ferido (estágio 1): sentado; a SEE_CELLS fala "ferido_ver"; a TALK_CELLS (ou USAR nele)
 ## "ferido_1", "ferido_2", levanta ("levantar") com "ferido_ataque" e abre o combate por turnos
-## (emboscada: ele ataca primeiro), sem opção de acalmar. Vencer: "luta_vitoria". Fugir (sair do
-## alcance e da percepção dele): "luta_fuga". Estado por mapa (world.mapas.<id>.inimigos):
+## (emboscada: ele ataca primeiro), sem opção de acalmar. Vencer: "luta_vitoria". Fugir: o estado
+## "fuga" vale na hora (a loja é pequena: T-091, QA J2) e "luta_fuga" sai quando ele não persegue
+## e o jogador está a mais de FLED_CELLS dele (ou fora da vista). Sair pela porta no meio da luta
+## também conta como fuga. Estado por mapa (world.mapas.<id>.inimigos):
 ## id -> "morto" (não volta) ou "fuga" (volta já em pé, sem a conversa).
 ##
 ## world: CampaignWorld (ou dublê) com player, turn, show_line(key), is_reading(), has_los(a, b)
@@ -14,6 +16,8 @@ extends Node
 
 const SEE_CELLS := 3.0
 const TALK_CELLS := 1.5
+## Distância (células) para a fala de fuga, com ele sem perseguir.
+const FLED_CELLS := 3.0
 ## Tipo do mapa -> kind do Infected.
 const TYPES := {"ferido": &"ferido", "comum": &"common", "corredor": &"runner"}
 const DEAD := "morto"
@@ -33,7 +37,7 @@ var _talk: Infected = null  # ferido conversando/levantando
 var _step := 0
 var _wait := 0.0
 var _fight: Array = []  # [infectado, id] dos feridos do encontro atual
-var _fled: Array = []  # feridos de que o jogador fugiu (falta sair do alcance e da percepção)
+var _fled: Array = []  # feridos de que o jogador fugiu (falta a fala "luta_fuga")
 
 
 ## Lista "inimigos" do JSON do mapa (vazia sem ela).
@@ -186,28 +190,35 @@ func _on_ended(result: StringName) -> void:
 			states[f[1]] = DEAD
 			won = true
 		elif result == &"fled" or result == &"lost":
+			states[f[1]] = FLED
 			_fled.append(e)
 	_fight.clear()
 	if won and result != &"dead":
 		world.show_line(LINE_WIN)
 
 
-## Fugiu de verdade: o ferido não persegue e está além do alcance (200 px).
+## Fala de fuga: o ferido não persegue e o jogador se afastou (FLED_CELLS) ou saiu da vista.
 func _check_fled() -> void:
 	for e in _fled.duplicate():
 		if not is_instance_valid(e) or e.hp <= 0:
 			_fled.erase(e)
 			continue
-		var d: float = world.player.global_position.distance_to(e.global_position)
-		if d > Perception.join_px and not e.is_chasing():
+		if e.is_chasing():
+			continue
+		var p: Vector2 = world.player.global_position
+		if p.distance_to(e.global_position) > FLED_CELLS * cell or not world.has_los(p, e.global_position):
 			_fled.erase(e)
-			states[String(e.name)] = FLED
 			world.show_line(LINE_FLED)
 
 
-## Estado para o save do mapa.
+## Estado para o save do mapa. Ferido vivo na luta em curso (ex.: saiu pela porta) conta
+## como fuga: na volta, em pé e sem a conversa.
 func state() -> Dictionary:
-	return states.duplicate()
+	var s := states.duplicate()
+	for f in _fight:
+		if is_instance_valid(f[0]) and f[0].hp > 0 and not s.has(f[1]):
+			s[f[1]] = FLED
+	return s
 
 
 ## Restaura (checkpoint, save, chegada ao mapa): mortos saem; fugidos voltam em pé; os
