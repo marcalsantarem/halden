@@ -22,6 +22,14 @@ extends RefCounted
 ##   open_objects(objetos, opened) aplica isso à lista crua de "objetos" antes de montar o
 ##   mapa (ao carregar o save e ao abrir: refazer Walls.rects e o desenho).
 ##
+## T-099 pistola e munição (decisões 52 e 56):
+## - {"tipo": "item", "item": "pistola", "balas"?: n, "fala", "fala_depois"?} (carro de polícia):
+##   a pistola entra em player.weapons como &"pistol" e vai para a mão; vem com n balas (padrão
+##   PISTOL_AMMO, curto): enchem o tambor (até a capacidade) e o resto vai para a reserva.
+## - {"tipo": "item", "item": "balas", "balas": n, "fala"}: n balas na reserva (padrão AMMO_PICKUP).
+## - Inventário (pistola, tambor, reserva, curativos) vai no save pelo SaveState (PLAYER_PROPS e
+##   ITEM_PROPS); a tela de inventário é da interface.
+##
 ## T-089 placas: "placas" dos textos (objeto chave → texto) viram fala curta pela chave
 ## "placa:<textos>.<placa>" (ex.: "placa:posto.entrada" lê placas.entrada de
 ## data/i18n/posto_pt_BR.json). "+" junta chaves numa leitura só: "placa:posto.posto+posto_avistar"
@@ -38,6 +46,12 @@ const ITEM_CROWBAR := &"pe_de_cabra"
 ## T-086: curativo da gaveta do caixa do posto (decisão 50): +1 em player.bandages.
 const ITEM_BANDAGE := &"curativo"
 const WEAPON_CROWBAR := &"crowbar"
+## T-099: pistola do carro de polícia e munição avulsa.
+const ITEM_PISTOL := &"pistola"
+const ITEM_AMMO := &"balas"
+const WEAPON_PISTOL := &"pistol"
+const PISTOL_AMMO := 4
+const AMMO_PICKUP := 6
 const FORCE_NOISE_PX := 140.0
 ## T-089: chave de fala que lê "placas" de SIGN_TEXTS_FMT % <textos>.
 const SIGN_PREFIX := "placa:"
@@ -123,7 +137,7 @@ func run(obj: Interactable, player: Node) -> Dictionary:
 	match obj.kind:
 		&"item":
 			if not obj.used:
-				give_item(obj.item, player)
+				give_item(obj.item, player, obj.amount)
 				out.lines = lines(obj.line_key)
 				if obj.opens != &"":  # T-073: a peça do item some do mapa (bloqueio)
 					open_block(obj.opens, player)
@@ -162,8 +176,9 @@ func run(obj: Interactable, player: Node) -> Dictionary:
 
 
 ## Dá o item ao jogador. Lanterna: passa a ter e já acende. Pé de cabra: arma branca (equipa
-## se estiver sem arma em mãos). Curativo: mais um item de cura.
-static func give_item(item: StringName, player: Node) -> void:
+## se estiver sem arma em mãos). Curativo: mais um item de cura. T-099: pistola (vai para a mão,
+## com amount balas; -1 = PISTOL_AMMO) e balas (amount na reserva; -1 = AMMO_PICKUP).
+static func give_item(item: StringName, player: Node, amount := -1) -> void:
 	if player == null:
 		return
 	if item == ITEM_FLASHLIGHT:
@@ -171,10 +186,28 @@ static func give_item(item: StringName, player: Node) -> void:
 		player.set_flashlight(true)
 	elif item == ITEM_BANDAGE:
 		player.bandages += 1
+	elif item == ITEM_PISTOL:
+		player.add_weapon(WEAPON_PISTOL)
+		player.equip(WEAPON_PISTOL)
+		add_ammo(player, PISTOL_AMMO if amount < 0 else amount, true)
+	elif item == ITEM_AMMO:
+		add_ammo(player, AMMO_PICKUP if amount < 0 else amount, false)
 	elif item == ITEM_CROWBAR:
 		player.add_weapon(WEAPON_CROWBAR)
 		if player.equipped == &"":
 			player.equip(WEAPON_CROWBAR)
+
+
+## Balas para o jogador: com load, enchem o tambor primeiro (até a capacidade); o resto vai
+## para a reserva.
+static func add_ammo(player: Node, n: int, load: bool) -> void:
+	if n <= 0:
+		return
+	if load:
+		var put := mini(n, maxi(0, int(player.mag_capacity) - int(player.mag)))
+		player.mag += put
+		n -= put
+	player.reserve += n
 
 
 static func has_crowbar(player: Node) -> bool:

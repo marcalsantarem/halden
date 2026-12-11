@@ -25,6 +25,12 @@ extends RefCounted
 ## - "entradas" (T-072): {"nome": [x, y] | {"celula": [x, y], "fala"?}}: onde o jogador chega
 ##   vindo de outro mapa (e a fala ao chegar). T-077: também lista [{"id", "celula", "dir"?,
 ##   "fala"?}]; "dir" (e, se, s, sw, w, nw, n, ne) é para onde o jogador fica virado.
+## - T-099 pistola: item de "interacoes" {"id", "celula", "tipo": "item", "item": "pistola",
+##   "balas"?, "fala", "fala_depois"?} (carro de polícia; munição avulsa: "item": "balas",
+##   "balas": n). Contrato em interactions.gd.
+## - "inimigos" (T-085/T-099, lidos por CampaignEnemies): [{"id", "tipo": "ferido" | "comum" |
+##   "corredor", "celula": [x, y], "dir"?, "estado"?: "vagando" | "parado", "raio"?}]; mortos ficam
+##   no save do mapa (world.mapas.<id>.inimigos: id -> "morto"). Contrato em campaign_enemies.gd.
 ## - "textos" (T-072): falas e documentos extras (data/i18n/<textos>_pt_BR.json).
 ## - "fase" (T-072): "dia"/"noite" fixa a fase do mapa (vazio: a da campanha).
 ## - Objetos com "bloqueio" (T-071, contrato em interactions.gd): passagens forçáveis; os ids em

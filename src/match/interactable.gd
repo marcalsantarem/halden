@@ -5,6 +5,8 @@ extends Node2D
 ## "cama" | "trilha" | "forcar", "fala", "documento", "item", "fala_depois", "so_dia", "so_noite",
 ## "fala_sem", "abre"}. T-071: "item" com "item": "pe_de_cabra"; "forcar" (contrato no topo de
 ## interactions.gd): "fala_sem" sem pé de cabra, "fala" ao forçar, "abre" = id do bloqueio.
+## T-099: "item": "pistola" (carro de polícia) ou "balas", com "balas": quantas (contrato em
+## interactions.gd).
 ## Fica no centro da célula, no grupo "interactable" (TestRoom.interactable_near acha o mais
 ## perto). Usar só avisa a sala (room.run_interaction); o efeito é da CAMPANHA (Interactions).
 
@@ -21,6 +23,7 @@ var day_only := false
 var night_only := false  # T-062: a cama só serve à noite
 var line_without := ""  # T-071 "forcar": fala sem pé de cabra
 var opens: StringName = &""  # T-071 "forcar"/T-073 "item": id do bloqueio que abre
+var amount := -1  # T-099 "balas" do item (pistola/balas); -1 = padrão
 var used := false
 var room: Node = null
 
@@ -41,6 +44,7 @@ static func from_dict(d: Dictionary, cell_px := 16.0) -> Interactable:
 	it.night_only = bool(d.get("so_noite", false))
 	it.line_without = String(d.get("fala_sem", ""))
 	it.opens = StringName(String(d.get("abre", "")))
+	it.amount = int(d.get("balas", -1))
 	it.name = "Interacao_" + String(it.id)
 	return it
 

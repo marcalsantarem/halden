@@ -1,0 +1,22 @@
+{
+  "versao": 1,
+  "tarefa": "T-099",
+  "descricao": "Mapa de teste da pistola e dos infectados comuns: carro com a pistola e dois comuns (um vagando, um parado olhando).",
+  "tamanho": [20, 14],
+  "fase": "noite",
+  "jogador": [3.5, 11.5],
+  "chao": [
+    {"area": [0, 0, 20, 14], "peca": "chao_motel_carpete"}
+  ],
+  "objetos": [
+    {"peca": "carro_a_x", "celula": [3, 7]}
+  ],
+  "interacoes": [
+    {"id": "carro_policia", "celula": [3, 9], "tipo": "item", "item": "pistola", "balas": 4, "fala": "pistola_pegou", "fala_depois": "pistola_carro_vazio"},
+    {"id": "balas_1", "celula": [6, 11], "tipo": "item", "item": "balas", "balas": 6, "fala": "balas_pegou"}
+  ],
+  "inimigos": [
+    {"id": "comum_1", "tipo": "comum", "celula": [14, 4], "dir": "sw", "estado": "vagando", "raio": 2},
+    {"id": "comum_2", "tipo": "comum", "celula": [16, 10], "dir": "w", "estado": "parado"}
+  ]
+}

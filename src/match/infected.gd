@@ -97,6 +97,9 @@ var action_anim := ""
 var dying := false  # derrubado, tocando death antes de sumir
 ## Ferido: false = ainda sentado/conversando (não levantou).
 var awake := true
+## T-099: estado de repouso (mapa da campanha: "vagando" = WANDER, "parado" = IDLE); -1 = o do tipo
+## (corredor parado, os outros vagando). Vale ao restaurar e ao desistir da perseguição.
+var rest_state := -1
 
 
 func _ready() -> void:
@@ -172,7 +175,7 @@ func reset_state() -> void:
 		if not is_in_group(&"interactable"):
 			add_to_group(&"interactable")
 	else:
-		state = State.IDLE if kind == &"runner" else State.WANDER
+		state = idle_state()
 		if is_in_group(&"interactable"):
 			remove_from_group(&"interactable")
 
@@ -546,7 +549,14 @@ func _give_up() -> void:
 	_lose_t = 0.0
 	_timer = 0.0
 	home = global_position
-	state = State.IDLE if kind == &"runner" else State.WANDER
+	state = idle_state()
+
+
+## Estado calmo (repouso): rest_state se definido; senão corredor parado e os outros vagando.
+func idle_state() -> State:
+	if rest_state >= 0:
+		return rest_state as State
+	return State.IDLE if kind == &"runner" else State.WANDER
 
 
 func _start_scream() -> void:

@@ -11,6 +11,13 @@ extends Node
 ## também conta como fuga. Estado por mapa (world.mapas.<id>.inimigos):
 ## id -> "morto" (não volta) ou "fuga" (volta já em pé, sem a conversa).
 ##
+## T-099 comum (decisão 56): {"id", "tipo": "comum", "celula", "dir"?, "estado"?: "vagando" |
+## "parado", "raio"?: células de vagar (padrão do Infected)}. "dir" é para onde olha (vale também
+## para quem fica "parado"); o estado é o de repouso (volta a ele ao restaurar e ao desistir). Entra
+## no combate por turnos da sala (pistola, empurrão, pé de cabra; agarrão do comum). Qualquer
+## inimigo do mapa derrubado (o nó sumiu ou vida 0) vai como "morto" no save do mapa, em qualquer
+## luta; ferido e comum mortos não voltam.
+##
 ## world: CampaignWorld (ou dublê) com player, turn, show_line(key), is_reading(), has_los(a, b)
 ## e infected_list().
 
@@ -21,6 +28,8 @@ const FLED_CELLS := 3.0
 ## Tipo do mapa -> kind do Infected.
 const TYPES := {"ferido": &"ferido", "comum": &"common", "corredor": &"runner"}
 const DEAD := "morto"
+## "estado" do mapa -> estado de repouso do Infected.
+const REST_STATES := {"vagando": Infected.State.WANDER, "parado": Infected.State.IDLE}
 const FLED := "fuga"
 const LINE_SEE := "ferido_ver"
 const LINE_TALK := ["ferido_1", "ferido_2"]
@@ -38,6 +47,7 @@ var _step := 0
 var _wait := 0.0
 var _fight: Array = []  # [infectado, id] dos feridos do encontro atual
 var _fled: Array = []  # feridos de que o jogador fugiu (falta a fala "luta_fuga")
+var _spawned: Array = []  # [pai, id] dos inimigos do mapa (morto = nó sumiu ou vida 0)
 
 
 ## Lista "inimigos" do JSON do mapa (vazia sem ela).
@@ -89,7 +99,16 @@ func spawn(list: Array, parent: Node) -> Array:
 		if dir >= 0:
 			e.dir8 = dir
 			e.look = IsoMath.dir8_world(dir)
+			e.facing = e.look
+		var st := String(d.get("estado", ""))
+		if REST_STATES.has(st):
+			e.rest_state = REST_STATES[st]
+		elif st != "":
+			push_warning("Inimigos: estado inválido %s em %s" % [st, id])
+		if d.has("raio"):
+			e.wander_radius = float(d["raio"]) * cell
 		parent.add_child(e)
+		_spawned.append([parent, id])
 		out.append(e)
 	return out
 
@@ -215,6 +234,12 @@ func _check_fled() -> void:
 ## como fuga: na volta, em pé e sem a conversa.
 func state() -> Dictionary:
 	var s := states.duplicate()
+	for sp in _spawned:
+		if not is_instance_valid(sp[0]):
+			continue
+		var e := (sp[0] as Node).get_node_or_null(NodePath(sp[1]))
+		if e == null or not is_instance_valid(e) or e.hp <= 0:
+			s[sp[1]] = DEAD
 	for f in _fight:
 		if is_instance_valid(f[0]) and f[0].hp > 0 and not s.has(f[1]):
 			s[f[1]] = FLED
