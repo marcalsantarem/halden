@@ -1,0 +1,5 @@
+# BRF-078 — AG06 — T-081 Proposta do protagonista
+**Leia:** `docs/agentes/AG06_narrativa.md`; decisões 36, 45–48; `docs/roteiro.md` (1, 6, 7, 9, 10); `docs/narrativa.md`; textos do prólogo e da floresta. **Regra:** respostas curtas; sem commit/push/branches/`git add`/`git rm`.
+**Fazer:** (1) Propor **2 ou 3 opções** de protagonista (homem, decisão 46): nome, idade aproximada, profissão, passado em 3–4 linhas, motivo da viagem por Ashford à noite, e como isso pesa na decisão final do Ato V e no vínculo com Sarah — sem ligação artificial com a Halden (roteiro 6.3). Indique a sua recomendada. Escreva em `docs/narrativa.md` numa seção "Proposta: protagonista (aguarda o dono)". (2) Atualizar o glossário com as decisões 47 (Walt só citado) e 48 (Halden ligada à captação de água). (3) Se a opção recomendada pedir ajustes em falas já escritas, liste quais (não altere ainda).
+**Permitido:** `docs/narrativa.md`. **Proibido:** roteiro, textos do jogo, código.
+**Entrega:** até 5 linhas, com as opções resumidas em uma linha cada.
