@@ -1,0 +1,81 @@
+{
+  "falas": {
+    "ruas_entrada": ["Rua das Tílias. Casas, quintais, ninguém.", "Está escurecendo rápido."],
+    "carro_policia_ver": ["Viatura. Porta do motorista aberta.", "Sirene apagada. Rádio mudo."],
+    "carro_policia_pistola": ["Uma pistola no porta-luvas.", "Nunca segurei uma de verdade."],
+    "carro_policia_balas": ["Pouca munição. Cada tiro conta."],
+    "infectados_grupo_ver": ["Gente no meio da rua. Parada.", "Não são pessoas. Não mais."],
+    "infectados_grupo_depois": ["Eram vizinhos. Tinham nome.", "Barulho atrai os outros."],
+    "casa_aberta": ["Porta destrancada. Saíram correndo."],
+    "casa_barricada": ["Tábuas nas janelas. Alguém ficou."],
+    "casa_silencio": ["Ninguém responde."],
+    "agua_galoes": ["Galões de água. Fervida, diz o rótulo."],
+    "igreja_ver": ["A igreja. Tem luz lá dentro."],
+    "igreja_porta": ["Aberta. Tranco por dentro."],
+    "igreja_dentro": ["Bancos, velas, cobertores.", "Gente dormiu aqui. Foram embora."],
+    "primeira_noite_1": ["Primeira noite em Ashford."],
+    "primeira_noite_2": ["O aniversário da Nora foi hoje.", "Ela me esperou. De novo."],
+    "primeira_noite_3": ["Eu vou sair daqui, Nora. Prometo."]
+  },
+  "documentos": {
+    "aviso_bairro": {
+      "titulo": "AVISO DE EVACUAÇÃO",
+      "local": "Poste da Rua das Tílias",
+      "texto": "Prefeitura de Ashford — Defesa Civil.\n\nBairro Vale Norte: ônibus na praça às 14h. Último horário.\n\nUma mala por pessoa. Animais não embarcam.\n\nQuem tiver doente em casa, avise a polícia. Não transporte por conta própria.\n\nNão usem a água da rede."
+    },
+    "reclamacao_agua": {
+      "titulo": "CARTA",
+      "local": "Mesa da cozinha, casa dos Strand",
+      "texto": "Ao Serviço de Água,\n\nTerceira carta em três semanas.\n\nA água sai com cheiro de ferro e espuma no copo. Meu filho teve febre dois dias. A vizinha também.\n\nVocês dizem que é manutenção. Manutenção de quê?\n\nQueremos o laudo da análise.\n\n— Iris Strand, Rua do Moinho, 12"
+    },
+    "resposta_agua": {
+      "titulo": "RESPOSTA",
+      "local": "Gaveta, casa dos Strand",
+      "texto": "Prefeitura de Ashford — Serviço de Água.\n\nSra. Strand,\n\nAs análises da rede estão dentro dos padrões.\n\nAlterações de cor e odor são passageiras e decorrem de obras na captação norte, executadas em parceria com a área de proteção vizinha.\n\nRecomendamos ferver a água por precaução.\n\nAtenciosamente,\nSetor de Atendimento"
+    },
+    "agenda_holm": {
+      "titulo": "AGENDA",
+      "local": "Mesa da sala, casa do Sr. Holm",
+      "texto": "Dia 3 — água com gosto de moeda. Fervi.\nDia 9 — liguei pro Serviço de Água. Música de espera.\nDia 14 — Sra. Aldin diz que os meninos não dormem. Coceira.\nDia 20 — reunião na igreja. Ninguém da prefeitura veio.\nDia 25 — ônibus amanhã. Não vou. Esta casa é minha.\n\nRemédio às 8h e às 20h."
+    },
+    "prancheta_viatura": {
+      "titulo": "PRANCHETA",
+      "local": "Banco da viatura",
+      "texto": "Unidade 4 — turno da tarde.\n\n14h — escoltar ônibus, Vale Norte. Ordem do chefe Reed: ninguém fica pra trás.\n15h40 — ônibus saiu com 31. Faltam casas.\n16h55 — chamado: briga na Rua do Moinho. Morador mordido.\n17h10 — indo verificar.\n\n(sem mais registros)"
+    },
+    "bilhete_igreja": {
+      "titulo": "BILHETE",
+      "local": "Porta da igreja",
+      "texto": "Quem não conseguiu sair:\n\nA igreja está aberta. Tem cobertor, vela e água lacrada no fundo.\n\nEntrem antes de escurecer. Tranquem a porta lateral.\n\nNão abram pra quem não fala.\n\nFui buscar a família Varga. Volto.\n\n— Abel, zelador"
+    }
+  },
+  "placas": {
+    "rua_tilias": "Rua das Tílias",
+    "rua_moinho": "Rua do Moinho",
+    "rua_igreja": "Rua da Igreja",
+    "travessa_fonte": "Travessa da Fonte",
+    "rua_alta": "Rua Alta",
+    "bairro": "Bairro Vale Norte",
+    "evacuacao_rota": "Evacuação — Siga para a praça",
+    "evacuacao_onibus": "Ponto de embarque — Ônibus 14h",
+    "agua_impropria": "Água imprópria — Não beber",
+    "escola": "Escola Municipal — Fechada",
+    "igreja": "Igreja da Colina — Portas abertas",
+    "casa_aldin": "Família Aldin",
+    "casa_holm": "E. Holm",
+    "casa_varga": "Varga",
+    "casa_fenwick": "Lise e Tom Fenwick",
+    "casa_quill": "M. Quill",
+    "casa_dunn": "Dunn",
+    "casa_strand": "Strand — Rua do Moinho, 12"
+  },
+  "casas": {
+    "aldin": {"quem": "Família Aldin: casal e dois meninos", "traco": "Bicicletas e balanço no pátio; desenhos na geladeira"},
+    "holm": {"quem": "Sr. Edgar Holm, viúvo, sozinho; não quis sair", "traco": "Cadeira de balanço na varanda; caixas de remédio e galões de água fervida enfileirados"},
+    "varga": {"quem": "Família Varga: pai, mãe e avó acamada; ficaram", "traco": "Casa barricada: tábuas nas janelas, móveis contra a porta"},
+    "fenwick": {"quem": "Lise e Tom Fenwick, casal jovem com um bebê", "traco": "Caixas de mudança ainda fechadas; berço montado"},
+    "quill": {"quem": "Marta Quill, professora da escola", "traco": "Pilhas de cadernos e mapas da escola; vasos de planta por toda parte"},
+    "dunn": {"quem": "Policial Dunn, da Unidade 4 (a viatura da rua)", "traco": "Uniforme no varal; casinha de cachorro vazia, corrente solta"},
+    "strand": {"quem": "Iris Strand e o filho; reclamaram da água", "traco": "Filtro caseiro na pia; pilha de garrafas e cartas na mesa"}
+  }
+}

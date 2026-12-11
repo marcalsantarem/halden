@@ -30,6 +30,11 @@ Fonte da verdade: dono > `docs/roteiro.md` > `docs/decisoes.md` > este arquivo. 
 | Estrada de serviço | Estrada com portões da Halden, todos abertos, até a entrada de Ashford | Floresta (T-069) |
 | Entrada de Ashford | Trecho curto da entrada norte: carros abandonados, malas, barreira da polícia tombada | Posto (T-083) |
 | Posto Serra Norte | Posto de gasolina 24 horas na entrada norte; loja de conveniência e sala do gerente | Posto (T-083) |
+| Bairro Vale Norte | Bairro residencial das primeiras ruas (5 quadras) | Ruas (T-093) |
+| Rua das Tílias / Rua do Moinho / Rua da Igreja / Travessa da Fonte / Rua Alta | Ruas do Vale Norte | Ruas (T-093) |
+| Igreja da Colina | Igreja do bairro; abrigo do fim do Ato I (decisão 56) | Ruas (T-093) |
+| Praça (ponto de embarque) | Onde saíram os ônibus da evacuação às 14h | Citada nas ruas (T-093) |
+| Escola Municipal | Escola do bairro; fechada | Placa nas ruas (T-093) |
 
 ## Empresa e termos
 | Termo | O que é | Status |
@@ -41,6 +46,8 @@ Fonte da verdade: dono > `docs/roteiro.md` > `docs/decisoes.md` > este arquivo. 
 | Prefeitura de Ashford — Defesa Civil | Assina o aviso de evacuação da zona norte | Novo (T-083) |
 | Ponto de triagem | Destino da evacuação no aviso; ninguém diz onde fica | Novo (T-083) |
 | Operação de emergência / bloqueio | O que o rádio oficial cita, sem detalhe | Roteiro 7.4 (T-083) |
+| Captação norte / área de proteção vizinha | Obras na captação "em parceria com a área de proteção vizinha" (resposta do Serviço de Água); alusão à Halden sem nomeá-la | Novo (T-093) |
+| Unidade 4 | Viatura da polícia nas ruas; escoltava os ônibus; tem a pistola (decisão 52) | Novo (T-093) |
 | Água mineral da Halden | A Halden compra galões no posto (registro de entregas); pista discreta da água, sem explicação | Novo (T-083) |
 
 ## Personagens
@@ -64,12 +71,30 @@ Fonte da verdade: dono > `docs/roteiro.md` > `docs/decisoes.md` > este arquivo. 
 | Cal | Funcionário do turno da noite do posto; escreve o bilhete e sai | Novo (T-083), figurante |
 | Ivo | Colega do turno seguinte; destinatário do bilhete | Novo (T-083), figurante |
 | Sr. Pell | Gerente do posto; foi embora com a família | Novo (T-083), figurante |
+| Abel | Zelador da igreja; deixa o bilhete e sai atrás dos Varga | Novo (T-093), figurante |
+| Família Aldin, Edgar Holm, Varga, Lise e Tom Fenwick, Marta Quill, Dunn, Iris Strand | Moradores das casas das ruas (tabela abaixo) | Novo (T-093), figurantes |
 
 ## Dúvidas para o dono
 1. ~~Protagonista~~ — Jonah Kerr (decisão 49). Falta aprovar o texto do roteiro 6.1–6.3 (proposta abaixo).
 4. Aprovar o ajuste do roteiro 7.4 (proposta abaixo).
+5. Aprovar o ajuste do roteiro 7.5 (abrigo = igreja; proposta da T-093).
 2. ~~Gênero do protagonista~~ — homem (decisão 46).
 3. ~~Walt reaparece no hospital?~~ — não; só citado (decisão 47).
+
+## Casas das primeiras ruas (T-093, para AG07/AG08)
+Chaves em `data/i18n/ruas_pt_BR.json` (`casas`, placas `casa_*`). Infectados comuns podem ser antigos moradores; nenhum é nomeado.
+
+| Casa | Quem morava | Traço visível |
+|---|---|---|
+| aldin | Família Aldin: casal e dois meninos | Bicicletas e balanço no pátio; desenhos na geladeira |
+| holm | Sr. Edgar Holm, viúvo, sozinho; não quis sair | Cadeira de balanço na varanda; remédios e galões de água fervida enfileirados |
+| varga | Família Varga: pai, mãe e avó acamada; ficaram | Barricada: tábuas nas janelas, móveis contra a porta |
+| fenwick | Lise e Tom Fenwick, casal jovem com bebê | Caixas de mudança fechadas; berço montado |
+| quill | Marta Quill, professora da escola | Pilhas de cadernos; vasos de planta por toda parte |
+| dunn | Policial Dunn, da Unidade 4 (a viatura da rua) | Uniforme no varal; casinha de cachorro vazia, corrente solta |
+| strand | Iris Strand e o filho; reclamaram da água | Filtro caseiro na pia; garrafas e cartas na mesa |
+
+Documentos sugeridos por lugar: `reclamacao_agua` e `resposta_agua` (Strand), `agenda_holm` (Holm), `prancheta_viatura` (viatura), `aviso_bairro` (poste), `bilhete_igreja` (porta da igreja).
 
 ## Protagonista: Jonah Kerr (decisão 49)
 - **Idade/profissão:** ~40, mecânico de oficina pequena. Homem comum, sem treino, sem ligação com a Halden.

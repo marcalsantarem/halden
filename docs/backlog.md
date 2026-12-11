@@ -96,7 +96,7 @@
 | T-092 | Toque: o toque que fecha a fala do ferido conta como ação e a luta abre na rodada 2 (J5 do qa-M5) (tam. P) | M5 | AG01 | feita (conferir no celular) |
 
 ## M6 — Primeiras ruas (v0.6.0)
-| T-093 | Textos do M6 (decisão 56): ruas, 6–7 casas, igreja-abrigo (fim do Ato I), documentos da evacuação e da água, carro de polícia com a pistola; ajustar roteiro 7.5 (tam. M) | M6 | AG06 | em andamento |
+| T-093 | Textos do M6 (decisão 56): ruas, 6–7 casas, igreja-abrigo (fim do Ato I), documentos da evacuação e da água, carro de polícia com a pistola; ajustar roteiro 7.5 (tam. M) | M6 | AG06 | feita |
 | T-094 | Arte do bairro por script: casas com fachadas distintas, pátios, cercas, carro de polícia, igreja por fora (tam. G) | M6 | AG08 | em andamento |
 | T-095 | Arte dos interiores das casas (arquitetura distinta por casa) e da igreja (tam. G) | M6 | AG08 | a fazer |
 | T-096 | Mapa das ruas: 5 quadras, pátios, ~10 infectados, carro de polícia, ligação vinda do posto (tam. G) | M6 | AG07 | a fazer |
