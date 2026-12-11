@@ -20059,6 +20059,9307 @@
    "descricao": "Quadro de avisos de cortiça com escala e recados",
    "elevacao": 30,
    "tarefa": "T-084"
+  },
+  {
+   "nome": "chao_entrada",
+   "arquivo": "chao_entrada.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Entrada de garagem: placas de concreto com grama nas juntas",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "chao_entrada_b",
+   "arquivo": "chao_entrada_b.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Entrada de garagem com mancha de óleo",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "chao_caminho",
+   "arquivo": "chao_caminho.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Caminho de pedras chatas na grama (até a porta)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "chao_deck_x",
+   "arquivo": "chao_deck_x.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Deck de madeira da varanda (tábuas ao longo de L)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "chao_deck_y",
+   "arquivo": "chao_deck_y.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Deck de madeira da varanda (tábuas ao longo de L)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "chao_adro",
+   "arquivo": "chao_adro.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Adro da igreja: lajotas de pedra",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "chao_adro_b",
+   "arquivo": "chao_adro_b.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Adro com musgo nas juntas",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "chao_faixa_pedestre_x",
+   "arquivo": "chao_faixa_pedestre_x.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Faixa de pedestre: 1 listra por célula ao longo de L (na rua ao longo de x use a _x)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "chao_faixa_pedestre_y",
+   "arquivo": "chao_faixa_pedestre_y.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Faixa de pedestre: 1 listra por célula ao longo de L (na rua ao longo de x use a _x)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "decal_brinquedos",
+   "arquivo": "decal_brinquedos.png",
+   "grupo": "decoracao",
+   "camada": "decoracao",
+   "prioridade": 1,
+   "tamanho": [
+    64,
+    32
+   ],
+   "ancora": [
+    32,
+    0
+   ],
+   "celulas": [
+    2,
+    2
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    32,
+    32
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Brinquedos espalhados na grama (bola, blocos, boneco)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "decal_bicicleta",
+   "arquivo": "decal_bicicleta.png",
+   "grupo": "decoracao",
+   "camada": "decoracao",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    24
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    32,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Bicicleta caída no chão",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "decal_bicicleta_infantil",
+   "arquivo": "decal_bicicleta_infantil.png",
+   "grupo": "decoracao",
+   "camada": "decoracao",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    24
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    32,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Bicicleta infantil caída (rodinhas)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_azul_ext_lisa_x",
+   "arquivo": "parede_casa_azul_ext_lisa_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (1 andar, tábuas azuis, venezianas brancas, porta amarela), face frente: lisa",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_azul_ext_lisa_y",
+   "arquivo": "parede_casa_azul_ext_lisa_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (1 andar, tábuas azuis, venezianas brancas, porta amarela), face frente: lisa",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_azul_ext_porta_x",
+   "arquivo": "parede_casa_azul_ext_porta_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    9
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Casa (1 andar, tábuas azuis, venezianas brancas, porta amarela), face frente: porta da frente (degrau, luminária)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_azul_ext_porta_y",
+   "arquivo": "parede_casa_azul_ext_porta_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    9,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Casa (1 andar, tábuas azuis, venezianas brancas, porta amarela), face frente: porta da frente (degrau, luminária)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_azul_ext_porta_aberta_x",
+   "arquivo": "parede_casa_azul_ext_porta_aberta_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    9
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Casa (1 andar, tábuas azuis, venezianas brancas, porta amarela), face frente: porta aberta (folha para dentro)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_azul_ext_porta_aberta_y",
+   "arquivo": "parede_casa_azul_ext_porta_aberta_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    9,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Casa (1 andar, tábuas azuis, venezianas brancas, porta amarela), face frente: porta aberta (folha para dentro)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_azul_ext_porta_fundos_x",
+   "arquivo": "parede_casa_azul_ext_porta_fundos_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    9
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Casa (1 andar, tábuas azuis, venezianas brancas, porta amarela), face frente: porta dos fundos/cozinha",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_azul_ext_porta_fundos_y",
+   "arquivo": "parede_casa_azul_ext_porta_fundos_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    9,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Casa (1 andar, tábuas azuis, venezianas brancas, porta amarela), face frente: porta dos fundos/cozinha",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_azul_ext_porta_tabuas_x",
+   "arquivo": "parede_casa_azul_ext_porta_tabuas_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (1 andar, tábuas azuis, venezianas brancas, porta amarela), face frente: porta pregada com tábuas",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_azul_ext_porta_tabuas_y",
+   "arquivo": "parede_casa_azul_ext_porta_tabuas_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (1 andar, tábuas azuis, venezianas brancas, porta amarela), face frente: porta pregada com tábuas",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_azul_ext_janela_x",
+   "arquivo": "parede_casa_azul_ext_janela_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (1 andar, tábuas azuis, venezianas brancas, porta amarela), face frente: janela",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_azul_ext_janela_y",
+   "arquivo": "parede_casa_azul_ext_janela_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (1 andar, tábuas azuis, venezianas brancas, porta amarela), face frente: janela",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_azul_ext_janela_quebrada_x",
+   "arquivo": "parede_casa_azul_ext_janela_quebrada_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (1 andar, tábuas azuis, venezianas brancas, porta amarela), face frente: janela quebrada",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_azul_ext_janela_quebrada_y",
+   "arquivo": "parede_casa_azul_ext_janela_quebrada_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (1 andar, tábuas azuis, venezianas brancas, porta amarela), face frente: janela quebrada",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_azul_ext_tabuas_x",
+   "arquivo": "parede_casa_azul_ext_tabuas_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (1 andar, tábuas azuis, venezianas brancas, porta amarela), face frente: janela tapada com tábuas",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_azul_ext_tabuas_y",
+   "arquivo": "parede_casa_azul_ext_tabuas_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (1 andar, tábuas azuis, venezianas brancas, porta amarela), face frente: janela tapada com tábuas",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "canto_casa_azul_ext",
+   "arquivo": "canto_casa_azul_ext.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    4
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Canto externo da casa azul",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "telhado_casa_azul_x",
+   "arquivo": "telhado_casa_azul_x.png",
+   "grupo": "telhado",
+   "camada": "telhado",
+   "prioridade": 1,
+   "tamanho": [
+    160,
+    160
+   ],
+   "ancora": [
+    136,
+    88
+   ],
+   "celulas": [
+    1,
+    8
+   ],
+   "altura": 120,
+   "caixa_mundo": [
+    0,
+    -8,
+    16,
+    136
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Telhado de duas águas da casa azul (asfalto), módulo de 1 célula x 8 de fundo; a _y vira oitão para a frente",
+   "elevacao": 76,
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "telhado_casa_azul_y",
+   "arquivo": "telhado_casa_azul_y.png",
+   "grupo": "telhado",
+   "camada": "telhado",
+   "prioridade": 1,
+   "tamanho": [
+    160,
+    160
+   ],
+   "ancora": [
+    24,
+    88
+   ],
+   "celulas": [
+    8,
+    1
+   ],
+   "altura": 120,
+   "caixa_mundo": [
+    -8,
+    0,
+    136,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Telhado de duas águas da casa azul (asfalto), módulo de 1 célula x 8 de fundo; a _y vira oitão para a frente",
+   "elevacao": 76,
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "telhado_casa_azul_b_x",
+   "arquivo": "telhado_casa_azul_b_x.png",
+   "grupo": "telhado",
+   "camada": "telhado",
+   "prioridade": 1,
+   "tamanho": [
+    160,
+    160
+   ],
+   "ancora": [
+    136,
+    88
+   ],
+   "celulas": [
+    1,
+    8
+   ],
+   "altura": 120,
+   "caixa_mundo": [
+    0,
+    -8,
+    16,
+    136
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Variação do telhado da casa azul (alternar com o módulo comum para quebrar a repetição)",
+   "elevacao": 76,
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "telhado_casa_azul_b_y",
+   "arquivo": "telhado_casa_azul_b_y.png",
+   "grupo": "telhado",
+   "camada": "telhado",
+   "prioridade": 1,
+   "tamanho": [
+    160,
+    160
+   ],
+   "ancora": [
+    24,
+    88
+   ],
+   "celulas": [
+    8,
+    1
+   ],
+   "altura": 120,
+   "caixa_mundo": [
+    -8,
+    0,
+    136,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Variação do telhado da casa azul (alternar com o módulo comum para quebrar a repetição)",
+   "elevacao": 76,
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_tijolo_ext_lisa_x",
+   "arquivo": "parede_casa_tijolo_ext_lisa_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (sobrado de tijolo aparente, vergas de concreto, porta verde, garagem), face frente: lisa",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_tijolo_ext_lisa_y",
+   "arquivo": "parede_casa_tijolo_ext_lisa_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (sobrado de tijolo aparente, vergas de concreto, porta verde, garagem), face frente: lisa",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_tijolo_ext_porta_x",
+   "arquivo": "parede_casa_tijolo_ext_porta_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    9
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Casa (sobrado de tijolo aparente, vergas de concreto, porta verde, garagem), face frente: porta da frente (degrau, luminária)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_tijolo_ext_porta_y",
+   "arquivo": "parede_casa_tijolo_ext_porta_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    9,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Casa (sobrado de tijolo aparente, vergas de concreto, porta verde, garagem), face frente: porta da frente (degrau, luminária)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_tijolo_ext_porta_aberta_x",
+   "arquivo": "parede_casa_tijolo_ext_porta_aberta_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    9
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Casa (sobrado de tijolo aparente, vergas de concreto, porta verde, garagem), face frente: porta aberta (folha para dentro)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_tijolo_ext_porta_aberta_y",
+   "arquivo": "parede_casa_tijolo_ext_porta_aberta_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    9,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Casa (sobrado de tijolo aparente, vergas de concreto, porta verde, garagem), face frente: porta aberta (folha para dentro)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_tijolo_ext_porta_fundos_x",
+   "arquivo": "parede_casa_tijolo_ext_porta_fundos_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    9
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Casa (sobrado de tijolo aparente, vergas de concreto, porta verde, garagem), face frente: porta dos fundos/cozinha",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_tijolo_ext_porta_fundos_y",
+   "arquivo": "parede_casa_tijolo_ext_porta_fundos_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    9,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Casa (sobrado de tijolo aparente, vergas de concreto, porta verde, garagem), face frente: porta dos fundos/cozinha",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_tijolo_ext_porta_tabuas_x",
+   "arquivo": "parede_casa_tijolo_ext_porta_tabuas_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (sobrado de tijolo aparente, vergas de concreto, porta verde, garagem), face frente: porta pregada com tábuas",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_tijolo_ext_porta_tabuas_y",
+   "arquivo": "parede_casa_tijolo_ext_porta_tabuas_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (sobrado de tijolo aparente, vergas de concreto, porta verde, garagem), face frente: porta pregada com tábuas",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_tijolo_ext_janela_x",
+   "arquivo": "parede_casa_tijolo_ext_janela_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (sobrado de tijolo aparente, vergas de concreto, porta verde, garagem), face frente: janela",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_tijolo_ext_janela_y",
+   "arquivo": "parede_casa_tijolo_ext_janela_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (sobrado de tijolo aparente, vergas de concreto, porta verde, garagem), face frente: janela",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_tijolo_ext_janela_quebrada_x",
+   "arquivo": "parede_casa_tijolo_ext_janela_quebrada_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (sobrado de tijolo aparente, vergas de concreto, porta verde, garagem), face frente: janela quebrada",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_tijolo_ext_janela_quebrada_y",
+   "arquivo": "parede_casa_tijolo_ext_janela_quebrada_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (sobrado de tijolo aparente, vergas de concreto, porta verde, garagem), face frente: janela quebrada",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_tijolo_ext_tabuas_x",
+   "arquivo": "parede_casa_tijolo_ext_tabuas_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (sobrado de tijolo aparente, vergas de concreto, porta verde, garagem), face frente: janela tapada com tábuas",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_tijolo_ext_tabuas_y",
+   "arquivo": "parede_casa_tijolo_ext_tabuas_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (sobrado de tijolo aparente, vergas de concreto, porta verde, garagem), face frente: janela tapada com tábuas",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_tijolo_ext_garagem_x",
+   "arquivo": "parede_casa_tijolo_ext_garagem_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (sobrado de tijolo aparente, vergas de concreto, porta verde, garagem), face frente: porta de garagem (contínua de célula em célula)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_tijolo_ext_garagem_y",
+   "arquivo": "parede_casa_tijolo_ext_garagem_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (sobrado de tijolo aparente, vergas de concreto, porta verde, garagem), face frente: porta de garagem (contínua de célula em célula)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_tijolo_ext_garagem_aberta_x",
+   "arquivo": "parede_casa_tijolo_ext_garagem_aberta_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (sobrado de tijolo aparente, vergas de concreto, porta verde, garagem), face frente: garagem meio aberta",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_tijolo_ext_garagem_aberta_y",
+   "arquivo": "parede_casa_tijolo_ext_garagem_aberta_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (sobrado de tijolo aparente, vergas de concreto, porta verde, garagem), face frente: garagem meio aberta",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "canto_casa_tijolo_ext",
+   "arquivo": "canto_casa_tijolo_ext.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    4
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Canto externo da casa tijolo",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "telhado_casa_tijolo_x",
+   "arquivo": "telhado_casa_tijolo_x.png",
+   "grupo": "telhado",
+   "camada": "telhado",
+   "prioridade": 1,
+   "tamanho": [
+    160,
+    233
+   ],
+   "ancora": [
+    136,
+    161
+   ],
+   "celulas": [
+    1,
+    8
+   ],
+   "altura": 192,
+   "caixa_mundo": [
+    0,
+    -8,
+    16,
+    136
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Telhado de duas águas da casa tijolo (ardosia), módulo de 1 célula x 8 de fundo; a _y vira oitão para a frente",
+   "elevacao": 152,
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "telhado_casa_tijolo_y",
+   "arquivo": "telhado_casa_tijolo_y.png",
+   "grupo": "telhado",
+   "camada": "telhado",
+   "prioridade": 1,
+   "tamanho": [
+    160,
+    233
+   ],
+   "ancora": [
+    24,
+    161
+   ],
+   "celulas": [
+    8,
+    1
+   ],
+   "altura": 192,
+   "caixa_mundo": [
+    -8,
+    0,
+    136,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Telhado de duas águas da casa tijolo (ardosia), módulo de 1 célula x 8 de fundo; a _y vira oitão para a frente",
+   "elevacao": 152,
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "telhado_casa_tijolo_b_x",
+   "arquivo": "telhado_casa_tijolo_b_x.png",
+   "grupo": "telhado",
+   "camada": "telhado",
+   "prioridade": 1,
+   "tamanho": [
+    160,
+    233
+   ],
+   "ancora": [
+    136,
+    161
+   ],
+   "celulas": [
+    1,
+    8
+   ],
+   "altura": 192,
+   "caixa_mundo": [
+    0,
+    -8,
+    16,
+    136
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Variação do telhado da casa tijolo (alternar com o módulo comum para quebrar a repetição)",
+   "elevacao": 152,
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "telhado_casa_tijolo_b_y",
+   "arquivo": "telhado_casa_tijolo_b_y.png",
+   "grupo": "telhado",
+   "camada": "telhado",
+   "prioridade": 1,
+   "tamanho": [
+    160,
+    233
+   ],
+   "ancora": [
+    24,
+    161
+   ],
+   "celulas": [
+    8,
+    1
+   ],
+   "altura": 192,
+   "caixa_mundo": [
+    -8,
+    0,
+    136,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Variação do telhado da casa tijolo (alternar com o módulo comum para quebrar a repetição)",
+   "elevacao": 152,
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "chamine_casa_tijolo",
+   "arquivo": "chamine_casa_tijolo.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    218
+   ],
+   "ancora": [
+    16,
+    202
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 208,
+   "caixa_mundo": [
+    4,
+    2,
+    14,
+    14
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Chaminé de tijolo encostada no oitão da casa tijolo (célula fora da parede +x)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_branca_ext_lisa_x",
+   "arquivo": "parede_casa_branca_ext_lisa_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (sobrado de madeira branca, venezianas verdes, porta de madeira com bandeira), face frente: lisa",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_branca_ext_lisa_y",
+   "arquivo": "parede_casa_branca_ext_lisa_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (sobrado de madeira branca, venezianas verdes, porta de madeira com bandeira), face frente: lisa",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_branca_ext_porta_x",
+   "arquivo": "parede_casa_branca_ext_porta_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    9
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Casa (sobrado de madeira branca, venezianas verdes, porta de madeira com bandeira), face frente: porta da frente (degrau, luminária)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_branca_ext_porta_y",
+   "arquivo": "parede_casa_branca_ext_porta_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    9,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Casa (sobrado de madeira branca, venezianas verdes, porta de madeira com bandeira), face frente: porta da frente (degrau, luminária)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_branca_ext_porta_aberta_x",
+   "arquivo": "parede_casa_branca_ext_porta_aberta_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    9
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Casa (sobrado de madeira branca, venezianas verdes, porta de madeira com bandeira), face frente: porta aberta (folha para dentro)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_branca_ext_porta_aberta_y",
+   "arquivo": "parede_casa_branca_ext_porta_aberta_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    9,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Casa (sobrado de madeira branca, venezianas verdes, porta de madeira com bandeira), face frente: porta aberta (folha para dentro)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_branca_ext_porta_fundos_x",
+   "arquivo": "parede_casa_branca_ext_porta_fundos_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    9
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Casa (sobrado de madeira branca, venezianas verdes, porta de madeira com bandeira), face frente: porta dos fundos/cozinha",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_branca_ext_porta_fundos_y",
+   "arquivo": "parede_casa_branca_ext_porta_fundos_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    9,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Casa (sobrado de madeira branca, venezianas verdes, porta de madeira com bandeira), face frente: porta dos fundos/cozinha",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_branca_ext_porta_tabuas_x",
+   "arquivo": "parede_casa_branca_ext_porta_tabuas_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (sobrado de madeira branca, venezianas verdes, porta de madeira com bandeira), face frente: porta pregada com tábuas",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_branca_ext_porta_tabuas_y",
+   "arquivo": "parede_casa_branca_ext_porta_tabuas_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (sobrado de madeira branca, venezianas verdes, porta de madeira com bandeira), face frente: porta pregada com tábuas",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_branca_ext_janela_x",
+   "arquivo": "parede_casa_branca_ext_janela_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (sobrado de madeira branca, venezianas verdes, porta de madeira com bandeira), face frente: janela",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_branca_ext_janela_y",
+   "arquivo": "parede_casa_branca_ext_janela_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (sobrado de madeira branca, venezianas verdes, porta de madeira com bandeira), face frente: janela",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_branca_ext_janela_quebrada_x",
+   "arquivo": "parede_casa_branca_ext_janela_quebrada_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (sobrado de madeira branca, venezianas verdes, porta de madeira com bandeira), face frente: janela quebrada",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_branca_ext_janela_quebrada_y",
+   "arquivo": "parede_casa_branca_ext_janela_quebrada_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (sobrado de madeira branca, venezianas verdes, porta de madeira com bandeira), face frente: janela quebrada",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_branca_ext_tabuas_x",
+   "arquivo": "parede_casa_branca_ext_tabuas_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (sobrado de madeira branca, venezianas verdes, porta de madeira com bandeira), face frente: janela tapada com tábuas",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_branca_ext_tabuas_y",
+   "arquivo": "parede_casa_branca_ext_tabuas_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (sobrado de madeira branca, venezianas verdes, porta de madeira com bandeira), face frente: janela tapada com tábuas",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "canto_casa_branca_ext",
+   "arquivo": "canto_casa_branca_ext.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    4
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Canto externo da casa branca",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "telhado_casa_branca_x",
+   "arquivo": "telhado_casa_branca_x.png",
+   "grupo": "telhado",
+   "camada": "telhado",
+   "prioridade": 1,
+   "tamanho": [
+    176,
+    249
+   ],
+   "ancora": [
+    152,
+    169
+   ],
+   "celulas": [
+    1,
+    9
+   ],
+   "altura": 204,
+   "caixa_mundo": [
+    0,
+    -8,
+    16,
+    152
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Telhado de duas águas da casa branca (marrom), módulo de 1 célula x 9 de fundo; a _y vira oitão para a frente",
+   "elevacao": 152,
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "telhado_casa_branca_y",
+   "arquivo": "telhado_casa_branca_y.png",
+   "grupo": "telhado",
+   "camada": "telhado",
+   "prioridade": 1,
+   "tamanho": [
+    176,
+    249
+   ],
+   "ancora": [
+    24,
+    169
+   ],
+   "celulas": [
+    9,
+    1
+   ],
+   "altura": 204,
+   "caixa_mundo": [
+    -8,
+    0,
+    152,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Telhado de duas águas da casa branca (marrom), módulo de 1 célula x 9 de fundo; a _y vira oitão para a frente",
+   "elevacao": 152,
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "telhado_casa_branca_b_x",
+   "arquivo": "telhado_casa_branca_b_x.png",
+   "grupo": "telhado",
+   "camada": "telhado",
+   "prioridade": 1,
+   "tamanho": [
+    176,
+    249
+   ],
+   "ancora": [
+    152,
+    169
+   ],
+   "celulas": [
+    1,
+    9
+   ],
+   "altura": 204,
+   "caixa_mundo": [
+    0,
+    -8,
+    16,
+    152
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Variação do telhado da casa branca (alternar com o módulo comum para quebrar a repetição)",
+   "elevacao": 152,
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "telhado_casa_branca_b_y",
+   "arquivo": "telhado_casa_branca_b_y.png",
+   "grupo": "telhado",
+   "camada": "telhado",
+   "prioridade": 1,
+   "tamanho": [
+    176,
+    249
+   ],
+   "ancora": [
+    24,
+    169
+   ],
+   "celulas": [
+    9,
+    1
+   ],
+   "altura": 204,
+   "caixa_mundo": [
+    -8,
+    0,
+    152,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Variação do telhado da casa branca (alternar com o módulo comum para quebrar a repetição)",
+   "elevacao": 152,
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_chale_ext_lisa_x",
+   "arquivo": "parede_casa_chale_ext_lisa_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (chalé: base de pedra, tábuas verticais marrons, telhado verde íngreme), face frente: lisa",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_chale_ext_lisa_y",
+   "arquivo": "parede_casa_chale_ext_lisa_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (chalé: base de pedra, tábuas verticais marrons, telhado verde íngreme), face frente: lisa",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_chale_ext_porta_x",
+   "arquivo": "parede_casa_chale_ext_porta_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    9
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Casa (chalé: base de pedra, tábuas verticais marrons, telhado verde íngreme), face frente: porta da frente (degrau, luminária)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_chale_ext_porta_y",
+   "arquivo": "parede_casa_chale_ext_porta_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    9,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Casa (chalé: base de pedra, tábuas verticais marrons, telhado verde íngreme), face frente: porta da frente (degrau, luminária)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_chale_ext_porta_aberta_x",
+   "arquivo": "parede_casa_chale_ext_porta_aberta_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    9
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Casa (chalé: base de pedra, tábuas verticais marrons, telhado verde íngreme), face frente: porta aberta (folha para dentro)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_chale_ext_porta_aberta_y",
+   "arquivo": "parede_casa_chale_ext_porta_aberta_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    9,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Casa (chalé: base de pedra, tábuas verticais marrons, telhado verde íngreme), face frente: porta aberta (folha para dentro)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_chale_ext_porta_fundos_x",
+   "arquivo": "parede_casa_chale_ext_porta_fundos_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    9
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Casa (chalé: base de pedra, tábuas verticais marrons, telhado verde íngreme), face frente: porta dos fundos/cozinha",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_chale_ext_porta_fundos_y",
+   "arquivo": "parede_casa_chale_ext_porta_fundos_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    9,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Casa (chalé: base de pedra, tábuas verticais marrons, telhado verde íngreme), face frente: porta dos fundos/cozinha",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_chale_ext_porta_tabuas_x",
+   "arquivo": "parede_casa_chale_ext_porta_tabuas_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (chalé: base de pedra, tábuas verticais marrons, telhado verde íngreme), face frente: porta pregada com tábuas",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_chale_ext_porta_tabuas_y",
+   "arquivo": "parede_casa_chale_ext_porta_tabuas_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (chalé: base de pedra, tábuas verticais marrons, telhado verde íngreme), face frente: porta pregada com tábuas",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_chale_ext_janela_x",
+   "arquivo": "parede_casa_chale_ext_janela_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (chalé: base de pedra, tábuas verticais marrons, telhado verde íngreme), face frente: janela",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_chale_ext_janela_y",
+   "arquivo": "parede_casa_chale_ext_janela_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (chalé: base de pedra, tábuas verticais marrons, telhado verde íngreme), face frente: janela",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_chale_ext_janela_quebrada_x",
+   "arquivo": "parede_casa_chale_ext_janela_quebrada_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (chalé: base de pedra, tábuas verticais marrons, telhado verde íngreme), face frente: janela quebrada",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_chale_ext_janela_quebrada_y",
+   "arquivo": "parede_casa_chale_ext_janela_quebrada_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (chalé: base de pedra, tábuas verticais marrons, telhado verde íngreme), face frente: janela quebrada",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_chale_ext_tabuas_x",
+   "arquivo": "parede_casa_chale_ext_tabuas_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (chalé: base de pedra, tábuas verticais marrons, telhado verde íngreme), face frente: janela tapada com tábuas",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_chale_ext_tabuas_y",
+   "arquivo": "parede_casa_chale_ext_tabuas_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (chalé: base de pedra, tábuas verticais marrons, telhado verde íngreme), face frente: janela tapada com tábuas",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "canto_casa_chale_ext",
+   "arquivo": "canto_casa_chale_ext.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    4
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Canto externo da casa chale",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "telhado_casa_chale_x",
+   "arquivo": "telhado_casa_chale_x.png",
+   "grupo": "telhado",
+   "camada": "telhado",
+   "prioridade": 1,
+   "tamanho": [
+    160,
+    189
+   ],
+   "ancora": [
+    136,
+    117
+   ],
+   "celulas": [
+    1,
+    8
+   ],
+   "altura": 148,
+   "caixa_mundo": [
+    0,
+    -8,
+    16,
+    136
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Telhado de duas águas da casa chale (metal verde), módulo de 1 célula x 8 de fundo; a _y vira oitão para a frente",
+   "elevacao": 76,
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "telhado_casa_chale_y",
+   "arquivo": "telhado_casa_chale_y.png",
+   "grupo": "telhado",
+   "camada": "telhado",
+   "prioridade": 1,
+   "tamanho": [
+    160,
+    189
+   ],
+   "ancora": [
+    24,
+    117
+   ],
+   "celulas": [
+    8,
+    1
+   ],
+   "altura": 148,
+   "caixa_mundo": [
+    -8,
+    0,
+    136,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Telhado de duas águas da casa chale (metal verde), módulo de 1 célula x 8 de fundo; a _y vira oitão para a frente",
+   "elevacao": 76,
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "telhado_casa_chale_b_x",
+   "arquivo": "telhado_casa_chale_b_x.png",
+   "grupo": "telhado",
+   "camada": "telhado",
+   "prioridade": 1,
+   "tamanho": [
+    160,
+    189
+   ],
+   "ancora": [
+    136,
+    117
+   ],
+   "celulas": [
+    1,
+    8
+   ],
+   "altura": 148,
+   "caixa_mundo": [
+    0,
+    -8,
+    16,
+    136
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Variação do telhado da casa chale (alternar com o módulo comum para quebrar a repetição)",
+   "elevacao": 76,
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "telhado_casa_chale_b_y",
+   "arquivo": "telhado_casa_chale_b_y.png",
+   "grupo": "telhado",
+   "camada": "telhado",
+   "prioridade": 1,
+   "tamanho": [
+    160,
+    189
+   ],
+   "ancora": [
+    24,
+    117
+   ],
+   "celulas": [
+    8,
+    1
+   ],
+   "altura": 148,
+   "caixa_mundo": [
+    -8,
+    0,
+    136,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Variação do telhado da casa chale (alternar com o módulo comum para quebrar a repetição)",
+   "elevacao": 76,
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "chamine_casa_chale",
+   "arquivo": "chamine_casa_chale.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    174
+   ],
+   "ancora": [
+    16,
+    158
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 164,
+   "caixa_mundo": [
+    4,
+    2,
+    14,
+    14
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Chaminé de pedra encostada no oitão da casa chale (célula fora da parede +x)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_reboco_ext_lisa_x",
+   "arquivo": "parede_casa_reboco_ext_lisa_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    102
+   ],
+   "ancora": [
+    16,
+    86
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 86,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (térrea de reboco cinza, laje com platibanda, porta azul, garagem), face frente: lisa",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_reboco_ext_lisa_y",
+   "arquivo": "parede_casa_reboco_ext_lisa_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    102
+   ],
+   "ancora": [
+    16,
+    86
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 86,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (térrea de reboco cinza, laje com platibanda, porta azul, garagem), face frente: lisa",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_reboco_ext_porta_x",
+   "arquivo": "parede_casa_reboco_ext_porta_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    102
+   ],
+   "ancora": [
+    16,
+    86
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 86,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    9
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Casa (térrea de reboco cinza, laje com platibanda, porta azul, garagem), face frente: porta da frente (degrau, luminária)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_reboco_ext_porta_y",
+   "arquivo": "parede_casa_reboco_ext_porta_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    102
+   ],
+   "ancora": [
+    16,
+    86
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 86,
+   "caixa_mundo": [
+    0,
+    0,
+    9,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Casa (térrea de reboco cinza, laje com platibanda, porta azul, garagem), face frente: porta da frente (degrau, luminária)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_reboco_ext_porta_aberta_x",
+   "arquivo": "parede_casa_reboco_ext_porta_aberta_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    102
+   ],
+   "ancora": [
+    16,
+    86
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 86,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    9
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Casa (térrea de reboco cinza, laje com platibanda, porta azul, garagem), face frente: porta aberta (folha para dentro)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_reboco_ext_porta_aberta_y",
+   "arquivo": "parede_casa_reboco_ext_porta_aberta_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    102
+   ],
+   "ancora": [
+    16,
+    86
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 86,
+   "caixa_mundo": [
+    0,
+    0,
+    9,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Casa (térrea de reboco cinza, laje com platibanda, porta azul, garagem), face frente: porta aberta (folha para dentro)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_reboco_ext_porta_fundos_x",
+   "arquivo": "parede_casa_reboco_ext_porta_fundos_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    102
+   ],
+   "ancora": [
+    16,
+    86
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 86,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    9
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Casa (térrea de reboco cinza, laje com platibanda, porta azul, garagem), face frente: porta dos fundos/cozinha",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_reboco_ext_porta_fundos_y",
+   "arquivo": "parede_casa_reboco_ext_porta_fundos_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    102
+   ],
+   "ancora": [
+    16,
+    86
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 86,
+   "caixa_mundo": [
+    0,
+    0,
+    9,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Casa (térrea de reboco cinza, laje com platibanda, porta azul, garagem), face frente: porta dos fundos/cozinha",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_reboco_ext_porta_tabuas_x",
+   "arquivo": "parede_casa_reboco_ext_porta_tabuas_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    102
+   ],
+   "ancora": [
+    16,
+    86
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 86,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (térrea de reboco cinza, laje com platibanda, porta azul, garagem), face frente: porta pregada com tábuas",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_reboco_ext_porta_tabuas_y",
+   "arquivo": "parede_casa_reboco_ext_porta_tabuas_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    102
+   ],
+   "ancora": [
+    16,
+    86
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 86,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (térrea de reboco cinza, laje com platibanda, porta azul, garagem), face frente: porta pregada com tábuas",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_reboco_ext_janela_x",
+   "arquivo": "parede_casa_reboco_ext_janela_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    102
+   ],
+   "ancora": [
+    16,
+    86
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 86,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (térrea de reboco cinza, laje com platibanda, porta azul, garagem), face frente: janela",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_reboco_ext_janela_y",
+   "arquivo": "parede_casa_reboco_ext_janela_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    102
+   ],
+   "ancora": [
+    16,
+    86
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 86,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (térrea de reboco cinza, laje com platibanda, porta azul, garagem), face frente: janela",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_reboco_ext_janela_quebrada_x",
+   "arquivo": "parede_casa_reboco_ext_janela_quebrada_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    102
+   ],
+   "ancora": [
+    16,
+    86
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 86,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (térrea de reboco cinza, laje com platibanda, porta azul, garagem), face frente: janela quebrada",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_reboco_ext_janela_quebrada_y",
+   "arquivo": "parede_casa_reboco_ext_janela_quebrada_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    102
+   ],
+   "ancora": [
+    16,
+    86
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 86,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (térrea de reboco cinza, laje com platibanda, porta azul, garagem), face frente: janela quebrada",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_reboco_ext_tabuas_x",
+   "arquivo": "parede_casa_reboco_ext_tabuas_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    102
+   ],
+   "ancora": [
+    16,
+    86
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 86,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (térrea de reboco cinza, laje com platibanda, porta azul, garagem), face frente: janela tapada com tábuas",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_reboco_ext_tabuas_y",
+   "arquivo": "parede_casa_reboco_ext_tabuas_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    102
+   ],
+   "ancora": [
+    16,
+    86
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 86,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (térrea de reboco cinza, laje com platibanda, porta azul, garagem), face frente: janela tapada com tábuas",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_reboco_ext_garagem_x",
+   "arquivo": "parede_casa_reboco_ext_garagem_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    102
+   ],
+   "ancora": [
+    16,
+    86
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 86,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (térrea de reboco cinza, laje com platibanda, porta azul, garagem), face frente: porta de garagem (contínua de célula em célula)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_reboco_ext_garagem_y",
+   "arquivo": "parede_casa_reboco_ext_garagem_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    102
+   ],
+   "ancora": [
+    16,
+    86
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 86,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (térrea de reboco cinza, laje com platibanda, porta azul, garagem), face frente: porta de garagem (contínua de célula em célula)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_reboco_ext_garagem_aberta_x",
+   "arquivo": "parede_casa_reboco_ext_garagem_aberta_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    102
+   ],
+   "ancora": [
+    16,
+    86
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 86,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (térrea de reboco cinza, laje com platibanda, porta azul, garagem), face frente: garagem meio aberta",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_reboco_ext_garagem_aberta_y",
+   "arquivo": "parede_casa_reboco_ext_garagem_aberta_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    102
+   ],
+   "ancora": [
+    16,
+    86
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 86,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (térrea de reboco cinza, laje com platibanda, porta azul, garagem), face frente: garagem meio aberta",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "canto_casa_reboco_ext",
+   "arquivo": "canto_casa_reboco_ext.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    102
+   ],
+   "ancora": [
+    16,
+    86
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 86,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    4
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Canto externo da casa reboco",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "telhado_casa_reboco",
+   "arquivo": "telhado_casa_reboco.png",
+   "grupo": "telhado",
+   "camada": "telhado",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    96
+   ],
+   "ancora": [
+    16,
+    80
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 80,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Laje da casa de reboco (manta e brita)",
+   "elevacao": 76,
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "telhado_casa_reboco_b",
+   "arquivo": "telhado_casa_reboco_b.png",
+   "grupo": "telhado",
+   "camada": "telhado",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    96
+   ],
+   "ancora": [
+    16,
+    80
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 80,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Laje da casa de reboco com poça",
+   "elevacao": 76,
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_verde_ext_lisa_x",
+   "arquivo": "parede_casa_verde_ext_lisa_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (bangalô de escamas verdes, acabamento creme, telha cerâmica), face frente: lisa",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_verde_ext_lisa_y",
+   "arquivo": "parede_casa_verde_ext_lisa_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (bangalô de escamas verdes, acabamento creme, telha cerâmica), face frente: lisa",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_verde_ext_porta_x",
+   "arquivo": "parede_casa_verde_ext_porta_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    9
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Casa (bangalô de escamas verdes, acabamento creme, telha cerâmica), face frente: porta da frente (degrau, luminária)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_verde_ext_porta_y",
+   "arquivo": "parede_casa_verde_ext_porta_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    9,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Casa (bangalô de escamas verdes, acabamento creme, telha cerâmica), face frente: porta da frente (degrau, luminária)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_verde_ext_porta_aberta_x",
+   "arquivo": "parede_casa_verde_ext_porta_aberta_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    9
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Casa (bangalô de escamas verdes, acabamento creme, telha cerâmica), face frente: porta aberta (folha para dentro)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_verde_ext_porta_aberta_y",
+   "arquivo": "parede_casa_verde_ext_porta_aberta_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    9,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Casa (bangalô de escamas verdes, acabamento creme, telha cerâmica), face frente: porta aberta (folha para dentro)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_verde_ext_porta_fundos_x",
+   "arquivo": "parede_casa_verde_ext_porta_fundos_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    9
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Casa (bangalô de escamas verdes, acabamento creme, telha cerâmica), face frente: porta dos fundos/cozinha",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_verde_ext_porta_fundos_y",
+   "arquivo": "parede_casa_verde_ext_porta_fundos_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    9,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Casa (bangalô de escamas verdes, acabamento creme, telha cerâmica), face frente: porta dos fundos/cozinha",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_verde_ext_porta_tabuas_x",
+   "arquivo": "parede_casa_verde_ext_porta_tabuas_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (bangalô de escamas verdes, acabamento creme, telha cerâmica), face frente: porta pregada com tábuas",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_verde_ext_porta_tabuas_y",
+   "arquivo": "parede_casa_verde_ext_porta_tabuas_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (bangalô de escamas verdes, acabamento creme, telha cerâmica), face frente: porta pregada com tábuas",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_verde_ext_janela_x",
+   "arquivo": "parede_casa_verde_ext_janela_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (bangalô de escamas verdes, acabamento creme, telha cerâmica), face frente: janela",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_verde_ext_janela_y",
+   "arquivo": "parede_casa_verde_ext_janela_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (bangalô de escamas verdes, acabamento creme, telha cerâmica), face frente: janela",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_verde_ext_janela_quebrada_x",
+   "arquivo": "parede_casa_verde_ext_janela_quebrada_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (bangalô de escamas verdes, acabamento creme, telha cerâmica), face frente: janela quebrada",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_verde_ext_janela_quebrada_y",
+   "arquivo": "parede_casa_verde_ext_janela_quebrada_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (bangalô de escamas verdes, acabamento creme, telha cerâmica), face frente: janela quebrada",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_verde_ext_tabuas_x",
+   "arquivo": "parede_casa_verde_ext_tabuas_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (bangalô de escamas verdes, acabamento creme, telha cerâmica), face frente: janela tapada com tábuas",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_verde_ext_tabuas_y",
+   "arquivo": "parede_casa_verde_ext_tabuas_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (bangalô de escamas verdes, acabamento creme, telha cerâmica), face frente: janela tapada com tábuas",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "canto_casa_verde_ext",
+   "arquivo": "canto_casa_verde_ext.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    4
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Canto externo da casa verde",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "telhado_casa_verde_x",
+   "arquivo": "telhado_casa_verde_x.png",
+   "grupo": "telhado",
+   "camada": "telhado",
+   "prioridade": 1,
+   "tamanho": [
+    144,
+    155
+   ],
+   "ancora": [
+    120,
+    91
+   ],
+   "celulas": [
+    1,
+    7
+   ],
+   "altura": 119,
+   "caixa_mundo": [
+    0,
+    -8,
+    16,
+    120
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Telhado de duas águas da casa verde (ceramica), módulo de 1 célula x 7 de fundo; a _y vira oitão para a frente",
+   "elevacao": 76,
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "telhado_casa_verde_y",
+   "arquivo": "telhado_casa_verde_y.png",
+   "grupo": "telhado",
+   "camada": "telhado",
+   "prioridade": 1,
+   "tamanho": [
+    144,
+    155
+   ],
+   "ancora": [
+    24,
+    91
+   ],
+   "celulas": [
+    7,
+    1
+   ],
+   "altura": 119,
+   "caixa_mundo": [
+    -8,
+    0,
+    120,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Telhado de duas águas da casa verde (ceramica), módulo de 1 célula x 7 de fundo; a _y vira oitão para a frente",
+   "elevacao": 76,
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "telhado_casa_verde_b_x",
+   "arquivo": "telhado_casa_verde_b_x.png",
+   "grupo": "telhado",
+   "camada": "telhado",
+   "prioridade": 1,
+   "tamanho": [
+    144,
+    155
+   ],
+   "ancora": [
+    120,
+    91
+   ],
+   "celulas": [
+    1,
+    7
+   ],
+   "altura": 119,
+   "caixa_mundo": [
+    0,
+    -8,
+    16,
+    120
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Variação do telhado da casa verde (alternar com o módulo comum para quebrar a repetição)",
+   "elevacao": 76,
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "telhado_casa_verde_b_y",
+   "arquivo": "telhado_casa_verde_b_y.png",
+   "grupo": "telhado",
+   "camada": "telhado",
+   "prioridade": 1,
+   "tamanho": [
+    144,
+    155
+   ],
+   "ancora": [
+    24,
+    91
+   ],
+   "celulas": [
+    7,
+    1
+   ],
+   "altura": 119,
+   "caixa_mundo": [
+    -8,
+    0,
+    120,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Variação do telhado da casa verde (alternar com o módulo comum para quebrar a repetição)",
+   "elevacao": 76,
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_velha_ext_lisa_x",
+   "arquivo": "parede_casa_velha_ext_lisa_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (sobrado velho de tábuas creme descascadas, telhado remendado), face frente: lisa",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_velha_ext_lisa_y",
+   "arquivo": "parede_casa_velha_ext_lisa_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (sobrado velho de tábuas creme descascadas, telhado remendado), face frente: lisa",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_velha_ext_porta_x",
+   "arquivo": "parede_casa_velha_ext_porta_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    9
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Casa (sobrado velho de tábuas creme descascadas, telhado remendado), face frente: porta da frente (degrau, luminária)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_velha_ext_porta_y",
+   "arquivo": "parede_casa_velha_ext_porta_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    9,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Casa (sobrado velho de tábuas creme descascadas, telhado remendado), face frente: porta da frente (degrau, luminária)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_velha_ext_porta_aberta_x",
+   "arquivo": "parede_casa_velha_ext_porta_aberta_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    9
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Casa (sobrado velho de tábuas creme descascadas, telhado remendado), face frente: porta aberta (folha para dentro)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_velha_ext_porta_aberta_y",
+   "arquivo": "parede_casa_velha_ext_porta_aberta_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    9,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Casa (sobrado velho de tábuas creme descascadas, telhado remendado), face frente: porta aberta (folha para dentro)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_velha_ext_porta_fundos_x",
+   "arquivo": "parede_casa_velha_ext_porta_fundos_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    9
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Casa (sobrado velho de tábuas creme descascadas, telhado remendado), face frente: porta dos fundos/cozinha",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_velha_ext_porta_fundos_y",
+   "arquivo": "parede_casa_velha_ext_porta_fundos_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    9,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Casa (sobrado velho de tábuas creme descascadas, telhado remendado), face frente: porta dos fundos/cozinha",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_velha_ext_porta_tabuas_x",
+   "arquivo": "parede_casa_velha_ext_porta_tabuas_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (sobrado velho de tábuas creme descascadas, telhado remendado), face frente: porta pregada com tábuas",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_velha_ext_porta_tabuas_y",
+   "arquivo": "parede_casa_velha_ext_porta_tabuas_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (sobrado velho de tábuas creme descascadas, telhado remendado), face frente: porta pregada com tábuas",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_velha_ext_janela_x",
+   "arquivo": "parede_casa_velha_ext_janela_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (sobrado velho de tábuas creme descascadas, telhado remendado), face frente: janela",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_velha_ext_janela_y",
+   "arquivo": "parede_casa_velha_ext_janela_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (sobrado velho de tábuas creme descascadas, telhado remendado), face frente: janela",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_velha_ext_janela_quebrada_x",
+   "arquivo": "parede_casa_velha_ext_janela_quebrada_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (sobrado velho de tábuas creme descascadas, telhado remendado), face frente: janela quebrada",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_velha_ext_janela_quebrada_y",
+   "arquivo": "parede_casa_velha_ext_janela_quebrada_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (sobrado velho de tábuas creme descascadas, telhado remendado), face frente: janela quebrada",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_velha_ext_tabuas_x",
+   "arquivo": "parede_casa_velha_ext_tabuas_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (sobrado velho de tábuas creme descascadas, telhado remendado), face frente: janela tapada com tábuas",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_casa_velha_ext_tabuas_y",
+   "arquivo": "parede_casa_velha_ext_tabuas_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casa (sobrado velho de tábuas creme descascadas, telhado remendado), face frente: janela tapada com tábuas",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "canto_casa_velha_ext",
+   "arquivo": "canto_casa_velha_ext.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    168
+   ],
+   "ancora": [
+    16,
+    152
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 152,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    4
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Canto externo da casa velha",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "telhado_casa_velha_x",
+   "arquivo": "telhado_casa_velha_x.png",
+   "grupo": "telhado",
+   "camada": "telhado",
+   "prioridade": 1,
+   "tamanho": [
+    160,
+    247
+   ],
+   "ancora": [
+    136,
+    175
+   ],
+   "celulas": [
+    1,
+    8
+   ],
+   "altura": 207,
+   "caixa_mundo": [
+    0,
+    -8,
+    16,
+    136
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Telhado de duas águas da casa velha (asfalto remendo), módulo de 1 célula x 8 de fundo; a _y vira oitão para a frente",
+   "elevacao": 152,
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "telhado_casa_velha_y",
+   "arquivo": "telhado_casa_velha_y.png",
+   "grupo": "telhado",
+   "camada": "telhado",
+   "prioridade": 1,
+   "tamanho": [
+    160,
+    247
+   ],
+   "ancora": [
+    24,
+    175
+   ],
+   "celulas": [
+    8,
+    1
+   ],
+   "altura": 207,
+   "caixa_mundo": [
+    -8,
+    0,
+    136,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Telhado de duas águas da casa velha (asfalto remendo), módulo de 1 célula x 8 de fundo; a _y vira oitão para a frente",
+   "elevacao": 152,
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "telhado_casa_velha_b_x",
+   "arquivo": "telhado_casa_velha_b_x.png",
+   "grupo": "telhado",
+   "camada": "telhado",
+   "prioridade": 1,
+   "tamanho": [
+    160,
+    247
+   ],
+   "ancora": [
+    136,
+    175
+   ],
+   "celulas": [
+    1,
+    8
+   ],
+   "altura": 207,
+   "caixa_mundo": [
+    0,
+    -8,
+    16,
+    136
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Variação do telhado da casa velha (alternar com o módulo comum para quebrar a repetição)",
+   "elevacao": 152,
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "telhado_casa_velha_b_y",
+   "arquivo": "telhado_casa_velha_b_y.png",
+   "grupo": "telhado",
+   "camada": "telhado",
+   "prioridade": 1,
+   "tamanho": [
+    160,
+    247
+   ],
+   "ancora": [
+    24,
+    175
+   ],
+   "celulas": [
+    8,
+    1
+   ],
+   "altura": 207,
+   "caixa_mundo": [
+    -8,
+    0,
+    136,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Variação do telhado da casa velha (alternar com o módulo comum para quebrar a repetição)",
+   "elevacao": 152,
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "varanda_coluna",
+   "arquivo": "varanda_coluna.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    76
+   ],
+   "ancora": [
+    16,
+    60
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 67,
+   "caixa_mundo": [
+    4,
+    10,
+    10,
+    16
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Coluna branca da varanda (borda da frente da célula)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "varanda_coluna_madeira",
+   "arquivo": "varanda_coluna_madeira.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    76
+   ],
+   "ancora": [
+    16,
+    60
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 67,
+   "caixa_mundo": [
+    4,
+    10,
+    10,
+    16
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Coluna de madeira da varanda",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "varanda_cobertura_x",
+   "arquivo": "varanda_cobertura_x.png",
+   "grupo": "telhado",
+   "camada": "telhado",
+   "prioridade": 1,
+   "tamanho": [
+    68,
+    108
+   ],
+   "ancora": [
+    52,
+    76
+   ],
+   "celulas": [
+    1,
+    3
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    52
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Cobertura da varanda (1 x 3, água única, beiral branco), encosta na fachada",
+   "elevacao": 64,
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "varanda_cobertura_y",
+   "arquivo": "varanda_cobertura_y.png",
+   "grupo": "telhado",
+   "camada": "telhado",
+   "prioridade": 1,
+   "tamanho": [
+    68,
+    108
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    3,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    52,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Cobertura da varanda (1 x 3, água única, beiral branco), encosta na fachada",
+   "elevacao": 64,
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "varanda_cobertura_metal_x",
+   "arquivo": "varanda_cobertura_metal_x.png",
+   "grupo": "telhado",
+   "camada": "telhado",
+   "prioridade": 2,
+   "tamanho": [
+    68,
+    108
+   ],
+   "ancora": [
+    52,
+    76
+   ],
+   "celulas": [
+    1,
+    3
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    52
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Cobertura da varanda de chapa verde",
+   "elevacao": 64,
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "varanda_cobertura_metal_y",
+   "arquivo": "varanda_cobertura_metal_y.png",
+   "grupo": "telhado",
+   "camada": "telhado",
+   "prioridade": 2,
+   "tamanho": [
+    68,
+    108
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    3,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    52,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Cobertura da varanda de chapa verde",
+   "elevacao": 64,
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "varanda_guarda_corpo_x",
+   "arquivo": "varanda_guarda_corpo_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    34
+   ],
+   "ancora": [
+    16,
+    18
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 24,
+   "caixa_mundo": [
+    0,
+    12,
+    16,
+    14
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Guarda-corpo branco da varanda (borda +A)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "varanda_guarda_corpo_y",
+   "arquivo": "varanda_guarda_corpo_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    34
+   ],
+   "ancora": [
+    16,
+    18
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 24,
+   "caixa_mundo": [
+    12,
+    0,
+    14,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Guarda-corpo branco da varanda (borda +A)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "varanda_guarda_corpo_madeira_x",
+   "arquivo": "varanda_guarda_corpo_madeira_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    34
+   ],
+   "ancora": [
+    16,
+    18
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 24,
+   "caixa_mundo": [
+    0,
+    12,
+    16,
+    14
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Guarda-corpo de madeira",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "varanda_guarda_corpo_madeira_y",
+   "arquivo": "varanda_guarda_corpo_madeira_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    34
+   ],
+   "ancora": [
+    16,
+    18
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 24,
+   "caixa_mundo": [
+    12,
+    0,
+    14,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Guarda-corpo de madeira",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "cadeira_balanco_x",
+   "arquivo": "cadeira_balanco_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    49
+   ],
+   "ancora": [
+    16,
+    33
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 36,
+   "caixa_mundo": [
+    3,
+    1,
+    13.5,
+    15
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Cadeira de balanço com manta (varanda)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "cadeira_balanco_y",
+   "arquivo": "cadeira_balanco_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    49
+   ],
+   "ancora": [
+    16,
+    33
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 36,
+   "caixa_mundo": [
+    1,
+    3,
+    15,
+    13.5
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Cadeira de balanço com manta (varanda)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "cerca_ripas_x",
+   "arquivo": "cerca_ripas_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    70
+   ],
+   "ancora": [
+    16,
+    46
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 48,
+   "caixa_mundo": [
+    0,
+    5,
+    34.6,
+    9
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Cerca alta de ripas (módulo de 2 células)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "cerca_ripas_y",
+   "arquivo": "cerca_ripas_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    70
+   ],
+   "ancora": [
+    32,
+    46
+   ],
+   "celulas": [
+    1,
+    2
+   ],
+   "altura": 48,
+   "caixa_mundo": [
+    5,
+    0,
+    9,
+    34.6
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Cerca alta de ripas (módulo de 2 células)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "cerca_ripas_portao_x",
+   "arquivo": "cerca_ripas_portao_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    70
+   ],
+   "ancora": [
+    16,
+    46
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 48,
+   "caixa_mundo": [
+    0,
+    5,
+    34.6,
+    10
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Portão da cerca de ripas (fechado)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "cerca_ripas_portao_y",
+   "arquivo": "cerca_ripas_portao_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    70
+   ],
+   "ancora": [
+    32,
+    46
+   ],
+   "celulas": [
+    1,
+    2
+   ],
+   "altura": 48,
+   "caixa_mundo": [
+    5,
+    0,
+    10,
+    34.6
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Portão da cerca de ripas (fechado)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "cerca_ripas_portao_aberto_x",
+   "arquivo": "cerca_ripas_portao_aberto_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    80,
+    86
+   ],
+   "ancora": [
+    48,
+    46
+   ],
+   "celulas": [
+    2,
+    3
+   ],
+   "altura": 48,
+   "caixa_mundo": [
+    0,
+    5,
+    6,
+    36.4
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Portão da cerca de ripas aberto para +A",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "cerca_ripas_portao_aberto_y",
+   "arquivo": "cerca_ripas_portao_aberto_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    80,
+    86
+   ],
+   "ancora": [
+    32,
+    46
+   ],
+   "celulas": [
+    3,
+    2
+   ],
+   "altura": 48,
+   "caixa_mundo": [
+    5,
+    0,
+    36.4,
+    6
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Portão da cerca de ripas aberto para +A",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "cerca_ripas_fim_x",
+   "arquivo": "cerca_ripas_fim_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    62
+   ],
+   "ancora": [
+    16,
+    46
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 48,
+   "caixa_mundo": [
+    0,
+    5,
+    3,
+    9
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Mourão que fecha a cerca de ripas",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "cerca_ripas_fim_y",
+   "arquivo": "cerca_ripas_fim_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    62
+   ],
+   "ancora": [
+    16,
+    46
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 48,
+   "caixa_mundo": [
+    5,
+    0,
+    9,
+    3
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Mourão que fecha a cerca de ripas",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "cerca_madeira_portao_x",
+   "arquivo": "cerca_madeira_portao_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    53
+   ],
+   "ancora": [
+    16,
+    29
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 31,
+   "caixa_mundo": [
+    0,
+    5,
+    31,
+    9
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Portão da cerca de estacas (fechado)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "cerca_madeira_portao_y",
+   "arquivo": "cerca_madeira_portao_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    53
+   ],
+   "ancora": [
+    32,
+    29
+   ],
+   "celulas": [
+    1,
+    2
+   ],
+   "altura": 31,
+   "caixa_mundo": [
+    5,
+    0,
+    9,
+    31
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Portão da cerca de estacas (fechado)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "cerca_madeira_portao_aberto_x",
+   "arquivo": "cerca_madeira_portao_aberto_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    64,
+    61
+   ],
+   "ancora": [
+    32,
+    29
+   ],
+   "celulas": [
+    2,
+    2
+   ],
+   "altura": 31,
+   "caixa_mundo": [
+    0,
+    5,
+    5.5,
+    32.5
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Portão da cerca de estacas aberto",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "cerca_madeira_portao_aberto_y",
+   "arquivo": "cerca_madeira_portao_aberto_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    64,
+    61
+   ],
+   "ancora": [
+    32,
+    29
+   ],
+   "celulas": [
+    2,
+    2
+   ],
+   "altura": 31,
+   "caixa_mundo": [
+    5,
+    0,
+    32.5,
+    5.5
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Portão da cerca de estacas aberto",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "muro_baixo_x",
+   "arquivo": "muro_baixo_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    48
+   ],
+   "ancora": [
+    16,
+    24
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 25,
+   "caixa_mundo": [
+    -0.5,
+    4,
+    32.5,
+    12
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Mureta de tijolo com capa (2 células)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "muro_baixo_y",
+   "arquivo": "muro_baixo_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    48
+   ],
+   "ancora": [
+    32,
+    24
+   ],
+   "celulas": [
+    1,
+    2
+   ],
+   "altura": 25,
+   "caixa_mundo": [
+    4,
+    -0.5,
+    12,
+    32.5
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Mureta de tijolo com capa (2 células)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "muro_pilar",
+   "arquivo": "muro_pilar.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    57
+   ],
+   "ancora": [
+    16,
+    41
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 47,
+   "caixa_mundo": [
+    1,
+    1,
+    15,
+    15
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Pilar de tijolo com luminária (ponta da mureta, portão)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "muro_pilar_b",
+   "arquivo": "muro_pilar_b.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    52
+   ],
+   "ancora": [
+    16,
+    36
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 37,
+   "caixa_mundo": [
+    1,
+    1,
+    15,
+    15
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Pilar de tijolo sem luminária",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "portao_ferro_x",
+   "arquivo": "portao_ferro_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    53
+   ],
+   "ancora": [
+    16,
+    29
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 33,
+   "caixa_mundo": [
+    1,
+    6.8,
+    31,
+    8.2
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Portão de ferro (2 células)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "portao_ferro_y",
+   "arquivo": "portao_ferro_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    53
+   ],
+   "ancora": [
+    32,
+    29
+   ],
+   "celulas": [
+    1,
+    2
+   ],
+   "altura": 33,
+   "caixa_mundo": [
+    6.8,
+    1,
+    8.2,
+    31
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Portão de ferro (2 células)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "portao_ferro_aberto_x",
+   "arquivo": "portao_ferro_aberto_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    80,
+    69
+   ],
+   "ancora": [
+    48,
+    29
+   ],
+   "celulas": [
+    2,
+    3
+   ],
+   "altura": 33,
+   "caixa_mundo": [
+    0.8,
+    8,
+    2.2,
+    34.2
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Portão de ferro aberto para +A",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "portao_ferro_aberto_y",
+   "arquivo": "portao_ferro_aberto_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    80,
+    69
+   ],
+   "ancora": [
+    32,
+    29
+   ],
+   "celulas": [
+    3,
+    2
+   ],
+   "altura": 33,
+   "caixa_mundo": [
+    8,
+    0.8,
+    34.2,
+    2.2
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Portão de ferro aberto para +A",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "cerca_viva_x",
+   "arquivo": "cerca_viva_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    52
+   ],
+   "ancora": [
+    16,
+    28
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 32,
+   "caixa_mundo": [
+    0,
+    2.02,
+    32,
+    13.95
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Cerca viva podada (2 células)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "cerca_viva_y",
+   "arquivo": "cerca_viva_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    52
+   ],
+   "ancora": [
+    32,
+    28
+   ],
+   "celulas": [
+    1,
+    2
+   ],
+   "altura": 32,
+   "caixa_mundo": [
+    2.02,
+    0,
+    13.95,
+    32
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Cerca viva podada (2 células)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "cerca_viva_falha_x",
+   "arquivo": "cerca_viva_falha_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 2,
+   "tamanho": [
+    48,
+    53
+   ],
+   "ancora": [
+    16,
+    29
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 32,
+   "caixa_mundo": [
+    0,
+    2.05,
+    32,
+    13.99
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Cerca viva com falha (dá para passar)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "cerca_viva_falha_y",
+   "arquivo": "cerca_viva_falha_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 2,
+   "tamanho": [
+    48,
+    53
+   ],
+   "ancora": [
+    32,
+    29
+   ],
+   "celulas": [
+    1,
+    2
+   ],
+   "altura": 32,
+   "caixa_mundo": [
+    2.05,
+    0,
+    13.99,
+    32
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Cerca viva com falha (dá para passar)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "varal_x",
+   "arquivo": "varal_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    80,
+    90
+   ],
+   "ancora": [
+    16,
+    50
+   ],
+   "celulas": [
+    4,
+    1
+   ],
+   "altura": 52,
+   "caixa_mundo": [
+    1.5,
+    3,
+    63.5,
+    13
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Varal com lençol e roupas (4 células)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "varal_y",
+   "arquivo": "varal_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    80,
+    90
+   ],
+   "ancora": [
+    64,
+    50
+   ],
+   "celulas": [
+    1,
+    4
+   ],
+   "altura": 52,
+   "caixa_mundo": [
+    3,
+    1.5,
+    13,
+    63.5
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Varal com lençol e roupas (4 células)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "varal_uniforme_x",
+   "arquivo": "varal_uniforme_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    80,
+    90
+   ],
+   "ancora": [
+    16,
+    50
+   ],
+   "celulas": [
+    4,
+    1
+   ],
+   "altura": 52,
+   "caixa_mundo": [
+    1.5,
+    3,
+    63.5,
+    13
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Varal com farda azul da polícia e cesto",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "varal_uniforme_y",
+   "arquivo": "varal_uniforme_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    80,
+    90
+   ],
+   "ancora": [
+    64,
+    50
+   ],
+   "celulas": [
+    1,
+    4
+   ],
+   "altura": 52,
+   "caixa_mundo": [
+    3,
+    1.5,
+    13,
+    63.5
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Varal com farda azul da polícia e cesto",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "balanco_x",
+   "arquivo": "balanco_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    96,
+    97
+   ],
+   "ancora": [
+    32,
+    49
+   ],
+   "celulas": [
+    4,
+    2
+   ],
+   "altura": 57,
+   "caixa_mundo": [
+    1,
+    2.0,
+    63,
+    32.0
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Balanço de cavalete, um assento torto",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "balanco_y",
+   "arquivo": "balanco_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    96,
+    97
+   ],
+   "ancora": [
+    64,
+    49
+   ],
+   "celulas": [
+    2,
+    4
+   ],
+   "altura": 57,
+   "caixa_mundo": [
+    2.0,
+    1,
+    32.0,
+    63
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Balanço de cavalete, um assento torto",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "escorregador_x",
+   "arquivo": "escorregador_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    96,
+    83
+   ],
+   "ancora": [
+    32,
+    35
+   ],
+   "celulas": [
+    4,
+    2
+   ],
+   "altura": 40,
+   "caixa_mundo": [
+    2,
+    8,
+    62,
+    24
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Escorregador (desce para +L)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "escorregador_y",
+   "arquivo": "escorregador_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    96,
+    83
+   ],
+   "ancora": [
+    64,
+    35
+   ],
+   "celulas": [
+    2,
+    4
+   ],
+   "altura": 40,
+   "caixa_mundo": [
+    8,
+    2,
+    24,
+    62
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Escorregador (desce para +L)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "caixa_areia",
+   "arquivo": "caixa_areia.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 2,
+   "tamanho": [
+    64,
+    38
+   ],
+   "ancora": [
+    32,
+    6
+   ],
+   "celulas": [
+    2,
+    2
+   ],
+   "altura": 8,
+   "caixa_mundo": [
+    0,
+    0,
+    32,
+    32
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Caixa de areia com balde e pá",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "churrasqueira",
+   "arquivo": "churrasqueira.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    41
+   ],
+   "ancora": [
+    16,
+    25
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 30,
+   "caixa_mundo": [
+    2,
+    -1.48,
+    15,
+    14.48
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Churrasqueira de bola com a tampa aberta",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "churrasqueira_tijolo_x",
+   "arquivo": "churrasqueira_tijolo_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    69
+   ],
+   "ancora": [
+    16,
+    45
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 52,
+   "caixa_mundo": [
+    1,
+    2,
+    31,
+    15
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Churrasqueira de tijolo com chaminé",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "churrasqueira_tijolo_y",
+   "arquivo": "churrasqueira_tijolo_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    69
+   ],
+   "ancora": [
+    32,
+    45
+   ],
+   "celulas": [
+    1,
+    2
+   ],
+   "altura": 52,
+   "caixa_mundo": [
+    2,
+    1,
+    15,
+    31
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Churrasqueira de tijolo com chaminé",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "galpao_x",
+   "arquivo": "galpao_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    96,
+    100
+   ],
+   "ancora": [
+    48,
+    52
+   ],
+   "celulas": [
+    3,
+    3
+   ],
+   "altura": 62,
+   "caixa_mundo": [
+    0,
+    -2,
+    46,
+    44
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Galpão de madeira verde (porta dupla em +A, janela em +L)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "galpao_y",
+   "arquivo": "galpao_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    96,
+    100
+   ],
+   "ancora": [
+    48,
+    52
+   ],
+   "celulas": [
+    3,
+    3
+   ],
+   "altura": 62,
+   "caixa_mundo": [
+    -2,
+    0,
+    44,
+    46
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Galpão de madeira verde (porta dupla em +A, janela em +L)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "galpao_metal_x",
+   "arquivo": "galpao_metal_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 2,
+   "tamanho": [
+    80,
+    84
+   ],
+   "ancora": [
+    32,
+    44
+   ],
+   "celulas": [
+    3,
+    2
+   ],
+   "altura": 47,
+   "caixa_mundo": [
+    0,
+    -2,
+    46,
+    32
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Galpão de chapa azul com portas de correr",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "galpao_metal_y",
+   "arquivo": "galpao_metal_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 2,
+   "tamanho": [
+    80,
+    84
+   ],
+   "ancora": [
+    48,
+    44
+   ],
+   "celulas": [
+    2,
+    3
+   ],
+   "altura": 47,
+   "caixa_mundo": [
+    -2,
+    0,
+    32,
+    46
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Galpão de chapa azul com portas de correr",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "casinha_cachorro_x",
+   "arquivo": "casinha_cachorro_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    64,
+    48
+   ],
+   "ancora": [
+    32,
+    16
+   ],
+   "celulas": [
+    2,
+    2
+   ],
+   "altura": 23,
+   "caixa_mundo": [
+    3,
+    2,
+    32,
+    30
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casinha de cachorro vazia, tigela e corrente solta",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "casinha_cachorro_y",
+   "arquivo": "casinha_cachorro_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    64,
+    48
+   ],
+   "ancora": [
+    32,
+    16
+   ],
+   "celulas": [
+    2,
+    2
+   ],
+   "altura": 23,
+   "caixa_mundo": [
+    2,
+    3,
+    30,
+    32
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Casinha de cachorro vazia, tigela e corrente solta",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "lixeira_rodas_verde",
+   "arquivo": "lixeira_rodas_verde.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    50
+   ],
+   "ancora": [
+    16,
+    34
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 36,
+   "caixa_mundo": [
+    2,
+    1,
+    14,
+    15
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Lixeira de rodas (verde)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "lixeira_rodas_azul",
+   "arquivo": "lixeira_rodas_azul.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    50
+   ],
+   "ancora": [
+    16,
+    34
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 36,
+   "caixa_mundo": [
+    2,
+    1,
+    14,
+    15
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Lixeira de rodas (azul)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "lixeira_rodas_cinza",
+   "arquivo": "lixeira_rodas_cinza.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    50
+   ],
+   "ancora": [
+    16,
+    34
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 36,
+   "caixa_mundo": [
+    2,
+    1,
+    14,
+    15
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Lixeira de rodas (cinza)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "lixeira_rodas_tombada_x",
+   "arquivo": "lixeira_rodas_tombada_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    64,
+    40
+   ],
+   "ancora": [
+    16,
+    8
+   ],
+   "celulas": [
+    3,
+    1
+   ],
+   "altura": 12,
+   "caixa_mundo": [
+    2,
+    -1.36,
+    46,
+    16
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Lixeira de rodas tombada com lixo",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "lixeira_rodas_tombada_y",
+   "arquivo": "lixeira_rodas_tombada_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    64,
+    40
+   ],
+   "ancora": [
+    48,
+    8
+   ],
+   "celulas": [
+    1,
+    3
+   ],
+   "altura": 12,
+   "caixa_mundo": [
+    -1.36,
+    2,
+    16,
+    46
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Lixeira de rodas tombada com lixo",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "caixa_correio_tijolo_x",
+   "arquivo": "caixa_correio_tijolo_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    50
+   ],
+   "ancora": [
+    16,
+    34
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 35,
+   "caixa_mundo": [
+    1,
+    2,
+    15,
+    15
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Caixa de correio em pilar de tijolo",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "caixa_correio_tijolo_y",
+   "arquivo": "caixa_correio_tijolo_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    50
+   ],
+   "ancora": [
+    16,
+    34
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 35,
+   "caixa_mundo": [
+    2,
+    1,
+    15,
+    15
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Caixa de correio em pilar de tijolo",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "caixa_correio_casinha_x",
+   "arquivo": "caixa_correio_casinha_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    50
+   ],
+   "ancora": [
+    16,
+    34
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 39,
+   "caixa_mundo": [
+    2,
+    3,
+    14,
+    13
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Caixa de correio em forma de casinha",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "caixa_correio_casinha_y",
+   "arquivo": "caixa_correio_casinha_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    50
+   ],
+   "ancora": [
+    16,
+    34
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 39,
+   "caixa_mundo": [
+    3,
+    2,
+    13,
+    14
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Caixa de correio em forma de casinha",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "mesa_jardim",
+   "arquivo": "mesa_jardim.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    64,
+    78
+   ],
+   "ancora": [
+    32,
+    46
+   ],
+   "celulas": [
+    2,
+    2
+   ],
+   "altura": 55,
+   "caixa_mundo": [
+    4,
+    4.11,
+    28,
+    27.89
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Mesa redonda de jardim com guarda-sol",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "cadeira_jardim_x",
+   "arquivo": "cadeira_jardim_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    40
+   ],
+   "ancora": [
+    16,
+    24
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 26,
+   "caixa_mundo": [
+    2,
+    2.5,
+    14.5,
+    14
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Cadeira de plástico branca (frente em +A)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "cadeira_jardim_y",
+   "arquivo": "cadeira_jardim_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    40
+   ],
+   "ancora": [
+    16,
+    24
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 26,
+   "caixa_mundo": [
+    2.5,
+    2,
+    14,
+    14.5
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Cadeira de plástico branca (frente em +A)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "cadeira_jardim_tombada_x",
+   "arquivo": "cadeira_jardim_tombada_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    24
+   ],
+   "ancora": [
+    16,
+    8
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 12,
+   "caixa_mundo": [
+    2,
+    1,
+    14,
+    16
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Cadeira de plástico tombada",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "cadeira_jardim_tombada_y",
+   "arquivo": "cadeira_jardim_tombada_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    24
+   ],
+   "ancora": [
+    16,
+    8
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 12,
+   "caixa_mundo": [
+    1,
+    2,
+    16,
+    14
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Cadeira de plástico tombada",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "vaso_planta_ext",
+   "arquivo": "vaso_planta_ext.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    29
+   ],
+   "ancora": [
+    16,
+    13
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 20,
+   "caixa_mundo": [
+    3,
+    2.92,
+    13,
+    13.08
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Vaso de barro com planta",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "vasos_flores_x",
+   "arquivo": "vasos_flores_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    36
+   ],
+   "ancora": [
+    16,
+    12
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 18,
+   "caixa_mundo": [
+    1,
+    2.43,
+    31,
+    14.08
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Vasos de barro em grupo (flores, folhagem, planta seca)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "vasos_flores_y",
+   "arquivo": "vasos_flores_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    36
+   ],
+   "ancora": [
+    32,
+    12
+   ],
+   "celulas": [
+    1,
+    2
+   ],
+   "altura": 18,
+   "caixa_mundo": [
+    2.43,
+    1,
+    14.08,
+    31
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Vasos de barro em grupo (flores, folhagem, planta seca)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "cortador_grama_x",
+   "arquivo": "cortador_grama_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 2,
+   "tamanho": [
+    58,
+    57
+   ],
+   "ancora": [
+    26,
+    33
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 28,
+   "caixa_mundo": [
+    -14,
+    0.55,
+    18,
+    15.45
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Cortador de grama largado (cabo para -L)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "cortador_grama_y",
+   "arquivo": "cortador_grama_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 2,
+   "tamanho": [
+    58,
+    57
+   ],
+   "ancora": [
+    32,
+    33
+   ],
+   "celulas": [
+    1,
+    2
+   ],
+   "altura": 28,
+   "caixa_mundo": [
+    0.55,
+    -14,
+    15.45,
+    18
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Cortador de grama largado (cabo para -L)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "piscina_inflavel",
+   "arquivo": "piscina_inflavel.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 2,
+   "tamanho": [
+    96,
+    50
+   ],
+   "ancora": [
+    48,
+    2
+   ],
+   "celulas": [
+    3,
+    3
+   ],
+   "altura": 10,
+   "caixa_mundo": [
+    2,
+    2.01,
+    46,
+    45.99
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Piscina inflável com água turva e folhas",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "galoes_agua_x",
+   "arquivo": "galoes_agua_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    38
+   ],
+   "ancora": [
+    16,
+    14
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 18,
+   "caixa_mundo": [
+    0,
+    5.25,
+    30,
+    10.75
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Galões de água fervida enfileirados",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "galoes_agua_y",
+   "arquivo": "galoes_agua_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    38
+   ],
+   "ancora": [
+    32,
+    14
+   ],
+   "celulas": [
+    1,
+    2
+   ],
+   "altura": 18,
+   "caixa_mundo": [
+    5.25,
+    0,
+    10.75,
+    30
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Galões de água fervida enfileirados",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "canteiro_x",
+   "arquivo": "canteiro_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    29
+   ],
+   "ancora": [
+    16,
+    5
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 12,
+   "caixa_mundo": [
+    0,
+    2,
+    32,
+    15
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Canteiro de flores com borda de tijolo",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "canteiro_y",
+   "arquivo": "canteiro_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    29
+   ],
+   "ancora": [
+    32,
+    5
+   ],
+   "celulas": [
+    1,
+    2
+   ],
+   "altura": 12,
+   "caixa_mundo": [
+    2,
+    0,
+    15,
+    32
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Canteiro de flores com borda de tijolo",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "placa_rua_tilias_x",
+   "arquivo": "placa_rua_tilias_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    63,
+    97
+   ],
+   "ancora": [
+    33,
+    81
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    -22.5,
+    7,
+    38.5,
+    10
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Placa de rua RUA DAS TÍLIAS (PLACAS_RUA)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "placa_rua_tilias_y",
+   "arquivo": "placa_rua_tilias_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    63,
+    97
+   ],
+   "ancora": [
+    30,
+    81
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    7,
+    -22.5,
+    10,
+    38.5
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Placa de rua RUA DAS TÍLIAS (PLACAS_RUA)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "placa_rua_moinho_x",
+   "arquivo": "placa_rua_moinho_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    59,
+    96
+   ],
+   "ancora": [
+    31,
+    80
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    -20.5,
+    7,
+    36.5,
+    10
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Placa de rua RUA DO MOINHO (PLACAS_RUA)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "placa_rua_moinho_y",
+   "arquivo": "placa_rua_moinho_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    59,
+    96
+   ],
+   "ancora": [
+    28,
+    80
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    7,
+    -20.5,
+    10,
+    36.5
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Placa de rua RUA DO MOINHO (PLACAS_RUA)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "placa_rua_igreja_x",
+   "arquivo": "placa_rua_igreja_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    59,
+    96
+   ],
+   "ancora": [
+    31,
+    80
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    -20.5,
+    7,
+    36.5,
+    10
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Placa de rua RUA DA IGREJA (PLACAS_RUA)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "placa_rua_igreja_y",
+   "arquivo": "placa_rua_igreja_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    59,
+    96
+   ],
+   "ancora": [
+    28,
+    80
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    7,
+    -20.5,
+    10,
+    36.5
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Placa de rua RUA DA IGREJA (PLACAS_RUA)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "placa_travessa_fonte_x",
+   "arquivo": "placa_travessa_fonte_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    75,
+    100
+   ],
+   "ancora": [
+    39,
+    84
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    -28.5,
+    7,
+    44.5,
+    10
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Placa de rua TRAVESSA DA FONTE (PLACAS_RUA)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "placa_travessa_fonte_y",
+   "arquivo": "placa_travessa_fonte_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    75,
+    100
+   ],
+   "ancora": [
+    36,
+    84
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    7,
+    -28.5,
+    10,
+    44.5
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Placa de rua TRAVESSA DA FONTE (PLACAS_RUA)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "placa_rua_alta_x",
+   "arquivo": "placa_rua_alta_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    39,
+    91
+   ],
+   "ancora": [
+    21,
+    75
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    -10.5,
+    7,
+    26.5,
+    10
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Placa de rua RUA ALTA (PLACAS_RUA)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "placa_rua_alta_y",
+   "arquivo": "placa_rua_alta_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    39,
+    91
+   ],
+   "ancora": [
+    18,
+    75
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    7,
+    -10.5,
+    10,
+    26.5
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Placa de rua RUA ALTA (PLACAS_RUA)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "placa_evacuacao_x",
+   "arquivo": "placa_evacuacao_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    96,
+    101
+   ],
+   "ancora": [
+    16,
+    53
+   ],
+   "celulas": [
+    5,
+    1
+   ],
+   "altura": 58,
+   "caixa_mundo": [
+    0,
+    7,
+    80,
+    11
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Placa laranja da evacuação (TEXTO_EVACUACAO)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "placa_evacuacao_y",
+   "arquivo": "placa_evacuacao_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    96,
+    101
+   ],
+   "ancora": [
+    80,
+    53
+   ],
+   "celulas": [
+    1,
+    5
+   ],
+   "altura": 58,
+   "caixa_mundo": [
+    7,
+    0,
+    11,
+    80
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Placa laranja da evacuação (TEXTO_EVACUACAO)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "placa_agua_x",
+   "arquivo": "placa_agua_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    80,
+    93
+   ],
+   "ancora": [
+    16,
+    53
+   ],
+   "celulas": [
+    4,
+    1
+   ],
+   "altura": 58,
+   "caixa_mundo": [
+    0,
+    7,
+    64,
+    11
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Placa amarela de água imprópria (TEXTO_AGUA)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "placa_agua_y",
+   "arquivo": "placa_agua_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    80,
+    93
+   ],
+   "ancora": [
+    64,
+    53
+   ],
+   "celulas": [
+    1,
+    4
+   ],
+   "altura": 58,
+   "caixa_mundo": [
+    7,
+    0,
+    11,
+    64
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Placa amarela de água imprópria (TEXTO_AGUA)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "arvore_c",
+   "arquivo": "arvore_c.png",
+   "grupo": "natureza",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    124,
+    144
+   ],
+   "ancora": [
+    62,
+    128
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 124,
+   "caixa_mundo": [
+    4,
+    4,
+    12,
+    12
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Árvore grande de rua (copa larga)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "arvore_d",
+   "arquivo": "arvore_d.png",
+   "grupo": "natureza",
+   "camada": "objeto",
+   "prioridade": 2,
+   "tamanho": [
+    100,
+    116
+   ],
+   "ancora": [
+    50,
+    100
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 96,
+   "caixa_mundo": [
+    4,
+    4,
+    12,
+    12
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Árvore média amarelando",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "arbusto_jardim",
+   "arquivo": "arbusto_jardim.png",
+   "grupo": "natureza",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    44,
+    44
+   ],
+   "ancora": [
+    22,
+    28
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 26,
+   "caixa_mundo": [
+    4,
+    4,
+    12,
+    12
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Arbusto de jardim",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "carro_policia_x",
+   "arquivo": "carro_policia_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    160,
+    99
+   ],
+   "ancora": [
+    48,
+    19
+   ],
+   "celulas": [
+    7,
+    3
+   ],
+   "altura": 40,
+   "caixa_mundo": [
+    -1,
+    2,
+    116,
+    45
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Viatura da polícia fechada (POLÍCIA, giroflex)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "carro_policia_y",
+   "arquivo": "carro_policia_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    160,
+    99
+   ],
+   "ancora": [
+    112,
+    19
+   ],
+   "celulas": [
+    3,
+    7
+   ],
+   "altura": 40,
+   "caixa_mundo": [
+    2,
+    -1,
+    45,
+    116
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Viatura da polícia fechada (POLÍCIA, giroflex)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "carro_policia_aberto_x",
+   "arquivo": "carro_policia_aberto_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    192,
+    115
+   ],
+   "ancora": [
+    80,
+    19
+   ],
+   "celulas": [
+    7,
+    5
+   ],
+   "altura": 40,
+   "caixa_mundo": [
+    -1,
+    2,
+    116,
+    70
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Viatura com a porta do motorista aberta (interagível: pistola, decisão 52); porta ocupa até A 70",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "carro_policia_aberto_y",
+   "arquivo": "carro_policia_aberto_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    192,
+    115
+   ],
+   "ancora": [
+    112,
+    19
+   ],
+   "celulas": [
+    5,
+    7
+   ],
+   "altura": 40,
+   "caixa_mundo": [
+    2,
+    -1,
+    70,
+    116
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Viatura com a porta do motorista aberta (interagível: pistola, decisão 52); porta ocupa até A 70",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_igreja_ext_lisa_x",
+   "arquivo": "parede_igreja_ext_lisa_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    146
+   ],
+   "ancora": [
+    16,
+    130
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 130,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Igreja, face frente: lisa",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_igreja_ext_lisa_y",
+   "arquivo": "parede_igreja_ext_lisa_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    146
+   ],
+   "ancora": [
+    16,
+    130
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 130,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Igreja, face frente: lisa",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_igreja_ext_janela_x",
+   "arquivo": "parede_igreja_ext_janela_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    146
+   ],
+   "ancora": [
+    16,
+    130
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 130,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Igreja, face frente: vitral ogival (âmbar, azul, verde)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_igreja_ext_janela_y",
+   "arquivo": "parede_igreja_ext_janela_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    146
+   ],
+   "ancora": [
+    16,
+    130
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 130,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Igreja, face frente: vitral ogival (âmbar, azul, verde)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_igreja_ext_janela_quebrada_x",
+   "arquivo": "parede_igreja_ext_janela_quebrada_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    146
+   ],
+   "ancora": [
+    16,
+    130
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 130,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Igreja, face frente: vitral quebrado",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_igreja_ext_janela_quebrada_y",
+   "arquivo": "parede_igreja_ext_janela_quebrada_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    146
+   ],
+   "ancora": [
+    16,
+    130
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 130,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Igreja, face frente: vitral quebrado",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_igreja_ext_tabuas_x",
+   "arquivo": "parede_igreja_ext_tabuas_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    146
+   ],
+   "ancora": [
+    16,
+    130
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 130,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Igreja, face frente: vitral tapado com tábuas",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_igreja_ext_tabuas_y",
+   "arquivo": "parede_igreja_ext_tabuas_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    146
+   ],
+   "ancora": [
+    16,
+    130
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 130,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Igreja, face frente: vitral tapado com tábuas",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_igreja_ext_contraforte_x",
+   "arquivo": "parede_igreja_ext_contraforte_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    146
+   ],
+   "ancora": [
+    16,
+    130
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 130,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    14
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Igreja, face frente: com contraforte",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_igreja_ext_contraforte_y",
+   "arquivo": "parede_igreja_ext_contraforte_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    146
+   ],
+   "ancora": [
+    16,
+    130
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 130,
+   "caixa_mundo": [
+    0,
+    0,
+    14,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Igreja, face frente: com contraforte",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_igreja_ext_porta_x",
+   "arquivo": "parede_igreja_ext_porta_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    146
+   ],
+   "ancora": [
+    16,
+    130
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 130,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    10
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Igreja, face frente: porta lateral ogival",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_igreja_ext_porta_y",
+   "arquivo": "parede_igreja_ext_porta_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    146
+   ],
+   "ancora": [
+    16,
+    130
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 130,
+   "caixa_mundo": [
+    0,
+    0,
+    10,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Igreja, face frente: porta lateral ogival",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_igreja_ext_rosacea_x",
+   "arquivo": "parede_igreja_ext_rosacea_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    146
+   ],
+   "ancora": [
+    16,
+    130
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 130,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Igreja, face frente: rosácea (vai no alto; parede lisa embaixo)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_igreja_ext_rosacea_y",
+   "arquivo": "parede_igreja_ext_rosacea_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    146
+   ],
+   "ancora": [
+    16,
+    130
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 130,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Igreja, face frente: rosácea (vai no alto; parede lisa embaixo)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_igreja_ext_porta_dupla_esq_x",
+   "arquivo": "parede_igreja_ext_porta_dupla_esq_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    146
+   ],
+   "ancora": [
+    16,
+    130
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 130,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    14
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Igreja, face frente: porta dupla, metade esquerda (com a _dir: 2 células)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_igreja_ext_porta_dupla_esq_y",
+   "arquivo": "parede_igreja_ext_porta_dupla_esq_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    146
+   ],
+   "ancora": [
+    16,
+    130
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 130,
+   "caixa_mundo": [
+    0,
+    0,
+    14,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Igreja, face frente: porta dupla, metade esquerda (com a _dir: 2 células)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_igreja_ext_porta_dupla_dir_x",
+   "arquivo": "parede_igreja_ext_porta_dupla_dir_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    146
+   ],
+   "ancora": [
+    16,
+    130
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 130,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    14
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Igreja, face frente: porta dupla, metade direita",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_igreja_ext_porta_dupla_dir_y",
+   "arquivo": "parede_igreja_ext_porta_dupla_dir_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    146
+   ],
+   "ancora": [
+    16,
+    130
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 130,
+   "caixa_mundo": [
+    0,
+    0,
+    14,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Igreja, face frente: porta dupla, metade direita",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_igreja_ext_porta_dupla_aberta_esq_x",
+   "arquivo": "parede_igreja_ext_porta_dupla_aberta_esq_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    146
+   ],
+   "ancora": [
+    16,
+    130
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 130,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    14
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Igreja, face frente: porta dupla aberta, luz de velas lá dentro (metade esquerda)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_igreja_ext_porta_dupla_aberta_esq_y",
+   "arquivo": "parede_igreja_ext_porta_dupla_aberta_esq_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    146
+   ],
+   "ancora": [
+    16,
+    130
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 130,
+   "caixa_mundo": [
+    0,
+    0,
+    14,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Igreja, face frente: porta dupla aberta, luz de velas lá dentro (metade esquerda)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_igreja_ext_porta_dupla_aberta_dir_x",
+   "arquivo": "parede_igreja_ext_porta_dupla_aberta_dir_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    146
+   ],
+   "ancora": [
+    16,
+    130
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 130,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    14
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Igreja, face frente: porta dupla aberta (metade direita)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "parede_igreja_ext_porta_dupla_aberta_dir_y",
+   "arquivo": "parede_igreja_ext_porta_dupla_aberta_dir_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    146
+   ],
+   "ancora": [
+    16,
+    130
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 130,
+   "caixa_mundo": [
+    0,
+    0,
+    14,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Igreja, face frente: porta dupla aberta (metade direita)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "canto_igreja_ext",
+   "arquivo": "canto_igreja_ext.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    146
+   ],
+   "ancora": [
+    16,
+    130
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 130,
+   "caixa_mundo": [
+    0,
+    0,
+    6,
+    6
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Canto da igreja com cunhais",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "telhado_igreja_x",
+   "arquivo": "telhado_igreja_x.png",
+   "grupo": "telhado",
+   "camada": "telhado",
+   "prioridade": 1,
+   "tamanho": [
+    192,
+    266
+   ],
+   "ancora": [
+    168,
+    178
+   ],
+   "celulas": [
+    1,
+    10
+   ],
+   "altura": 218,
+   "caixa_mundo": [
+    0,
+    -8,
+    16,
+    168
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Telhado de ardósia da nave, módulo de 1 célula x 10; a _y põe o oitão de pedra na frente",
+   "elevacao": 130,
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "telhado_igreja_y",
+   "arquivo": "telhado_igreja_y.png",
+   "grupo": "telhado",
+   "camada": "telhado",
+   "prioridade": 1,
+   "tamanho": [
+    192,
+    266
+   ],
+   "ancora": [
+    24,
+    178
+   ],
+   "celulas": [
+    10,
+    1
+   ],
+   "altura": 218,
+   "caixa_mundo": [
+    -8,
+    0,
+    168,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Telhado de ardósia da nave, módulo de 1 célula x 10; a _y põe o oitão de pedra na frente",
+   "elevacao": 130,
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "torre_igreja",
+   "arquivo": "torre_igreja.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    100,
+    399
+   ],
+   "ancora": [
+    50,
+    351
+   ],
+   "celulas": [
+    3,
+    3
+   ],
+   "altura": 374,
+   "caixa_mundo": [
+    -1,
+    -1,
+    49,
+    49
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Torre sineira: relógio parado, sino, flecha e cruz (3 x 3)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "placa_igreja_x",
+   "arquivo": "placa_igreja_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    96,
+    109
+   ],
+   "ancora": [
+    16,
+    61
+   ],
+   "celulas": [
+    5,
+    1
+   ],
+   "altura": 63,
+   "caixa_mundo": [
+    0,
+    5,
+    80,
+    14
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Quadro da igreja (TEXTO_IGREJA)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "placa_igreja_y",
+   "arquivo": "placa_igreja_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    96,
+    109
+   ],
+   "ancora": [
+    80,
+    61
+   ],
+   "celulas": [
+    1,
+    5
+   ],
+   "altura": 63,
+   "caixa_mundo": [
+    5,
+    0,
+    14,
+    80
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Quadro da igreja (TEXTO_IGREJA)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "banco_adro_x",
+   "arquivo": "banco_adro_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    64,
+    57
+   ],
+   "ancora": [
+    16,
+    25
+   ],
+   "celulas": [
+    3,
+    1
+   ],
+   "altura": 27,
+   "caixa_mundo": [
+    1,
+    3.5,
+    47,
+    13
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Banco de madeira e ferro do adro (encosto em -A)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "banco_adro_y",
+   "arquivo": "banco_adro_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    64,
+    57
+   ],
+   "ancora": [
+    48,
+    25
+   ],
+   "celulas": [
+    1,
+    3
+   ],
+   "altura": 27,
+   "caixa_mundo": [
+    3.5,
+    1,
+    13,
+    47
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Banco de madeira e ferro do adro (encosto em -A)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "poste_lampiao",
+   "arquivo": "poste_lampiao.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    106
+   ],
+   "ancora": [
+    16,
+    90
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 97,
+   "caixa_mundo": [
+    3.5,
+    3.5,
+    12.5,
+    12.5
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Poste de ferro com lampião apagado",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "grade_ferro_x",
+   "arquivo": "grade_ferro_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    63
+   ],
+   "ancora": [
+    16,
+    39
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 40,
+   "caixa_mundo": [
+    -0.5,
+    3.5,
+    32.3,
+    12.5
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Gradil de ferro com pilarete de pedra (2 células)",
+   "tarefa": "T-094"
+  },
+  {
+   "nome": "grade_ferro_y",
+   "arquivo": "grade_ferro_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    63
+   ],
+   "ancora": [
+    32,
+    39
+   ],
+   "celulas": [
+    1,
+    2
+   ],
+   "altura": 40,
+   "caixa_mundo": [
+    3.5,
+    -0.5,
+    12.5,
+    32.3
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Gradil de ferro com pilarete de pedra (2 células)",
+   "tarefa": "T-094"
   }
  ]
 }

@@ -167,9 +167,9 @@ P1 = o cenário precisa; P2 = variedade. Células e âncora da versão `_x` (a `
 
 ## 4. Como rodar
 
-`python3 -I scripts/art/iso/gerar_cenario_iso.py [--saida <pasta>] [--paleta <pasta>] [--previa <pasta>]`
+`python3 -I scripts/art/iso/gerar_cenario_iso.py [--saida <pasta>] [--paleta <pasta>] [--previa <pasta>] [--posto "NOME"] [--igreja "L1|L2"] [--placa-halden "L1|L2"]`
 
-- Determinístico (mesma entrada, mesma saída); ~4 s.
+- Determinístico (mesma entrada, mesma saída); ~9 s sem prévias, ~20 s com prévias.
 - `--previa`: `interacao` (objetos de interação da T-060: lanchonete, recepção e placa da trilha), `parada_fachada` (motel de 2 andares + lanchonete + estacionamento + estrada, ×1 e ×2, recortes ×3), `parada_corte` (sem telhados, fachadas, passarela e escada: interiores), `deslizamento` (estrada bloqueada com carros, cones, cavalete e guard-rail), sempre com o protagonista para escala, e `folha_pecas_x2.png`.
 - Os PNG de `assets/tiles/iso/` são sobrescritos ao rodar de novo; retoques do dono ficam em `art-source/iso/tiles/`.
 - Sem modelos `.lua`: as peças saem prontas em PNG (decisão 35); para retocar, abrir o PNG no Aseprite com a paleta `.gpl`.
@@ -516,3 +516,200 @@ Roteiro 7.4 e decisões 44, 45 e 50. Mesmo gerador, formato e escala; peças nov
 | objeto | `arquivo_aberto` | x/y | 32×59 | (16, 43) | 1×1 | 44 | s | P1 | Arquivo com uma gaveta aberta (pastas) |
 | objeto | `cofre` | x/y | 32×40 | (16, 24) | 1×1 | 26 | s | P1 | Cofre de aço com segredo (fechado) |
 | objeto | `quadro_avisos` | x/y | 48×76 | (16, 52) | 2×1 | 54 | n | P1 | Quadro de avisos de cortiça com escala e recados (elevação 30) |
+
+## 10. Bairro e igreja por fora (T-094)
+
+Decisão 56 (ruas do M6). Mesmo gerador, formato e escala; peças novas têm `"tarefa": "T-094"` no manifesto. Nenhuma peça existente mudou (PNG e manifesto idênticos). **Paleta sem cores novas** (41); sem vermelho: tijolo em laranja queimado e terra, giroflex azul e âmbar, vitrais âmbar/azul/verde. Textos em pt-BR, tirados do rascunho do AG06 (`data/i18n/ruas_pt_BR.json`, T-093) e fáceis de trocar: `IGREJA DA COLINA / PORTAS ABERTAS` (`TEXTO_IGREJA` ou `--igreja "L1|L2"`), placas de rua em `PLACAS_RUA`, `EVACUAÇÃO / SIGA PARA A PRAÇA` (`TEXTO_EVACUACAO`), `ÁGUA IMPRÓPRIA / NÃO BEBER` (`TEXTO_AGUA`), `POLÍCIA`. Moradores com traços genéricos (ajustar quando a T-093 fechar): balanço e bicicletas, cadeira de balanço na varanda, galões de água, casa barricada, caixas de mudança (`caixas_pilha`, `caixa_papelao`), vasos, farda no varal e casinha de cachorro vazia.
+
+- **7 casas** (`CASAS` no gerador), cada uma uma família de paredes de fora `parede_{casa}_ext_{tipo}` (x/y) + `canto_{casa}_ext` + telhado, na convenção das outras paredes (bloco na borda de trás da célula; a fachada vai na linha da frente, a lateral na coluna da direita):
+
+  | Casa | Andares (altura) | Revestimento | Acabamento / porta | Telhado (fundo) | Extras |
+  |---|---|---|---|---|---|
+  | `casa_azul` | 1 (76) | tábuas horizontais azuis | branco, venezianas; porta amarela | asfalto escuro (8) | varanda branca |
+  | `casa_tijolo` | 2 (152) | tijolo aparente, vergas de concreto | concreto; porta verde com vidro | ardósia azul (8) | garagem, chaminé de tijolo |
+  | `casa_branca` | 2 (152) | tábuas brancas | verde, venezianas; porta de madeira com bandeira | telha marrom (9) | |
+  | `casa_chale` | 1 (76) | base de pedra + tábuas verticais marrons | creme; porta com vidro | chapa verde íngreme (8) | chaminé de pedra |
+  | `casa_reboco` | 1 (86, platibanda) | reboco cinza | grafite; porta azul moderna | laje (por célula, elev. 76) | garagem |
+  | `casa_verde` | 1 (76) | escamas verdes | creme, venezianas; porta creme | cerâmica (7) | |
+  | `casa_velha` | 2 (152) | tábuas verticais creme descascadas | marrom | asfalto remendado com musgo (8) | |
+
+  Tipos de parede: `lisa`, `porta` (degrau e luminária), `porta_aberta`, `porta_fundos`, `porta_tabuas`, `janela`, `janela_quebrada`, `tabuas` (janela tapada) e, nas casas com garagem, `garagem`/`garagem_aberta` (contínuas de célula em célula; use 3 seguidas). Nos sobrados o tipo vale para o térreo e o andar de cima recebe janela (ou tábuas/lisa). Portas não são sólidas (`porta_tabuas` é).
+- **Telhados de duas águas:** `telhado_{casa}` (e `_b`, variação para alternar e quebrar a repetição) é um módulo de 1 célula ao longo de L com o fundo da casa em A (tabela acima), `elevacao` = altura da parede. Com a `_x` (cumeeira ao longo de x) coloque um módulo por célula da linha de trás (j0) e o oitão aparece na lateral +x; com a `_y` (cumeeira ao longo de y) um por célula da coluna da esquerda (i0) e o **oitão fica na frente** — então a largura da casa tem de ser igual ao fundo do módulo. `chamine_{casa}` vai na célula logo à direita da parede lateral (+x), no meio do oitão.
+- **Varanda:** chão `chao_deck_x/_y`, `varanda_cobertura(_metal)` (1×3, encosta na fachada: mesma célula da parede, camada `telhado`, elevação 64), `varanda_coluna(_madeira)` na borda da frente da 3ª célula, `varanda_guarda_corpo(_madeira)` e `cadeira_balanco`.
+- **Pátios:** cercas `cerca_ripas` (alta, privacidade) com `_portao`, `_portao_aberto` e `_fim`; `cerca_madeira_portao(_aberto)` para a cerca de estacas da T-084; `muro_baixo` + `muro_pilar(_b)` + `portao_ferro(_aberto)`; `cerca_viva(_falha)`. Objetos: `varal`, `varal_uniforme`, `balanco`, `escorregador`, `caixa_areia`, `decal_brinquedos`, `decal_bicicleta(_infantil)`, `churrasqueira`, `churrasqueira_tijolo`, `galpao`, `galpao_metal`, `casinha_cachorro`, `lixeira_rodas_{verde,azul,cinza}` e `_tombada`, `caixa_correio_tijolo`, `caixa_correio_casinha` (+ as da T-084), `mesa_jardim`, `cadeira_jardim(_tombada)`, `vaso_planta_ext`, `vasos_flores`, `cortador_grama`, `piscina_inflavel`, `galoes_agua`, `canteiro`, `arbusto_jardim`. Chão: `chao_entrada(_b)` (garagem), `chao_caminho` (pedras até a porta), gramados da T-084.
+- **Rua:** reusa asfalto, calçada, meio-fio, `poste_rua`, `hidrante`, barreiras, cavaletes e carros da T-066/T-084. Novas: `chao_faixa_pedestre_x/_y` (na rua ao longo de x use a `_x`), `placa_{rua}` (placa verde de nome de rua, x/y), `placa_evacuacao`, `placa_agua`, `arvore_c`, `arvore_d`.
+- **Viatura:** `carro_policia` (7×3) e `carro_policia_aberto` (7×5, porta do motorista aberta para +A; é a interagível da pistola, decisão 52). Branca, faixa azul com `POLÍCIA`, giroflex apagado azul e âmbar, para-choque de impulsão.
+- **Igreja:** paredes `parede_igreja_ext_{lisa,janela,janela_quebrada,tabuas,contraforte,porta,rosacea}` (130 px, pedra clara, vitrais ogivais), porta dupla em 2 células `porta_dupla_esq` + `_dir` (esq na célula de coordenada menor), com rosácea em cima, e a versão aberta `porta_dupla_aberta_esq/_dir` (folhas para dentro, luz de velas: "Tem luz lá dentro"); `canto_igreja_ext` com cunhais; `telhado_igreja` (ardósia, 1 × 10 de fundo; com a `_y` o oitão de pedra fica na fachada, nave de 10 células de largura); `torre_igreja` (3×3, ~14 m: relógio parado, sino, flecha e cruz; ao lado da fachada); adro `chao_adro(_b)`, `grade_ferro` + `portao_ferro_aberto`, `placa_igreja`, `banco_adro`, `poste_lampiao`.
+- **Prévias** (`--previa`): `bairro_rua` (4 casas de frente para a rua, varanda, garagem, cercas, viatura aberta), `bairro_rua_sem_telhado`, `bairro_quintais` (fundos de 3 casas com os pátios), `igreja` e `folha_bairro_x2.png`, sempre com o protagonista.
+- **Não feito aqui:** paredes de dentro e interiores das casas e da igreja (T-095); mapa (T-096).
+
+| Camada | Peça | Or. | Tamanho | Âncora | Células | Altura | Sól. | Prior. | Descrição |
+|---|---|---|---|---|---|---|---|---|---|
+| chao | `chao_entrada` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Entrada de garagem: placas de concreto com grama nas juntas |
+| chao | `chao_entrada_b` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Entrada de garagem com mancha de óleo |
+| chao | `chao_caminho` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Caminho de pedras chatas na grama (até a porta) |
+| chao | `chao_deck` | x/y | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Deck de madeira da varanda (tábuas ao longo de L) |
+| chao | `chao_adro` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Adro da igreja: lajotas de pedra |
+| chao | `chao_adro_b` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Adro com musgo nas juntas |
+| chao | `chao_faixa_pedestre` | x/y | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Faixa de pedestre: 1 listra por célula ao longo de L (na rua ao longo de x use a _x) |
+| decoracao | `decal_brinquedos` | - | 64×32 | (32, 0) | 2×2 | 0 | n | P1 | Brinquedos espalhados na grama (bola, blocos, boneco) |
+| decoracao | `decal_bicicleta` | - | 48×24 | (16, 0) | 2×1 | 0 | n | P1 | Bicicleta caída no chão |
+| decoracao | `decal_bicicleta_infantil` | - | 48×24 | (16, 0) | 2×1 | 0 | n | P1 | Bicicleta infantil caída (rodinhas) |
+| parede | `parede_casa_azul_ext_lisa` | x/y | 32×92 | (16, 76) | 1×1 | 76 | s | P1 | Casa (1 andar, tábuas azuis, venezianas brancas, porta amarela), face frente: lisa |
+| parede | `parede_casa_azul_ext_porta` | x/y | 32×92 | (16, 76) | 1×1 | 76 | n | P1 | Casa (1 andar, tábuas azuis, venezianas brancas, porta amarela), face frente: porta da frente (degrau, luminária) |
+| parede | `parede_casa_azul_ext_porta_aberta` | x/y | 32×92 | (16, 76) | 1×1 | 76 | n | P2 | Casa (1 andar, tábuas azuis, venezianas brancas, porta amarela), face frente: porta aberta (folha para dentro) |
+| parede | `parede_casa_azul_ext_porta_fundos` | x/y | 32×92 | (16, 76) | 1×1 | 76 | n | P2 | Casa (1 andar, tábuas azuis, venezianas brancas, porta amarela), face frente: porta dos fundos/cozinha |
+| parede | `parede_casa_azul_ext_porta_tabuas` | x/y | 32×92 | (16, 76) | 1×1 | 76 | s | P2 | Casa (1 andar, tábuas azuis, venezianas brancas, porta amarela), face frente: porta pregada com tábuas |
+| parede | `parede_casa_azul_ext_janela` | x/y | 32×92 | (16, 76) | 1×1 | 76 | s | P1 | Casa (1 andar, tábuas azuis, venezianas brancas, porta amarela), face frente: janela |
+| parede | `parede_casa_azul_ext_janela_quebrada` | x/y | 32×92 | (16, 76) | 1×1 | 76 | s | P2 | Casa (1 andar, tábuas azuis, venezianas brancas, porta amarela), face frente: janela quebrada |
+| parede | `parede_casa_azul_ext_tabuas` | x/y | 32×92 | (16, 76) | 1×1 | 76 | s | P2 | Casa (1 andar, tábuas azuis, venezianas brancas, porta amarela), face frente: janela tapada com tábuas |
+| parede | `canto_casa_azul_ext` | - | 32×92 | (16, 76) | 1×1 | 76 | s | P1 | Canto externo da casa azul |
+| telhado | `telhado_casa_azul` | x/y | 160×160 | (136, 88) | 1×8 | 120 | n | P1 | Telhado de duas águas da casa azul (asfalto), módulo de 1 célula x 8 de fundo; a _y vira oitão para a frente (elevação 76) |
+| telhado | `telhado_casa_azul_b` | x/y | 160×160 | (136, 88) | 1×8 | 120 | n | P1 | Variação do telhado da casa azul (alternar com o módulo comum para quebrar a repetição) (elevação 76) |
+| parede | `parede_casa_tijolo_ext_lisa` | x/y | 32×168 | (16, 152) | 1×1 | 152 | s | P1 | Casa (sobrado de tijolo aparente, vergas de concreto, porta verde, garagem), face frente: lisa |
+| parede | `parede_casa_tijolo_ext_porta` | x/y | 32×168 | (16, 152) | 1×1 | 152 | n | P1 | Casa (sobrado de tijolo aparente, vergas de concreto, porta verde, garagem), face frente: porta da frente (degrau, luminária) |
+| parede | `parede_casa_tijolo_ext_porta_aberta` | x/y | 32×168 | (16, 152) | 1×1 | 152 | n | P2 | Casa (sobrado de tijolo aparente, vergas de concreto, porta verde, garagem), face frente: porta aberta (folha para dentro) |
+| parede | `parede_casa_tijolo_ext_porta_fundos` | x/y | 32×168 | (16, 152) | 1×1 | 152 | n | P2 | Casa (sobrado de tijolo aparente, vergas de concreto, porta verde, garagem), face frente: porta dos fundos/cozinha |
+| parede | `parede_casa_tijolo_ext_porta_tabuas` | x/y | 32×168 | (16, 152) | 1×1 | 152 | s | P2 | Casa (sobrado de tijolo aparente, vergas de concreto, porta verde, garagem), face frente: porta pregada com tábuas |
+| parede | `parede_casa_tijolo_ext_janela` | x/y | 32×168 | (16, 152) | 1×1 | 152 | s | P1 | Casa (sobrado de tijolo aparente, vergas de concreto, porta verde, garagem), face frente: janela |
+| parede | `parede_casa_tijolo_ext_janela_quebrada` | x/y | 32×168 | (16, 152) | 1×1 | 152 | s | P2 | Casa (sobrado de tijolo aparente, vergas de concreto, porta verde, garagem), face frente: janela quebrada |
+| parede | `parede_casa_tijolo_ext_tabuas` | x/y | 32×168 | (16, 152) | 1×1 | 152 | s | P2 | Casa (sobrado de tijolo aparente, vergas de concreto, porta verde, garagem), face frente: janela tapada com tábuas |
+| parede | `parede_casa_tijolo_ext_garagem` | x/y | 32×168 | (16, 152) | 1×1 | 152 | s | P2 | Casa (sobrado de tijolo aparente, vergas de concreto, porta verde, garagem), face frente: porta de garagem (contínua de célula em célula) |
+| parede | `parede_casa_tijolo_ext_garagem_aberta` | x/y | 32×168 | (16, 152) | 1×1 | 152 | s | P2 | Casa (sobrado de tijolo aparente, vergas de concreto, porta verde, garagem), face frente: garagem meio aberta |
+| parede | `canto_casa_tijolo_ext` | - | 32×168 | (16, 152) | 1×1 | 152 | s | P1 | Canto externo da casa tijolo |
+| telhado | `telhado_casa_tijolo` | x/y | 160×233 | (136, 161) | 1×8 | 192 | n | P1 | Telhado de duas águas da casa tijolo (ardosia), módulo de 1 célula x 8 de fundo; a _y vira oitão para a frente (elevação 152) |
+| telhado | `telhado_casa_tijolo_b` | x/y | 160×233 | (136, 161) | 1×8 | 192 | n | P1 | Variação do telhado da casa tijolo (alternar com o módulo comum para quebrar a repetição) (elevação 152) |
+| objeto | `chamine_casa_tijolo` | - | 32×218 | (16, 202) | 1×1 | 208 | s | P1 | Chaminé de tijolo encostada no oitão da casa tijolo (célula fora da parede +x) |
+| parede | `parede_casa_branca_ext_lisa` | x/y | 32×168 | (16, 152) | 1×1 | 152 | s | P1 | Casa (sobrado de madeira branca, venezianas verdes, porta de madeira com bandeira), face frente: lisa |
+| parede | `parede_casa_branca_ext_porta` | x/y | 32×168 | (16, 152) | 1×1 | 152 | n | P1 | Casa (sobrado de madeira branca, venezianas verdes, porta de madeira com bandeira), face frente: porta da frente (degrau, luminária) |
+| parede | `parede_casa_branca_ext_porta_aberta` | x/y | 32×168 | (16, 152) | 1×1 | 152 | n | P2 | Casa (sobrado de madeira branca, venezianas verdes, porta de madeira com bandeira), face frente: porta aberta (folha para dentro) |
+| parede | `parede_casa_branca_ext_porta_fundos` | x/y | 32×168 | (16, 152) | 1×1 | 152 | n | P2 | Casa (sobrado de madeira branca, venezianas verdes, porta de madeira com bandeira), face frente: porta dos fundos/cozinha |
+| parede | `parede_casa_branca_ext_porta_tabuas` | x/y | 32×168 | (16, 152) | 1×1 | 152 | s | P2 | Casa (sobrado de madeira branca, venezianas verdes, porta de madeira com bandeira), face frente: porta pregada com tábuas |
+| parede | `parede_casa_branca_ext_janela` | x/y | 32×168 | (16, 152) | 1×1 | 152 | s | P1 | Casa (sobrado de madeira branca, venezianas verdes, porta de madeira com bandeira), face frente: janela |
+| parede | `parede_casa_branca_ext_janela_quebrada` | x/y | 32×168 | (16, 152) | 1×1 | 152 | s | P2 | Casa (sobrado de madeira branca, venezianas verdes, porta de madeira com bandeira), face frente: janela quebrada |
+| parede | `parede_casa_branca_ext_tabuas` | x/y | 32×168 | (16, 152) | 1×1 | 152 | s | P2 | Casa (sobrado de madeira branca, venezianas verdes, porta de madeira com bandeira), face frente: janela tapada com tábuas |
+| parede | `canto_casa_branca_ext` | - | 32×168 | (16, 152) | 1×1 | 152 | s | P1 | Canto externo da casa branca |
+| telhado | `telhado_casa_branca` | x/y | 176×249 | (152, 169) | 1×9 | 204 | n | P1 | Telhado de duas águas da casa branca (marrom), módulo de 1 célula x 9 de fundo; a _y vira oitão para a frente (elevação 152) |
+| telhado | `telhado_casa_branca_b` | x/y | 176×249 | (152, 169) | 1×9 | 204 | n | P1 | Variação do telhado da casa branca (alternar com o módulo comum para quebrar a repetição) (elevação 152) |
+| parede | `parede_casa_chale_ext_lisa` | x/y | 32×92 | (16, 76) | 1×1 | 76 | s | P1 | Casa (chalé: base de pedra, tábuas verticais marrons, telhado verde íngreme), face frente: lisa |
+| parede | `parede_casa_chale_ext_porta` | x/y | 32×92 | (16, 76) | 1×1 | 76 | n | P1 | Casa (chalé: base de pedra, tábuas verticais marrons, telhado verde íngreme), face frente: porta da frente (degrau, luminária) |
+| parede | `parede_casa_chale_ext_porta_aberta` | x/y | 32×92 | (16, 76) | 1×1 | 76 | n | P2 | Casa (chalé: base de pedra, tábuas verticais marrons, telhado verde íngreme), face frente: porta aberta (folha para dentro) |
+| parede | `parede_casa_chale_ext_porta_fundos` | x/y | 32×92 | (16, 76) | 1×1 | 76 | n | P2 | Casa (chalé: base de pedra, tábuas verticais marrons, telhado verde íngreme), face frente: porta dos fundos/cozinha |
+| parede | `parede_casa_chale_ext_porta_tabuas` | x/y | 32×92 | (16, 76) | 1×1 | 76 | s | P2 | Casa (chalé: base de pedra, tábuas verticais marrons, telhado verde íngreme), face frente: porta pregada com tábuas |
+| parede | `parede_casa_chale_ext_janela` | x/y | 32×92 | (16, 76) | 1×1 | 76 | s | P1 | Casa (chalé: base de pedra, tábuas verticais marrons, telhado verde íngreme), face frente: janela |
+| parede | `parede_casa_chale_ext_janela_quebrada` | x/y | 32×92 | (16, 76) | 1×1 | 76 | s | P2 | Casa (chalé: base de pedra, tábuas verticais marrons, telhado verde íngreme), face frente: janela quebrada |
+| parede | `parede_casa_chale_ext_tabuas` | x/y | 32×92 | (16, 76) | 1×1 | 76 | s | P2 | Casa (chalé: base de pedra, tábuas verticais marrons, telhado verde íngreme), face frente: janela tapada com tábuas |
+| parede | `canto_casa_chale_ext` | - | 32×92 | (16, 76) | 1×1 | 76 | s | P1 | Canto externo da casa chale |
+| telhado | `telhado_casa_chale` | x/y | 160×189 | (136, 117) | 1×8 | 148 | n | P1 | Telhado de duas águas da casa chale (metal verde), módulo de 1 célula x 8 de fundo; a _y vira oitão para a frente (elevação 76) |
+| telhado | `telhado_casa_chale_b` | x/y | 160×189 | (136, 117) | 1×8 | 148 | n | P1 | Variação do telhado da casa chale (alternar com o módulo comum para quebrar a repetição) (elevação 76) |
+| objeto | `chamine_casa_chale` | - | 32×174 | (16, 158) | 1×1 | 164 | s | P1 | Chaminé de pedra encostada no oitão da casa chale (célula fora da parede +x) |
+| parede | `parede_casa_reboco_ext_lisa` | x/y | 32×102 | (16, 86) | 1×1 | 86 | s | P1 | Casa (térrea de reboco cinza, laje com platibanda, porta azul, garagem), face frente: lisa |
+| parede | `parede_casa_reboco_ext_porta` | x/y | 32×102 | (16, 86) | 1×1 | 86 | n | P1 | Casa (térrea de reboco cinza, laje com platibanda, porta azul, garagem), face frente: porta da frente (degrau, luminária) |
+| parede | `parede_casa_reboco_ext_porta_aberta` | x/y | 32×102 | (16, 86) | 1×1 | 86 | n | P2 | Casa (térrea de reboco cinza, laje com platibanda, porta azul, garagem), face frente: porta aberta (folha para dentro) |
+| parede | `parede_casa_reboco_ext_porta_fundos` | x/y | 32×102 | (16, 86) | 1×1 | 86 | n | P2 | Casa (térrea de reboco cinza, laje com platibanda, porta azul, garagem), face frente: porta dos fundos/cozinha |
+| parede | `parede_casa_reboco_ext_porta_tabuas` | x/y | 32×102 | (16, 86) | 1×1 | 86 | s | P2 | Casa (térrea de reboco cinza, laje com platibanda, porta azul, garagem), face frente: porta pregada com tábuas |
+| parede | `parede_casa_reboco_ext_janela` | x/y | 32×102 | (16, 86) | 1×1 | 86 | s | P1 | Casa (térrea de reboco cinza, laje com platibanda, porta azul, garagem), face frente: janela |
+| parede | `parede_casa_reboco_ext_janela_quebrada` | x/y | 32×102 | (16, 86) | 1×1 | 86 | s | P2 | Casa (térrea de reboco cinza, laje com platibanda, porta azul, garagem), face frente: janela quebrada |
+| parede | `parede_casa_reboco_ext_tabuas` | x/y | 32×102 | (16, 86) | 1×1 | 86 | s | P2 | Casa (térrea de reboco cinza, laje com platibanda, porta azul, garagem), face frente: janela tapada com tábuas |
+| parede | `parede_casa_reboco_ext_garagem` | x/y | 32×102 | (16, 86) | 1×1 | 86 | s | P2 | Casa (térrea de reboco cinza, laje com platibanda, porta azul, garagem), face frente: porta de garagem (contínua de célula em célula) |
+| parede | `parede_casa_reboco_ext_garagem_aberta` | x/y | 32×102 | (16, 86) | 1×1 | 86 | s | P2 | Casa (térrea de reboco cinza, laje com platibanda, porta azul, garagem), face frente: garagem meio aberta |
+| parede | `canto_casa_reboco_ext` | - | 32×102 | (16, 86) | 1×1 | 86 | s | P1 | Canto externo da casa reboco |
+| telhado | `telhado_casa_reboco` | - | 32×96 | (16, 80) | 1×1 | 80 | n | P1 | Laje da casa de reboco (manta e brita) (elevação 76) |
+| telhado | `telhado_casa_reboco_b` | - | 32×96 | (16, 80) | 1×1 | 80 | n | P2 | Laje da casa de reboco com poça (elevação 76) |
+| parede | `parede_casa_verde_ext_lisa` | x/y | 32×92 | (16, 76) | 1×1 | 76 | s | P1 | Casa (bangalô de escamas verdes, acabamento creme, telha cerâmica), face frente: lisa |
+| parede | `parede_casa_verde_ext_porta` | x/y | 32×92 | (16, 76) | 1×1 | 76 | n | P1 | Casa (bangalô de escamas verdes, acabamento creme, telha cerâmica), face frente: porta da frente (degrau, luminária) |
+| parede | `parede_casa_verde_ext_porta_aberta` | x/y | 32×92 | (16, 76) | 1×1 | 76 | n | P2 | Casa (bangalô de escamas verdes, acabamento creme, telha cerâmica), face frente: porta aberta (folha para dentro) |
+| parede | `parede_casa_verde_ext_porta_fundos` | x/y | 32×92 | (16, 76) | 1×1 | 76 | n | P2 | Casa (bangalô de escamas verdes, acabamento creme, telha cerâmica), face frente: porta dos fundos/cozinha |
+| parede | `parede_casa_verde_ext_porta_tabuas` | x/y | 32×92 | (16, 76) | 1×1 | 76 | s | P2 | Casa (bangalô de escamas verdes, acabamento creme, telha cerâmica), face frente: porta pregada com tábuas |
+| parede | `parede_casa_verde_ext_janela` | x/y | 32×92 | (16, 76) | 1×1 | 76 | s | P1 | Casa (bangalô de escamas verdes, acabamento creme, telha cerâmica), face frente: janela |
+| parede | `parede_casa_verde_ext_janela_quebrada` | x/y | 32×92 | (16, 76) | 1×1 | 76 | s | P2 | Casa (bangalô de escamas verdes, acabamento creme, telha cerâmica), face frente: janela quebrada |
+| parede | `parede_casa_verde_ext_tabuas` | x/y | 32×92 | (16, 76) | 1×1 | 76 | s | P2 | Casa (bangalô de escamas verdes, acabamento creme, telha cerâmica), face frente: janela tapada com tábuas |
+| parede | `canto_casa_verde_ext` | - | 32×92 | (16, 76) | 1×1 | 76 | s | P1 | Canto externo da casa verde |
+| telhado | `telhado_casa_verde` | x/y | 144×155 | (120, 91) | 1×7 | 119 | n | P1 | Telhado de duas águas da casa verde (ceramica), módulo de 1 célula x 7 de fundo; a _y vira oitão para a frente (elevação 76) |
+| telhado | `telhado_casa_verde_b` | x/y | 144×155 | (120, 91) | 1×7 | 119 | n | P1 | Variação do telhado da casa verde (alternar com o módulo comum para quebrar a repetição) (elevação 76) |
+| parede | `parede_casa_velha_ext_lisa` | x/y | 32×168 | (16, 152) | 1×1 | 152 | s | P1 | Casa (sobrado velho de tábuas creme descascadas, telhado remendado), face frente: lisa |
+| parede | `parede_casa_velha_ext_porta` | x/y | 32×168 | (16, 152) | 1×1 | 152 | n | P1 | Casa (sobrado velho de tábuas creme descascadas, telhado remendado), face frente: porta da frente (degrau, luminária) |
+| parede | `parede_casa_velha_ext_porta_aberta` | x/y | 32×168 | (16, 152) | 1×1 | 152 | n | P2 | Casa (sobrado velho de tábuas creme descascadas, telhado remendado), face frente: porta aberta (folha para dentro) |
+| parede | `parede_casa_velha_ext_porta_fundos` | x/y | 32×168 | (16, 152) | 1×1 | 152 | n | P2 | Casa (sobrado velho de tábuas creme descascadas, telhado remendado), face frente: porta dos fundos/cozinha |
+| parede | `parede_casa_velha_ext_porta_tabuas` | x/y | 32×168 | (16, 152) | 1×1 | 152 | s | P2 | Casa (sobrado velho de tábuas creme descascadas, telhado remendado), face frente: porta pregada com tábuas |
+| parede | `parede_casa_velha_ext_janela` | x/y | 32×168 | (16, 152) | 1×1 | 152 | s | P1 | Casa (sobrado velho de tábuas creme descascadas, telhado remendado), face frente: janela |
+| parede | `parede_casa_velha_ext_janela_quebrada` | x/y | 32×168 | (16, 152) | 1×1 | 152 | s | P2 | Casa (sobrado velho de tábuas creme descascadas, telhado remendado), face frente: janela quebrada |
+| parede | `parede_casa_velha_ext_tabuas` | x/y | 32×168 | (16, 152) | 1×1 | 152 | s | P2 | Casa (sobrado velho de tábuas creme descascadas, telhado remendado), face frente: janela tapada com tábuas |
+| parede | `canto_casa_velha_ext` | - | 32×168 | (16, 152) | 1×1 | 152 | s | P1 | Canto externo da casa velha |
+| telhado | `telhado_casa_velha` | x/y | 160×247 | (136, 175) | 1×8 | 207 | n | P1 | Telhado de duas águas da casa velha (asfalto remendo), módulo de 1 célula x 8 de fundo; a _y vira oitão para a frente (elevação 152) |
+| telhado | `telhado_casa_velha_b` | x/y | 160×247 | (136, 175) | 1×8 | 207 | n | P1 | Variação do telhado da casa velha (alternar com o módulo comum para quebrar a repetição) (elevação 152) |
+| objeto | `varanda_coluna` | - | 32×76 | (16, 60) | 1×1 | 67 | s | P1 | Coluna branca da varanda (borda da frente da célula) |
+| objeto | `varanda_coluna_madeira` | - | 32×76 | (16, 60) | 1×1 | 67 | s | P1 | Coluna de madeira da varanda |
+| telhado | `varanda_cobertura` | x/y | 68×108 | (52, 76) | 1×3 | 76 | n | P1 | Cobertura da varanda (1 x 3, água única, beiral branco), encosta na fachada (elevação 64) |
+| telhado | `varanda_cobertura_metal` | x/y | 68×108 | (52, 76) | 1×3 | 76 | n | P2 | Cobertura da varanda de chapa verde (elevação 64) |
+| objeto | `varanda_guarda_corpo` | x/y | 32×34 | (16, 18) | 1×1 | 24 | s | P1 | Guarda-corpo branco da varanda (borda +A) |
+| objeto | `varanda_guarda_corpo_madeira` | x/y | 32×34 | (16, 18) | 1×1 | 24 | s | P2 | Guarda-corpo de madeira |
+| objeto | `cadeira_balanco` | x/y | 32×49 | (16, 33) | 1×1 | 36 | s | P1 | Cadeira de balanço com manta (varanda) |
+| objeto | `cerca_ripas` | x/y | 48×70 | (16, 46) | 2×1 | 48 | s | P1 | Cerca alta de ripas (módulo de 2 células) |
+| objeto | `cerca_ripas_portao` | x/y | 48×70 | (16, 46) | 2×1 | 48 | s | P1 | Portão da cerca de ripas (fechado) |
+| objeto | `cerca_ripas_portao_aberto` | x/y | 80×86 | (48, 46) | 2×3 | 48 | n | P1 | Portão da cerca de ripas aberto para +A |
+| objeto | `cerca_ripas_fim` | x/y | 32×62 | (16, 46) | 1×1 | 48 | s | P1 | Mourão que fecha a cerca de ripas |
+| objeto | `cerca_madeira_portao` | x/y | 48×53 | (16, 29) | 2×1 | 31 | s | P1 | Portão da cerca de estacas (fechado) |
+| objeto | `cerca_madeira_portao_aberto` | x/y | 64×61 | (32, 29) | 2×2 | 31 | n | P1 | Portão da cerca de estacas aberto |
+| objeto | `muro_baixo` | x/y | 48×48 | (16, 24) | 2×1 | 25 | s | P1 | Mureta de tijolo com capa (2 células) |
+| objeto | `muro_pilar` | - | 32×57 | (16, 41) | 1×1 | 47 | s | P1 | Pilar de tijolo com luminária (ponta da mureta, portão) |
+| objeto | `muro_pilar_b` | - | 32×52 | (16, 36) | 1×1 | 37 | s | P2 | Pilar de tijolo sem luminária |
+| objeto | `portao_ferro` | x/y | 48×53 | (16, 29) | 2×1 | 33 | s | P1 | Portão de ferro (2 células) |
+| objeto | `portao_ferro_aberto` | x/y | 80×69 | (48, 29) | 2×3 | 33 | n | P1 | Portão de ferro aberto para +A |
+| objeto | `cerca_viva` | x/y | 48×52 | (16, 28) | 2×1 | 32 | s | P1 | Cerca viva podada (2 células) |
+| objeto | `cerca_viva_falha` | x/y | 48×53 | (16, 29) | 2×1 | 32 | n | P2 | Cerca viva com falha (dá para passar) |
+| objeto | `varal` | x/y | 80×90 | (16, 50) | 4×1 | 52 | s | P1 | Varal com lençol e roupas (4 células) |
+| objeto | `varal_uniforme` | x/y | 80×90 | (16, 50) | 4×1 | 52 | s | P1 | Varal com farda azul da polícia e cesto |
+| objeto | `balanco` | x/y | 96×97 | (32, 49) | 4×2 | 57 | s | P1 | Balanço de cavalete, um assento torto |
+| objeto | `escorregador` | x/y | 96×83 | (32, 35) | 4×2 | 40 | s | P1 | Escorregador (desce para +L) |
+| objeto | `caixa_areia` | - | 64×38 | (32, 6) | 2×2 | 8 | n | P2 | Caixa de areia com balde e pá |
+| objeto | `churrasqueira` | - | 32×41 | (16, 25) | 1×1 | 30 | s | P1 | Churrasqueira de bola com a tampa aberta |
+| objeto | `churrasqueira_tijolo` | x/y | 48×69 | (16, 45) | 2×1 | 52 | s | P1 | Churrasqueira de tijolo com chaminé |
+| objeto | `galpao` | x/y | 96×100 | (48, 52) | 3×3 | 62 | s | P1 | Galpão de madeira verde (porta dupla em +A, janela em +L) |
+| objeto | `galpao_metal` | x/y | 80×84 | (32, 44) | 3×2 | 47 | s | P2 | Galpão de chapa azul com portas de correr |
+| objeto | `casinha_cachorro` | x/y | 64×48 | (32, 16) | 2×2 | 23 | s | P1 | Casinha de cachorro vazia, tigela e corrente solta |
+| objeto | `lixeira_rodas_verde` | - | 32×50 | (16, 34) | 1×1 | 36 | s | P1 | Lixeira de rodas (verde) |
+| objeto | `lixeira_rodas_azul` | - | 32×50 | (16, 34) | 1×1 | 36 | s | P1 | Lixeira de rodas (azul) |
+| objeto | `lixeira_rodas_cinza` | - | 32×50 | (16, 34) | 1×1 | 36 | s | P1 | Lixeira de rodas (cinza) |
+| objeto | `lixeira_rodas_tombada` | x/y | 64×40 | (16, 8) | 3×1 | 12 | n | P1 | Lixeira de rodas tombada com lixo |
+| objeto | `caixa_correio_tijolo` | x/y | 32×50 | (16, 34) | 1×1 | 35 | s | P1 | Caixa de correio em pilar de tijolo |
+| objeto | `caixa_correio_casinha` | x/y | 32×50 | (16, 34) | 1×1 | 39 | s | P1 | Caixa de correio em forma de casinha |
+| objeto | `mesa_jardim` | - | 64×78 | (32, 46) | 2×2 | 55 | s | P1 | Mesa redonda de jardim com guarda-sol |
+| objeto | `cadeira_jardim` | x/y | 32×40 | (16, 24) | 1×1 | 26 | s | P1 | Cadeira de plástico branca (frente em +A) |
+| objeto | `cadeira_jardim_tombada` | x/y | 32×24 | (16, 8) | 1×1 | 12 | n | P2 | Cadeira de plástico tombada |
+| objeto | `vaso_planta_ext` | - | 32×29 | (16, 13) | 1×1 | 20 | s | P1 | Vaso de barro com planta |
+| objeto | `vasos_flores` | x/y | 48×36 | (16, 12) | 2×1 | 18 | s | P1 | Vasos de barro em grupo (flores, folhagem, planta seca) |
+| objeto | `cortador_grama` | x/y | 58×57 | (26, 33) | 2×1 | 28 | n | P2 | Cortador de grama largado (cabo para -L) |
+| objeto | `piscina_inflavel` | - | 96×50 | (48, 2) | 3×3 | 10 | s | P2 | Piscina inflável com água turva e folhas |
+| objeto | `galoes_agua` | x/y | 48×38 | (16, 14) | 2×1 | 18 | s | P1 | Galões de água fervida enfileirados |
+| objeto | `canteiro` | x/y | 48×29 | (16, 5) | 2×1 | 12 | n | P1 | Canteiro de flores com borda de tijolo |
+| objeto | `placa_rua_tilias` | x/y | 63×97 | (33, 81) | 1×1 | 76 | s | P1 | Placa de rua RUA DAS TÍLIAS (PLACAS_RUA) |
+| objeto | `placa_rua_moinho` | x/y | 59×96 | (31, 80) | 1×1 | 76 | s | P1 | Placa de rua RUA DO MOINHO (PLACAS_RUA) |
+| objeto | `placa_rua_igreja` | x/y | 59×96 | (31, 80) | 1×1 | 76 | s | P1 | Placa de rua RUA DA IGREJA (PLACAS_RUA) |
+| objeto | `placa_travessa_fonte` | x/y | 75×100 | (39, 84) | 1×1 | 76 | s | P1 | Placa de rua TRAVESSA DA FONTE (PLACAS_RUA) |
+| objeto | `placa_rua_alta` | x/y | 39×91 | (21, 75) | 1×1 | 76 | s | P1 | Placa de rua RUA ALTA (PLACAS_RUA) |
+| objeto | `placa_evacuacao` | x/y | 96×101 | (16, 53) | 5×1 | 58 | s | P1 | Placa laranja da evacuação (TEXTO_EVACUACAO) |
+| objeto | `placa_agua` | x/y | 80×93 | (16, 53) | 4×1 | 58 | s | P1 | Placa amarela de água imprópria (TEXTO_AGUA) |
+| objeto | `arvore_c` | - | 124×144 | (62, 128) | 1×1 | 124 | s | P1 | Árvore grande de rua (copa larga) |
+| objeto | `arvore_d` | - | 100×116 | (50, 100) | 1×1 | 96 | s | P2 | Árvore média amarelando |
+| objeto | `arbusto_jardim` | - | 44×44 | (22, 28) | 1×1 | 26 | s | P1 | Arbusto de jardim |
+| objeto | `carro_policia` | x/y | 160×99 | (48, 19) | 7×3 | 40 | s | P1 | Viatura da polícia fechada (POLÍCIA, giroflex) |
+| objeto | `carro_policia_aberto` | x/y | 192×115 | (80, 19) | 7×5 | 40 | s | P1 | Viatura com a porta do motorista aberta (interagível: pistola, decisão 52); porta ocupa até A 70 |
+| parede | `parede_igreja_ext_lisa` | x/y | 32×146 | (16, 130) | 1×1 | 130 | s | P1 | Igreja, face frente: lisa |
+| parede | `parede_igreja_ext_janela` | x/y | 32×146 | (16, 130) | 1×1 | 130 | s | P1 | Igreja, face frente: vitral ogival (âmbar, azul, verde) |
+| parede | `parede_igreja_ext_janela_quebrada` | x/y | 32×146 | (16, 130) | 1×1 | 130 | s | P1 | Igreja, face frente: vitral quebrado |
+| parede | `parede_igreja_ext_tabuas` | x/y | 32×146 | (16, 130) | 1×1 | 130 | s | P1 | Igreja, face frente: vitral tapado com tábuas |
+| parede | `parede_igreja_ext_contraforte` | x/y | 32×146 | (16, 130) | 1×1 | 130 | s | P1 | Igreja, face frente: com contraforte |
+| parede | `parede_igreja_ext_porta` | x/y | 32×146 | (16, 130) | 1×1 | 130 | n | P1 | Igreja, face frente: porta lateral ogival |
+| parede | `parede_igreja_ext_rosacea` | x/y | 32×146 | (16, 130) | 1×1 | 130 | s | P1 | Igreja, face frente: rosácea (vai no alto; parede lisa embaixo) |
+| parede | `parede_igreja_ext_porta_dupla_esq` | x/y | 32×146 | (16, 130) | 1×1 | 130 | n | P1 | Igreja, face frente: porta dupla, metade esquerda (com a _dir: 2 células) |
+| parede | `parede_igreja_ext_porta_dupla_dir` | x/y | 32×146 | (16, 130) | 1×1 | 130 | n | P1 | Igreja, face frente: porta dupla, metade direita |
+| parede | `parede_igreja_ext_porta_dupla_aberta_esq` | x/y | 32×146 | (16, 130) | 1×1 | 130 | n | P1 | Igreja, face frente: porta dupla aberta, luz de velas lá dentro (metade esquerda) |
+| parede | `parede_igreja_ext_porta_dupla_aberta_dir` | x/y | 32×146 | (16, 130) | 1×1 | 130 | n | P1 | Igreja, face frente: porta dupla aberta (metade direita) |
+| parede | `canto_igreja_ext` | - | 32×146 | (16, 130) | 1×1 | 130 | s | P1 | Canto da igreja com cunhais |
+| telhado | `telhado_igreja` | x/y | 192×266 | (168, 178) | 1×10 | 218 | n | P1 | Telhado de ardósia da nave, módulo de 1 célula x 10; a _y põe o oitão de pedra na frente (elevação 130) |
+| objeto | `torre_igreja` | - | 100×399 | (50, 351) | 3×3 | 374 | s | P1 | Torre sineira: relógio parado, sino, flecha e cruz (3 x 3) |
+| objeto | `placa_igreja` | x/y | 96×109 | (16, 61) | 5×1 | 63 | s | P1 | Quadro da igreja (TEXTO_IGREJA) |
+| objeto | `banco_adro` | x/y | 64×57 | (16, 25) | 3×1 | 27 | s | P1 | Banco de madeira e ferro do adro (encosto em -A) |
+| objeto | `poste_lampiao` | - | 32×106 | (16, 90) | 1×1 | 97 | s | P1 | Poste de ferro com lampião apagado |
+| objeto | `grade_ferro` | x/y | 48×63 | (16, 39) | 2×1 | 40 | s | P1 | Gradil de ferro com pilarete de pedra (2 células) |
