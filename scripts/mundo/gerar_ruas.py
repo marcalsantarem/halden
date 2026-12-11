@@ -17,7 +17,7 @@ Traçado (células; x para leste, y para o sul; todas as casas com a frente para
   C (entre as ruas, oeste): Varga e Strand; D (entre Igreja e Travessa): Fenwick e Quill;
   E (entre Travessa e Alta): Dunn.
 
-Portas das casas e da igreja: interiores ainda não existem (T-097/T-098). Enquanto o mapa do interior
+Portas das casas e da igreja (interiores da T-097/T-098). Enquanto o mapa do interior
 (data/mundo/<destino>.json, INTERIORES) não existir, a porta é uma fala de porta trancada com
 "interior": "<destino>"; quando existir, rodar o gerador de novo liga a porta ("tipo": "porta",
 "entrada": "porta") e a volta cai na entrada "<destino>" do mapa das ruas (já criada).
@@ -99,7 +99,8 @@ class Bairro:
                 m.ground('chao_asfalto_faixa_trac_y', a0 + aw // 2, s0, a0 + aw // 2 + 1, s1)
 
     # --- casas (convenção do kit: fachada na linha j0 + d, lateral na coluna i0 + w) ---
-    def casa(self, fam, estilo, i0, j0, w, d, frente, lado=None, fundos=None, oitao=False, porta=None, fala='casa_silencio'):
+    def casa(self, fam, estilo, i0, j0, w, d, frente, lado=None, fundos=None, oitao=False, porta=None, fala='casa_silencio',
+             entra_fundos=None):
         m, b = self.m, 'casa_' + fam
         lado, fundos = lado or {}, fundos or {}
         m.ground('chao_entrada', i0, j0, i0 + w, j0 + d)
@@ -128,19 +129,27 @@ class Bairro:
         m.solids.append([i0, j0, w, d])  # casa fechada por fora (portas não são sólidas)
         self.predios.append({'id': b, 'area': [i0, j0, w, d]})
         px = porta if porta is not None else [k for k, t in frente.items() if t.startswith('porta')][0]
-        self.door(fam, (px, j0 + d), fala)
+        if entra_fundos is None:
+            self.door(fam, (px, j0 + d), fala)
+        else:  # T-097: frente pregada (fala para sempre); entra-se pela porta dos fundos (x = entra_fundos)
+            m.it('porta_' + fam, (px, j0 + d), 'fala', fala=fala)
+            self.door(fam, (entra_fundos, j0 - 1), fala, fundos=True)
         self.marks[b] = [px, j0 + d]
         return px
 
-    def door(self, fam, cell, fala):
-        """Porta de casa/igreja: trancada (fala) até o interior existir; depois, porta de verdade."""
+    def door(self, fam, cell, fala, fundos=False):
+        """Porta de casa/igreja: trancada (fala) até o interior existir; depois, porta de verdade.
+        fundos (T-097): porta na parede de trás (célula ao norte da casa), id porta_<fam>_fundos, volta ao norte."""
         dest = INTERIORES[fam]
-        ident = 'porta_' + fam
+        ident = 'porta_' + fam + ('_fundos' if fundos else '')
         if interior_exists(dest):
             self.m.it(ident, cell, 'porta', destino=dest, entrada='porta')
         else:
             self.m.it(ident, cell, 'fala', fala=fala, interior=dest)
-        self.entries.append({'id': dest, 'celula': [cell[0] + 0.5, cell[1] + 1.5], 'dir': 's'})
+        if fundos:
+            self.entries.append({'id': dest, 'celula': [cell[0] + 0.5, cell[1] - 0.5], 'dir': 'n'})
+        else:
+            self.entries.append({'id': dest, 'celula': [cell[0] + 0.5, cell[1] + 1.5], 'dir': 's'})
 
     def varanda(self, i0, i1, j, colunas=(), guarda=(), madeira=False, metal=False):
         m = self.m
@@ -283,7 +292,8 @@ def ruas():
     yb = TIL + 13  # 43: fundos das casas encostam na calçada sul da Tílias (cercas)
     # Varga: sobrado velho barricado (tábuas, porta pregada, caixas e móveis contra a porta)
     B.casa('varga', 'casa_velha', 6, 51, 10, 8, {7: 'tabuas', 9: 'porta_tabuas', 12: 'tabuas', 14: 'janela_quebrada'},
-           lado={53: 'tabuas', 56: 'tabuas'}, fundos={10: 'porta_fundos', 13: 'tabuas'}, fala='casa_barricada')
+           lado={53: 'tabuas', 56: 'tabuas'}, fundos={10: 'porta_fundos', 13: 'tabuas'}, fala='casa_barricada',
+           entra_fundos=10)
     m.ground('chao_caminho', 9, 60, 10, MOI)
     m.put('caixas_pilha', 8, 59)
     m.put('caixa_papelao', 11, 60)
@@ -467,7 +477,7 @@ def ruas():
         'descricao': 'Primeiras ruas (roteiro 7.5; decisões 52, 56, 57, 58): Bairro Vale Norte, 17h–19h, luz de fim '
                      'de tarde. Cinco quadras entre a Rua das Tílias, a Rua do Moinho, a Rua da Igreja, a Travessa '
                      'da Fonte e a Rua Alta; sete casas com pátios das famílias Aldin, Holm, Varga, Fenwick, Quill, '
-                     'Dunn e Strand (portas trancadas até os interiores da T-097); Igreja da Colina no alto (porta '
+                     'Dunn e Strand (portas ligadas aos interiores que existem, T-097; Varga pelos fundos); Igreja da Colina no alto (porta '
                      'para o interior da T-098); viatura da Unidade 4 com a pistola antes do primeiro grupo de '
                      'infectados; carros abandonados, barricadas e ~10 infectados comuns. Chegada pelos fundos do '
                      'posto. Gerado por scripts/mundo/gerar_ruas.py (T-096).',

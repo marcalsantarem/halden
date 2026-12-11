@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Captura de um mapa de data/mundo/ inteiro (vista iso, sem luz), para conferir o traçado (T-096).
 
-Uso (na raiz do repositório):  python3 scripts/mundo/capturar_mapa.py <mapa> <saída.png> [escala]
+Uso (na raiz do repositório):  python3 scripts/mundo/capturar_mapa.py <mapa> <saída.png> [escala] [cômodo]
 Ex.:  python3 scripts/mundo/capturar_mapa.py ruas docs/arte/m6/mapa_ruas_x1.png
+cômodo (T-097, interiores): vista com o jogador nesse cômodo ("so_em"/"fora_de" como no jogo; ex.: um
+cômodo dos fundos mostra as divisórias cortadas). Sem ele, desenha tudo.
 Lê o JSON do mapa e as peças já geradas do kit (assets/tiles/iso/*.png); monta com o compositor das
 prévias do AG08 (Scene de scripts/art/iso/gerar_cenario_iso.py, só leitura). Chão com o mesmo
 sorteio do WorldMap (weighted/variant); protagonista na chegada e os infectados de "inimigos".
@@ -55,6 +57,7 @@ def weighted(x, y, seed, weights):
 def main():
     ident, out = sys.argv[1], sys.argv[2]
     scale = int(sys.argv[3]) if len(sys.argv) > 3 else 1
+    room = sys.argv[4] if len(sys.argv) > 4 else None
     manifest = json.load(open(os.path.join(ROOT, 'assets', 'tiles', 'iso', 'kit_iso.json')))
     data = json.load(open(os.path.join(ROOT, 'data', 'mundo', ident + '.json')))
     imgs = {}
@@ -71,6 +74,8 @@ def main():
                 s.floor[(x, y)] = names[k]
     for o in data.get('objetos', []):
         if o.get('fase', 'dia') != 'dia':
+            continue
+        if room is not None and (('so_em' in o and room not in o['so_em']) or room in o.get('fora_de', [])):
             continue
         s.put(o['peca'], o['celula'][0], o['celula'][1])
     j = data.get('jogador', [0, 0])

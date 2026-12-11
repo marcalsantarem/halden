@@ -9,6 +9,8 @@ const ID := "ruas"
 const FAMILIES := ["aldin", "holm", "varga", "fenwick", "quill", "dunn", "strand"]
 const STYLES := ["casa_azul", "casa_tijolo", "casa_branca", "casa_chale", "casa_reboco", "casa_verde", "casa_velha"]
 const STREET_DOCS := ["aviso_bairro", "prancheta_viatura", "bilhete_igreja"]
+## T-097: casas em que se entra pelos fundos (família -> id da porta).
+const BACK_DOORS := {"varga": "porta_varga_fundos"}
 ## Raio (células) da área em volta de cada infectado que o caminho que contorna evita.
 const AVOID_CELLS := 2.5
 
@@ -138,6 +140,7 @@ func test_ruas_texts() -> void:
 
 ## Portas das 7 casas e da igreja: trancadas (fala) até o interior existir, com o destino
 ## guardado; ou já porta de verdade. A volta de cada interior tem entrada nas ruas, fora da porta.
+## T-097: os Varga (barricada) entram pelos fundos; a porta da frente fica pregada (fala).
 func test_ruas_doors() -> void:
 	var m := _map()
 	var by := _by_id(m)
@@ -147,7 +150,11 @@ func test_ruas_doors() -> void:
 		var d: Dictionary = by.get("porta_" + f, {})
 		assert_false(d.is_empty(), "porta de " + f)
 		if FileAccess.file_exists(WorldMap.path_for(dest)):
+			if BACK_DOORS.has(f):
+				assert_eq([d.get("tipo"), d.get("fala")], ["fala", "casa_barricada"], "frente pregada: " + f)
+				d = by.get(BACK_DOORS[f], {})
 			assert_eq(d.get("destino"), dest, "porta ligada: " + f)
+			assert_eq(d.get("entrada"), "porta", "entrada do interior: " + f)
 		else:
 			assert_eq(d.get("tipo"), "fala", "trancada: " + f)
 			assert_eq(d.get("interior"), dest, "destino guardado: " + f)
@@ -219,6 +226,6 @@ func test_ruas_reach_and_bypass() -> void:
 		avoid.append(Rect2(p - Vector2(r, r), Vector2(r, r) * 2.0))
 	var safe := _nav(m, avoid)
 	var by := _by_id(m)
-	for id in ["carro_policia", "porta_igreja", "bilhete_igreja"] + FAMILIES.map(func(f): return "porta_" + f):
-		var c: Variant = by[id]["celula"]
+	for id in ["carro_policia", "porta_igreja", "bilhete_igreja"] + FAMILIES.map(func(f): return BACK_DOORS.get(f, "porta_" + f)):
+		var c: Variant = by[id]["celula"] if by[id].has("celula") else [by[id]["cell"].x, by[id]["cell"].y]
 		assert_true(_stand(safe, _center(c), start) != Vector2.INF, "contorna os infectados até " + id)
