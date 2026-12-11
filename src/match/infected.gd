@@ -391,8 +391,8 @@ func update_animation(speed: float) -> void:
 	sprite.speed_scale = clampf(speed / WALK_ANIM_SPEED, 0.35, 2.6) if walking else 1.0
 
 
-## Ferido parado: sentado (idle), falando (fala); em pé, o 1º quadro do walk (a folha não tem
-## idle em pé: o idle dela é sentado).
+## Ferido parado: sentado (idle), falando (fala); em pé, `idle_em_pe` (T-089; sem ela, o 1º quadro do walk
+## — o idle da folha é sentado).
 func _wounded_pose() -> void:
 	sprite.speed_scale = 1.0
 	if state == State.SEATED or (state == State.RISE and not awake):
@@ -401,6 +401,8 @@ func _wounded_pose() -> void:
 		SpriteSheet.play_anim(sprite, "fala", dir8)
 	elif not awake:
 		SpriteSheet.play_anim(sprite, "idle", dir8)
+	elif SpriteSheet.has_anim(sprite, "idle_em_pe"):
+		SpriteSheet.play_anim(sprite, "idle_em_pe", dir8)
 	else:
 		SpriteSheet.play_anim(sprite, "walk", dir8)
 		sprite.pause()

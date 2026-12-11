@@ -125,6 +125,7 @@ INFECTED = {
 # T-084: homem ferido (frentista no estágio 1). Mais humano que o comum: postura quase ereta,
 # olhos e pele de gente; ferimento no braço esquerdo com a cor `sangue` da paleta do cenário
 # (decisão 45). idle: sentado encostado, apertando o braço; fala: gesticula sentado; levantar.
+# idle_em_pe (T-089): de pé, curvado, segura o braço ferido; respiração curta com pontada de dor.
 SANGUE = "5a201b"
 FERIDO_ANIMS = [
     ("idle", [420] * 4, True),
@@ -137,6 +138,7 @@ FERIDO_ANIMS = [
     ("hit", [80, 200], False),
     ("stun", [150, 250, 300], False),
     ("death", [150, 150, 200, 1000], False),
+    ("idle_em_pe", [380, 380, 460, 380], True),  # T-089: parado em pé, respira com dor
 ]
 FERIDO = {
     "name": "homem_ferido_iso_48x48",
@@ -663,6 +665,12 @@ def ferido_pose(anim, i):
              dict(lean=0, nod=-12, bob=-1.0, fall=FALL_FULL, roll=-3, feet=((0.5, 0.0, -1.5), (-0.5, 0.0, 1.5)),
                   lh=(-10.0, 2.0, 25.0), rh=(10.5, 4.0, 27.0))][i]
         return F0(rpole=RFREE, **k)
+    if anim == "idle_em_pe":  # de pé, curvado para o lado ferido, a mão boa aperta o braço
+        k = [dict(bob=0.0, lean=8, nod=6, roll=3, rh=(-4.6, 4.0, 29.5), lh=(-8.0, 2.0, 22.0)),
+             dict(bob=-0.3, lean=9, nod=8, roll=4, rh=(-4.8, 4.2, 30.0), lh=(-8.0, 2.2, 22.3)),
+             dict(bob=-0.6, lean=12, nod=13, roll=6, twist=-3, rh=(-5.2, 4.4, 29.0), lh=(-7.4, 3.0, 22.8)),
+             dict(bob=-0.3, lean=9, nod=8, roll=4, rh=(-4.8, 4.2, 30.0), lh=(-8.0, 2.2, 22.3))][i]
+        return F0(feet=((1.0, 0.0), (-0.8, 0.0)), **k)
     raise ValueError(anim)
 
 
@@ -1055,7 +1063,7 @@ def main():
             os.makedirs(a.previa, exist_ok=True)
             previews(sheet, char, a.previa)
         print(char["name"], sheet.size)
-    if a.modelos != "nao" and a.personagem != "ferido":
+    if a.modelos != "nao":
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import gerar_modelos_iso
         gerar_modelos_iso.write_all(a.modelos, a.saida)
