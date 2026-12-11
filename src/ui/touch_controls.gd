@@ -75,6 +75,13 @@ func death_buttons() -> Dictionary:
 	return LoadoutUi.death_rects(get_viewport_rect().size, ui.death_options())
 
 
+## I1 (T-080): a troca de mapa (porta/trilha) recarrega a cena com o dedo no joystick. As ações
+## de andar são globais (Input): soltar ao sair da árvore, senão o jogador anda sozinho no mapa
+## novo. O toque que começou na cena velha é ignorado pelo nó novo (índice desconhecido).
+func _exit_tree() -> void:
+	release_all()
+
+
 func release_all() -> void:
 	left.active = false
 	right.active = false
