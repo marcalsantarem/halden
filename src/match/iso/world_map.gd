@@ -23,11 +23,34 @@ extends RefCounted
 ##   um Interactable por item. T-072: "trilha" com "destino": "<mapa>" e "entrada": "<nome>"
 ##   troca de mapa; "destino": "fim" (ou sem destino) é o fim provisório.
 ## - "entradas" (T-072): {"nome": [x, y] | {"celula": [x, y], "fala"?}}: onde o jogador chega
-##   vindo de outro mapa (e a fala ao chegar).
+##   vindo de outro mapa (e a fala ao chegar). T-077: também lista [{"id", "celula", "dir"?,
+##   "fala"?}]; "dir" (e, se, s, sw, w, nw, n, ne) é para onde o jogador fica virado.
 ## - "textos" (T-072): falas e documentos extras (data/i18n/<textos>_pt_BR.json).
 ## - "fase" (T-072): "dia"/"noite" fixa a fase do mapa (vazio: a da campanha).
 ## - Objetos com "bloqueio" (T-071, contrato em interactions.gd): passagens forçáveis; os ids em
 ##   `opened` (load_file) saem do mapa ou viram "peca_aberta".
+##
+## T-077 (decisão 44) interiores em mapas próprios — contrato de "porta":
+## - Ligação em "interacoes" (ou na lista "portas"): {"id", "celula": [x, y], "tipo": "porta",
+##   "destino": "<mapa>" | "voltar", "entrada": "<id de entrada do destino>", "retorno"?}.
+##   Não vira Interactable (vai para `doors`): troca de mapa ao ENCOSTAR (pisar na célula, sem
+##   botão; a célula é a do vão, do lado de dentro de quem entra). A porta só arma depois de o
+##   jogador estar fora de todas as portas (chegar em cima de uma não volta na hora).
+## - Pilha de retorno (CAMPANHA, vai no save em world.pilha): passar por uma porta empilha
+##   {"mapa" atual, "entrada": "retorno" ou o id da porta, "pos": onde o jogador estava antes de
+##   pisar nela}. "destino": "voltar" desempilha e volta para essa entrada (pilha vazia: nada; sem ela no mapa, para
+##   "pos": a frente da porta). Destino igual ao topo da pilha também desempilha ("entrada" da
+##   porta, se houver, vale sobre a da pilha).
+## - Fade curto (PrologueFlow.DOOR_FADE_S) na ida e na chegada; save já no mapa novo (CONTINUAR
+##   abre no interior); estado por mapa (interações, passagens, eventos) como na T-072.
+## - "interior": true: fundo preto fora do mapa, sem chuva nem neblina, e "sem lanterna" vale no
+##   mapa todo (escuro de noite). "luz": {"noite": "<perfil>", "dia": "<perfil>"} troca o
+##   perfil de ambiente (data/luz.json "ambiente", ex.: "interior_noite"/"interior_dia").
+## - Corte das paredes da frente: segmento de "paredes" (ou objeto) com "corte": true usa a
+##   peça "<nome>_corte" do kit (meia-altura, do AG08) se existir; senão a peça fica só na
+##   colisão (não é desenhada; só as paredes do fundo aparecem).
+## - "telhado_some": false desliga o telhado/fachada que some com o jogador dentro ou atrás
+##   (prédios fechados por fora); padrão true.
 
 const DEFAULT_PATH := "res://data/mundo/prologo.json"
 const DIR := "res://data/mundo/"
@@ -64,6 +87,17 @@ var phase := ""
 var texts := ""
 ## Bloqueios abertos usados na montagem.
 var opened: Array = []
+## T-077: portas (ligações): {"id", "cell": Vector2i, "rect": Rect2 (mundo), "destino",
+## "entrada", "retorno"}.
+var doors: Array = []
+var interior := false
+## Perfis de ambiente por fase ("noite"/"dia" -> nome em data/luz.json "ambiente").
+var light_profiles: Dictionary = {}
+var roof_hides := true
+
+const BACK := "voltar"
+## Nomes de "dir" das entradas na ordem do dir8 (IsoMath: 0 = e ... 2 = s ... 6 = n).
+const DIR_NAMES := ["e", "se", "s", "sw", "w", "nw", "n", "ne"]
 
 
 ## Caminho do mapa pelo id ("floresta" -> res://data/mundo/floresta.json).
@@ -82,6 +116,19 @@ func entry_point(name: String) -> Vector2:
 
 func entry_line(name: String) -> String:
 	return String(entries[name]["fala"]) if entries.has(name) else ""
+
+
+## Direção (dir8) da entrada; -1 sem "dir".
+func entry_dir(name: String) -> int:
+	return int(entries[name].get("dir", -1)) if entries.has(name) else -1
+
+
+## Porta (ligação) cuja célula contém o ponto (mundo); vazio fora de todas.
+func door_at(p: Vector2) -> Dictionary:
+	for d: Dictionary in doors:
+		if (d["rect"] as Rect2).has_point(p):
+			return d
+	return {}
 
 
 static func load_file(path := DEFAULT_PATH, kit: IsoKit = null, open_ids: Array = []) -> WorldMap:
@@ -110,7 +157,7 @@ func build(data: Dictionary, kit: IsoKit) -> void:
 		objects = Interactions.open_objects(objects, opened)
 	for o in objects:
 		var c: Array = o.get("celula", [0, 0])
-		_add_piece(kit, String(o.get("peca", "")), Vector2i(int(c[0]), int(c[1])), String(o.get("predio", "")))
+		_add_piece(kit, String(o.get("peca", "")), Vector2i(int(c[0]), int(c[1])), String(o.get("predio", "")), bool(o.get("corte", false)))
 	decals.sort_custom(func(a: Dictionary, b: Dictionary): return IsoMath.depth(a["pos"]) < IsoMath.depth(b["pos"]))
 	for r in data.get("solidos", []):
 		extra_solids.append(_cells_rect(r))
@@ -121,7 +168,14 @@ func build(data: Dictionary, kit: IsoKit) -> void:
 		buildings[String(b.get("id", ""))] = _cells_rect(b.get("area", [0, 0, 0, 0]))
 	var j: Array = data.get("jogador", [0, 0])
 	spawn = Vector2(float(j[0]), float(j[1])) * cell
-	interactions = data.get("interacoes", []).duplicate(true)
+	interactions = []
+	for d in data.get("interacoes", []):
+		if String(d.get("tipo", "")) == "porta":
+			_add_door(d)
+		else:
+			interactions.append(d.duplicate(true))
+	for d in data.get("portas", []):
+		_add_door(d)
 	var mk: Variant = data.get("marcos", {})
 	if mk is Dictionary:
 		for k in mk:
@@ -131,13 +185,41 @@ func build(data: Dictionary, kit: IsoKit) -> void:
 	var en: Variant = data.get("entradas", {})
 	if en is Dictionary:
 		for k in en:
-			var e: Variant = en[k]
-			var c: Variant = e.get("celula") if e is Dictionary else e
-			if c is Array and c.size() >= 2:
-				entries[String(k)] = {"pos": Vector2(float(c[0]), float(c[1])) * cell,
-						"fala": String(e.get("fala", "")) if e is Dictionary else ""}
+			_add_entry(String(k), en[k])
+	elif en is Array:
+		for e in en:
+			if e is Dictionary:
+				_add_entry(String(e.get("id", "")), e)
 	phase = String(data.get("fase", ""))
 	texts = String(data.get("textos", ""))
+	interior = bool(data.get("interior", false))
+	var lp: Variant = data.get("luz", {})
+	if lp is Dictionary:
+		light_profiles = lp.duplicate()
+	roof_hides = bool(data.get("telhado_some", true))
+
+
+func _add_entry(name: String, e: Variant) -> void:
+	var c: Variant = e.get("celula") if e is Dictionary else e
+	if name == "" or not (c is Array and c.size() >= 2):
+		return
+	var dir := -1
+	if e is Dictionary and e.has("dir"):
+		dir = DIR_NAMES.find(String(e["dir"]))
+		if dir < 0:
+			errors.append("entrada %s: dir inválida %s" % [name, e["dir"]])
+	entries[name] = {"pos": Vector2(float(c[0]), float(c[1])) * cell,
+			"fala": String(e.get("fala", "")) if e is Dictionary else "", "dir": dir}
+
+
+func _add_door(d: Dictionary) -> void:
+	var c: Array = d.get("celula", [0, 0])
+	var cl := Vector2i(int(c[0]), int(c[1]))
+	var dest := String(d.get("destino", ""))
+	if dest == "":
+		errors.append("porta sem destino: " + String(d.get("id", "")))
+	doors.append({"id": String(d.get("id", "")), "cell": cl, "rect": Rect2(Vector2(cl) * cell, Vector2(cell, cell)),
+			"destino": dest, "entrada": String(d.get("entrada", "")), "retorno": String(d.get("retorno", ""))})
 
 
 func _cells_rect(a: Array) -> Rect2:
@@ -201,21 +283,29 @@ static func ints(a: Array) -> Array[int]:
 func _build_wall(w: Dictionary, kit: IsoKit) -> void:
 	var axis := String(w.get("eixo", "x"))
 	var line := int(w.get("linha", 0))
-	var doors := ints(w.get("portas", []))
+	var door_cells := ints(w.get("portas", []))
 	var windows := ints(w.get("janelas", []))
 	var special: Dictionary = w.get("especiais", {})
+	var cut := bool(w.get("corte", false))
 	for i in range(int(w.get("de", 0)), int(w.get("ate", 0))):
-		var kind := "porta" if doors.has(i) else ("janela" if windows.has(i) else "lisa")
+		var kind := "porta" if door_cells.has(i) else ("janela" if windows.has(i) else "lisa")
 		kind = String(special.get(str(i), kind))
 		var name := "parede_%s_%s_%s" % [String(w.get("estilo", "")), kind, axis]
 		var c := Vector2i(i, line) if axis == "x" else Vector2i(line, i)
-		_add_piece(kit, name, c, String(w.get("predio", "")))
+		_add_piece(kit, name, c, String(w.get("predio", "")), cut)
 
 
-func _add_piece(kit: IsoKit, name: String, c: Vector2i, building: String) -> void:
+## T-077: peça cortada (parede da frente do interior): "<nome>_corte" do kit ou escondida.
+func _add_piece(kit: IsoKit, name: String, c: Vector2i, building: String, cut := false) -> void:
 	if not kit.has(name):
 		errors.append("peça desconhecida: " + name)
 		return
+	var hidden := false
+	if cut:
+		if kit.has(name + "_corte"):
+			name += "_corte"
+		else:
+			hidden = true
 	var pos := Vector2(c) * cell
 	if kit.layer(name) == "decoracao":
 		decals.append({"peca": name, "pos": pos})
@@ -232,6 +322,7 @@ func _add_piece(kit: IsoKit, name: String, c: Vector2i, building: String) -> voi
 		"sort_box": Rect2(pos + b.position, b.size),
 		"elev": elev,
 		"roof": building != "" and (layer == "telhado" or (elev > 0.0 and not p.has("sobre"))),
+		"hidden": hidden,
 	})
 	if p.has("sobre"):
 		_sort_on(pieces[-1], String(p["sobre"]))

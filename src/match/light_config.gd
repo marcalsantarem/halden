@@ -53,6 +53,8 @@ static func merge(data: Dictionary) -> Dictionary:
 		if typeof(src) == TYPE_DICTIONARY:
 			for k in src:
 				if not d.has(k):
+					if section == "ambiente" and typeof(src[k]) == TYPE_ARRAY:
+						d[k] = src[k]  # T-077: perfis novos (ex.: interior_noite)
 					continue
 				if typeof(src[k]) == typeof(d[k]) or (_is_num(src[k]) and _is_num(d[k])):
 					d[k] = src[k]

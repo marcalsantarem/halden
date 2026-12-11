@@ -9,6 +9,8 @@ extends CanvasLayer
 ##   world.travel(mapa, entrada) no escuro (a cena nova clareia na entrada, sem tela de fim).
 ## - Fim (trilha sem destino / "fim", hoje a saída da floresta: fim provisório): espera a fala
 ##   fechar, escurece, "FIM DO PRÓLOGO", apaga o save e volta ao menu.
+## - T-077: porta (start_travel com DOOR_FADE_S): igual à viagem, com fade curto; a cena nova
+##   clareia com start_fade_in("", DOOR_FADE_S).
 ## A sala (`world`) dá: is_reading(), show_line(key), set_phase(fase), save_game(), travel().
 ## Sem tela própria de input: enquanto escuro, come a entrada (o jogador fica travado).
 
@@ -30,6 +32,8 @@ const LINE_GAP_S := 2.2  # entre uma linha e a próxima
 const LINE_IN_S := 0.7
 const OPENING_HOLD_S := 2.2  # depois de a última linha entrar
 const FADE_S := 1.0
+## T-077: fade curto da porta (ida e chegada).
+const DOOR_FADE_S := 0.35
 const NOON_S := 1.8
 const END_MIN_S := 1.0  # antes disso o clique não fecha
 const END_AUTO_S := 6.0
@@ -50,6 +54,8 @@ var change_scene := true
 var touch_mode := false
 var travel_map := ""
 var travel_entry := ""
+## Duração do fade da viagem/clareamento em curso (FADE_S ou DOOR_FADE_S).
+var fade := FADE_S
 
 var _screen: Node2D
 
@@ -86,8 +92,9 @@ func start_opening() -> void:
 
 
 ## Só um clareamento (CONTINUAR do save), sem fala.
-func start_fade_in(line := "") -> void:
+func start_fade_in(line := "", p_fade := FADE_S) -> void:
 	after_line = line
+	fade = p_fade
 	_go(Step.FADE_IN)
 
 
@@ -101,8 +108,9 @@ func start_end() -> void:
 		_go(Step.END_WAIT)
 
 
-func start_travel(map_id: String, entry: String) -> void:
+func start_travel(map_id: String, entry: String, p_fade := FADE_S) -> void:
 	if step == Step.IDLE:
+		fade = p_fade
 		travel_map = map_id
 		travel_entry = entry
 		_go(Step.TRAVEL_WAIT)
@@ -161,9 +169,10 @@ func tick(delta: float) -> void:
 		Step.NOON:
 			if t >= NOON_S:
 				after_line = "acordar"
+				fade = FADE_S
 				_go(Step.FADE_IN)
 		Step.FADE_IN:
-			if t >= FADE_S:
+			if t >= fade:
 				var line := after_line
 				after_line = ""
 				_go(Step.IDLE)
@@ -183,7 +192,7 @@ func tick(delta: float) -> void:
 			if not _reading():
 				_go(Step.TRAVEL_OUT)
 		Step.TRAVEL_OUT:
-			if t >= FADE_S:
+			if t >= fade:
 				_go(Step.TRAVEL_DARK)  # fica no escuro até a cena nova
 				if world and world.has_method(&"travel"):
 					world.travel(travel_map, travel_entry)
@@ -206,10 +215,14 @@ func black_alpha() -> float:
 	match step:
 		Step.OPENING, Step.NOON, Step.END_SCREEN, Step.TRAVEL_DARK:
 			return 1.0
-		Step.OPENING_OUT, Step.FADE_IN:
+		Step.OPENING_OUT:
 			return clampf(1.0 - t / FADE_S, 0.0, 1.0)
-		Step.SLEEP_OUT, Step.END_OUT, Step.TRAVEL_OUT:
+		Step.FADE_IN:
+			return clampf(1.0 - t / fade, 0.0, 1.0)
+		Step.SLEEP_OUT, Step.END_OUT:
 			return clampf(t / FADE_S, 0.0, 1.0)
+		Step.TRAVEL_OUT:
+			return clampf(t / fade, 0.0, 1.0)
 	return 0.0
 
 

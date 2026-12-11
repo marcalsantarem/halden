@@ -16,6 +16,8 @@ extends Node2D
 ## - Itens "sobre" o balcão vão logo depois dele. Paredes e objetos recebem luz sem sombra (máscara 2).
 ## - Esmaecer (como IsoWalls): peça alta na frente do foco e sobre o sprite dele fica
 ##   semitransparente; dentro de um prédio, as fachadas dele (`_ext` e canto) também.
+## - T-077: peças "hidden" (parede da frente cortada sem peça `_corte`) não são desenhadas;
+##   com map.roof_hides falso (prédios fechados), telhado e fachada não somem por "dentro".
 
 const STRIP := 8
 const TALL := 28.0  # altura mínima (px) para esmaecer na frente do foco
@@ -47,6 +49,8 @@ func setup(p_map: WorldMap, kit: IsoKit, p_focus: Node2D = null) -> void:
 	add_child(floor_layer)
 	floor_layer.bake()
 	for info in map.pieces:
+		if info.get("hidden", false):
+			continue  # só colisão
 		var p := make_piece(info, kit)
 		if p:
 			pieces.append(p)
@@ -121,9 +125,9 @@ func _process(delta: float) -> void:
 	var foot := focus.global_position
 	var d := IsoMath.depth(foot)
 	var rect := IsoWalls.focus_rect(foot)
-	var inside := map.building_at(foot)
+	var inside := map.building_at(foot) if map.roof_hides else ""
 	var step := IsoWalls.FADE_PER_S * delta
-	var roofs := roofs_over(pieces, d, rect, inside)
+	var roofs := roofs_over(pieces, d, rect, inside, map.roof_hides)
 	for p in pieces:
 		var want := 1.0
 		if p.roof and roofs.has(p.building):
@@ -145,8 +149,10 @@ static func fades(p: Piece, d: float, rect: Rect2, inside: String) -> bool:
 
 
 ## Prédios cujo telhado some: o do foco (dentro) e os que cobrem o sprite dele (atrás).
-static func roofs_over(list: Array, d: float, rect: Rect2, inside: String) -> Dictionary:
+static func roofs_over(list: Array, d: float, rect: Rect2, inside: String, enabled := true) -> Dictionary:
 	var out := {}
+	if not enabled:
+		return out
 	if inside != "":
 		out[inside] = true
 	for p: Piece in list:
