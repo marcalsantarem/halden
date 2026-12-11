@@ -89,6 +89,7 @@
 | T-085 | Infectado em incubação: fala, ataque de repente, combate por turnos com empurrar/pé de cabra/fugir; derrota = morte e checkpoint (tam. M) | M5 | AG01 | feita |
 | T-086 | Mapas do M5: entrada de Ashford com o posto, interiores da loja e da sala do gerente, ligação vinda da floresta, rádio oficial e saída para as ruas (fim provisório) (tam. M) | M5 | AG07 | feita |
 | T-087 | GDD: posto sem arma de fogo, recursos do Ato I, interiores em mapas, M4+M5 e decisões 39–50 (tam. P) | M5 | AG04 | feita |
+| T-089 | Ajustes do M5: tela de fim provisória com texto certo (não "FIM DO PRÓLOGO"), placas do posto ligadas e animação parada em pé do homem ferido (tam. P) | M5 | AG02 + AG07 + AG08 | a fazer |
 | T-088 | Validação do M5 e roteiro de teste para o dono (tam. P; última) | M5 | AG03 | a fazer |
 
 ## Fora de marco
