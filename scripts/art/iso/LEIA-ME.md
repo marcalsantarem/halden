@@ -15,6 +15,8 @@
 - JSON "json-array" do Aseprite, texto idêntico ao exportado pelo dono (mesma versão no `meta`); tags `<anim>_<d>`, `d` em `s, se, e, ne, n`, na ordem do modelo; `"repeat": "1"` nas que tocam uma vez.
 - **Sem sombra**: o jogo desenha a elipse no pé (`IsoActorView`, decisão 33).
 - Protagonista: 11 animações, 170 quadros. Infectado: 8 animações, 125 quadros. Lista e tempos em `PROTAGONIST_ANIMS` e `INFECTED_ANIMS`.
+- Homem ferido (T-084, estágio 1, frentista): 10 animações, 165 quadros (`FERIDO_ANIMS`): `idle` (sentado encostado, apertando o braço), `fala` (sentado, gesticula), `levantar`, `walk`, `alert`, `attack`, `grab`, `hit`, `stun`, `death`. Mais humano que o comum (postura quase ereta, olhos e pele de gente); atadura e sangue no braço esquerdo só com a cor `sangue` do cenário (`5a201b`, decisão 45). Sentado, o corpo cobre o pé: `idle`, `fala` e `levantar` não passam pela checagem da sombra.
+- `--personagem protagonista|infectado|ferido|todos` (padrão `todos`). O ferido ainda não tem modelo `.lua` (`gerar_modelos_iso.py` só faz os dois primeiros); com `--personagem ferido` os modelos não são regravados.
 
 ## Direções e espelho
 - `d` é a direção da tela para onde o personagem olha: `s` de frente para a câmera, `e` perfil direito, `n` de costas; `se` e `ne` a 45° no chão (inclinação 2:1 na tela).
