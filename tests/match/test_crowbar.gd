@@ -177,3 +177,23 @@ func test_save_keeps_crowbar_and_opened() -> void:
 	inter2.apply_state(room.world)
 	assert_true(inter2.is_open(&"portao_1"), "passagem segue aberta")
 	_teardown()
+
+
+## T-080 (I5): pegado o pé de cabra (item com "abre"), a bancada vazia não oferece mais USAR;
+## o porta-luvas (item sem "abre") segue usável com a "fala_depois".
+func test_single_use_item_stops_being_usable() -> void:
+	var f := FileAccess.open("res://data/mundo/manutencao.json", FileAccess.READ)
+	var m: Dictionary = JSON.parse_string(f.get_as_text())
+	var bench: Dictionary = {}
+	for d in m["interacoes"]:
+		if String(d["id"]) == "pe_de_cabra":
+			bench = d
+	assert_eq(String(bench.get("abre", "")), "pe_de_cabra_bancada", "bancada abre o bloqueio da peça")
+	var it := _item(bench)
+	assert_true(it.can_interact())
+	Interactions.load_file(FOREST_TEXTS).run(it, _player())
+	assert_false(it.can_interact(), "pegou: sem E USAR nem fala repetida")
+	var glove := _item({"id": "porta_luvas", "celula": [0, 0], "tipo": "item", "item": "lanterna", "fala": "porta_luvas", "fala_depois": "porta_luvas_vazio"})
+	glove.used = true
+	assert_true(glove.can_interact(), "porta-luvas segue usável (fala_depois)")
+	_teardown()

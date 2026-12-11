@@ -20,7 +20,7 @@ var line_after := ""  # fala depois do primeiro uso
 var day_only := false
 var night_only := false  # T-062: a cama só serve à noite
 var line_without := ""  # T-071 "forcar": fala sem pé de cabra
-var opens: StringName = &""  # T-071 "forcar": id do bloqueio que abre
+var opens: StringName = &""  # T-071 "forcar"/T-073 "item": id do bloqueio que abre
 var used := false
 var room: Node = null
 
@@ -53,6 +53,8 @@ func _ready() -> void:
 func can_interact() -> bool:
 	if kind == &"forcar" and used:
 		return false  # passagem já aberta
+	if kind == &"item" and opens != &"" and used:
+		return false  # T-080: item de uso único (a peça some, ex. pé de cabra): sem "E USAR"
 	if room == null:
 		return true
 	var night := bool(room.get(&"night"))
