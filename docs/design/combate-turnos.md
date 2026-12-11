@@ -44,13 +44,13 @@ Dilema central: apagar a lanterna ajuda a passar despercebido (GDD 4.4), mas, se
 | **Atirar** | Tiro no alvo escolhido. Se acerta, empurra o alvo 16 px (exceto colapsado) | 1 bala | 200 px |
 | **Mirar** | Respira e firma a mão: +20 de acerto no próximo tiro (perde-se se levar dano) | — | 0 |
 | **Recarregar** | Revólver: põe até 3 balas no tambor | — | 0 |
-| **Empurrar** | Só em alvo a Perto. Afasta até 56 px e atordoa 1 rodada. Sem dano. Solta um agarrão | 1 fôlego | 40 px |
+| **Empurrar** | Só em alvo a Perto. Afasta até 56 px e atordoa 1 rodada. Não atordoa quem estava atordoado na rodada anterior (decisão 55). Sem dano. Solta um agarrão | 1 fôlego | 40 px |
 | **Recuar** | Anda até 48 px (o jogador arrasta um "fantasma" do destino; paredes e móveis contam) | 1 fôlego | 0 |
 | **Item** | Curativo (+35), kit médico (+75), sinalizador (Ato II) | o item | 0 |
 | **Lanterna** | Liga/desliga, ou aponta para um alvo (ilumina, mas irrita: estágio 1 +1 agitação; agachado acorda) | — | 0 |
 | **Ficar quieto** | Só no escuro e sem ninguém a Perto. Cada infectado testa se perde o rastro: 50% a Médio, 80% a Longe. Quem perde vai ao último barulho | — | 0 |
 | **Falar** | Só com estágio 1 e sem ter atirado nele: agitação −1 (ver 6) | — | 30 px |
-| **Fugir** | Sai do modo turno correndo. Exige ninguém a Perto e fôlego ≥ 1. Os alertas seguem perseguindo | todo o fôlego | 85 px |
+| **Fugir** | Sai do modo turno correndo. Exige ninguém a Perto e fôlego ≥ 1; vale também logo após um recuo que andou ou um empurrão que atordoou, e com o alvo atordoado; agarrado nunca foge (decisão 55). Os alertas seguem perseguindo | todo o fôlego | 85 px |
 
 **Agarrão:** infectado comum que ataca a Perto agarra. Enquanto agarrado, o jogador só pode **Empurrar** ou **Atirar à queima-roupa** nele; qualquer outra escolha leva +10 de dano automático.
 
