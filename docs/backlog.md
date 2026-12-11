@@ -88,7 +88,7 @@
 | T-084 | Arte do M5 por script: kit da entrada de Ashford (carros abandonados, malas, barreiras, placas) e do posto (bombas, cobertura, loja e sala do gerente por dentro), e o sprite do homem ferido em estágio 1 com animações (tam. G) | M5 | AG08 | feita |
 | T-085 | Infectado em incubação: fala, ataque de repente, combate por turnos com empurrar/pé de cabra/fugir; derrota = morte e checkpoint (tam. M) | M5 | AG01 | em andamento |
 | T-086 | Mapas do M5: entrada de Ashford com o posto, interiores da loja e da sala do gerente, ligação vinda da floresta, rádio oficial e saída para as ruas (fim provisório) (tam. M) | M5 | AG07 | em andamento |
-| T-087 | GDD: posto sem arma de fogo, recursos do Ato I, interiores em mapas, M4+M5 e decisões 39–50 (tam. P) | M5 | AG04 | em andamento |
+| T-087 | GDD: posto sem arma de fogo, recursos do Ato I, interiores em mapas, M4+M5 e decisões 39–50 (tam. P) | M5 | AG04 | feita |
 | T-088 | Validação do M5 e roteiro de teste para o dono (tam. P; última) | M5 | AG03 | a fazer |
 
 ## Fora de marco

@@ -462,7 +462,7 @@ Cada estabelecimento deve contribuir para a construção do universo, e não fun
 |---|---|
 | Lanchonete e motel | Primeiro abrigo, solidão e sinais da fuga às pressas. |
 | Floresta e madeireira | Estranheza crescente, primeiros sinais da Halden. |
-| Posto de gasolina | Primeiro infectado e primeira arma. |
+| Posto de gasolina | Primeiro infectado (homem ferido); só um curativo no caixa (decisão 50). |
 | Restaurante | Ponto de encontro de moradores e possíveis sobreviventes. |
 | Delegacia | Registros policiais, denúncias e informações sobre os bloqueios. |
 | Farmácia | Medicamentos e registros de pacientes. |
