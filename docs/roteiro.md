@@ -263,42 +263,40 @@ Essa cronologia não será apresentada integralmente. Suas informações aparece
 
 ## 6.1. Perfil
 
-O protagonista é uma pessoa comum, viajando sozinha por motivos pessoais ou profissionais.
+O protagonista é Jonah Kerr, ~40 anos, mecânico de uma oficina pequena. Viaja sozinho, à noite, por um motivo pessoal.
 
 Não possui treinamento militar, experiência policial ou conhecimentos científicos.
-
 - Não sabe usar armas profissionalmente.
 - Não possui habilidades extraordinárias.
 - Tem dificuldades para lidar com situações extremas.
 - Sente medo, cansaço e insegurança.
 - Pode tomar decisões ruins sob pressão.
 
-Sua evolução acontece pela experiência. Ele aprende a usar armas, improvisar, interpretar situações e enfrentar os infectados.
+Sua evolução acontece pela experiência: aprende a usar armas, improvisar, interpretar situações e enfrentar os infectados.
 
-No gameplay, isso se traduz em ausência de armas corpo a corpo: ele só consegue empurrar para se defender e depende de armas de fogo encontradas pelo caminho.
+No gameplay, ele se defende empurrando e com ferramentas improvisadas (o pé de cabra da floresta); as armas de fogo vêm depois, encontradas pelo caminho (decisão 28).
 
 ## 6.2. Motivação
 
-A motivação inicial é simples: encontrar ajuda e continuar a viagem.
+Separado há dois anos, Jonah tem uma filha, Nora, de 9 anos, que mora com a mãe do outro lado da serra. Ele já faltou a muita coisa; desta vez prometeu estar no aniversário dela de manhã. Com a rodovia principal fechada pela tempestade, pega a estrada de Ashford.
 
-Com os acontecimentos, os objetivos mudam:
-
+A motivação inicial é simples: continuar a viagem e chegar até a filha. Com os acontecimentos, os objetivos mudam:
 1. Encontrar abrigo e um meio de comunicação.
 2. Descobrir uma maneira de sair da cidade.
 3. Encontrar outros sobreviventes, especialmente Sarah.
 4. Obter informações sobre o surto.
 5. Encontrar uma rota de evacuação.
-6. Decidir o que fazer com as informações, uma decisão que pesa por causa de Sarah.
+6. Decidir o que fazer com as informações, uma decisão que pesa por causa de Sarah e da Nora.
 
 ## 6.3. O vínculo com Sarah
 
 Sarah Bennett é o motivo emocional da segunda metade da campanha.
-
-- Ela é a primeira pessoa sã que o protagonista encontra, no Ato II.
+- Ela é a primeira pessoa sã que Jonah encontra, no Ato II.
 - Os dois passam a depender um do outro: ela conhece a cidade, ele tem as armas.
-- O que acontece com Sarah ao longo dos Atos III e IV transforma a decisão final em algo pessoal.
+- Ela perdeu a família; ele tem uma esperando. Protegê-la é o que ele não conseguiu ser em casa.
+- No Ato V, voltar para a Nora (Final 1), expor a verdade (Final 2) ou ficar e conter (Final 3) opõe as duas lealdades.
 
-O passado do protagonista ainda precisa ser definido. A sugestão é uma motivação simples para a viagem, sem ligação artificial com a Halden.
+O passado de Jonah não tem ligação com a Halden.
 
 ---
 
@@ -348,9 +346,9 @@ O primeiro local explorável é um posto de gasolina. A loja parece vazia, mas h
 
 No fundo da loja, um homem ferido pede ajuda. Ele está em estado de choque, no estágio 1 da infecção.
 
-No meio da conversa, ele perde o controle dos movimentos e ataca. O protagonista o empurra e foge pela loja. É o primeiro encontro com um infectado.
+No meio da conversa, ele perde o controle dos movimentos e ataca. O protagonista o empurra ou usa o pé de cabra; pode lutar ou fugir pela loja. É o primeiro encontro com um infectado.
 
-Na gaveta do caixa, ele encontra um revólver com pouca munição, sua primeira arma.
+Na gaveta do caixa, ele encontra só um curativo. A primeira arma de fogo vem depois.
 
 Na sala do gerente, um rádio de comunicação transmite uma mensagem oficial interrompida, que menciona uma operação de emergência e um bloqueio na região. A mensagem termina antes de fornecer informações úteis.
 

@@ -80,7 +80,7 @@ Fonte da verdade: dono > `docs/roteiro.md` > `docs/decisoes.md` > este arquivo. 
 - **Sarah:** ela perdeu a família; ele tem uma esperando. Protegê-la é o que ele não conseguiu ser em casa. A escolha final opõe as duas lealdades.
 - **Prólogo (T-082):** Nora citada em `telefone`, `cama` e `acordar`.
 
-## Proposta para o roteiro (aguarda o dono)
+## Proposta para o roteiro (aprovada e aplicada, decisão 51)
 
 ### 6.1. Perfil (substitui o texto atual)
 O protagonista é Jonah Kerr, ~40 anos, mecânico de uma oficina pequena. Viaja sozinho, à noite, por um motivo pessoal.
