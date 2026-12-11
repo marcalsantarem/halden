@@ -8381,17 +8381,17 @@
    "prioridade": 1,
    "tamanho": [
     192,
-    113
+    147
    ],
    "ancora": [
     96,
-    17
+    51
    ],
    "celulas": [
     6,
     6
    ],
-   "altura": 35,
+   "altura": 71,
    "caixa_mundo": [
     0,
     0,
@@ -8401,7 +8401,7 @@
    "orientacao": "-",
    "solido": true,
    "provisorio": false,
-   "descricao": "Trilha soterrada: terra, pedras e troncos (6 x 6)",
+   "descricao": "Trilha soterrada: monte de terra molhada, pedras, toras e pinheiros tombados (6 x 6)",
    "tarefa": "T-070"
   },
   {
@@ -8412,27 +8412,27 @@
    "prioridade": 1,
    "tamanho": [
     128,
-    64
+    88
    ],
    "ancora": [
     64,
-    0
+    24
    ],
    "celulas": [
     4,
     4
    ],
-   "altura": 15,
+   "altura": 44,
    "caixa_mundo": [
     0,
     0,
     64,
-    62
+    64
    ],
    "orientacao": "-",
    "solido": true,
    "provisorio": false,
-   "descricao": "Terra do deslizamento na borda da trilha (4 x 4)",
+   "descricao": "Terra do deslizamento na borda da trilha: monte menor com pedras, tora e pinheiro tombado (4 x 4)",
    "tarefa": "T-070"
   },
   {

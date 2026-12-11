@@ -2033,20 +2033,23 @@ def floor_madeira(seed, dirty=False):
 
 
 def buried_floor(seed):
-    """Terra revirada e molhada do deslizamento, com pedras e gravetos."""
+    """Terra revirada e molhada do deslizamento (T-080: mais escura que a trilha), com lama brilhando,
+    pedras claras e gravetos."""
     def m(k, L, A, z):
         sx, sy = tile_screen(L, A)
         i, j = int(sx), int(sy * 2)
         r = rnd(i, j, seed)
         r2 = rnd(i // 2, j // 2, seed + 1)
         n = vnoise(L / 4, A / 4, seed, period=4)
-        if r2 < 0.05:
-            return ("conc", 1 + (r > 0.5))
-        if r2 > 0.97:
-            return ("marrom", 2)
-        if n < 0.3:
-            return ("vidro", 1) if r < 0.25 else ("terra", 0)
-        return ("terra", 1 + (r > 0.55) + (r > 0.93))
+        if r2 < 0.045:
+            return ("conc", 3 + (r > 0.6))  # pedra clara
+        if r2 > 0.96:
+            return ("marrom", 2 + (r > 0.5))  # graveto
+        if n < 0.32:
+            return ("vidro", 1) if r < 0.05 else (("vidro", 0) if r < 0.6 else ("marrom", 0))  # lama encharcada
+        if r < 0.3:
+            return ("marrom", 0)
+        return ("terra", (r > 0.55) + (r > 0.94))
     return m
 
 
@@ -2271,6 +2274,180 @@ def bark_mat(seed, ac, zc, r, fresh=True):
 def tora(l0, l1, ac, zc, r, seed, fresh=True):
     mat = bark_mat(seed, ac, zc, r, fresh)
     return [Box(l0, ac - w, zc - h, l1, ac + w, zc + h, mat) for h, w in ((r, r * 0.55), (r * 0.8, r * 0.85), (r * 0.5, r))]
+
+
+def slide_mound(seed, cw, peak, rocks=(), logs=(), trees=(), roots=10):
+    """Monte do deslizamento (T-080): terra escura molhada em colunas de 2 x 2 px, encostas bem
+    sombreadas (luz do alto à esquerda: +y claro, +x escuro), pé encharcado, pedras claras, toras com
+    corte claro, raízes e pinheiros tombados por cima. Lê como monte na neblina do dia.
+    rocks: (L, A, raio) em px; logs: (L0, A0, L1, A1, raio) ao longo de L ou de A;
+    trees: (L0, A0, L1, A1, raio) com a raiz (torrão) em (L0, A0) e a copa seca na outra ponta."""
+    size = cw * CELL
+    n = size // 2
+    hs = {}
+    for i in range(n):
+        for j in range(n):
+            cx, cy = (i + 0.5) * 2 - size / 2, (j + 0.5) * 2 - size / 2
+            d = math.hypot(cx, cy) / (size / 2) + (vnoise(i / 5, j / 5, seed) - 0.5) * 0.35
+            h = peak * max(0.0, 1 - d * d) ** 0.75
+            h *= 0.82 + 0.36 * vnoise(i / 7, j / 7, seed + 2)  # corcovas
+            h += (vnoise(i / 2, j / 2, seed + 4) - 0.5) * 3
+            hs[(i, j)] = h if h >= 1 else 0.0
+    surf = lambda L, A: hs.get((int(L // 2), int(A // 2)), 0.0)
+    rk = {}
+    for L0, A0, r in rocks:  # pedras: bolhas que sobem do terreno
+        for i in range(int((L0 - r) // 2), int((L0 + r) // 2) + 1):
+            for j in range(int((A0 - r) // 2), int((A0 + r) // 2) + 1):
+                if (i, j) not in hs:
+                    continue
+                dd = math.hypot((i + 0.5) * 2 - L0, (j + 0.5) * 2 - A0)
+                if dd < r:
+                    hs[(i, j)] += math.sqrt(r * r - dd * dd) * 0.7
+                    rk[(i, j)] = True
+    g = lambda a, b: hs.get((a, b), 0.0)
+    boxes = []
+    for (i, j), h in hs.items():
+        if h < 1:
+            continue
+        hi = int(h)
+        # encosta: > 0 de frente para a luz (+y e -x), < 0 na sombra
+        sl = math.tanh(((g(i, j - 1) - g(i, j + 1)) + (g(i + 1, j) - g(i - 1, j))) * 0.22)
+        rock = rk.get((i, j), False)
+        low = h < peak * 0.18
+
+        def m(k, L, A, z, rock=rock, i=i, j=j, hi=hi, sl=sl, low=low):
+            r = rnd(i, j, int(z), seed + 3)
+            if rock:
+                if k == "top":
+                    return ("conc", 2 + (sl > -0.3) + (sl > 0.4)) if r > 0.08 else ("conc", 1)
+                if z < 3:
+                    return ("marrom", 0)
+                return ("conc", 2 if r > 0.25 else 1) if k == "side" else ("conc", 1 + (r > 0.8))
+            if k != "top":  # paredes das colunas: barro escuro com faixas mais claras (camadas)
+                if z < 3:
+                    return ("vidro", 0) if r < 0.3 else ("marrom", 0)
+                band = vnoise(L / 6 + A / 6, z / 3, seed + 6)
+                if k == "side":
+                    return ("terra", 2) if band > 0.7 else (("terra", 1) if r > 0.2 else ("conc", 2))
+                return ("terra", 1) if band > 0.75 else ("marrom", 1)
+            if low:  # pé do monte encharcado
+                if r < 0.25:
+                    return ("vidro", 1 + (r < 0.05))
+                return ("marrom", 0) if r < 0.6 else ("terra", 0)
+            if r < 0.035:
+                return ("conc", 3)  # pedrisco claro
+            if r < 0.06:
+                return ("verde", 1 + (r < 0.05))  # capim arrancado
+            v = sl + (vnoise(i / 3, j / 3, seed + 5) - 0.5) * 0.5 + (r - 0.5) * 0.25
+            if vnoise(i / 1.5, j / 6, seed + 8) < 0.16 and sl < 0.3:
+                return ("vidro", 0)  # escorrido molhado
+            if v < -0.45:
+                return ("marrom", 0)
+            if v < -0.1:
+                return ("terra", 0)
+            if v < 0.25:
+                return ("terra", 1)
+            if v < 0.6:
+                return ("terra", 2)
+            return ("terra", 3) if v < 0.85 or hi < peak * 0.5 else ("creme", 0)
+        boxes.append(Box(2 * i, 2 * j, 0, 2 * i + 2, 2 * j + 2, hi, m))
+
+    def rest(pts, r):  # altura do eixo de um tronco apoiado (parte enterrada)
+        zs = sorted(surf(L, A) for L, A in pts)
+        return zs[int(len(zs) * 0.6)] + r * 0.35
+
+    def trunk(L0, A0, L1, A1, r, sd, cut=True):
+        along_l = abs(L1 - L0) >= abs(A1 - A0)
+        pts = [(L0 + (L1 - L0) * t / 12, A0 + (A1 - A0) * t / 12) for t in range(13)]
+        zc = rest(pts, r)
+        ac = (A0 + A1) / 2 if along_l else (L0 + L1) / 2
+        lo, hi_ = (min(L0, L1), max(L0, L1)) if along_l else (min(A0, A1), max(A0, A1))
+
+        def bark(k, L, A, z):
+            u, w = (L, A) if along_l else (A, L)
+            cap = (k == "end") if along_l else (k == "side")
+            if cap and cut:
+                d = math.hypot(w - ac, z - zc)
+                if d > r - 1.2:
+                    return ("marrom", 1)
+                return ("creme", 3) if int(d * 1.3) % 2 else ("creme", 2)  # corte claro com anéis
+            rr = rnd(int(u) // 3, int(w + z), sd)
+            if k == "top" and rr > 0.85:
+                return ("marrom", 3)
+            return ("marrom", 1 + (rr > 0.55)) if rr > 0.08 else ("marrom", 0)
+        out = []
+        for hh, ww in ((r, r * 0.55), (r * 0.8, r * 0.85), (r * 0.5, r)):
+            if along_l:
+                out.append(Box(lo, ac - ww, zc - hh, hi_, ac + ww, zc + hh, bark))
+            else:
+                out.append(Box(ac - ww, lo, zc - hh, ac + ww, hi_, zc + hh, bark))
+        return out, zc, along_l
+
+    for t, (L0, A0, L1, A1, r) in enumerate(logs):
+        boxes += trunk(L0, A0, L1, A1, r, seed + 20 + t)[0]
+    for t, (L0, A0, L1, A1, r) in enumerate(trees):
+        tb, zc, along_l = trunk(L0, A0, L1, A1, r, seed + 30 + t, cut=False)
+        boxes += tb
+        sd = seed + 40 + t
+        R0 = r * 2.8  # torrão com raízes em pé na ponta (L0, A0)
+        zr = zc + r * 0.6
+        c0 = A0 if along_l else L0
+
+        def raiz(k, L, A, z, c0=c0, zr=zr, sd=sd, along_l=along_l):
+            w = A if along_l else L
+            rr = rnd(int(L), int(A), int(z), sd)
+            ang = math.atan2(z - zr, w - c0)
+            if abs(math.sin(ang * 5 + 0.7)) < 0.2 and math.hypot(w - c0, z - zr) > R0 * 0.35:
+                return ("marrom", 2 + (k == "top"))  # raízes
+            if rr < 0.1:
+                return ("conc", 3)  # pedra presa no torrão
+            return ("terra", (rr > 0.35) + (rr > 0.85)) if k != "top" else ("terra", 1 + (rr > 0.6))
+        step = 1 if L1 >= L0 and along_l or A1 >= A0 and not along_l else -1
+        for a in range(-int(R0), int(R0), 2):
+            hh = math.sqrt(max(0.0, R0 * R0 - (a + 1) ** 2))
+            z0, z1 = max(0.0, zr - hh), zr + hh
+            if along_l:
+                lb = L0 - 3 if step > 0 else L0
+                boxes.append(Box(lb, c0 + a, z0, lb + 3, c0 + a + 2, z1, raiz))
+            else:
+                ab = A0 - 3 if step > 0 else A0
+                boxes.append(Box(c0 + a, ab, z0, c0 + a + 2, ab + 3, z1, raiz))
+        # galhos quebrados ao longo do tronco e copa seca na ponta (L1, A1)
+        length = abs(L1 - L0) if along_l else abs(A1 - A0)
+        for q in range(3):
+            u = (L0 if along_l else A0) + step * length * (0.3 + 0.2 * q)
+            side = 1 if q % 2 else -1
+            if along_l:
+                boxes.append(Box(u, c0 + side * r - (6 if side < 0 else 0), zc - 1, u + 2,
+                                 c0 + side * r + (6 if side > 0 else 0), zc + 1, ("marrom", 1)))
+            else:
+                boxes.append(Box(c0 + side * r - (6 if side < 0 else 0), u, zc - 1,
+                                 c0 + side * r + (6 if side > 0 else 0), u + 2, zc + 1, ("marrom", 1)))
+            boxes.append(Box(*((u, c0 - 1) if along_l else (c0 - 1, u)), zc + r - 1,
+                             *((u + 2, c0 + 1) if along_l else (c0 + 1, u + 2)), zc + r + 5, ("marrom", 2)))
+        for q in range(26):
+            f = 0.75 + rnd(sd, q, 1) * 0.3
+            u = (L0 if along_l else A0) + step * length * f
+            w = c0 + (rnd(sd, q, 2) - 0.5) * r * 5
+            zz = zc - r * 0.3 + rnd(sd, q, 3) * r * 2.2
+            s = 2 + rnd(sd, q, 4) * 3
+            seca = rnd(q, sd, 5) < 0.45
+            LL, AA = (u, w) if along_l else (w, u)
+            LL, AA = min(max(LL, 0), size - s), min(max(AA, 0), size - s)
+            boxes.append(Box(LL, AA, zz, LL + s, AA + s, zz + s,
+                             lambda k, L, A, z, seca=seca, sd=sd: ("marrom", 1 + (k == "top")) if seca else
+                             ("verde", 1 + (k == "top") + (rnd(int(L), int(A), int(z), sd) > 0.6))))
+    for q in range(roots):  # raízes soltas espetadas no barro
+        L = 8 + rnd(seed, q, 11) * (size - 16)
+        A = 8 + rnd(seed, q, 12) * (size - 16)
+        z0 = surf(L, A)
+        if z0 < 4:
+            continue
+        dl, da = (rnd(seed, q, 13) - 0.5) * 3, (rnd(seed, q, 14) - 0.5) * 3
+        for s in range(5):
+            boxes.append(Box(L + dl * s, A + da * s, z0 - 1 + s * 1.5, L + dl * s + 1.5, A + da * s + 1.5,
+                             z0 + 1 + s * 1.5, ("marrom", 2 + (s == 4))))
+    return boxes
 
 
 def arvore_caida_boxes():
@@ -2904,11 +3081,15 @@ def catalog_floresta(P, floor, obj, nat):
         ("x", "y"), solido=False, elevacao=Z_BANCADA, sobre="bancada")
 
     # trilha soterrada
-    obj("soterramento", 1, 6, 6, 46,
-        heightfield(661, 6, 38, rocks=0.06, logs=[(4, 30, 84, 35, 20), (24, 62, 92, 67, 12), (10, 14, 50, 19, 24)]),
-        "Trilha soterrada: terra, pedras e troncos (6 x 6)", contorno=False)
-    obj("soterramento_b", 1, 4, 4, 24, heightfield(662, 4, 16, rocks=0.04, logs=[(6, 22, 58, 26, 8)]),
-        "Terra do deslizamento na borda da trilha (4 x 4)", contorno=False)
+    obj("soterramento", 1, 6, 6, 64,
+        slide_mound(661, 6, 60, rocks=[(30, 24, 7), (64, 40, 9), (46, 70, 6), (22, 58, 5), (76, 66, 7), (56, 18, 5)],
+                    logs=[(14, 74, 60, 74, 5), (70, 20, 70, 58, 4)],
+                    trees=[(8, 38, 92, 38, 5), (40, 90, 40, 12, 4)], roots=14),
+        "Trilha soterrada: monte de terra molhada, pedras, toras e pinheiros tombados (6 x 6)")
+    obj("soterramento_b", 1, 4, 4, 40,
+        slide_mound(662, 4, 38, rocks=[(20, 18, 6), (44, 38, 7), (26, 48, 4)], logs=[(10, 30, 50, 30, 4)],
+                    trees=[(52, 8, 52, 60, 4)], roots=8),
+        "Terra do deslizamento na borda da trilha: monte menor com pedras, tora e pinheiro tombado (4 x 4)")
 
 
 # --------------------------------------------------------------------------------------

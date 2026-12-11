@@ -198,7 +198,7 @@ Roteiro 7.3 e decisão 41. Mesmo gerador, mesmo formato e convenções; peças n
 - **Bancada:** tampo em z 26; `pe_de_cabra_bancada` tem `elevacao` 26 e `sobre: bancada`.
 - **Chão com orientação:** `_borda_n` = mata no lado de A pequeno (fundo da célula), `_borda_s` = lado de A grande; `chao_lama_pneu` é uma roda (repita a 3–4 células para o par); `decal_marcas_pneu` já traz o par.
 - **Portões:** `portao_tela` (fechado, cadeado, sólido) e `portao_tela_aberto` (folha girada para +A, 3×3, não sólido); `portao_halden_aberto` (6×3, pilares nas duas pontas, folhas abertas para +A). Na estrada ao longo de x, use a versão `_y` atravessando a pista.
-- **Trilha soterrada:** `chao_soterrado` + `soterramento` (6×6) + `soterramento_b` (4×4) + `arvore_caida`.
+- **Trilha soterrada:** `chao_soterrado` + `soterramento` (6×6) + `soterramento_b` (4×4) + `arvore_caida`. T-080: montes altos (~2,6 m e ~1,6 m) com contorno, encostas claras/escuras, pé encharcado, pedras claras, toras com corte claro, raízes e pinheiros tombados por cima (`slide_mound`); `chao_soterrado` mais escuro que a trilha, para o monte se ler na neblina do dia.
 - **Prévias** (`--previa`): `floresta_trilha` (mata, trilha, lama com marcas, madeireira, cervo, cerca com placa), `floresta_manutencao` e `floresta_manutencao_corte` (casa, bancada, pé de cabra, portões de tela), `floresta_estrada` (estrada de serviço, portões da Halden, trilha soterrada) e `folha_floresta_x2.png`, sempre com o protagonista. Interiores (T-078): ver seção 8.
 
 | Camada | Peça | Or. | Tamanho | Âncora | Células | Altura | Sól. | Prior. | Descrição |
@@ -265,8 +265,8 @@ Roteiro 7.3 e decisão 41. Mesmo gerador, mesmo formato e convenções; peças n
 | objeto | `bancada` | x/y | 64×60 | (16, 28) | 3×1 | 32 | s | P1 | Bancada com morsa e ferramentas (encostar na parede) |
 | objeto | `pe_de_cabra` | x/y | 48×24 | (16, 0) | 2×1 | 5 | n | P1 | Pé de cabra no chão |
 | objeto | `pe_de_cabra_bancada` | x/y | 48×45 | (16, 21) | 2×1 | 31 | n | P1 | Pé de cabra sobre a bancada |
-| objeto | `soterramento` | - | 192×113 | (96, 17) | 6×6 | 35 | s | P1 | Trilha soterrada: terra, pedras e troncos (6 x 6) |
-| objeto | `soterramento_b` | - | 128×64 | (64, 0) | 4×4 | 15 | s | P1 | Terra do deslizamento na borda da trilha (4 x 4) |
+| objeto | `soterramento` | - | 192×147 | (96, 51) | 6×6 | 71 | s | P1 | Trilha soterrada: monte de terra molhada, pedras, toras e pinheiros tombados (6 x 6) |
+| objeto | `soterramento_b` | - | 128×88 | (64, 24) | 4×4 | 44 | s | P1 | Terra do deslizamento na borda da trilha: monte menor com pedras, tora e pinheiro tombado (4 x 4) |
 
 ## 8. Kit de interiores (T-078)
 
