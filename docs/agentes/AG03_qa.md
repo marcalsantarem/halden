@@ -19,3 +19,6 @@ Testes automatizados, validação de marco, regressão, testes no navegador e ro
 
 ## Entrega
 Resposta curta ao líder com o veredito, achados, o que não verificou e o caminho do relatório.
+
+## Validação enxuta (decisão 54)
+Suíte uma vez + build. Jogar só o que é novo no marco, no PC, partindo de um save. Celular emulado só se a UI de toque mudou. Uma passada por situação. Até ~10 capturas. Relatório curto. Alvo: até ~15 minutos.
