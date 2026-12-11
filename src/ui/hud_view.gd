@@ -61,10 +61,12 @@ func _draw() -> void:
 			_draw_item_choice()
 	if p.hp <= 0:
 		_draw_dead(size_v)
+	elif ui.is_reading():
+		pass  # I4 (T-080): a dica não cobre o rodapé do documento/diálogo
 	elif not ui.touch_mode:
 		_draw_pc_hints(size_v)
 	elif not ui.in_turn() and ui.hint_t > 0.0:
-		_draw_hint_line(size_v, UiText.t("hud.hint_touch"), minf(1.0, ui.hint_t))
+		_draw_hint_line(size_v, " · ".join(explore_hint_tokens(ui, true)), minf(1.0, ui.hint_t))
 
 
 # --- Canto esquerdo: vida ---
@@ -93,6 +95,8 @@ func _draw_low_hp_vignette(size_v: Vector2) -> void:
 ## Curativos e kits: ícone e quantidade (apagado quando zero). Retorna o y da próxima linha.
 func _draw_items(p: Player, o: Vector2) -> float:
 	var x := o.x
+	if p.bandages + p.medkits <= 0:
+		return o.y  # I6 (T-080): sem curativo nem kit, nada de "0 0"
 	for it: StringName in LoadoutUi.HEALS:
 		var n := p.item_count(it)
 		var a := 1.0 if n > 0 else 0.4
@@ -402,7 +406,31 @@ func _draw_pc_hints(size_v: Vector2) -> void:
 			PixelFont.draw_centered(self, size_v.x / 2.0, y, line, Color(TEXT, a))
 			y += PixelFont.LINE_H
 	elif ui.hint_t > 0.0:
-		_draw_hint_line(size_v, UiText.t("hud.hint_pc"), minf(1.0, ui.hint_t))
+		_draw_hint_line(size_v, " · ".join(explore_hint_tokens(ui, false)), minf(1.0, ui.hint_t))
+
+
+## Dica de controles da exploração (I4, T-080): só o que vale agora. Sem arma, sem atirar/mirar;
+## trocar só com outra arma; curar só com curativo/kit; USAR onde a sala tem interação.
+static func explore_hint_tokens(g: GameUi, touch: bool) -> PackedStringArray:
+	var out: PackedStringArray = []
+	var armed: bool = g.is_bound() and g.turn.has_weapon()
+	if touch:
+		out.append(UiText.t("hud.hint_touch.move"))
+		if armed:
+			out.append(UiText.t("hud.hint_touch.aim"))
+		return out
+	for k in ["move", "run", "light"]:
+		out.append(UiText.t("hud.hint_pc." + k))
+	if g.is_bound() and g.room.has_method(&"interactable_near"):
+		out.append(UiText.t("hud.hint_pc.use"))
+	if g.is_bound() and g.player.bandages + g.player.medkits > 0:
+		out.append(UiText.t("hud.hint_pc.heal"))
+	if g.can_swap_weapon():
+		out.append(UiText.t("hud.hint_pc.weapon"))
+	if armed:
+		out.append(UiText.t("hud.hint_pc.shoot"))
+		out.append(UiText.t("hud.hint_pc.aim"))
+	return out
 
 
 ## O alvo do turno está na faixa de baixo da tela (de band_top para baixo)?

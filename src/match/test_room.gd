@@ -21,6 +21,8 @@ const OVERLAY_Z := 3600
 
 @export var night := true
 @export var world_rect := Rect2(0, 0, 960, 480)
+## Inventário inicial do CombatData (sala de teste: "resources"; CAMPANHA: "start_act1").
+@export var loadout := "resources"
 ## HUD e marcas de depuração da T-004 (Shift+F3 liga/desliga). A interface é a GameUi (src/ui/).
 @export var debug_overlay := false
 
@@ -51,7 +53,7 @@ func _ready() -> void:
 	build_nav()
 	$CanvasModulate.color = LightConfig.ambient(LightConfig.get_default(), night)
 	player.room = self
-	player.setup(data)
+	player.setup(data, loadout)
 	for lamp in get_tree().get_nodes_in_group(&"scene_lights"):
 		lamp.room = self
 	var enemies: Dictionary = data.get("enemies", {})
@@ -296,7 +298,7 @@ func aim_assist(dir: Vector2) -> Infected:
 ## Algo para interagir por perto (nó do grupo "interactable" com interact(player)); nulo se não há.
 func interactable_near() -> Node2D:
 	var best: Node2D = null
-	if turn.active or player.hp <= 0:
+	if turn.active or player.hp <= 0 or player.locked:
 		return best
 	for n in interactables():
 		if not (n is Node2D) or not n.has_method(&"interact"):
@@ -311,12 +313,27 @@ func interactable_near() -> Node2D:
 
 ## USAR na exploração: interage com o que estiver por perto. Retorna se havia algo.
 func interact() -> bool:
-	var n := interactable_near()
+	return interact_with(interactable_near())
+
+
+## Interage com n (o alvo do USAR). Retorna se interagiu.
+func interact_with(n: Node2D) -> bool:
 	if n == null:
 		return false
 	player.play_action(&"use")
 	n.interact(player)
 	return true
+
+
+## Toque no objeto (T-058): o alvo atual do USAR, se o ponto cai nele (medido na tela, como
+## infected_at). Nulo se não há alvo ou o toque foi longe.
+func interactable_at(point: Vector2, pick_px := 18.0) -> Node2D:
+	var n := interactable_near()
+	if n == null:
+		return null
+	var sp := IsoMath.to_screen(point)
+	var foot := IsoMath.to_screen(n.global_position)
+	return n if minf(foot.distance_to(sp), (foot + BODY_OFFSET).distance_to(sp)) <= pick_px else null
 
 
 ## Câmera enquadra o jogador e os infectados do encontro (T-040) na tela, deslizando sem
@@ -347,7 +364,7 @@ func _on_encounter_ended(result: StringName) -> void:
 # --- Mundo (usado por TurnController e infectados) ---
 
 func infected_list() -> Array:
-	return get_tree().get_nodes_in_group(&"infected")
+	return get_tree().get_nodes_in_group(&"infected") if is_inside_tree() else []
 
 
 func interactables() -> Array:

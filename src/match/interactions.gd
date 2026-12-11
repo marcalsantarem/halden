@@ -1,0 +1,212 @@
+class_name Interactions
+extends RefCounted
+## Efeito das interações do prólogo (T-058/T-061), só dados (testável fora da árvore):
+## textos de `data/i18n/prologo_pt_BR.json`, documentos lidos e a fala "sem lanterna" (uma vez).
+## run() aplica o efeito no jogador/objeto e devolve o que a interface mostra:
+## {"lines": Array[String], "document": StringName, "event": &"" | &"sleep" | &"trail" | &"force",
+##  "opens": StringName}.
+##
+## T-071 pé de cabra:
+## - {"tipo": "item", "item": "pe_de_cabra", "fala"}: entra em player.weapons como &"crowbar"
+##   (arma branca de data/combate_ato1.json); sem arma em mãos, já equipa.
+## - {"id", "celula", "tipo": "forcar", "fala_sem", "fala", "abre": "<bloqueio>"}: sem pé de
+##   cabra → falas de "fala_sem" (nada muda; pode tentar de novo). Com → animação "use", anel de
+##   barulho médio (FORCE_NOISE_PX), falas de "fala", "abre" entra em `opened` (vai no save via
+##   state()), event &"force" e "opens" no resultado; a sala com open_passage(id) é chamada.
+##   Depois de aberto o ponto não é mais usável (Interactable.can_interact).
+## - T-073: {"tipo": "item", ..., "abre": "<bloqueio>"}: ao pegar, o bloqueio abre (open_block) e a
+##   peça do item no mapa (ex.: "pe_de_cabra_bancada_x" com "bloqueio") some; vai no save.
+## - Contrato do bloqueio no mapa (lado da sala/WorldMap): objetos de "objetos" com
+##   "bloqueio": "<id>" formam a passagem fechada; opcional "peca_aberta": "<peça do kit>".
+##   Aberto: o objeto some (colisão e desenho) ou vira "peca_aberta" (sólida ou não pelo kit).
+##   open_objects(objetos, opened) aplica isso à lista crua de "objetos" antes de montar o
+##   mapa (ao carregar o save e ao abrir: refazer Walls.rects e o desenho).
+
+const TEXTS_PATH := "res://data/i18n/prologo_pt_BR.json"
+const ITEM_FLASHLIGHT := &"lanterna"
+## T-062: trilha à noite só avisa (sem evento); de dia, fala da placa e fim do prólogo.
+const LINE_TRAIL_NIGHT := "trilha_bloqueada"
+const LINE_TRAIL_DAY := "placa_trilha"
+const LINE_BED := "cama"
+## T-071: item do mapa → arma de CombatData; barulho ao forçar (entre corrida 85 e tiro 200).
+const ITEM_CROWBAR := &"pe_de_cabra"
+const WEAPON_CROWBAR := &"crowbar"
+const FORCE_NOISE_PX := 140.0
+
+var lines_by_key: Dictionary = {}  # "falas"
+var documents: Dictionary = {}  # "documentos"
+var docs_read: Array[StringName] = []
+var no_light_said := false
+## T-071: bloqueios já forçados (ids de "abre").
+var opened: Array[StringName] = []
+## Fase da CAMPANHA (a sala atualiza): muda o efeito de cama e trilha.
+var night := true
+
+
+static func load_file(path := TEXTS_PATH) -> Interactions:
+	var it := Interactions.new()
+	var parsed: Variant = null
+	if FileAccess.file_exists(path):
+		parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if parsed is Dictionary:
+		it.lines_by_key = parsed.get("falas", {})
+		it.documents = parsed.get("documentos", {})
+	return it
+
+
+## Falas da chave (vazio se não existe).
+func lines(key: String) -> Array[String]:
+	var out: Array[String] = []
+	for l in lines_by_key.get(key, []):
+		out.append(String(l))
+	return out
+
+
+func documents_total() -> int:
+	return documents.size()
+
+
+## Marca o documento como lido (uma vez). Retorna se era novo.
+func mark_read(doc: StringName) -> bool:
+	if doc == &"" or docs_read.has(doc):
+		return false
+	docs_read.append(doc)
+	return true
+
+
+## F sem lanterna: a fala "sem_lanterna" só na primeira vez; depois, nada.
+func no_flashlight() -> Array[String]:
+	if no_light_said:
+		var none: Array[String] = []
+		return none
+	no_light_said = true
+	return lines("sem_lanterna")
+
+
+func run(obj: Interactable, player: Node) -> Dictionary:
+	var empty: Array[String] = []
+	var out := {"lines": empty, "document": &"", "event": &"", "opens": &""}
+	match obj.kind:
+		&"item":
+			if not obj.used:
+				give_item(obj.item, player)
+				out.lines = lines(obj.line_key)
+				if obj.opens != &"":  # T-073: a peça do item some do mapa (bloqueio)
+					open_block(obj.opens, player)
+					out.opens = obj.opens
+			else:
+				out.lines = lines(obj.line_after if obj.line_after != "" else obj.line_key)
+		&"documento":
+			if obj.document != &"":
+				mark_read(obj.document)
+				out.document = obj.document
+			else:
+				out.lines = lines(obj.current_line())
+		&"cama":
+			if night:
+				out.lines = lines(obj.line_key if obj.line_key != "" else LINE_BED)
+				out.event = &"sleep"
+		&"trilha":
+			if night:
+				out.lines = lines(LINE_TRAIL_NIGHT)
+			else:
+				out.lines = lines(obj.line_key if obj.line_key != "" else LINE_TRAIL_DAY)
+				out.event = &"trail"
+		&"forcar":
+			if not has_crowbar(player):
+				out.lines = lines(obj.line_without)
+				return out  # não marca como usado: tenta de novo com o pé de cabra
+			if not obj.used:
+				force(obj, player)
+				out.event = &"force"
+				out.opens = obj.opens
+				out.lines = lines(obj.line_key)
+		_:
+			out.lines = lines(obj.current_line())
+	obj.used = true
+	return out
+
+
+## Dá o item ao jogador. Lanterna: passa a ter e já acende. Pé de cabra: arma branca (equipa
+## se estiver sem arma em mãos).
+static func give_item(item: StringName, player: Node) -> void:
+	if player == null:
+		return
+	if item == ITEM_FLASHLIGHT:
+		player.has_flashlight = true
+		player.set_flashlight(true)
+	elif item == ITEM_CROWBAR:
+		player.add_weapon(WEAPON_CROWBAR)
+		if player.equipped == &"":
+			player.equip(WEAPON_CROWBAR)
+
+
+static func has_crowbar(player: Node) -> bool:
+	return player != null and (player.weapons as Array).has(WEAPON_CROWBAR)
+
+
+func is_open(block: StringName) -> bool:
+	return opened.has(block)
+
+
+## Força a passagem: animação de uso, barulho médio, marca aberta e avisa a sala.
+func force(obj: Interactable, player: Node) -> void:
+	if player != null and player.has_method(&"play_action"):
+		player.play_action(&"use")
+	if player is Node2D and player.is_inside_tree():
+		NoiseEmitter.broadcast(player, player.global_position, FORCE_NOISE_PX, player)
+	open_block(obj.opens, player)
+
+
+## Marca o bloqueio como aberto (vai no save) e avisa a sala para refazer o mapa. T-073: também
+## no "item" com "abre" (a peça do item, ex. pé de cabra na bancada, some ao pegar).
+func open_block(block: StringName, player: Node) -> void:
+	if block != &"" and not opened.has(block):
+		opened.append(block)
+	if player == null:
+		return
+	var room: Variant = player.get(&"room")
+	if room is Object and is_instance_valid(room) and room.has_method(&"open_passage"):
+		room.open_passage(block)
+
+
+## Aplica os bloqueios abertos à lista crua de "objetos" do mapa (contrato no topo): o objeto
+## com "bloqueio" aberto some ou vira "peca_aberta". Devolve uma cópia.
+static func open_objects(objects: Array, open_ids: Array) -> Array:
+	var ids: Array[String] = []
+	for b in open_ids:
+		ids.append(String(b))
+	var out: Array = []
+	for o in objects:
+		if o is Dictionary and ids.has(String(o.get("bloqueio", ""))) and String(o.get("bloqueio", "")) != "":
+			if String(o.get("peca_aberta", "")) == "":
+				continue
+			var d: Dictionary = o.duplicate(true)
+			d["peca"] = d["peca_aberta"]
+			d.erase("bloqueio")
+			d.erase("peca_aberta")
+			out.append(d)
+		else:
+			out.append(o.duplicate(true) if o is Dictionary else o)
+	return out
+
+
+## Estado para o save (só tipos de JSON).
+func state() -> Dictionary:
+	var docs: Array = []
+	for d in docs_read:
+		docs.append(String(d))
+	var op: Array = []
+	for b in opened:
+		op.append(String(b))
+	return {"docs_read": docs, "no_light_said": no_light_said, "opened": op}
+
+
+func apply_state(s: Dictionary) -> void:
+	docs_read.clear()
+	for d in s.get("docs_read", []):
+		docs_read.append(StringName(String(d)))
+	no_light_said = bool(s.get("no_light_said", false))
+	opened.clear()
+	for b in s.get("opened", []):
+		opened.append(StringName(String(b)))

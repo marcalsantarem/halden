@@ -1,0 +1,47 @@
+{
+  "abertura": {
+    "hora": "3H — ESTRADA DE ASHFORD",
+    "linhas": [
+      "Chuva desde a serra. No rádio, só estradas fechadas.",
+      "Então a pista acaba num monte de lama e pedra.",
+      "Logo antes, uma lanchonete e um motel. Tudo apagado."
+    ]
+  },
+  "falas": {
+    "inicio": ["Ótimo. Estrada fechada.", "Aquela lanchonete... talvez tenha um telefone."],
+    "sem_lanterna": ["Escuro demais. Preciso de uma lanterna."],
+    "porta_luvas": ["Uma lanterna. Pelo menos isso."],
+    "porta_luvas_vazio": ["Só papel velho e um mapa molhado."],
+    "radio": ["\"...falta de água em Ashford. A prefeitura pede...\"", "Estática. Só estática."],
+    "telefone": ["Mudo.", "E o celular continua sem sinal."],
+    "caixa_aberto": ["O caixa está aberto. Ninguém levou o dinheiro."],
+    "pratos": ["Comida pela metade. Saíram com pressa."],
+    "porta_trancada": ["Trancada."],
+    "cama": ["Não vou a lugar nenhum com essa chuva.", "Umas horas de sono. Só isso."],
+    "acordar": ["Meio-dia. Parou de chover.", "A estrada continua fechada. Tem que haver outro caminho."],
+    "placa_trilha": ["\"Trilha de serviço — Ashford 9 km.\"", "Melhor do que ficar esperando."],
+    "trilha_bloqueada": ["Agora não. Escuro e chuva demais."]
+  },
+  "documentos": {
+    "aviso_agua": {
+      "titulo": "AVISO À POPULAÇÃO",
+      "local": "Porta da lanchonete",
+      "texto": "Prefeitura de Ashford — Serviço de Água.\n\nPor manutenção na estação de tratamento, ferva a água antes de beber até novo aviso.\n\nAlterações de cor ou gosto são temporárias e não oferecem risco. Reclamações apenas pelo telefone oficial."
+    },
+    "bilhete_caixa": {
+      "titulo": "BILHETE NO CAIXA",
+      "local": "Balcão da lanchonete",
+      "texto": "Dee,\n\nLevei o Walt pro hospital. Febre alta, e ontem quebrou a porta da cozinha sem motivo. Não olhava pra gente. Não parecia ele.\n\nFecha tudo e vai pra casa. Se a Elena ligar do hospital, anota o que ela disser.\n\n— R."
+    },
+    "livro_motel": {
+      "titulo": "LIVRO DE HÓSPEDES",
+      "local": "Recepção do motel",
+      "texto": "Quarto 3 — D. Marsh — 2 noites — pago\nQuarto 5 — família Corwin — 1 noite — saíram antes do café\nQuarto 6 — técnico da Halden — conta da empresa\n\nÚltima linha, letra torta:\nTodo mundo indo embora pela rodovia. A polícia mandou fechar. Volto quando isso passar."
+    },
+    "panfleto_halden": {
+      "titulo": "PANFLETO",
+      "local": "Mesa da lanchonete",
+      "texto": "HALDEN BIOTECHNOLOGIES\nCuidando de Ashford há oito anos.\n\nProcuramos voluntários adultos e saudáveis para um estudo clínico.\nPagamento em dinheiro. Acompanhamento médico gratuito.\n\nInscrições na unidade de pesquisa, saída sul da cidade."
+    }
+  }
+}

@@ -16,6 +16,10 @@ extends Node2D
 ## - Itens "sobre" o balcão vão logo depois dele. Paredes e objetos recebem luz sem sombra (máscara 2).
 ## - Esmaecer (como IsoWalls): peça alta na frente do foco e sobre o sprite dele fica
 ##   semitransparente; dentro de um prédio, as fachadas dele (`_ext` e canto) também.
+## - T-077: peças "hidden" (parede da frente cortada sem peça `_corte`) não são desenhadas;
+##   com map.roof_hides falso (prédios fechados), telhado e fachada não somem por "dentro".
+## - T-079: peças com "show_in"/"hide_in" (cômodos do mapa) aparecem/somem conforme o cômodo do
+##   foco (divisória cheia × cortada, com transição); com "fase" só aparecem nela (set_phase).
 
 const STRIP := 8
 const TALL := 28.0  # altura mínima (px) para esmaecer na frente do foco
@@ -27,6 +31,8 @@ var focus: Node2D = null
 var map: WorldMap = null
 var pieces: Array[Piece] = []
 var floor_layer: FloorLayer = null
+## T-079: fase atual ("noite"/"dia"; vazio vale noite) para as peças com "fase".
+var phase := ""
 
 
 func setup(p_map: WorldMap, kit: IsoKit, p_focus: Node2D = null) -> void:
@@ -47,10 +53,29 @@ func setup(p_map: WorldMap, kit: IsoKit, p_focus: Node2D = null) -> void:
 	add_child(floor_layer)
 	floor_layer.bake()
 	for info in map.pieces:
+		if info.get("hidden", false):
+			continue  # só colisão
 		var p := make_piece(info, kit)
 		if p:
 			pieces.append(p)
 			add_child(p)
+	apply_gates()
+
+
+## Peças por cômodo/fase já no estado certo, sem transição (montagem e troca de fase).
+func apply_gates() -> void:
+	var room := ""
+	if is_instance_valid(focus) and map != null:
+		room = map.room_at(focus.global_position if focus.is_inside_tree() else focus.position)
+	for p in pieces:
+		if p.gated():
+			p.modulate.a = 1.0 if p.shown(room, phase) else 0.0
+			p.visible = p.modulate.a > 0.0
+
+
+func set_phase(p: String) -> void:
+	phase = p
+	apply_gates()
 
 
 ## Uma peça: nó com as faixas (Sprite2D com região), z por coluna.
@@ -65,6 +90,9 @@ static func make_piece(info: Dictionary, kit: IsoKit) -> Piece:
 	p.building = String(info.get("predio", ""))
 	p.front = bool(info.get("front", false))
 	p.roof = bool(info.get("roof", false))
+	p.show_in = info.get("show_in", PackedStringArray())
+	p.hide_in = info.get("hide_in", PackedStringArray())
+	p.phase = String(info.get("fase", ""))
 	p.tall = float(kit.piece(n).get("altura", 0)) >= TALL
 	p.depth = IsoMath.depth(p.box.get_center())
 	var top_left := (IsoMath.to_screen(info["pos"]) - kit.anchor(n)).round()
@@ -121,12 +149,15 @@ func _process(delta: float) -> void:
 	var foot := focus.global_position
 	var d := IsoMath.depth(foot)
 	var rect := IsoWalls.focus_rect(foot)
-	var inside := map.building_at(foot)
+	var inside := map.building_at(foot) if map.roof_hides else ""
 	var step := IsoWalls.FADE_PER_S * delta
-	var roofs := roofs_over(pieces, d, rect, inside)
+	var roofs := roofs_over(pieces, d, rect, inside, map.roof_hides)
+	var room := map.room_at(foot)
 	for p in pieces:
 		var want := 1.0
-		if p.roof and roofs.has(p.building):
+		if p.gated() and not p.shown(room, phase):
+			want = 0.0
+		elif p.roof and roofs.has(p.building):
 			want = ROOF_ALPHA
 		elif inside != "" and p.building == inside and p.front:
 			want = INSIDE_ALPHA
@@ -145,8 +176,10 @@ static func fades(p: Piece, d: float, rect: Rect2, inside: String) -> bool:
 
 
 ## Prédios cujo telhado some: o do foco (dentro) e os que cobrem o sprite dele (atrás).
-static func roofs_over(list: Array, d: float, rect: Rect2, inside: String) -> Dictionary:
+static func roofs_over(list: Array, d: float, rect: Rect2, inside: String, enabled := true) -> Dictionary:
 	var out := {}
+	if not enabled:
+		return out
 	if inside != "":
 		out[inside] = true
 	for p: Piece in list:
@@ -167,11 +200,25 @@ func faded_count() -> int:
 class Piece extends Node2D:
 	var box := Rect2()  # caixa no mundo
 	var screen_rect := Rect2()  # imagem na tela (sem câmera)
+	var show_in := PackedStringArray()  # T-079: só com o foco num destes cômodos
+	var hide_in := PackedStringArray()  # T-079: some com o foco num destes cômodos
+	var phase := ""  # T-079: só nesta fase
 	var depth := 0.0
 	var building := ""
 	var front := false
 	var tall := false
 	var roof := false
+
+	func gated() -> bool:
+		return not show_in.is_empty() or not hide_in.is_empty() or phase != ""
+
+	## Aparece com o foco no cômodo room e a fase now ("" = noite)?
+	func shown(room: String, now: String) -> bool:
+		if phase != "" and phase != (now if now != "" else "noite"):
+			return false
+		if not show_in.is_empty() and not show_in.has(room):
+			return false
+		return not hide_in.has(room)
 
 
 class FloorLayer extends Node2D:

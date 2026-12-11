@@ -4,7 +4,8 @@ class_name LightConfig
 
 const DEFAULT_PATH := "res://data/luz.json"
 const DEFAULTS := {
-	"ambiente": {"noite": [0.2, 0.2, 0.26], "dia": [0.45, 0.45, 0.5]},
+	# dia_neblina (T-062): a CAMPANHA de dia depois de dormir (meio-dia nublado).
+	"ambiente": {"noite": [0.2, 0.2, 0.26], "dia": [0.45, 0.45, 0.5], "dia_neblina": [0.66, 0.68, 0.7]},
 	"lanterna": {"alcance_px": 270.0, "energia": 1.5, "cor": [1.0, 0.92, 0.72], "queda": 0.45},
 	"penumbra": {"raio_px": 96.0, "energia": 0.85, "cor": [0.6, 0.65, 0.8]},
 	"sombras": {"ativas": true, "web_movel": false},
@@ -12,6 +13,8 @@ const DEFAULTS := {
 	# (folha iso da T-046; no espelho sw/w/nw a lanterna troca de mão).
 	"origem_lanterna_iso": {"s": [-7, -19], "se": [3, -18], "e": [11, -21], "ne": [13, -25], "n": [7, -30],
 		"nw": [-13, -25], "w": [-11, -21], "sw": [-3, -18]},
+	# Neblina do dia (T-062): véu de tela (cor, alfa no meio e nas bordas) e faixas que andam.
+	"neblina": {"cor": [0.82, 0.84, 0.86], "alfa": 0.12, "alfa_borda": 0.3, "faixas": 3, "alfa_faixa": 0.1, "velocidade_px": 6.0},
 	# Luzes de cenário da campanha (T-052), por tipo (data/mundo/*.json "luzes").
 	"cenario": {
 		"poste": {"cor": [1.0, 0.7, 0.36], "raio_px": 120.0, "energia": 0.9, "pisca": false, "luminaria": false},
@@ -50,6 +53,8 @@ static func merge(data: Dictionary) -> Dictionary:
 		if typeof(src) == TYPE_DICTIONARY:
 			for k in src:
 				if not d.has(k):
+					if section == "ambiente" and typeof(src[k]) == TYPE_ARRAY:
+						d[k] = src[k]  # T-077: perfis novos (ex.: interior_noite)
 					continue
 				if typeof(src[k]) == typeof(d[k]) or (_is_num(src[k]) and _is_num(d[k])):
 					d[k] = src[k]
@@ -72,7 +77,13 @@ static func hand_offset(cfg: Dictionary, dir8: int) -> Vector2:
 
 
 static func ambient(cfg: Dictionary, night: bool) -> Color:
-	return color(cfg["ambiente"]["noite" if night else "dia"], Color(0.2, 0.2, 0.26))
+	return ambient_profile(cfg, "noite" if night else "dia")
+
+
+## Ambiente pelo nome do perfil ("noite", "dia", "dia_neblina"); sem perfil: o da noite.
+static func ambient_profile(cfg: Dictionary, profile: String) -> Color:
+	var a: Dictionary = cfg["ambiente"]
+	return color(a.get(profile, a["noite"]), Color(0.2, 0.2, 0.26))
 
 
 ## Sombras ligadas? No navegador de celular podem vir desligadas: lá as sombras 2D

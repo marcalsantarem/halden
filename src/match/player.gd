@@ -36,9 +36,15 @@ var heal_amounts := {&"bandage": 35, &"medkit": 75}  # CombatData.items[id].heal
 signal healed(item: StringName, amount: int)
 ## Trocou a arma em mãos (equip).
 signal weapon_changed(weapon_id: StringName)
+## Tentou acender a lanterna sem ter uma (T-061).
+signal flashlight_missing
 
 var running := false
+## Tem a lanterna (T-061: a CAMPANHA começa sem; acha no porta-luvas). Sem ela, F não acende.
+var has_flashlight := true
 var flashlight_on := true
+## Travado lendo (diálogo/documento aberto): não anda nem usa a lanterna.
+var locked := false
 var flashlight_range := Perception.FLASHLIGHT_RANGE_PX  # alcance do facho (data/luz.json)
 var aim_angle := 0.0
 var in_turn := false
@@ -209,7 +215,7 @@ func add_weapon(weapon_id: StringName) -> void:
 func _physics_process(delta: float) -> void:
 	if hp > 0:
 		aim_at(_aim_point())
-	if in_turn or hp <= 0:
+	if in_turn or hp <= 0 or locked:
 		velocity = Vector2.ZERO
 		running = false
 		return
@@ -332,7 +338,7 @@ func update_animation(speed: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if in_turn or hp <= 0:
+	if in_turn or hp <= 0 or locked:
 		return
 	if event.is_action_pressed(&"flashlight"):
 		toggle_flashlight()
@@ -404,12 +410,17 @@ func aim_at(point: Vector2) -> void:
 
 
 func toggle_flashlight() -> void:
+	if not has_flashlight:
+		flashlight_on = false
+		_apply_flashlight()
+		flashlight_missing.emit()
+		return
 	flashlight_on = not flashlight_on
 	_apply_flashlight()
 
 
 func set_flashlight(on: bool) -> void:
-	flashlight_on = on
+	flashlight_on = on and has_flashlight
 	_apply_flashlight()
 
 

@@ -1,0 +1,10 @@
+# BRF-060 — AG01 — T-058 Interação + T-061 Itens do prólogo
+**Leia:** `docs/agentes/AG01_gameplay.md`; decisões 36, 39; roteiro 7.1–7.2; `data/i18n/prologo_pt_BR.json` (textos, T-057); `src/match/campaign.gd`, `player.gd`, `src/ui/game_ui.gd`, `touch_controls.gd`; `data/mundo/prologo.json`. **Regra:** respostas curtas; sem commit/push/branches/`git add`/`git rm`. Em paralelo: AG02 faz a UI de diálogo/documento (T-059) e AG08 a arte (T-060) — não mexa nos arquivos deles.
+**Contrato comum (todas as tasks do M4):**
+- Dados: em `data/mundo/prologo.json`, lista nova `"interacoes"`: `{"id", "celula":[x,y], "tipo": "fala"|"documento"|"item"|"cama"|"trilha", "fala": <chave de falas>, "documento": <chave de documentos>, "item": "lanterna", "fala_depois": <chave>, "so_dia": bool}`.
+- UI (AG02 entrega): `GameUi.show_dialogue(lines: Array[String]) -> void`, `GameUi.show_document(id: StringName) -> void`, sinal `GameUi.dialogue_closed` / `document_closed`, `GameUi.is_reading() -> bool` (trava movimento). Até a T-059 entrar, use um stub que só imprime.
+**Fazer T-058:** componente de interação em `src/match/` (ex.: `interactable.gd`) lido de `"interacoes"`; ao chegar a ~1 célula aparece a dica "E USAR" (PC, tecla E) e o botão USAR fica ativo no toque (reaproveitar o botão USAR de `touch_controls.gd` fora de combate, com motivo "NADA PERTO" quando não há alvo). Uma interação por vez, a mais próxima; tocar no objeto também serve. Registrar documentos lidos (para o contador da UI e o save).
+**Fazer T-061:** começar sem lanterna e sem arma na CAMPANHA (sala de teste segue igual); `tipo:"item"` dá a lanterna (fala `porta_luvas`, depois `porta_luvas_vazio`); sem lanterna, F não faz nada e mostra a fala `sem_lanterna` uma vez. Lanterna e documentos lidos entram no `save_state.gd`.
+**Permitido:** `src/match/`, `src/ui/touch_controls.gd` (só o USAR), `data/mundo/prologo.json` (só `"interacoes"`, com 2–3 entradas de exemplo; a montagem final é da T-063), `data/i18n/ui_pt_BR.json` (dicas), `tests/`.
+**Pronto quando:** testes da interação e dos itens; `./scripts/test.sh` passa; CAMPANHA abre.
+**Entrega:** até 5 linhas.

@@ -1,0 +1,47 @@
+{
+  "falas": {
+    "entrar_trilha": ["Nove quilômetros. Dá antes de escurecer.", "Nenhum pássaro. Nem um."],
+    "equipamentos": ["Motosserra, capacete, garrafa térmica.", "Largaram tudo no meio do serviço."],
+    "marcas_pneu": ["Marcas de pneu. Coisa pesada.", "Fundas. Passou carregado por aqui."],
+    "cervo_morto": ["Um cervo. Nenhum arranhão.", "A terra em volta toda revirada.", "Como se tivesse se debatido por horas."],
+    "som_mata_1": ["Um galho quebrou. Perto."],
+    "som_mata_2": ["...isso foi um passo?"],
+    "som_mata_3": ["Silêncio. Silêncio demais."],
+    "som_mata_4": ["Tem alguma coisa ali."],
+    "cerca_halden": ["Cerca nova. Arame no alto.", "Isso não é da madeireira."],
+    "placa_halden": ["Halden. Até aqui, no meio do mato."],
+    "casa_manutencao_trancada": ["Trancada. Cadeado novo."],
+    "casa_manutencao_aberta": ["Aberta. Cheiro de óleo e mofo."],
+    "pe_de_cabra": ["Um pé de cabra. Pode servir."],
+    "cadeado_sem_ferramenta": ["Cadeado. Preciso de algo pra forçar."],
+    "forcar_cadeado": ["Cedeu.", "Barulho demais. Melhor andar logo."],
+    "deslizamento_antes": ["Que estalo foi esse?"],
+    "deslizamento_depois": ["A trilha... sumiu.", "Não tem volta."],
+    "estrada_servico": ["Uma estrada de serviço.", "Os portões estão abertos. Todos."],
+    "fim_trecho": ["Deve dar em Ashford."]
+  },
+  "documentos": {
+    "ordem_servico": {
+      "titulo": "ORDEM DE SERVIÇO Nº 0412",
+      "local": "Prancheta nos equipamentos",
+      "texto": "Madeireira Kessler — Frente de corte, talhão 7.\n\nCorte SUSPENSO a pedido do proprietário vizinho.\n\nRecolher máquinas e combustível até sexta. Não entrar na faixa cercada. Não usar a água do riacho.\n\nDúvidas, só com o encarregado.\n\n— Supervisão"
+    },
+    "aviso_cerca": {
+      "titulo": "AVISO",
+      "local": "Cerca da Halden",
+      "texto": "PROPRIEDADE PARTICULAR\nHALDEN BIOTECHNOLOGIES\n\nÁrea de proteção da captação de água.\nEntrada proibida a pessoas não autorizadas.\n\nÁrea monitorada. Em caso de dano à cerca, comunique a segurança da unidade."
+    },
+    "anotacao_trabalhador": {
+      "titulo": "ANOTAÇÃO",
+      "local": "Casa de manutenção",
+      "texto": "Hollis não voltou do talhão 7. Achamos a garrafa dele junto da cerca.\n\nO cachorro do Brann não passa da curva do riacho. Fica rosnando pro mato.\n\nCaminhão sem placa de madrugada, farol apagado. Duas noites seguidas.\n\nAmanhã falo com o encarregado. Não bebo mais da caixa d'água."
+    }
+  },
+  "placas": {
+    "talhao": "Madeireira Kessler — Talhão 7",
+    "halden": "Halden — Propriedade particular",
+    "captacao": "Área de captação — Entrada proibida",
+    "manutencao": "Casa de manutenção",
+    "estrada_servico": "Estrada de serviço — Uso exclusivo"
+  }
+}

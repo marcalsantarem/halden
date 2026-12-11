@@ -7,25 +7,570 @@ extends TestRoom
 ## mundo: colisão das peças sólidas no Walls (colisão, linha de visão e oclusores), desenho
 ## pelo IsoTiles (no lugar de Floor e IsoWalls) e luzes de cenário por tipo (data/luz.json
 ## "cenario"). Sem combate nem infectados por enquanto; a navegação já sai das peças sólidas.
+## T-058/T-061: interações de "interacoes" (Interactable; efeito em Interactions) mostradas pela
+## GameUi (show_dialogue/show_document; sem elas, só imprime); começa sem lanterna e sem arma
+## (inventário "start_act1"); documentos lidos e lanterna entram no checkpoint (SaveState).
+## T-062: fase "noite"/"dia" (set_phase: luz, chuva, neblina, luzes de cenário), abertura,
+## dormir e fim do prólogo (PrologueFlow) e save em arquivo (save_game; sem save: jogo novo
+## com abertura; com save: abre na fase salva). T-063: todas as interações (cama e trilha
+## inclusive) vêm de "interacoes"; só se faltarem cama/trilha, entram pelos "marcos" quarto_motel
+## e placa_trilha. A fala "sem_lanterna" sai no F sem lanterna ou ao entrar num prédio escuro
+## (noite) sem ela; o contador de documentos já começa com o total.
+## T-072 (decisões 41/42): troca de mapa. A "trilha" com "destino" escurece (PrologueFlow), salva
+## (mapa novo + entrada) e recarrega a cena com o outro mapa (`pending`), que clareia na
+## "entrada". O save guarda o mapa atual ("mapa") e o estado de cada mapa (world.mapas.<id>:
+## interações usadas e passagens abertas); CONTINUAR abre no mapa do save. Passagens forçadas
+## (T-071): open_passage refaz o mapa com os bloqueios abertos (colisão, navegação e desenho).
+## Textos extras do mapa ("textos") entram nas falas/documentos das Interactions.
+## T-073: eventos por marco (ForestEvents: sons, deslizamento, fim), estado em mapas.<id>.eventos.
+## T-077 (decisão 44): portas para interiores (contrato no topo de world_map.gd): ao pisar na
+## célula da porta (check_doors), pilha de retorno (return_stack, no save em world.pilha), fade
+## curto e viagem como a da trilha; interior com fundo preto, luz própria, sem chuva/neblina.
+
+## Pediu para dormir (cama) / seguir a trilha (T-062 liga o efeito).
+signal sleep_requested
+signal trail_requested
+## Usou uma interação: o objeto e o resultado de Interactions.run.
+signal interacted(obj: Interactable, result: Dictionary)
 
 @export var map_path := WorldMap.DEFAULT_PATH
+## Testes: não troca de cena ao viajar.
+@export var change_scene := true
+## Liga abertura/dormir/fim (PrologueFlow) e o save em arquivo.
+@export var prologue := true
+
+const PHASE_NIGHT := &"noite"
+const PHASE_DAY := &"dia"
+## Perfil de ambiente (data/luz.json "ambiente") de cada fase.
+const PHASE_AMBIENT := {&"noite": "noite", &"dia": "dia_neblina"}
+## Interações que faltarem no mapa: tipo -> [id, marco, fala, extra].
+const FALLBACK_INTERACTIONS := [
+	{"id": "cama", "tipo": "cama", "marco": "quarto_motel", "fala": "cama", "so_noite": true},
+	{"id": "trilha", "tipo": "trilha", "marco": "placa_trilha", "fala": "placa_trilha"},
+]
 
 var map: WorldMap = null
 var kit: IsoKit = null
+var interactions := Interactions.load_file()
+## Interface com a caixa de diálogo/documento (a GameUi irmã); nula em teste.
+var ui: Node = null
+var phase: StringName = PHASE_NIGHT
+var save_path := PrologueFlow.SAVE_PATH
+var flow: PrologueFlow = null
+var fog: Node2D = null
+## T-072: retrato com que a cena começa (save ou viagem); vazio: jogo novo.
+var start_snap: Dictionary = {}
+var _start_resolved := false
+## Estado por mapa: id -> {"used": [ids], "opened": [bloqueios]}.
+var map_states: Dictionary = {}
+## Destino da trilha usada ({"destino", "entrada"}).
+var trail_target: Dictionary = {}
+## T-073: eventos por marco do mapa (nulo se o mapa não tem).
+var events: ForestEvents = null
+## T-077: pilha de retorno das portas: [{"mapa", "entrada", "pos": [x, y]}].
+var return_stack: Array = []
+## A porta só dispara depois de o jogador estar fora de todas (não volta ao chegar numa).
+var door_armed := false
+## Último ponto do jogador fora das portas (a "frente" da porta, para a pilha).
+var door_front := Vector2.ZERO
+## Viagem em curso é por porta: {"volta": [x, y]?} (vazio: trilha).
+var door_trip: Dictionary = {}
+
+const SCENE := "res://src/core/campanha.tscn"
+const TEXTS_FMT := "res://data/i18n/%s_pt_BR.json"
+const END := "fim"
+## Viagem em andamento (retrato) para a próxima cena da campanha.
+static var pending: Dictionary = {}
 
 @onready var tiles: IsoTiles = $IsoTiles
 
 
 func _ready() -> void:
 	kit = IsoKit.load_file()
-	map = WorldMap.load_file(map_path, kit)
+	if prologue:
+		resolve_start()
+	load_map()
 	for e in map.errors:
 		push_warning("Campanha: " + e)
 	world_rect = map.world_rect
 	$Walls.rects = map.solid_rects()
 	player.position = map.spawn
+	loadout = "start_act1"  # sem arma, munição nem cura (decisão 28)
 	add_scene_lights()
+	add_backdrop()
+	add_interactables()
+	add_events()
 	super._ready()
+	start_without_items(player)
+	player.flashlight_missing.connect(_on_flashlight_missing)
+	var layer := CanvasLayer.new()
+	layer.name = "InteractHint"
+	layer.layer = 5
+	var hint := preload("res://src/match/interact_hint.gd").new()
+	hint.room = self
+	layer.add_child(hint)
+	add_child(layer)
+	if ui == null and get_parent():
+		ui = get_parent().get_node_or_null(^"GameUi")
+	add_fog()
+	set_phase(StringName(map.phase) if map.phase != "" else PHASE_NIGHT)
+	update_doc_counter()
+	if prologue:
+		start_prologue()
+
+
+# --- Prólogo: fases, abertura, dormir e save (T-062) ---
+
+## Retrato inicial: viagem pendente ou save; o mapa dele vira o map_path.
+func resolve_start() -> void:
+	_start_resolved = true
+	start_snap = pending
+	pending = {}
+	if start_snap.is_empty():
+		start_snap = SaveState.read_file(save_path)
+	if start_snap.has("mapa"):
+		map_path = WorldMap.path_for(String(start_snap["mapa"]))
+	elif not start_snap.is_empty():
+		map_path = WorldMap.DEFAULT_PATH  # save antigo (T-062): prólogo
+
+
+## Monta o mapa (com os bloqueios abertos) e junta os textos dele.
+func load_map(open_ids: Array = []) -> void:
+	map = WorldMap.load_file(map_path, kit, open_ids)
+	if map.texts != "":
+		add_texts(interactions, TEXTS_FMT % map.texts)
+
+
+## Falas e documentos de outro arquivo de textos (mapa) nas Interactions.
+static func add_texts(inter: Interactions, path: String) -> void:
+	if not FileAccess.file_exists(path):
+		push_warning("Campanha: textos ausentes: " + path)
+		return
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not (parsed is Dictionary):
+		return
+	inter.lines_by_key.merge(parsed.get("falas", {}), true)
+	inter.documents.merge(parsed.get("documentos", {}), true)
+
+
+func map_id() -> String:
+	return map.id if map else WorldMap.id_from_path(map_path)
+
+
+## Sem save: abertura; com save: abre na fase salva (clareando); vindo de outro mapa: clareia
+## na entrada com a fala dela.
+func start_prologue() -> void:
+	flow = PrologueFlow.new()
+	flow.world = self
+	add_child(flow)
+	sleep_requested.connect(flow.start_sleep)
+	trail_requested.connect(_on_trail)
+	if not _start_resolved:
+		resolve_start()
+	var snap := start_snap
+	if snap.is_empty():
+		flow.start_opening()
+	else:
+		load_game(snap)
+		var entry := String(snap.get("entrada", ""))
+		var fade := PrologueFlow.DOOR_FADE_S if bool(snap.get("porta", false)) else PrologueFlow.FADE_S
+		flow.start_fade_in(map.entry_line(entry) if bool(snap.get("chegando", false)) else "", fade)
+
+
+## Trilha usada (de dia): outro mapa ou fim provisório.
+func _on_trail() -> void:
+	var dest := String(trail_target.get("destino", ""))
+	if dest == "" or dest == END:
+		flow.start_end()
+	else:
+		flow.start_travel(dest, String(trail_target.get("entrada", "")))
+
+
+## Viagem (PrologueFlow, no escuro): salva já no mapa novo (CONTINUAR abre lá) e recarrega a
+## cena com ele. Retorna o retrato.
+func travel(dest: String, entry: String) -> Dictionary:
+	var snap := SaveState.capture(self, &"mapa")
+	snap["mapa"] = dest
+	snap["entrada"] = entry
+	if door_trip.has("volta"):
+		snap["volta"] = door_trip["volta"]
+	SaveState.write_file(save_path, snap)
+	snap["chegando"] = true
+	if not door_trip.is_empty():
+		snap["porta"] = true
+	door_trip = {}
+	pending = snap
+	if change_scene and is_inside_tree():
+		get_tree().change_scene_to_file.call_deferred(SCENE)
+	return snap
+
+
+static func has_save(path := PrologueFlow.SAVE_PATH) -> bool:
+	return not SaveState.read_file(path).is_empty()
+
+
+## Save manual (dormir): retrato da sala no arquivo e como checkpoint.
+func save_game() -> bool:
+	checkpoint = SaveState.capture(self, &"cama")
+	checkpoint["mapa"] = map_id()
+	return SaveState.write_file(save_path, checkpoint)
+
+
+## Aplica o retrato; com "entrada" (veio de outro mapa), o jogador fica nela.
+func load_game(snap: Dictionary) -> void:
+	SaveState.apply(self, snap)
+	checkpoint = snap.duplicate(true)
+	if snap.has("entrada"):
+		var entry := String(snap["entrada"])
+		var p := map.entry_point(entry)
+		if not map.entries.has(entry) and snap.has("volta"):
+			p = SaveState.to_vec(snap["volta"])  # T-077: frente da porta de onde saiu
+		if player.is_inside_tree():
+			player.global_position = p
+		else:
+			player.position = p
+		if map.entry_dir(entry) >= 0:
+			player.dir8 = map.entry_dir(entry)
+		for k in ["entrada", "chegando", "volta", "porta"]:
+			checkpoint.erase(k)
+		checkpoint["player"]["pos"] = SaveState.vec(p)
+
+
+## Noite: chuva, ambiente escuro, luzes de cenário. Dia: neblina, ambiente "dia_neblina",
+## cenário apagado e lanterna desligada ao virar (continua com ela).
+func set_phase(p: StringName) -> void:
+	var was_night := night
+	phase = PHASE_DAY if p == PHASE_DAY else PHASE_NIGHT
+	night = phase == PHASE_NIGHT
+	interactions.night = night
+	var cm := get_node_or_null(^"CanvasModulate") as CanvasModulate
+	if cm:
+		cm.color = LightConfig.ambient_profile(LightConfig.get_default(), ambient_name())
+	var inside := map != null and map.interior
+	var rain := get_node_or_null(^"ScreenFx/Rain")
+	if rain:
+		rain.visible = night and not inside
+		rain.set_process(night and not inside)
+	if fog:
+		fog.visible = not night and not inside
+		fog.set_process(not night and not inside)
+	if tiles != null:
+		tiles.set_phase(String(phase))  # T-079: janelas com a luz de fora da fase
+	for c in get_children():
+		if c is SceneLamp:
+			c.visible = night
+			c.enabled = night
+			c.set_process(night)
+	if was_night and not night and player:
+		player.set_flashlight(false)
+
+
+## Perfil de ambiente da fase: o do mapa ("luz", T-077) ou o padrão.
+func ambient_name() -> String:
+	var def := String(PHASE_AMBIENT[phase])
+	return String(map.light_profiles.get(String(phase), def)) if map != null else def
+
+
+func add_fog() -> void:
+	var fx := get_node_or_null(^"ScreenFx")
+	if fx == null or fog != null:
+		return
+	fog = Fog.new()
+	fog.name = "Fog"
+	fx.add_child(fog)
+
+
+func show_line(key: String) -> void:
+	var l := interactions.lines(key)
+	if not l.is_empty():
+		_show_dialogue(l)
+
+
+# --- Interação (T-058/T-061) ---
+
+## Começo do prólogo: sem lanterna (está no porta-luvas); arma e munição já vêm vazias do
+## inventário "start_act1".
+static func start_without_items(p: Player) -> void:
+	p.has_flashlight = false
+	p.set_flashlight(false)
+
+
+## Um Interactable por item de "interacoes" do mapa (nó Interactables).
+func add_interactables() -> void:
+	var holder := Node2D.new()
+	holder.name = "Interactables"
+	add_child(holder)
+	for d in map.interactions + missing_interactions(map):
+		var it := Interactable.from_dict(d, map.cell)
+		it.room = self
+		holder.add_child(it)
+
+
+## Cama e trilha que o mapa não traz, nos marcos (T-062).
+static func missing_interactions(m: WorldMap) -> Array:
+	var kinds := {}
+	for d in m.interactions:
+		kinds[String(d.get("tipo", ""))] = true
+	var out: Array = []
+	for f: Dictionary in FALLBACK_INTERACTIONS:
+		if kinds.has(f["tipo"]) or not m.marks.has(f["marco"]):
+			continue
+		var c: Vector2i = m.marks[f["marco"]]
+		var d := f.duplicate()
+		d.erase("marco")
+		d["celula"] = [c.x, c.y]
+		out.append(d)
+	return out
+
+
+func interactable_list() -> Array:
+	var holder := get_node_or_null(^"Interactables")
+	return holder.get_children() if holder else []
+
+
+## Lendo diálogo/documento: trava o jogador e o USAR.
+func is_reading() -> bool:
+	return ui != null and ui.has_method(&"is_reading") and ui.is_reading()
+
+
+func _process(_delta: float) -> void:
+	player.locked = is_reading() or (flow != null and flow.locks_player()) or (events != null and events.locks_player())
+	check_dark()
+	check_doors()
+
+
+# --- Portas e interiores (T-077) ---
+
+## Pisou na célula de uma porta armada (livre, sem fala nem fade): usa. Fora delas, arma e
+## guarda a frente.
+func check_doors() -> bool:
+	if map == null or player == null or map.doors.is_empty():
+		return false
+	var pos := player.global_position if player.is_inside_tree() else player.position
+	var d := map.door_at(pos)
+	if d.is_empty():
+		door_armed = true
+		door_front = pos
+		return false
+	if not door_armed or is_reading() or not door_trip.is_empty():
+		return false
+	if (flow != null and not flow.is_idle()) or (events != null and events.locks_player()):
+		return false
+	return not use_door(d).is_empty()
+
+
+## Atravessa a porta: acerta a pilha e viaja (fade curto). Retorna {"destino", "entrada"}
+## (vazio: "voltar" sem pilha, não faz nada).
+func use_door(d: Dictionary) -> Dictionary:
+	door_armed = false
+	var dest := String(d.get("destino", ""))
+	var entry := String(d.get("entrada", ""))
+	var back: Dictionary = {}
+	if dest == WorldMap.BACK:
+		if return_stack.is_empty():
+			return {}
+		back = return_stack.pop_back()
+		dest = String(back.get("mapa", ""))
+		entry = String(back.get("entrada", ""))
+	elif not return_stack.is_empty() and String(return_stack[-1].get("mapa", "")) == dest:
+		back = return_stack.pop_back()
+		if entry == "":
+			entry = String(back.get("entrada", ""))
+	else:
+		var ret := String(d.get("retorno", ""))
+		return_stack.append({"mapa": map_id(), "entrada": ret if ret != "" else String(d.get("id", "")),
+				"pos": SaveState.vec(door_front)})
+	if dest == "":
+		return {}
+	door_trip = {"volta": back["pos"]} if back.has("pos") else {"porta": true}
+	if flow != null:
+		flow.start_travel(dest, entry, PrologueFlow.DOOR_FADE_S)
+	else:
+		travel(dest, entry)
+	return {"destino": dest, "entrada": entry}
+
+
+## Interior: fundo preto em volta do mapa (abaixo do chão).
+func add_backdrop() -> void:
+	if map == null or not map.interior or has_node(^"Backdrop"):
+		return
+	var b := Backdrop.new()
+	b.name = "Backdrop"
+	b.area = map.world_rect.grow(4096.0)
+	add_child(b)
+
+
+class Backdrop extends Node2D:
+	var area := Rect2()
+
+	func _ready() -> void:
+		z_as_relative = false
+		z_index = IsoMath.FLOOR_Z - 1
+
+	func _draw() -> void:
+		draw_rect(area, Color.BLACK)
+
+
+## Noite, sem lanterna e dentro de um prédio (sem energia): fala "sem_lanterna" (uma vez,
+## como no F). Não fala por cima de outra fala nem durante abertura/fade.
+func check_dark() -> bool:
+	if not in_dark() or interactions.no_light_said or is_reading():
+		return false
+	if flow != null and not flow.is_idle():
+		return false
+	_on_flashlight_missing()
+	return true
+
+
+## T-079: com os prédios fechados por fora ("telhado_some": false), só o interior conta (a célula
+## da porta fica dentro da área do prédio e não deve falar antes de trocar de mapa).
+func in_dark() -> bool:
+	return night and player != null and not player.has_flashlight and map != null \
+		and (map.interior or (map.roof_hides and map.building_at(player.position) != ""))
+
+
+## Alvo da dica "E USAR" (PC): o do USAR; nulo no toque ou lendo.
+func hint_target() -> Node2D:
+	if ui != null and bool(ui.get(&"touch_mode")):
+		return null
+	return interactable_near()
+
+
+## Interactable.interact chama: aplica o efeito e manda os textos para a interface.
+func run_interaction(obj: Interactable) -> Dictionary:
+	var r := interactions.run(obj, player)
+	if r.document != &"":
+		_show_document(r.document)
+	if not (r.lines as Array).is_empty():
+		_show_dialogue(r.lines)
+	interacted.emit(obj, r)
+	if r.event == &"sleep":
+		sleep_requested.emit()
+	elif r.event == &"trail":
+		var d := interaction_data(obj.id)
+		trail_target = {"destino": String(d.get("destino", "")), "entrada": String(d.get("entrada", ""))}
+		trail_requested.emit()
+	return r
+
+
+func _on_flashlight_missing() -> void:
+	var l := interactions.no_flashlight()
+	if not l.is_empty():
+		_show_dialogue(l)
+
+
+func _show_dialogue(lines: Array[String]) -> void:
+	if ui != null and ui.has_method(&"show_dialogue"):
+		ui.show_dialogue(lines)
+	else:
+		print("[fala] ", " / ".join(lines))
+
+
+## Contador "DOCUMENTOS n/total" da interface (total = documentos de prologo_pt_BR.json).
+func update_doc_counter() -> void:
+	if ui != null and ui.has_method(&"set_documents_read"):
+		ui.set_documents_read(interactions.docs_read.size(), interactions.documents_total())
+
+
+func _show_document(id: StringName) -> void:
+	update_doc_counter()
+	if ui != null and ui.has_method(&"show_document"):
+		ui.show_document(id, interactions.documents.get(String(id), {}))
+	else:
+		print("[documento] ", id)
+
+
+## Item de "interacoes" do mapa pelo id (vazio se não há).
+func interaction_data(id: StringName) -> Dictionary:
+	if map:
+		for d in map.interactions:
+			if String(d.get("id", "")) == String(id):
+				return d
+	return {}
+
+
+## Estado do mundo para o checkpoint (SaveState): documentos lidos, fala sem lanterna, fase e,
+## por mapa (T-072), interações usadas e passagens abertas ("used"/"opened" do mapa atual
+## também no topo).
+func world_state() -> Dictionary:
+	var s := interactions.state()
+	var used: Array = []
+	for it in interactable_list():
+		if it.used:
+			used.append(String(it.id))
+	s["used"] = used
+	s["fase"] = String(phase)
+	map_states[map_id()] = {"used": used.duplicate(), "opened": (s.get("opened", []) as Array).duplicate()}
+	if events != null:
+		map_states[map_id()]["eventos"] = events.state()
+	s["mapas"] = map_states.duplicate(true)
+	s["pilha"] = return_stack.duplicate(true)
+	return s
+
+
+func apply_world_state(s: Dictionary) -> void:
+	var st := s.duplicate(true)
+	if s.get("pilha") is Array:
+		return_stack = s["pilha"].duplicate(true)
+	if s.get("mapas") is Dictionary:
+		map_states = s["mapas"].duplicate(true)
+		var ms: Dictionary = map_states.get(map_id(), {})
+		st["used"] = ms.get("used", [])
+		st["opened"] = ms.get("opened", [])
+	interactions.apply_state(st)
+	var used: Array = st.get("used", [])
+	for it in interactable_list():
+		it.used = used.has(String(it.id))
+	refresh_map()
+	if events != null:
+		events.apply_state(map_states.get(map_id(), {}).get("eventos", []))
+	if map != null and map.phase != "":
+		set_phase(StringName(map.phase))
+	elif s.has("fase"):
+		set_phase(StringName(String(s["fase"])))
+	update_doc_counter()
+
+
+## Interactions.force chama ao forçar: o bloqueio sai do mapa.
+func open_passage(_id: StringName) -> void:
+	refresh_map()
+
+
+static func _names(a: Array) -> Array[String]:
+	var out: Array[String] = []
+	for v in a:
+		out.append(String(v))
+	out.sort()
+	return out
+
+
+## Remonta o mapa se as passagens abertas mudaram: colisão, navegação e desenho.
+func refresh_map() -> void:
+	if map == null or kit == null or _names(map.opened) == _names(interactions.opened):
+		return
+	map = WorldMap.load_file(map_path, kit, interactions.opened)
+	if events != null:
+		events.decorate(map)
+	apply_map_view()
+
+
+## Colisão, navegação e desenho do mapa atual (refresh_map e o soterramento da T-073).
+func apply_map_view() -> void:
+	if has_node(^"Walls"):
+		$Walls.rects = map.solid_rects()
+		if nav != null:
+			build_nav()
+	if tiles != null and tiles.map != null:
+		tiles.setup(map, kit, player)
+
+
+## T-073: eventos por marco (só se o mapa tem gatilhos).
+func add_events() -> void:
+	if events != null or ForestEvents.triggers_for(map).is_empty():
+		return
+	events = ForestEvents.new()
+	events.world = self
+	add_child(events)
 
 
 ## Luzes de cenário do mapa, com os valores do tipo em data/luz.json "cenario".
@@ -84,4 +629,5 @@ static func build_fast_nav(area: Rect2, rects: Array, clearance: float) -> NavGr
 
 func setup_view() -> void:
 	super.setup_view()
+	tiles.phase = String(phase)
 	tiles.setup(map, kit, player)

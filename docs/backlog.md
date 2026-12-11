@@ -59,15 +59,29 @@
 | T-067 | CAMPANHA v2: mapa maior e cheio com o kit v2, motel de 2 andares, lanchonete, estrada com deslizamento (decisão 37) (tam. M; depois da T-066) | M3 | AG07 | feita |
 | T-068 | Remover a mecânica de fôlego: exploração, combate, HUD, save, dados, testes e GDD (decisão 39) (tam. M) | M3 | AG01 | feita |
 
-## M4 — Prólogo (v0.4.0)
-| T-057 | Textos do prólogo: abertura, falas do protagonista e 3 a 4 documentos, a partir do roteiro (decisão 36) (tam. P) | M4 | AG00 | a fazer |
-| T-058 | Interação: chegar perto e apertar o botão (porta-luvas, telefone, rádio, cama, documentos), no PC e no toque (tam. M) | M4 | AG01 | a fazer |
-| T-059 | Caixa de diálogo com retrato e tela de leitura de documentos com contador (tam. M) | M4 | AG02 | a fazer |
-| T-060 | Retrato do protagonista e objetos de interação por script (tam. P) | M4 | AG08 | a fazer |
-| T-061 | Itens: lanterna no porta-luvas; começa sem lanterna e sem arma (tam. P) | M4 | AG01 | a fazer |
-| T-062 | Abertura em tela curta; dormir na cama: save manual, fade, "12h", mapa de dia com neblina e placa da trilha liberada (tam. M) | M4 | AG01 + AG07 | a fazer |
-| T-063 | Montar o prólogo na CAMPANHA: posição dos objetos, documentos e gatilhos (tam. M; depois da T-057 a T-062) | M4 | AG07 | a fazer |
-| T-064 | Validação do M4 e roteiro de teste para o dono (tam. P; última) | M4 | AG03 | a fazer |
+## M4 — Prólogo e floresta (v0.4.0)
+| T-057 | Textos do prólogo: abertura, falas do protagonista e 3 a 4 documentos, a partir do roteiro (decisão 36) (tam. P) | M4 | AG06 | feita |
+| T-058 | Interação: chegar perto e apertar o botão (porta-luvas, telefone, rádio, cama, documentos), no PC e no toque (tam. M) | M4 | AG01 | feita |
+| T-059 | Caixa de diálogo com retrato e tela de leitura de documentos com contador (tam. M) | M4 | AG02 | feita |
+| T-060 | Retrato do protagonista e objetos de interação por script (tam. P) | M4 | AG08 | feita |
+| T-061 | Itens: lanterna no porta-luvas; começa sem lanterna e sem arma (tam. P) | M4 | AG01 | feita |
+| T-062 | Abertura em tela curta; dormir na cama: save manual, fade, "12h", mapa de dia com neblina e placa da trilha liberada (tam. M) | M4 | AG01 + AG07 | feita |
+| T-063 | Montar o prólogo na CAMPANHA: posição dos objetos, documentos e gatilhos (tam. M; depois da T-057 a T-062) | M4 | AG07 | feita |
+| T-064 | Validação do M4 e roteiro de teste para o dono (tam. P; última) | M4 | AG03 | cancelada (decisão 42; validação única na T-074) |
+| T-069 | Textos da floresta: falas, 2 a 3 documentos, placas (cerca da Halden, estrada de serviço), a partir do roteiro 7.3 (decisão 41) (tam. P) | M4 | AG06 | feita |
+| T-070 | Kit da floresta por script: mata densa, trilha de terra, madeireira (máquinas, toras, marcas de pneu), cervo morto, cerca e placa da Halden, casa de manutenção, portão com cadeado, estrada de serviço com portões, terra soterrada (tam. G) | M4 | AG08 | feita |
+| T-071 | Pé de cabra: pegar na casa de manutenção e forçar passagens (cadeado/portão) com interação; vira arma corpo a corpo (GDD 4.7) (tam. M) | M4 | AG01 | feita |
+| T-072 | Troca de mapa: a trilha carrega a floresta sem tela de fim; save por mapa; mapa `data/mundo/floresta.json` com o kit (tam. M; depois da T-070) | M4 | AG07 | feita |
+| T-073 | Eventos da floresta: sons sem origem (anéis de som), deslizamento como cena (tremor, fade, trilha soterrada atrás), chegada à estrada de serviço = fim do M4 (tam. M; depois da T-072) | M4 | AG01 | feita |
+| T-075 | Tela de documento lê os textos do mapa atual (floresta_pt_BR.json), não só os do prólogo; contador por campanha (tam. P) | M4 | AG02 | feita |
+| T-076 | Floresta com as peças reais da T-070: rodar `scripts/mundo/gerar_floresta.py`, conferir nomes e capturas (tam. P) | M4 | AG07 | feita |
+| T-077 | Mapas internos: porta como transição (fade, mapa do interior, volta para a frente da porta), save por mapa, prédios fechados por fora (decisão 44) (tam. M) | M4 | AG07 | feita |
+| T-078 | Kit de interiores por script: lanchonete (salão, cozinha, banheiros, depósito), motel (recepção, corredor, quartos com banheiro) e casa de manutenção, bem detalhados (tam. G) | M4 | AG08 | feita |
+| T-079 | Montar os interiores (lanchonete, motel único, casa de manutenção) e mover as interações para dentro; exteriores com portas-transição (tam. M; depois da T-077 e T-078) | M4 | AG07 | feita |
+| T-074 | Validação do M4 (prólogo e floresta) e roteiro de teste para o dono (tam. P; última) | M4 | AG03 | feita |
+| T-080 | Correções da validação do M4: deriva no toque após porta (I1), monte do deslizamento visível (I2), "º" na fonte (I3), dica sobre o documento (I4), fala da bancada vazia (I5), HUD 0 0 sem itens (I6) (tam. P) | M4 | AG02 + AG07 + AG08 | feita |
+| T-081 | Proposta do protagonista: nome, passado e motivo da viagem; registrar decisões 46–48 no glossário (tam. P) | M4 | AG06 | feita |
+| T-082 | Protagonista Jonah Kerr (decisão 49): oficializar em `docs/narrativa.md`, propor o ajuste no roteiro 6 e citar a Nora nas falas do prólogo (telefone, cama, acordar) (tam. P) | M5 | AG06 | a fazer |
 
 ## Fora de marco
 | T-037 | Tela deslocada no iPhone com o app instalado (PWA): faixa em cima e botões cortados (tam. P) | Fora de marco | AG07 | feita (confirmar no iPhone) |

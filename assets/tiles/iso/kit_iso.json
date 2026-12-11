@@ -24,7 +24,9 @@
    "motel_ext": 152,
    "motel_int": 76,
    "lanchonete_ext": 98,
-   "lanchonete_int": 84
+   "lanchonete_int": 84,
+   "manutencao_ext": 76,
+   "manutencao_int": 76
   },
   "borda": "x: borda de cima (y = 0) da célula; y: borda esquerda (x = 0)"
  },
@@ -78,7 +80,8 @@
   "dcbc5c",
   "a65a26",
   "d9853a",
-  "ece8da"
+  "ece8da",
+  "5a201b"
  ],
  "pecas": [
   {
@@ -2300,6 +2303,595 @@
    "solido": true,
    "provisorio": false,
    "descricao": "Parede lanchonete janela, face fundo (interior)"
+  },
+  {
+   "nome": "parede_manutencao_ext_lisa_x",
+   "arquivo": "parede_manutencao_ext_lisa_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede manutencao lisa, face frente (fachada)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "parede_manutencao_ext_lisa_y",
+   "arquivo": "parede_manutencao_ext_lisa_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede manutencao lisa, face frente (fachada)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "parede_manutencao_ext_porta_x",
+   "arquivo": "parede_manutencao_ext_porta_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede manutencao porta, face frente (fachada)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "parede_manutencao_ext_porta_y",
+   "arquivo": "parede_manutencao_ext_porta_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede manutencao porta, face frente (fachada)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "parede_manutencao_ext_porta_cadeado_x",
+   "arquivo": "parede_manutencao_ext_porta_cadeado_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede manutencao porta cadeado, face frente (fachada)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "parede_manutencao_ext_porta_cadeado_y",
+   "arquivo": "parede_manutencao_ext_porta_cadeado_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede manutencao porta cadeado, face frente (fachada)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "parede_manutencao_ext_janela_x",
+   "arquivo": "parede_manutencao_ext_janela_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede manutencao janela, face frente (fachada)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "parede_manutencao_ext_janela_y",
+   "arquivo": "parede_manutencao_ext_janela_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede manutencao janela, face frente (fachada)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "parede_manutencao_ext_janela_quebrada_x",
+   "arquivo": "parede_manutencao_ext_janela_quebrada_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede manutencao janela quebrada, face frente (fachada)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "parede_manutencao_ext_janela_quebrada_y",
+   "arquivo": "parede_manutencao_ext_janela_quebrada_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede manutencao janela quebrada, face frente (fachada)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "canto_manutencao_ext",
+   "arquivo": "canto_manutencao_ext.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    4
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Pilar de canto externo (fecha frente + lateral)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "parede_manutencao_int_lisa_x",
+   "arquivo": "parede_manutencao_int_lisa_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede manutencao lisa, face fundo (interior)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "parede_manutencao_int_lisa_y",
+   "arquivo": "parede_manutencao_int_lisa_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede manutencao lisa, face fundo (interior)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "parede_manutencao_int_porta_x",
+   "arquivo": "parede_manutencao_int_porta_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede manutencao porta, face fundo (interior)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "parede_manutencao_int_porta_y",
+   "arquivo": "parede_manutencao_int_porta_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede manutencao porta, face fundo (interior)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "parede_manutencao_int_janela_x",
+   "arquivo": "parede_manutencao_int_janela_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede manutencao janela, face fundo (interior)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "parede_manutencao_int_janela_y",
+   "arquivo": "parede_manutencao_int_janela_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede manutencao janela, face fundo (interior)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "parede_manutencao_int_ferramentas_x",
+   "arquivo": "parede_manutencao_int_ferramentas_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede manutencao ferramentas, face fundo (interior)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "parede_manutencao_int_ferramentas_y",
+   "arquivo": "parede_manutencao_int_ferramentas_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede manutencao ferramentas, face fundo (interior)",
+   "tarefa": "T-070"
   },
   {
    "nome": "telhado_motel_x",
@@ -4539,6 +5131,346 @@
    "descricao": "Criado-mudo do quarto"
   },
   {
+   "nome": "telefone_parede_x",
+   "arquivo": "telefone_parede_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    61
+   ],
+   "ancora": [
+    16,
+    45
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 50,
+   "caixa_mundo": [
+    4,
+    4,
+    11,
+    9
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Telefone de parede da lanchonete (fone pendurado)",
+   "elevacao": 22
+  },
+  {
+   "nome": "telefone_parede_y",
+   "arquivo": "telefone_parede_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    61
+   ],
+   "ancora": [
+    16,
+    45
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 50,
+   "caixa_mundo": [
+    4,
+    4,
+    9,
+    11
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Telefone de parede da lanchonete (fone pendurado)",
+   "elevacao": 22
+  },
+  {
+   "nome": "radio",
+   "arquivo": "radio.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    52
+   ],
+   "ancora": [
+    16,
+    36
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 45,
+   "caixa_mundo": [
+    4,
+    7,
+    13,
+    11
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Rádio de balcão",
+   "elevacao": 28,
+   "sobre": "balcao"
+  },
+  {
+   "nome": "prato",
+   "arquivo": "prato.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    43
+   ],
+   "ancora": [
+    16,
+    27
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 29,
+   "caixa_mundo": [
+    2,
+    2,
+    14,
+    14
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Prato com comida pela metade (sobre o balcão)",
+   "elevacao": 28,
+   "sobre": "balcao"
+  },
+  {
+   "nome": "bilhete",
+   "arquivo": "bilhete.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Papel/bilhete no chão (documentos)"
+  },
+  {
+   "nome": "bilhete_balcao",
+   "arquivo": "bilhete_balcao.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    44
+   ],
+   "ancora": [
+    16,
+    28
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 28,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Papel/bilhete sobre o balcão (documentos)",
+   "elevacao": 28,
+   "sobre": "balcao"
+  },
+  {
+   "nome": "balcao_recepcao_x",
+   "arquivo": "balcao_recepcao_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    45
+   ],
+   "ancora": [
+    16,
+    29
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 30,
+   "caixa_mundo": [
+    0,
+    2,
+    16,
+    14
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Balcão da recepção do motel (módulo)"
+  },
+  {
+   "nome": "balcao_recepcao_y",
+   "arquivo": "balcao_recepcao_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    45
+   ],
+   "ancora": [
+    16,
+    29
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 30,
+   "caixa_mundo": [
+    2,
+    0,
+    14,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Balcão da recepção do motel (módulo)"
+  },
+  {
+   "nome": "livro_hospedes",
+   "arquivo": "livro_hospedes.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    44
+   ],
+   "ancora": [
+    16,
+    28
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 32,
+   "caixa_mundo": [
+    3,
+    4,
+    14,
+    13.5
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Livro de hóspedes aberto, com caneta",
+   "elevacao": 30,
+   "sobre": "balcao_recepcao"
+  },
+  {
+   "nome": "placa_trilha_ashford_x",
+   "arquivo": "placa_trilha_ashford_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    96,
+    91
+   ],
+   "ancora": [
+    16,
+    43
+   ],
+   "celulas": [
+    5,
+    1
+   ],
+   "altura": 48,
+   "caixa_mundo": [
+    0,
+    6,
+    80,
+    11
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Placa TRILHA DE SERVIÇO / ASHFORD 9 KM"
+  },
+  {
+   "nome": "placa_trilha_ashford_y",
+   "arquivo": "placa_trilha_ashford_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    96,
+    91
+   ],
+   "ancora": [
+    80,
+    43
+   ],
+   "celulas": [
+    1,
+    5
+   ],
+   "altura": 48,
+   "caixa_mundo": [
+    6,
+    0,
+    11,
+    80
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Placa TRILHA DE SERVIÇO / ASHFORD 9 KM"
+  },
+  {
    "nome": "pinheiro_a",
    "arquivo": "pinheiro_a.png",
    "grupo": "natureza",
@@ -5047,6 +5979,8852 @@
    "solido": true,
    "provisorio": false,
    "descricao": "Toco de árvore"
+  },
+  {
+   "nome": "chao_mata",
+   "arquivo": "chao_mata.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Chão da mata: terra escura com agulhas de pinheiro",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "chao_mata_b",
+   "arquivo": "chao_mata_b.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Chão da mata com musgo",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "chao_mata_c",
+   "arquivo": "chao_mata_c.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Chão da mata com folhas secas",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "chao_trilha",
+   "arquivo": "chao_trilha.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Trilha de terra batida",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "chao_trilha_lama",
+   "arquivo": "chao_trilha_lama.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Trilha com lama",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "chao_trilha_raizes_x",
+   "arquivo": "chao_trilha_raizes_x.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Trilha com raízes atravessando (ao longo do eixo)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "chao_trilha_raizes_y",
+   "arquivo": "chao_trilha_raizes_y.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Trilha com raízes atravessando (ao longo do eixo)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "chao_trilha_borda_n_x",
+   "arquivo": "chao_trilha_borda_n_x.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Borda da trilha: mata no lado de trás da célula (n)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "chao_trilha_borda_n_y",
+   "arquivo": "chao_trilha_borda_n_y.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Borda da trilha: mata no lado de trás da célula (n)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "chao_trilha_borda_s_x",
+   "arquivo": "chao_trilha_borda_s_x.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Borda da trilha: mata no lado da frente da célula (s)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "chao_trilha_borda_s_y",
+   "arquivo": "chao_trilha_borda_s_y.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Borda da trilha: mata no lado da frente da célula (s)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "chao_lama_pneu_x",
+   "arquivo": "chao_lama_pneu_x.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Lama com marca de pneu de máquina pesada ao longo do eixo (1 roda; a outra a 3-4 células)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "chao_lama_pneu_y",
+   "arquivo": "chao_lama_pneu_y.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Lama com marca de pneu de máquina pesada ao longo do eixo (1 roda; a outra a 3-4 células)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "chao_cascalho_sulco_x",
+   "arquivo": "chao_cascalho_sulco_x.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Cascalho da estrada de serviço com sulco de roda",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "chao_cascalho_sulco_y",
+   "arquivo": "chao_cascalho_sulco_y.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Cascalho da estrada de serviço com sulco de roda",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "chao_cascalho_borda_n_x",
+   "arquivo": "chao_cascalho_borda_n_x.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Borda da estrada de serviço: mata no lado de trás (n)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "chao_cascalho_borda_n_y",
+   "arquivo": "chao_cascalho_borda_n_y.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Borda da estrada de serviço: mata no lado de trás (n)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "chao_cascalho_borda_s_x",
+   "arquivo": "chao_cascalho_borda_s_x.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Borda da estrada de serviço: mata no lado da frente (s)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "chao_cascalho_borda_s_y",
+   "arquivo": "chao_cascalho_borda_s_y.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Borda da estrada de serviço: mata no lado da frente (s)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "chao_madeira",
+   "arquivo": "chao_madeira.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Piso de tábuas da casa de manutenção",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "chao_madeira_b",
+   "arquivo": "chao_madeira_b.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Piso de tábuas sujo de barro",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "chao_soterrado",
+   "arquivo": "chao_soterrado.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Terra revirada e molhada do deslizamento (trilha soterrada)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "decal_agulhas",
+   "arquivo": "decal_agulhas.png",
+   "grupo": "decoracao",
+   "camada": "decoracao",
+   "prioridade": 1,
+   "tamanho": [
+    96,
+    48
+   ],
+   "ancora": [
+    48,
+    0
+   ],
+   "celulas": [
+    3,
+    3
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    48,
+    48
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Agulhas de pinheiro e pinhas",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "decal_folhas_mata",
+   "arquivo": "decal_folhas_mata.png",
+   "grupo": "decoracao",
+   "camada": "decoracao",
+   "prioridade": 1,
+   "tamanho": [
+    96,
+    48
+   ],
+   "ancora": [
+    48,
+    0
+   ],
+   "celulas": [
+    3,
+    3
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    48,
+    48
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Folhas secas e gravetos (mata)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "decal_raizes_x",
+   "arquivo": "decal_raizes_x.png",
+   "grupo": "decoracao",
+   "camada": "decoracao",
+   "prioridade": 1,
+   "tamanho": [
+    80,
+    40
+   ],
+   "ancora": [
+    32,
+    0
+   ],
+   "celulas": [
+    3,
+    2
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    48,
+    32
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Raízes expostas (a árvore fica do lado L = 0)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "decal_raizes_y",
+   "arquivo": "decal_raizes_y.png",
+   "grupo": "decoracao",
+   "camada": "decoracao",
+   "prioridade": 1,
+   "tamanho": [
+    80,
+    40
+   ],
+   "ancora": [
+    48,
+    0
+   ],
+   "celulas": [
+    2,
+    3
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    32,
+    48
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Raízes expostas (a árvore fica do lado L = 0)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "decal_terra_revirada",
+   "arquivo": "decal_terra_revirada.png",
+   "grupo": "decoracao",
+   "camada": "decoracao",
+   "prioridade": 1,
+   "tamanho": [
+    144,
+    72
+   ],
+   "ancora": [
+    64,
+    0
+   ],
+   "celulas": [
+    5,
+    4
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    80,
+    64
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Terra revirada (em volta do cervo)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "decal_serragem",
+   "arquivo": "decal_serragem.png",
+   "grupo": "decoracao",
+   "camada": "decoracao",
+   "prioridade": 1,
+   "tamanho": [
+    80,
+    40
+   ],
+   "ancora": [
+    32,
+    0
+   ],
+   "celulas": [
+    3,
+    2
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    48,
+    32
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Serragem e lascas (madeireira)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "decal_marcas_pneu_x",
+   "arquivo": "decal_marcas_pneu_x.png",
+   "grupo": "decoracao",
+   "camada": "decoracao",
+   "prioridade": 1,
+   "tamanho": [
+    160,
+    80
+   ],
+   "ancora": [
+    64,
+    0
+   ],
+   "celulas": [
+    6,
+    4
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    96,
+    64
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Marcas de pneu de veículo pesado na lama (par de rodas)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "decal_marcas_pneu_y",
+   "arquivo": "decal_marcas_pneu_y.png",
+   "grupo": "decoracao",
+   "camada": "decoracao",
+   "prioridade": 1,
+   "tamanho": [
+    160,
+    80
+   ],
+   "ancora": [
+    96,
+    0
+   ],
+   "celulas": [
+    4,
+    6
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    64,
+    96
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Marcas de pneu de veículo pesado na lama (par de rodas)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "pinheiro_d",
+   "arquivo": "pinheiro_d.png",
+   "grupo": "natureza",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    84,
+    190
+   ],
+   "ancora": [
+    42,
+    174
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 170,
+   "caixa_mundo": [
+    4,
+    4,
+    12,
+    12
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Pinheiro muito alto",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "pinheiro_e",
+   "arquivo": "pinheiro_e.png",
+   "grupo": "natureza",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    60,
+    150
+   ],
+   "ancora": [
+    30,
+    134
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 130,
+   "caixa_mundo": [
+    4,
+    4,
+    12,
+    12
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Pinheiro estreito e escuro",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "pinheiro_seco",
+   "arquivo": "pinheiro_seco.png",
+   "grupo": "natureza",
+   "camada": "objeto",
+   "prioridade": 2,
+   "tamanho": [
+    60,
+    140
+   ],
+   "ancora": [
+    30,
+    124
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 120,
+   "caixa_mundo": [
+    4,
+    4,
+    12,
+    12
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Pinheiro seco",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "arbusto_c",
+   "arquivo": "arbusto_c.png",
+   "grupo": "natureza",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    60,
+    62
+   ],
+   "ancora": [
+    30,
+    46
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 42,
+   "caixa_mundo": [
+    4,
+    4,
+    12,
+    12
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Arbusto grande e denso",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "arbusto_d",
+   "arquivo": "arbusto_d.png",
+   "grupo": "natureza",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    44,
+    44
+   ],
+   "ancora": [
+    22,
+    28
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 26,
+   "caixa_mundo": [
+    4,
+    4,
+    12,
+    12
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Arbusto escuro",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "arbusto_seco",
+   "arquivo": "arbusto_seco.png",
+   "grupo": "natureza",
+   "camada": "objeto",
+   "prioridade": 2,
+   "tamanho": [
+    46,
+    46
+   ],
+   "ancora": [
+    23,
+    30
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 28,
+   "caixa_mundo": [
+    4,
+    4,
+    12,
+    12
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Arbusto seco",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "sub_bosque_a",
+   "arquivo": "sub_bosque_a.png",
+   "grupo": "natureza",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    76,
+    58
+   ],
+   "ancora": [
+    38,
+    26
+   ],
+   "celulas": [
+    2,
+    2
+   ],
+   "altura": 22,
+   "caixa_mundo": [
+    8,
+    8,
+    24,
+    24
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Sub-bosque: moita baixa com capim e samambaias (2 x 2)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "sub_bosque_b",
+   "arquivo": "sub_bosque_b.png",
+   "grupo": "natureza",
+   "camada": "objeto",
+   "prioridade": 2,
+   "tamanho": [
+    76,
+    58
+   ],
+   "ancora": [
+    38,
+    26
+   ],
+   "celulas": [
+    2,
+    2
+   ],
+   "altura": 20,
+   "caixa_mundo": [
+    8,
+    8,
+    24,
+    24
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Sub-bosque mais seco (2 x 2)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "samambaia_a",
+   "arquivo": "samambaia_a.png",
+   "grupo": "natureza",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    36,
+    34
+   ],
+   "ancora": [
+    18,
+    18
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 16,
+   "caixa_mundo": [
+    6,
+    6,
+    10,
+    10
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Samambaia",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "samambaia_b",
+   "arquivo": "samambaia_b.png",
+   "grupo": "natureza",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    29
+   ],
+   "ancora": [
+    16,
+    13
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 11,
+   "caixa_mundo": [
+    6,
+    6,
+    10,
+    10
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Samambaia pequena amarelando",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "arvore_caida_x",
+   "arquivo": "arvore_caida_x.png",
+   "grupo": "natureza",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    144,
+    96
+   ],
+   "ancora": [
+    32,
+    24
+   ],
+   "celulas": [
+    7,
+    2
+   ],
+   "altura": 30,
+   "caixa_mundo": [
+    2,
+    1,
+    112.48,
+    31.62
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Pinheiro caído com raiz e terra (raiz em L = 0)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "arvore_caida_y",
+   "arquivo": "arvore_caida_y.png",
+   "grupo": "natureza",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    144,
+    96
+   ],
+   "ancora": [
+    112,
+    24
+   ],
+   "celulas": [
+    2,
+    7
+   ],
+   "altura": 30,
+   "caixa_mundo": [
+    1,
+    2,
+    31.62,
+    112.48
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Pinheiro caído com raiz e terra (raiz em L = 0)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "toco_serrado",
+   "arquivo": "toco_serrado.png",
+   "grupo": "natureza",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    20
+   ],
+   "ancora": [
+    16,
+    4
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 8,
+   "caixa_mundo": [
+    2.5,
+    3.5,
+    13.5,
+    12.5
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Toco cortado a motosserra",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "pilha_toras_x",
+   "arquivo": "pilha_toras_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    144,
+    91
+   ],
+   "ancora": [
+    48,
+    19
+   ],
+   "celulas": [
+    6,
+    3
+   ],
+   "altura": 30,
+   "caixa_mundo": [
+    6.17,
+    0,
+    91.39,
+    48.0
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Pilha de toras da madeireira",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "pilha_toras_y",
+   "arquivo": "pilha_toras_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    144,
+    91
+   ],
+   "ancora": [
+    96,
+    19
+   ],
+   "celulas": [
+    3,
+    6
+   ],
+   "altura": 30,
+   "caixa_mundo": [
+    0,
+    6.17,
+    48.0,
+    91.39
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Pilha de toras da madeireira",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "maquina_florestal_x",
+   "arquivo": "maquina_florestal_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    192,
+    144
+   ],
+   "ancora": [
+    64,
+    48
+   ],
+   "celulas": [
+    8,
+    4
+   ],
+   "altura": 77,
+   "caixa_mundo": [
+    3,
+    1,
+    127,
+    63
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Trator florestal (arrastador) abandonado e enferrujado, frente em +L",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "maquina_florestal_y",
+   "arquivo": "maquina_florestal_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    192,
+    144
+   ],
+   "ancora": [
+    128,
+    48
+   ],
+   "celulas": [
+    4,
+    8
+   ],
+   "altura": 77,
+   "caixa_mundo": [
+    1,
+    3,
+    63,
+    127
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Trator florestal (arrastador) abandonado e enferrujado, frente em +L",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "motosserra_x",
+   "arquivo": "motosserra_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    29
+   ],
+   "ancora": [
+    16,
+    5
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 10,
+   "caixa_mundo": [
+    2,
+    3.5,
+    30,
+    11.5
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Motosserra largada no chão",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "motosserra_y",
+   "arquivo": "motosserra_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    29
+   ],
+   "ancora": [
+    32,
+    5
+   ],
+   "celulas": [
+    1,
+    2
+   ],
+   "altura": 10,
+   "caixa_mundo": [
+    3.5,
+    2,
+    11.5,
+    30
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Motosserra largada no chão",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "galao",
+   "arquivo": "galao.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    28
+   ],
+   "ancora": [
+    16,
+    12
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 17,
+   "caixa_mundo": [
+    3,
+    5,
+    13,
+    11
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Galão de combustível",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "galao_tombado_x",
+   "arquivo": "galao_tombado_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    23
+   ],
+   "ancora": [
+    16,
+    7
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 10,
+   "caixa_mundo": [
+    1,
+    3,
+    16,
+    15
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Galão tombado vazando",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "galao_tombado_y",
+   "arquivo": "galao_tombado_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    23
+   ],
+   "ancora": [
+    16,
+    7
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 10,
+   "caixa_mundo": [
+    3,
+    1,
+    15,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Galão tombado vazando",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "lona_x",
+   "arquivo": "lona_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    80,
+    40
+   ],
+   "ancora": [
+    32,
+    0
+   ],
+   "celulas": [
+    3,
+    2
+   ],
+   "altura": 11,
+   "caixa_mundo": [
+    2,
+    2,
+    46,
+    30
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Lona azul jogada sobre material",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "lona_y",
+   "arquivo": "lona_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    80,
+    40
+   ],
+   "ancora": [
+    48,
+    0
+   ],
+   "celulas": [
+    2,
+    3
+   ],
+   "altura": 11,
+   "caixa_mundo": [
+    2,
+    2,
+    30,
+    46
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Lona azul jogada sobre material",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "cervo_morto_x",
+   "arquivo": "cervo_morto_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    80,
+    40
+   ],
+   "ancora": [
+    32,
+    0
+   ],
+   "celulas": [
+    3,
+    2
+   ],
+   "altura": 11,
+   "caixa_mundo": [
+    4,
+    3,
+    48,
+    32
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Cervo morto, corpo intacto (pouco sangue no focinho)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "cervo_morto_y",
+   "arquivo": "cervo_morto_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    80,
+    40
+   ],
+   "ancora": [
+    48,
+    0
+   ],
+   "celulas": [
+    2,
+    3
+   ],
+   "altura": 11,
+   "caixa_mundo": [
+    3,
+    4,
+    32,
+    48
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Cervo morto, corpo intacto (pouco sangue no focinho)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "cerca_arame_x",
+   "arquivo": "cerca_arame_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    63
+   ],
+   "ancora": [
+    16,
+    39
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 42,
+   "caixa_mundo": [
+    0,
+    6.5,
+    32,
+    9.5
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Cerca de arame farpado (módulo de 2 células, mourão no início)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "cerca_arame_y",
+   "arquivo": "cerca_arame_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    63
+   ],
+   "ancora": [
+    32,
+    39
+   ],
+   "celulas": [
+    1,
+    2
+   ],
+   "altura": 42,
+   "caixa_mundo": [
+    6.5,
+    0,
+    9.5,
+    32
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Cerca de arame farpado (módulo de 2 células, mourão no início)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "cerca_arame_caida_x",
+   "arquivo": "cerca_arame_caida_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 2,
+   "tamanho": [
+    48,
+    63
+   ],
+   "ancora": [
+    16,
+    39
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 42,
+   "caixa_mundo": [
+    0,
+    6.5,
+    32,
+    9.5
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Cerca com os fios caídos",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "cerca_arame_caida_y",
+   "arquivo": "cerca_arame_caida_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 2,
+   "tamanho": [
+    48,
+    63
+   ],
+   "ancora": [
+    32,
+    39
+   ],
+   "celulas": [
+    1,
+    2
+   ],
+   "altura": 42,
+   "caixa_mundo": [
+    6.5,
+    0,
+    9.5,
+    32
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Cerca com os fios caídos",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "cerca_arame_fim",
+   "arquivo": "cerca_arame_fim.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    55
+   ],
+   "ancora": [
+    16,
+    39
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 42,
+   "caixa_mundo": [
+    0,
+    6.5,
+    3,
+    9.5
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Mourão que fecha a cerca",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "cerca_placa_x",
+   "arquivo": "cerca_placa_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    96,
+    87
+   ],
+   "ancora": [
+    16,
+    39
+   ],
+   "celulas": [
+    5,
+    1
+   ],
+   "altura": 42,
+   "caixa_mundo": [
+    0,
+    6.5,
+    80,
+    10.5
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Cerca com placa PROPRIEDADE HALDEN / ÁREA DE CAPTAÇÃO (5 células; texto em TEXTO_PLACA_HALDEN)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "cerca_placa_y",
+   "arquivo": "cerca_placa_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    96,
+    87
+   ],
+   "ancora": [
+    80,
+    39
+   ],
+   "celulas": [
+    1,
+    5
+   ],
+   "altura": 42,
+   "caixa_mundo": [
+    6.5,
+    0,
+    10.5,
+    80
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Cerca com placa PROPRIEDADE HALDEN / ÁREA DE CAPTAÇÃO (5 células; texto em TEXTO_PLACA_HALDEN)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "portao_tela_x",
+   "arquivo": "portao_tela_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    64,
+    93
+   ],
+   "ancora": [
+    16,
+    61
+   ],
+   "celulas": [
+    3,
+    1
+   ],
+   "altura": 65,
+   "caixa_mundo": [
+    0,
+    6.5,
+    48,
+    11
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Portão de tela fechado com corrente e cadeado",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "portao_tela_y",
+   "arquivo": "portao_tela_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    64,
+    93
+   ],
+   "ancora": [
+    48,
+    61
+   ],
+   "celulas": [
+    1,
+    3
+   ],
+   "altura": 65,
+   "caixa_mundo": [
+    6.5,
+    0,
+    11,
+    48
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Portão de tela fechado com corrente e cadeado",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "portao_tela_aberto_x",
+   "arquivo": "portao_tela_aberto_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    96,
+    107
+   ],
+   "ancora": [
+    48,
+    59
+   ],
+   "celulas": [
+    3,
+    3
+   ],
+   "altura": 62,
+   "caixa_mundo": [
+    0,
+    6.5,
+    48,
+    46
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Portão de tela aberto (folha girada para +A, cadeado aberto)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "portao_tela_aberto_y",
+   "arquivo": "portao_tela_aberto_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    96,
+    107
+   ],
+   "ancora": [
+    48,
+    59
+   ],
+   "celulas": [
+    3,
+    3
+   ],
+   "altura": 62,
+   "caixa_mundo": [
+    6.5,
+    0,
+    46,
+    48
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Portão de tela aberto (folha girada para +A, cadeado aberto)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "portao_halden_aberto_x",
+   "arquivo": "portao_halden_aberto_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    144,
+    130
+   ],
+   "ancora": [
+    48,
+    58
+   ],
+   "celulas": [
+    6,
+    3
+   ],
+   "altura": 60,
+   "caixa_mundo": [
+    -0.5,
+    5.5,
+    96.5,
+    47
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Portão da Halden aberto na estrada de serviço (pilares em L 0 e L 96; folhas para +A)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "portao_halden_aberto_y",
+   "arquivo": "portao_halden_aberto_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    144,
+    130
+   ],
+   "ancora": [
+    96,
+    58
+   ],
+   "celulas": [
+    3,
+    6
+   ],
+   "altura": 60,
+   "caixa_mundo": [
+    5.5,
+    -0.5,
+    47,
+    96.5
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Portão da Halden aberto na estrada de serviço (pilares em L 0 e L 96; folhas para +A)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "telhado_manutencao",
+   "arquivo": "telhado_manutencao.png",
+   "grupo": "telhado",
+   "camada": "telhado",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    95
+   ],
+   "ancora": [
+    16,
+    79
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 79,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Telhado de zinco da casa de manutenção",
+   "elevacao": 76,
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "telhado_manutencao_b",
+   "arquivo": "telhado_manutencao_b.png",
+   "grupo": "telhado",
+   "camada": "telhado",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    95
+   ],
+   "ancora": [
+    16,
+    79
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 79,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Telhado de zinco furado e enferrujado",
+   "elevacao": 76,
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "bancada_x",
+   "arquivo": "bancada_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    64,
+    60
+   ],
+   "ancora": [
+    16,
+    28
+   ],
+   "celulas": [
+    3,
+    1
+   ],
+   "altura": 32,
+   "caixa_mundo": [
+    0,
+    2,
+    48,
+    15
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Bancada com morsa e ferramentas (encostar na parede)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "bancada_y",
+   "arquivo": "bancada_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    64,
+    60
+   ],
+   "ancora": [
+    48,
+    28
+   ],
+   "celulas": [
+    1,
+    3
+   ],
+   "altura": 32,
+   "caixa_mundo": [
+    2,
+    0,
+    15,
+    48
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Bancada com morsa e ferramentas (encostar na parede)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "pe_de_cabra_x",
+   "arquivo": "pe_de_cabra_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    24
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 5,
+   "caixa_mundo": [
+    6,
+    7.0,
+    27.5,
+    9.0
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Pé de cabra no chão",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "pe_de_cabra_y",
+   "arquivo": "pe_de_cabra_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    24
+   ],
+   "ancora": [
+    32,
+    0
+   ],
+   "celulas": [
+    1,
+    2
+   ],
+   "altura": 5,
+   "caixa_mundo": [
+    7.0,
+    6,
+    9.0,
+    27.5
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Pé de cabra no chão",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "pe_de_cabra_bancada_x",
+   "arquivo": "pe_de_cabra_bancada_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    45
+   ],
+   "ancora": [
+    16,
+    21
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 31,
+   "caixa_mundo": [
+    6,
+    7.0,
+    27.5,
+    9.0
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Pé de cabra sobre a bancada",
+   "elevacao": 26,
+   "sobre": "bancada",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "pe_de_cabra_bancada_y",
+   "arquivo": "pe_de_cabra_bancada_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    45
+   ],
+   "ancora": [
+    32,
+    21
+   ],
+   "celulas": [
+    1,
+    2
+   ],
+   "altura": 31,
+   "caixa_mundo": [
+    7.0,
+    6,
+    9.0,
+    27.5
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Pé de cabra sobre a bancada",
+   "elevacao": 26,
+   "sobre": "bancada",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "soterramento",
+   "arquivo": "soterramento.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    192,
+    147
+   ],
+   "ancora": [
+    96,
+    51
+   ],
+   "celulas": [
+    6,
+    6
+   ],
+   "altura": 71,
+   "caixa_mundo": [
+    0,
+    0,
+    96,
+    96
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Trilha soterrada: monte de terra molhada, pedras, toras e pinheiros tombados (6 x 6)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "soterramento_b",
+   "arquivo": "soterramento_b.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    128,
+    88
+   ],
+   "ancora": [
+    64,
+    24
+   ],
+   "celulas": [
+    4,
+    4
+   ],
+   "altura": 44,
+   "caixa_mundo": [
+    0,
+    0,
+    64,
+    64
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Terra do deslizamento na borda da trilha: monte menor com pedras, tora e pinheiro tombado (4 x 4)",
+   "tarefa": "T-070"
+  },
+  {
+   "nome": "parede_lanchonete_int_porta_aberta_x",
+   "arquivo": "parede_lanchonete_int_porta_aberta_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    100
+   ],
+   "ancora": [
+    16,
+    84
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 84,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    14
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede lanchonete cheia (fundo do interior): porta aberta (folha girada para dentro, +A)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_lanchonete_int_porta_aberta_y",
+   "arquivo": "parede_lanchonete_int_porta_aberta_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    100
+   ],
+   "ancora": [
+    16,
+    84
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 84,
+   "caixa_mundo": [
+    0,
+    0,
+    14,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede lanchonete cheia (fundo do interior): porta aberta (folha girada para dentro, +A)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_lanchonete_int_porta_banheiro_x",
+   "arquivo": "parede_lanchonete_int_porta_banheiro_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    100
+   ],
+   "ancora": [
+    16,
+    84
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 84,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede lanchonete cheia (fundo do interior): porta do banheiro (placa WC)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_lanchonete_int_porta_banheiro_y",
+   "arquivo": "parede_lanchonete_int_porta_banheiro_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    100
+   ],
+   "ancora": [
+    16,
+    84
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 84,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede lanchonete cheia (fundo do interior): porta do banheiro (placa WC)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_lanchonete_int_janela_noite_x",
+   "arquivo": "parede_lanchonete_int_janela_noite_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    100
+   ],
+   "ancora": [
+    16,
+    84
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 84,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede lanchonete cheia (fundo do interior): janela com luz de fora à noite (chuva)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_lanchonete_int_janela_noite_y",
+   "arquivo": "parede_lanchonete_int_janela_noite_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    100
+   ],
+   "ancora": [
+    16,
+    84
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 84,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede lanchonete cheia (fundo do interior): janela com luz de fora à noite (chuva)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_lanchonete_int_janela_dia_x",
+   "arquivo": "parede_lanchonete_int_janela_dia_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    100
+   ],
+   "ancora": [
+    16,
+    84
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 84,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede lanchonete cheia (fundo do interior): janela com luz de fora de dia (nublado)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_lanchonete_int_janela_dia_y",
+   "arquivo": "parede_lanchonete_int_janela_dia_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    100
+   ],
+   "ancora": [
+    16,
+    84
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 84,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede lanchonete cheia (fundo do interior): janela com luz de fora de dia (nublado)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_lanchonete_int_azulejo_x",
+   "arquivo": "parede_lanchonete_int_azulejo_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    100
+   ],
+   "ancora": [
+    16,
+    84
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 84,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede lanchonete cheia (fundo do interior), azulejo: lisa",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_lanchonete_int_azulejo_y",
+   "arquivo": "parede_lanchonete_int_azulejo_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    100
+   ],
+   "ancora": [
+    16,
+    84
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 84,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede lanchonete cheia (fundo do interior), azulejo: lisa",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_lanchonete_int_azulejo_porta_x",
+   "arquivo": "parede_lanchonete_int_azulejo_porta_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    100
+   ],
+   "ancora": [
+    16,
+    84
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 84,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede lanchonete cheia (fundo do interior), azulejo: porta fechada",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_lanchonete_int_azulejo_porta_y",
+   "arquivo": "parede_lanchonete_int_azulejo_porta_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    100
+   ],
+   "ancora": [
+    16,
+    84
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 84,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede lanchonete cheia (fundo do interior), azulejo: porta fechada",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_lanchonete_int_azulejo_porta_aberta_x",
+   "arquivo": "parede_lanchonete_int_azulejo_porta_aberta_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    100
+   ],
+   "ancora": [
+    16,
+    84
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 84,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    14
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede lanchonete cheia (fundo do interior), azulejo: porta aberta (folha girada para dentro, +A)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_lanchonete_int_azulejo_porta_aberta_y",
+   "arquivo": "parede_lanchonete_int_azulejo_porta_aberta_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    100
+   ],
+   "ancora": [
+    16,
+    84
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 84,
+   "caixa_mundo": [
+    0,
+    0,
+    14,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede lanchonete cheia (fundo do interior), azulejo: porta aberta (folha girada para dentro, +A)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_lanchonete_int_azulejo_porta_banheiro_x",
+   "arquivo": "parede_lanchonete_int_azulejo_porta_banheiro_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    100
+   ],
+   "ancora": [
+    16,
+    84
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 84,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede lanchonete cheia (fundo do interior), azulejo: porta do banheiro (placa WC)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_lanchonete_int_azulejo_porta_banheiro_y",
+   "arquivo": "parede_lanchonete_int_azulejo_porta_banheiro_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    100
+   ],
+   "ancora": [
+    16,
+    84
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 84,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede lanchonete cheia (fundo do interior), azulejo: porta do banheiro (placa WC)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_lanchonete_int_azulejo_janela_noite_x",
+   "arquivo": "parede_lanchonete_int_azulejo_janela_noite_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    100
+   ],
+   "ancora": [
+    16,
+    84
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 84,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede lanchonete cheia (fundo do interior), azulejo: janela com luz de fora à noite (chuva)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_lanchonete_int_azulejo_janela_noite_y",
+   "arquivo": "parede_lanchonete_int_azulejo_janela_noite_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    100
+   ],
+   "ancora": [
+    16,
+    84
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 84,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede lanchonete cheia (fundo do interior), azulejo: janela com luz de fora à noite (chuva)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_lanchonete_int_azulejo_janela_dia_x",
+   "arquivo": "parede_lanchonete_int_azulejo_janela_dia_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    100
+   ],
+   "ancora": [
+    16,
+    84
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 84,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede lanchonete cheia (fundo do interior), azulejo: janela com luz de fora de dia (nublado)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_lanchonete_int_azulejo_janela_dia_y",
+   "arquivo": "parede_lanchonete_int_azulejo_janela_dia_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    100
+   ],
+   "ancora": [
+    16,
+    84
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 84,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede lanchonete cheia (fundo do interior), azulejo: janela com luz de fora de dia (nublado)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_motel_int_porta_aberta_x",
+   "arquivo": "parede_motel_int_porta_aberta_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    14
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede motel cheia (fundo do interior): porta aberta (folha girada para dentro, +A)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_motel_int_porta_aberta_y",
+   "arquivo": "parede_motel_int_porta_aberta_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    14,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede motel cheia (fundo do interior): porta aberta (folha girada para dentro, +A)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_motel_int_janela_noite_x",
+   "arquivo": "parede_motel_int_janela_noite_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede motel cheia (fundo do interior): janela com luz de fora à noite (chuva)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_motel_int_janela_noite_y",
+   "arquivo": "parede_motel_int_janela_noite_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede motel cheia (fundo do interior): janela com luz de fora à noite (chuva)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_motel_int_janela_dia_x",
+   "arquivo": "parede_motel_int_janela_dia_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede motel cheia (fundo do interior): janela com luz de fora de dia (nublado)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_motel_int_janela_dia_y",
+   "arquivo": "parede_motel_int_janela_dia_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede motel cheia (fundo do interior): janela com luz de fora de dia (nublado)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_motel_int_porta_quarto_1_x",
+   "arquivo": "parede_motel_int_porta_quarto_1_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede motel cheia (fundo do interior): porta do quarto 1 (número na placa)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_motel_int_porta_quarto_1_y",
+   "arquivo": "parede_motel_int_porta_quarto_1_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede motel cheia (fundo do interior): porta do quarto 1 (número na placa)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_motel_int_porta_quarto_2_x",
+   "arquivo": "parede_motel_int_porta_quarto_2_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede motel cheia (fundo do interior): porta do quarto 2 (número na placa)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_motel_int_porta_quarto_2_y",
+   "arquivo": "parede_motel_int_porta_quarto_2_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede motel cheia (fundo do interior): porta do quarto 2 (número na placa)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_motel_int_porta_quarto_3_x",
+   "arquivo": "parede_motel_int_porta_quarto_3_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede motel cheia (fundo do interior): porta do quarto 3 (número na placa)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_motel_int_porta_quarto_3_y",
+   "arquivo": "parede_motel_int_porta_quarto_3_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede motel cheia (fundo do interior): porta do quarto 3 (número na placa)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_motel_int_porta_quarto_4_x",
+   "arquivo": "parede_motel_int_porta_quarto_4_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede motel cheia (fundo do interior): porta do quarto 4 (número na placa)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_motel_int_porta_quarto_4_y",
+   "arquivo": "parede_motel_int_porta_quarto_4_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede motel cheia (fundo do interior): porta do quarto 4 (número na placa)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_motel_int_porta_quarto_5_x",
+   "arquivo": "parede_motel_int_porta_quarto_5_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede motel cheia (fundo do interior): porta do quarto 5 (número na placa)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_motel_int_porta_quarto_5_y",
+   "arquivo": "parede_motel_int_porta_quarto_5_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede motel cheia (fundo do interior): porta do quarto 5 (número na placa)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_motel_int_porta_quarto_6_x",
+   "arquivo": "parede_motel_int_porta_quarto_6_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede motel cheia (fundo do interior): porta do quarto 6 (número na placa)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_motel_int_porta_quarto_6_y",
+   "arquivo": "parede_motel_int_porta_quarto_6_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede motel cheia (fundo do interior): porta do quarto 6 (número na placa)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_motel_int_porta_quarto_7_x",
+   "arquivo": "parede_motel_int_porta_quarto_7_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede motel cheia (fundo do interior): porta do quarto 7 (número na placa)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_motel_int_porta_quarto_7_y",
+   "arquivo": "parede_motel_int_porta_quarto_7_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede motel cheia (fundo do interior): porta do quarto 7 (número na placa)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_motel_int_porta_quarto_8_x",
+   "arquivo": "parede_motel_int_porta_quarto_8_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede motel cheia (fundo do interior): porta do quarto 8 (número na placa)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_motel_int_porta_quarto_8_y",
+   "arquivo": "parede_motel_int_porta_quarto_8_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede motel cheia (fundo do interior): porta do quarto 8 (número na placa)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_motel_int_azulejo_x",
+   "arquivo": "parede_motel_int_azulejo_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede motel cheia (fundo do interior), azulejo: lisa",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_motel_int_azulejo_y",
+   "arquivo": "parede_motel_int_azulejo_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede motel cheia (fundo do interior), azulejo: lisa",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_motel_int_azulejo_porta_x",
+   "arquivo": "parede_motel_int_azulejo_porta_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede motel cheia (fundo do interior), azulejo: porta fechada",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_motel_int_azulejo_porta_y",
+   "arquivo": "parede_motel_int_azulejo_porta_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede motel cheia (fundo do interior), azulejo: porta fechada",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_motel_int_azulejo_porta_aberta_x",
+   "arquivo": "parede_motel_int_azulejo_porta_aberta_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    14
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede motel cheia (fundo do interior), azulejo: porta aberta (folha girada para dentro, +A)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_motel_int_azulejo_porta_aberta_y",
+   "arquivo": "parede_motel_int_azulejo_porta_aberta_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    14,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede motel cheia (fundo do interior), azulejo: porta aberta (folha girada para dentro, +A)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_manutencao_int_porta_aberta_x",
+   "arquivo": "parede_manutencao_int_porta_aberta_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    14
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede manutenção cheia (fundo do interior): porta aberta (folha girada para dentro, +A)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_manutencao_int_porta_aberta_y",
+   "arquivo": "parede_manutencao_int_porta_aberta_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    14,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede manutenção cheia (fundo do interior): porta aberta (folha girada para dentro, +A)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_manutencao_int_janela_noite_x",
+   "arquivo": "parede_manutencao_int_janela_noite_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede manutenção cheia (fundo do interior): janela com luz de fora à noite (chuva)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_manutencao_int_janela_noite_y",
+   "arquivo": "parede_manutencao_int_janela_noite_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede manutenção cheia (fundo do interior): janela com luz de fora à noite (chuva)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_manutencao_int_janela_dia_x",
+   "arquivo": "parede_manutencao_int_janela_dia_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede manutenção cheia (fundo do interior): janela com luz de fora de dia (nublado)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_manutencao_int_janela_dia_y",
+   "arquivo": "parede_manutencao_int_janela_dia_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    92
+   ],
+   "ancora": [
+    16,
+    76
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 76,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede manutenção cheia (fundo do interior): janela com luz de fora de dia (nublado)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_lanchonete_corte_rodape_x",
+   "arquivo": "parede_lanchonete_corte_rodape_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    24
+   ],
+   "ancora": [
+    16,
+    8
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 8,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede lanchonete cortada (só o rodapé, 8 px): frente do mapa interno ou divisória",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_lanchonete_corte_rodape_y",
+   "arquivo": "parede_lanchonete_corte_rodape_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    24
+   ],
+   "ancora": [
+    16,
+    8
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 8,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede lanchonete cortada (só o rodapé, 8 px): frente do mapa interno ou divisória",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_lanchonete_corte_rodape_porta_x",
+   "arquivo": "parede_lanchonete_corte_rodape_porta_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    24
+   ],
+   "ancora": [
+    16,
+    8
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 8,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede lanchonete cortada (só o rodapé) com vão de porta e soleira",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_lanchonete_corte_rodape_porta_y",
+   "arquivo": "parede_lanchonete_corte_rodape_porta_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    24
+   ],
+   "ancora": [
+    16,
+    8
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 8,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede lanchonete cortada (só o rodapé) com vão de porta e soleira",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "canto_lanchonete_corte_rodape",
+   "arquivo": "canto_lanchonete_corte_rodape.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    24
+   ],
+   "ancora": [
+    16,
+    8
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 8,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    4
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Pilar que fecha o encontro de duas paredes cortadas (só o rodapé)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_lanchonete_corte_meia_x",
+   "arquivo": "parede_lanchonete_corte_meia_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    40
+   ],
+   "ancora": [
+    16,
+    24
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 24,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede lanchonete cortada (meia altura, 24 px): frente do mapa interno ou divisória",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_lanchonete_corte_meia_y",
+   "arquivo": "parede_lanchonete_corte_meia_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    40
+   ],
+   "ancora": [
+    16,
+    24
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 24,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede lanchonete cortada (meia altura, 24 px): frente do mapa interno ou divisória",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_lanchonete_corte_meia_porta_x",
+   "arquivo": "parede_lanchonete_corte_meia_porta_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    40
+   ],
+   "ancora": [
+    16,
+    24
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 24,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede lanchonete cortada (meia altura) com vão de porta e soleira",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_lanchonete_corte_meia_porta_y",
+   "arquivo": "parede_lanchonete_corte_meia_porta_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    40
+   ],
+   "ancora": [
+    16,
+    24
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 24,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede lanchonete cortada (meia altura) com vão de porta e soleira",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "canto_lanchonete_corte_meia",
+   "arquivo": "canto_lanchonete_corte_meia.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    40
+   ],
+   "ancora": [
+    16,
+    24
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 24,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    4
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Pilar que fecha o encontro de duas paredes cortadas (meia altura)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_motel_corte_rodape_x",
+   "arquivo": "parede_motel_corte_rodape_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    24
+   ],
+   "ancora": [
+    16,
+    8
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 8,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede motel cortada (só o rodapé, 8 px): frente do mapa interno ou divisória",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_motel_corte_rodape_y",
+   "arquivo": "parede_motel_corte_rodape_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    24
+   ],
+   "ancora": [
+    16,
+    8
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 8,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede motel cortada (só o rodapé, 8 px): frente do mapa interno ou divisória",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_motel_corte_rodape_porta_x",
+   "arquivo": "parede_motel_corte_rodape_porta_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    24
+   ],
+   "ancora": [
+    16,
+    8
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 8,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede motel cortada (só o rodapé) com vão de porta e soleira",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_motel_corte_rodape_porta_y",
+   "arquivo": "parede_motel_corte_rodape_porta_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    24
+   ],
+   "ancora": [
+    16,
+    8
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 8,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede motel cortada (só o rodapé) com vão de porta e soleira",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "canto_motel_corte_rodape",
+   "arquivo": "canto_motel_corte_rodape.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    24
+   ],
+   "ancora": [
+    16,
+    8
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 8,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    4
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Pilar que fecha o encontro de duas paredes cortadas (só o rodapé)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_motel_corte_meia_x",
+   "arquivo": "parede_motel_corte_meia_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    40
+   ],
+   "ancora": [
+    16,
+    24
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 24,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede motel cortada (meia altura, 24 px): frente do mapa interno ou divisória",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_motel_corte_meia_y",
+   "arquivo": "parede_motel_corte_meia_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    40
+   ],
+   "ancora": [
+    16,
+    24
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 24,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede motel cortada (meia altura, 24 px): frente do mapa interno ou divisória",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_motel_corte_meia_porta_x",
+   "arquivo": "parede_motel_corte_meia_porta_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    40
+   ],
+   "ancora": [
+    16,
+    24
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 24,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede motel cortada (meia altura) com vão de porta e soleira",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_motel_corte_meia_porta_y",
+   "arquivo": "parede_motel_corte_meia_porta_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    40
+   ],
+   "ancora": [
+    16,
+    24
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 24,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede motel cortada (meia altura) com vão de porta e soleira",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "canto_motel_corte_meia",
+   "arquivo": "canto_motel_corte_meia.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    40
+   ],
+   "ancora": [
+    16,
+    24
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 24,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    4
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Pilar que fecha o encontro de duas paredes cortadas (meia altura)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_manutencao_corte_rodape_x",
+   "arquivo": "parede_manutencao_corte_rodape_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    24
+   ],
+   "ancora": [
+    16,
+    8
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 8,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede manutenção cortada (só o rodapé, 8 px): frente do mapa interno ou divisória",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_manutencao_corte_rodape_y",
+   "arquivo": "parede_manutencao_corte_rodape_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    24
+   ],
+   "ancora": [
+    16,
+    8
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 8,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede manutenção cortada (só o rodapé, 8 px): frente do mapa interno ou divisória",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_manutencao_corte_rodape_porta_x",
+   "arquivo": "parede_manutencao_corte_rodape_porta_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    24
+   ],
+   "ancora": [
+    16,
+    8
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 8,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede manutenção cortada (só o rodapé) com vão de porta e soleira",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_manutencao_corte_rodape_porta_y",
+   "arquivo": "parede_manutencao_corte_rodape_porta_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    24
+   ],
+   "ancora": [
+    16,
+    8
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 8,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede manutenção cortada (só o rodapé) com vão de porta e soleira",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "canto_manutencao_corte_rodape",
+   "arquivo": "canto_manutencao_corte_rodape.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    24
+   ],
+   "ancora": [
+    16,
+    8
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 8,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    4
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Pilar que fecha o encontro de duas paredes cortadas (só o rodapé)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_manutencao_corte_meia_x",
+   "arquivo": "parede_manutencao_corte_meia_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    40
+   ],
+   "ancora": [
+    16,
+    24
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 24,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede manutenção cortada (meia altura, 24 px): frente do mapa interno ou divisória",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_manutencao_corte_meia_y",
+   "arquivo": "parede_manutencao_corte_meia_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    40
+   ],
+   "ancora": [
+    16,
+    24
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 24,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Parede manutenção cortada (meia altura, 24 px): frente do mapa interno ou divisória",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_manutencao_corte_meia_porta_x",
+   "arquivo": "parede_manutencao_corte_meia_porta_x.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    40
+   ],
+   "ancora": [
+    16,
+    24
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 24,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    4
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede manutenção cortada (meia altura) com vão de porta e soleira",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "parede_manutencao_corte_meia_porta_y",
+   "arquivo": "parede_manutencao_corte_meia_porta_y.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    40
+   ],
+   "ancora": [
+    16,
+    24
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 24,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Parede manutenção cortada (meia altura) com vão de porta e soleira",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "canto_manutencao_corte_meia",
+   "arquivo": "canto_manutencao_corte_meia.png",
+   "grupo": "parede",
+   "camada": "parede",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    40
+   ],
+   "ancora": [
+    16,
+    24
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 24,
+   "caixa_mundo": [
+    0,
+    0,
+    4,
+    4
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Pilar que fecha o encontro de duas paredes cortadas (meia altura)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "chao_lanchonete_b",
+   "arquivo": "chao_lanchonete_b.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Piso xadrez gasto e sujo de barro",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "chao_cozinha",
+   "arquivo": "chao_cozinha.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Piso de lajota cerâmica da cozinha, com gordura",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "chao_cozinha_ralo",
+   "arquivo": "chao_cozinha_ralo.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Piso da cozinha com ralo",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "chao_banheiro",
+   "arquivo": "chao_banheiro.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Piso de pastilhas do banheiro da lanchonete",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "chao_concreto",
+   "arquivo": "chao_concreto.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Concreto liso (depósito, casa de manutenção)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "chao_concreto_b",
+   "arquivo": "chao_concreto_b.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Concreto com mancha de óleo",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "chao_motel_carpete_b",
+   "arquivo": "chao_motel_carpete_b.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Carpete do quarto manchado",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "chao_motel_corredor",
+   "arquivo": "chao_motel_corredor.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Carpete do corredor do motel (losangos âmbar)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "chao_motel_recepcao",
+   "arquivo": "chao_motel_recepcao.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Tacos de madeira da recepção do motel",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "chao_motel_banheiro",
+   "arquivo": "chao_motel_banheiro.png",
+   "grupo": "chao",
+   "camada": "chao",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    16
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Ladrilho do banheiro do motel",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "decal_sujeira",
+   "arquivo": "decal_sujeira.png",
+   "grupo": "decoracao",
+   "camada": "decoracao",
+   "prioridade": 1,
+   "tamanho": [
+    96,
+    48
+   ],
+   "ancora": [
+    48,
+    0
+   ],
+   "celulas": [
+    3,
+    3
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    48,
+    48
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Barro e pegadas no piso",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "decal_manchas",
+   "arquivo": "decal_manchas.png",
+   "grupo": "decoracao",
+   "camada": "decoracao",
+   "prioridade": 1,
+   "tamanho": [
+    64,
+    32
+   ],
+   "ancora": [
+    32,
+    0
+   ],
+   "celulas": [
+    2,
+    2
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    32,
+    32
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Manchas de café e água, anéis de copo",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "decal_papeis",
+   "arquivo": "decal_papeis.png",
+   "grupo": "decoracao",
+   "camada": "decoracao",
+   "prioridade": 1,
+   "tamanho": [
+    64,
+    32
+   ],
+   "ancora": [
+    32,
+    0
+   ],
+   "celulas": [
+    2,
+    2
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    32,
+    32
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Papéis espalhados no chão",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "decal_cacos",
+   "arquivo": "decal_cacos.png",
+   "grupo": "decoracao",
+   "camada": "decoracao",
+   "prioridade": 1,
+   "tamanho": [
+    64,
+    32
+   ],
+   "ancora": [
+    32,
+    0
+   ],
+   "celulas": [
+    2,
+    2
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    32,
+    32
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Cacos de vidro",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "decal_roupas",
+   "arquivo": "decal_roupas.png",
+   "grupo": "decoracao",
+   "camada": "decoracao",
+   "prioridade": 1,
+   "tamanho": [
+    64,
+    32
+   ],
+   "ancora": [
+    32,
+    0
+   ],
+   "celulas": [
+    2,
+    2
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    32,
+    32
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Roupas jogadas no chão (fuga às pressas)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "decal_lencol",
+   "arquivo": "decal_lencol.png",
+   "grupo": "decoracao",
+   "camada": "decoracao",
+   "prioridade": 1,
+   "tamanho": [
+    64,
+    32
+   ],
+   "ancora": [
+    32,
+    0
+   ],
+   "celulas": [
+    2,
+    2
+   ],
+   "altura": 0,
+   "caixa_mundo": [
+    0,
+    0,
+    32,
+    32
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Lençol caído e amassado no chão",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "cabine_x",
+   "arquivo": "cabine_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    80,
+    70
+   ],
+   "ancora": [
+    32,
+    30
+   ],
+   "celulas": [
+    3,
+    2
+   ],
+   "altura": 32,
+   "caixa_mundo": [
+    1,
+    4.5,
+    47,
+    30
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Cabine estofada (âmbar) com mesa; fundo encostado na parede (A 0)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "cabine_y",
+   "arquivo": "cabine_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    80,
+    70
+   ],
+   "ancora": [
+    48,
+    30
+   ],
+   "celulas": [
+    2,
+    3
+   ],
+   "altura": 32,
+   "caixa_mundo": [
+    4.5,
+    1,
+    30,
+    47
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Cabine estofada (âmbar) com mesa; fundo encostado na parede (A 0)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "cabine_rasgada_x",
+   "arquivo": "cabine_rasgada_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 2,
+   "tamanho": [
+    80,
+    70
+   ],
+   "ancora": [
+    32,
+    30
+   ],
+   "celulas": [
+    3,
+    2
+   ],
+   "altura": 32,
+   "caixa_mundo": [
+    1,
+    4.5,
+    47,
+    30
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Cabine com o estofado rasgado",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "cabine_rasgada_y",
+   "arquivo": "cabine_rasgada_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 2,
+   "tamanho": [
+    80,
+    70
+   ],
+   "ancora": [
+    48,
+    30
+   ],
+   "celulas": [
+    2,
+    3
+   ],
+   "altura": 32,
+   "caixa_mundo": [
+    4.5,
+    1,
+    30,
+    47
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Cabine com o estofado rasgado",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "mesa_cadeiras_x",
+   "arquivo": "mesa_cadeiras_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    64,
+    52
+   ],
+   "ancora": [
+    32,
+    20
+   ],
+   "celulas": [
+    2,
+    2
+   ],
+   "altura": 26,
+   "caixa_mundo": [
+    0,
+    9,
+    32,
+    23
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Mesa da lanchonete com duas cadeiras, prato e xícara",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "mesa_cadeiras_y",
+   "arquivo": "mesa_cadeiras_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    64,
+    52
+   ],
+   "ancora": [
+    32,
+    20
+   ],
+   "celulas": [
+    2,
+    2
+   ],
+   "altura": 26,
+   "caixa_mundo": [
+    9,
+    0,
+    23,
+    32
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Mesa da lanchonete com duas cadeiras, prato e xícara",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "cadeira_lanchonete",
+   "arquivo": "cadeira_lanchonete.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    38
+   ],
+   "ancora": [
+    16,
+    22
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 26,
+   "caixa_mundo": [
+    4,
+    4,
+    12,
+    12
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Cadeira cromada com assento de vinil âmbar",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "cadeira_tombada_x",
+   "arquivo": "cadeira_tombada_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 2,
+   "tamanho": [
+    48,
+    24
+   ],
+   "ancora": [
+    16,
+    0
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 9,
+   "caixa_mundo": [
+    3,
+    4,
+    25,
+    12
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Cadeira da lanchonete caída",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "cadeira_tombada_y",
+   "arquivo": "cadeira_tombada_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 2,
+   "tamanho": [
+    48,
+    24
+   ],
+   "ancora": [
+    32,
+    0
+   ],
+   "celulas": [
+    1,
+    2
+   ],
+   "altura": 9,
+   "caixa_mundo": [
+    4,
+    3,
+    12,
+    25
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Cadeira da lanchonete caída",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "balcao_ponta_x",
+   "arquivo": "balcao_ponta_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    43
+   ],
+   "ancora": [
+    16,
+    27
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 28,
+   "caixa_mundo": [
+    0,
+    2,
+    14,
+    14
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Ponta do balcão (fecha o módulo em +L)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "balcao_ponta_y",
+   "arquivo": "balcao_ponta_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    43
+   ],
+   "ancora": [
+    16,
+    27
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 28,
+   "caixa_mundo": [
+    2,
+    0,
+    14,
+    14
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Ponta do balcão (fecha o módulo em +L)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "vitrine_tortas",
+   "arquivo": "vitrine_tortas.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    53
+   ],
+   "ancora": [
+    16,
+    37
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 41,
+   "caixa_mundo": [
+    2,
+    3,
+    14,
+    13
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Vitrine de tortas (cúpula) sobre o balcão",
+   "elevacao": 28,
+   "sobre": "balcao",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "maquina_cafe",
+   "arquivo": "maquina_cafe.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    57
+   ],
+   "ancora": [
+    16,
+    41
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 44,
+   "caixa_mundo": [
+    4,
+    3,
+    13,
+    12
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Máquina de café com jarras, sobre o balcão",
+   "elevacao": 28,
+   "sobre": "balcao",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "jukebox",
+   "arquivo": "jukebox.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    53
+   ],
+   "ancora": [
+    16,
+    37
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 42,
+   "caixa_mundo": [
+    2,
+    5,
+    14,
+    13
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Jukebox apagada (encostar na parede)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "menu_parede_x",
+   "arquivo": "menu_parede_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    64,
+    100
+   ],
+   "ancora": [
+    16,
+    68
+   ],
+   "celulas": [
+    3,
+    1
+   ],
+   "altura": 71,
+   "caixa_mundo": [
+    2,
+    4,
+    46,
+    5.5
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Quadro CARDÁPIO na parede (vai nas células da parede)",
+   "elevacao": 34,
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "menu_parede_y",
+   "arquivo": "menu_parede_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    64,
+    100
+   ],
+   "ancora": [
+    48,
+    68
+   ],
+   "celulas": [
+    1,
+    3
+   ],
+   "altura": 71,
+   "caixa_mundo": [
+    4,
+    2,
+    5.5,
+    46
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Quadro CARDÁPIO na parede (vai nas células da parede)",
+   "elevacao": 34,
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "bancada_inox_x",
+   "arquivo": "bancada_inox_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    38
+   ],
+   "ancora": [
+    16,
+    22
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 24,
+   "caixa_mundo": [
+    0,
+    5,
+    16,
+    15
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Bancada de inox da cozinha (módulo, encostar na parede)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "bancada_inox_y",
+   "arquivo": "bancada_inox_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    38
+   ],
+   "ancora": [
+    16,
+    22
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 24,
+   "caixa_mundo": [
+    5,
+    0,
+    15,
+    16
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Bancada de inox da cozinha (módulo, encostar na parede)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "pia_cozinha_x",
+   "arquivo": "pia_cozinha_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    47
+   ],
+   "ancora": [
+    16,
+    23
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 33,
+   "caixa_mundo": [
+    0,
+    5,
+    32,
+    15
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Pia de 2 cubas com pratos sujos",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "pia_cozinha_y",
+   "arquivo": "pia_cozinha_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    47
+   ],
+   "ancora": [
+    32,
+    23
+   ],
+   "celulas": [
+    1,
+    2
+   ],
+   "altura": 33,
+   "caixa_mundo": [
+    5,
+    0,
+    15,
+    32
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Pia de 2 cubas com pratos sujos",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "fogao_x",
+   "arquivo": "fogao_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    46
+   ],
+   "ancora": [
+    16,
+    30
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 32,
+   "caixa_mundo": [
+    1,
+    4,
+    15,
+    15.96
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Fogão industrial de 4 bocas com panela",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "fogao_y",
+   "arquivo": "fogao_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    46
+   ],
+   "ancora": [
+    16,
+    30
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 32,
+   "caixa_mundo": [
+    4,
+    1,
+    15.96,
+    15
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Fogão industrial de 4 bocas com panela",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "chapa_x",
+   "arquivo": "chapa_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    52
+   ],
+   "ancora": [
+    16,
+    28
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 30,
+   "caixa_mundo": [
+    1,
+    4,
+    31,
+    16
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Chapa de lanches com espátula",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "chapa_y",
+   "arquivo": "chapa_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    52
+   ],
+   "ancora": [
+    32,
+    28
+   ],
+   "celulas": [
+    1,
+    2
+   ],
+   "altura": 30,
+   "caixa_mundo": [
+    4,
+    1,
+    16,
+    31
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Chapa de lanches com espátula",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "fritadeira_x",
+   "arquivo": "fritadeira_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    48
+   ],
+   "ancora": [
+    16,
+    32
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 34,
+   "caixa_mundo": [
+    1,
+    4,
+    15,
+    15
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Fritadeira de 2 cubas",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "fritadeira_y",
+   "arquivo": "fritadeira_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    48
+   ],
+   "ancora": [
+    16,
+    32
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 34,
+   "caixa_mundo": [
+    4,
+    1,
+    15,
+    15
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Fritadeira de 2 cubas",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "geladeira_x",
+   "arquivo": "geladeira_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    78
+   ],
+   "ancora": [
+    16,
+    54
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 56,
+   "caixa_mundo": [
+    1,
+    4.5,
+    31,
+    15
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Geladeira comercial de inox (2 portas)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "geladeira_y",
+   "arquivo": "geladeira_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    78
+   ],
+   "ancora": [
+    32,
+    54
+   ],
+   "celulas": [
+    1,
+    2
+   ],
+   "altura": 56,
+   "caixa_mundo": [
+    4.5,
+    1,
+    15,
+    31
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Geladeira comercial de inox (2 portas)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "prateleira_cozinha_x",
+   "arquivo": "prateleira_cozinha_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    76
+   ],
+   "ancora": [
+    16,
+    52
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 54,
+   "caixa_mundo": [
+    1,
+    4.5,
+    31,
+    14
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Estante de aço com panelas, latas e pratos",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "prateleira_cozinha_y",
+   "arquivo": "prateleira_cozinha_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    76
+   ],
+   "ancora": [
+    32,
+    52
+   ],
+   "celulas": [
+    1,
+    2
+   ],
+   "altura": 54,
+   "caixa_mundo": [
+    4.5,
+    1,
+    14,
+    31
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Estante de aço com panelas, latas e pratos",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "pratos_sujos",
+   "arquivo": "pratos_sujos.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    40
+   ],
+   "ancora": [
+    16,
+    24
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 29,
+   "caixa_mundo": [
+    2,
+    4.59,
+    14,
+    14.5
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Pratos sujos e xícara caída (sobre a bancada de inox)",
+   "elevacao": 24,
+   "sobre": "bancada_inox",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "vaso_x",
+   "arquivo": "vaso_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    36
+   ],
+   "ancora": [
+    16,
+    20
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 23,
+   "caixa_mundo": [
+    3.5,
+    4.3,
+    12.5,
+    15.47
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Vaso sanitário (caixa encostada na parede)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "vaso_y",
+   "arquivo": "vaso_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    36
+   ],
+   "ancora": [
+    16,
+    20
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 23,
+   "caixa_mundo": [
+    4.3,
+    3.5,
+    15.47,
+    12.5
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Vaso sanitário (caixa encostada na parede)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "pia_banheiro_x",
+   "arquivo": "pia_banheiro_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    37
+   ],
+   "ancora": [
+    16,
+    21
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 26,
+   "caixa_mundo": [
+    2,
+    4.5,
+    14,
+    13
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Pia de coluna do banheiro",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "pia_banheiro_y",
+   "arquivo": "pia_banheiro_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    37
+   ],
+   "ancora": [
+    16,
+    21
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 26,
+   "caixa_mundo": [
+    4.5,
+    2,
+    13,
+    14
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Pia de coluna do banheiro",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "espelho_x",
+   "arquivo": "espelho_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    63
+   ],
+   "ancora": [
+    16,
+    47
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 50,
+   "caixa_mundo": [
+    3,
+    4,
+    13,
+    5
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Espelho de parede (sobre a pia)",
+   "elevacao": 30,
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "espelho_y",
+   "arquivo": "espelho_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    63
+   ],
+   "ancora": [
+    16,
+    47
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 50,
+   "caixa_mundo": [
+    4,
+    3,
+    5,
+    13
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Espelho de parede (sobre a pia)",
+   "elevacao": 30,
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "espelho_quebrado_x",
+   "arquivo": "espelho_quebrado_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    63
+   ],
+   "ancora": [
+    16,
+    47
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 50,
+   "caixa_mundo": [
+    3,
+    4,
+    13,
+    5
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Espelho trincado",
+   "elevacao": 30,
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "espelho_quebrado_y",
+   "arquivo": "espelho_quebrado_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    63
+   ],
+   "ancora": [
+    16,
+    47
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 50,
+   "caixa_mundo": [
+    4,
+    3,
+    5,
+    13
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Espelho trincado",
+   "elevacao": 30,
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "caixas_pilha",
+   "arquivo": "caixas_pilha.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    40
+   ],
+   "ancora": [
+    16,
+    24
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 28,
+   "caixa_mundo": [
+    1,
+    2,
+    15,
+    14
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Pilha de caixas de papelão",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "sacos",
+   "arquivo": "sacos.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    25
+   ],
+   "ancora": [
+    16,
+    9
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 12,
+   "caixa_mundo": [
+    1,
+    3,
+    16,
+    16
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Sacos de farinha e batata (um furado)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "vassoura_x",
+   "arquivo": "vassoura_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    53
+   ],
+   "ancora": [
+    16,
+    37
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 43,
+   "caixa_mundo": [
+    2,
+    5.31,
+    10,
+    12
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Vassoura encostada na parede",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "vassoura_y",
+   "arquivo": "vassoura_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    53
+   ],
+   "ancora": [
+    16,
+    37
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 43,
+   "caixa_mundo": [
+    5.31,
+    2,
+    12,
+    10
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Vassoura encostada na parede",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "esfregao_balde",
+   "arquivo": "esfregao_balde.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    49
+   ],
+   "ancora": [
+    16,
+    33
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 40,
+   "caixa_mundo": [
+    3,
+    4.53,
+    12.5,
+    13.47
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Balde com esfregão",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "freezer_deposito_x",
+   "arquivo": "freezer_deposito_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    46
+   ],
+   "ancora": [
+    16,
+    22
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 24,
+   "caixa_mundo": [
+    1,
+    4.5,
+    31,
+    15
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Freezer horizontal do depósito",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "freezer_deposito_y",
+   "arquivo": "freezer_deposito_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    46
+   ],
+   "ancora": [
+    32,
+    22
+   ],
+   "celulas": [
+    1,
+    2
+   ],
+   "altura": 24,
+   "caixa_mundo": [
+    4.5,
+    1,
+    15,
+    31
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Freezer horizontal do depósito",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "quadro_chaves_x",
+   "arquivo": "quadro_chaves_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    63
+   ],
+   "ancora": [
+    16,
+    47
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 50,
+   "caixa_mundo": [
+    2,
+    4,
+    14,
+    6.3
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Quadro de chaves da recepção (faltam 2 chaves)",
+   "elevacao": 30,
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "quadro_chaves_y",
+   "arquivo": "quadro_chaves_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    63
+   ],
+   "ancora": [
+    16,
+    47
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 50,
+   "caixa_mundo": [
+    4,
+    2,
+    6.3,
+    14
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Quadro de chaves da recepção (faltam 2 chaves)",
+   "elevacao": 30,
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "campainha",
+   "arquivo": "campainha.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    43
+   ],
+   "ancora": [
+    16,
+    27
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 34,
+   "caixa_mundo": [
+    5,
+    5,
+    11,
+    11
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Campainha de balcão",
+   "elevacao": 30,
+   "sobre": "balcao_recepcao",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "poltrona_x",
+   "arquivo": "poltrona_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    40
+   ],
+   "ancora": [
+    16,
+    24
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 27,
+   "caixa_mundo": [
+    1,
+    5,
+    15,
+    15
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Poltrona de espera, estofado gasto",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "poltrona_y",
+   "arquivo": "poltrona_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    40
+   ],
+   "ancora": [
+    16,
+    24
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 27,
+   "caixa_mundo": [
+    5,
+    1,
+    15,
+    15
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Poltrona de espera, estofado gasto",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "vaso_planta",
+   "arquivo": "vaso_planta.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    37
+   ],
+   "ancora": [
+    16,
+    21
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 28,
+   "caixa_mundo": [
+    2,
+    5,
+    14,
+    14
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Vaso com planta murcha",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "folhetos",
+   "arquivo": "folhetos.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    51
+   ],
+   "ancora": [
+    16,
+    35
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 39,
+   "caixa_mundo": [
+    4,
+    5,
+    12,
+    11
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Expositor de folhetos sobre o balcão da recepção",
+   "elevacao": 30,
+   "sobre": "balcao_recepcao",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "luminaria_parede_x",
+   "arquivo": "luminaria_parede_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    64
+   ],
+   "ancora": [
+    16,
+    48
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 53,
+   "caixa_mundo": [
+    5.5,
+    4,
+    10.5,
+    9
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Arandela do corredor (apagada)",
+   "elevacao": 44,
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "luminaria_parede_y",
+   "arquivo": "luminaria_parede_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    64
+   ],
+   "ancora": [
+    16,
+    48
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 53,
+   "caixa_mundo": [
+    4,
+    5.5,
+    9,
+    10.5
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Arandela do corredor (apagada)",
+   "elevacao": 44,
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "extintor_x",
+   "arquivo": "extintor_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    56
+   ],
+   "ancora": [
+    16,
+    40
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 44,
+   "caixa_mundo": [
+    5,
+    4,
+    12,
+    9.45
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Extintor no suporte, com placa (laranja apagado)",
+   "elevacao": 10,
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "extintor_y",
+   "arquivo": "extintor_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    56
+   ],
+   "ancora": [
+    16,
+    40
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 44,
+   "caixa_mundo": [
+    4,
+    5,
+    9.45,
+    12
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Extintor no suporte, com placa (laranja apagado)",
+   "elevacao": 10,
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "maquina_gelo_x",
+   "arquivo": "maquina_gelo_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    74
+   ],
+   "ancora": [
+    16,
+    50
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 52,
+   "caixa_mundo": [
+    1,
+    4.5,
+    31,
+    15
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Máquina de gelo do corredor (GELO)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "maquina_gelo_y",
+   "arquivo": "maquina_gelo_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    74
+   ],
+   "ancora": [
+    32,
+    50
+   ],
+   "celulas": [
+    1,
+    2
+   ],
+   "altura": 52,
+   "caixa_mundo": [
+    4.5,
+    1,
+    15,
+    31
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Máquina de gelo do corredor (GELO)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "cama_casal_x",
+   "arquivo": "cama_casal_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    96,
+    76
+   ],
+   "ancora": [
+    48,
+    28
+   ],
+   "celulas": [
+    3,
+    3
+   ],
+   "altura": 28,
+   "caixa_mundo": [
+    0,
+    0,
+    48,
+    48
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Cama de casal arrumada",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "cama_casal_y",
+   "arquivo": "cama_casal_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    96,
+    76
+   ],
+   "ancora": [
+    48,
+    28
+   ],
+   "celulas": [
+    3,
+    3
+   ],
+   "altura": 28,
+   "caixa_mundo": [
+    0,
+    0,
+    48,
+    48
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Cama de casal arrumada",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "cama_casal_desfeita_x",
+   "arquivo": "cama_casal_desfeita_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    96,
+    76
+   ],
+   "ancora": [
+    48,
+    28
+   ],
+   "celulas": [
+    3,
+    3
+   ],
+   "altura": 28,
+   "caixa_mundo": [
+    0,
+    0,
+    48,
+    48
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Cama de casal desfeita (lençol amassado, colcha embolada)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "cama_casal_desfeita_y",
+   "arquivo": "cama_casal_desfeita_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    96,
+    76
+   ],
+   "ancora": [
+    48,
+    28
+   ],
+   "celulas": [
+    3,
+    3
+   ],
+   "altura": 28,
+   "caixa_mundo": [
+    0,
+    0,
+    48,
+    48
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Cama de casal desfeita (lençol amassado, colcha embolada)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "cama_solteiro_x",
+   "arquivo": "cama_solteiro_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    80,
+    66
+   ],
+   "ancora": [
+    32,
+    26
+   ],
+   "celulas": [
+    3,
+    2
+   ],
+   "altura": 26,
+   "caixa_mundo": [
+    0,
+    0,
+    48,
+    32
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Cama de solteiro",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "cama_solteiro_y",
+   "arquivo": "cama_solteiro_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    80,
+    66
+   ],
+   "ancora": [
+    48,
+    26
+   ],
+   "celulas": [
+    2,
+    3
+   ],
+   "altura": 26,
+   "caixa_mundo": [
+    0,
+    0,
+    32,
+    48
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Cama de solteiro",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "cama_solteiro_desfeita_x",
+   "arquivo": "cama_solteiro_desfeita_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 2,
+   "tamanho": [
+    80,
+    66
+   ],
+   "ancora": [
+    32,
+    26
+   ],
+   "celulas": [
+    3,
+    2
+   ],
+   "altura": 26,
+   "caixa_mundo": [
+    0,
+    0,
+    48,
+    32
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Cama de solteiro desfeita",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "cama_solteiro_desfeita_y",
+   "arquivo": "cama_solteiro_desfeita_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 2,
+   "tamanho": [
+    80,
+    66
+   ],
+   "ancora": [
+    48,
+    26
+   ],
+   "celulas": [
+    2,
+    3
+   ],
+   "altura": 26,
+   "caixa_mundo": [
+    0,
+    0,
+    32,
+    48
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Cama de solteiro desfeita",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "criado_mudo_abajur_x",
+   "arquivo": "criado_mudo_abajur_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    42
+   ],
+   "ancora": [
+    16,
+    26
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 32,
+   "caixa_mundo": [
+    2,
+    4.5,
+    14,
+    15.5
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Criado-mudo com abajur apagado",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "criado_mudo_abajur_y",
+   "arquivo": "criado_mudo_abajur_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    42
+   ],
+   "ancora": [
+    16,
+    26
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 32,
+   "caixa_mundo": [
+    4.5,
+    2,
+    15.5,
+    14
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Criado-mudo com abajur apagado",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "comoda_x",
+   "arquivo": "comoda_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    52
+   ],
+   "ancora": [
+    16,
+    28
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 30,
+   "caixa_mundo": [
+    1,
+    4.5,
+    31,
+    14
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Cômoda de gavetas",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "comoda_y",
+   "arquivo": "comoda_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    52
+   ],
+   "ancora": [
+    32,
+    28
+   ],
+   "celulas": [
+    1,
+    2
+   ],
+   "altura": 30,
+   "caixa_mundo": [
+    4.5,
+    1,
+    14,
+    31
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Cômoda de gavetas",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "comoda_aberta_x",
+   "arquivo": "comoda_aberta_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    52
+   ],
+   "ancora": [
+    16,
+    28
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 30,
+   "caixa_mundo": [
+    1,
+    4.5,
+    31,
+    16
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Cômoda com gavetas abertas e roupas penduradas",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "comoda_aberta_y",
+   "arquivo": "comoda_aberta_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    52
+   ],
+   "ancora": [
+    32,
+    28
+   ],
+   "celulas": [
+    1,
+    2
+   ],
+   "altura": 30,
+   "caixa_mundo": [
+    4.5,
+    1,
+    16,
+    31
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Cômoda com gavetas abertas e roupas penduradas",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "tv_tubo_x",
+   "arquivo": "tv_tubo_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    66
+   ],
+   "ancora": [
+    16,
+    50
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 55,
+   "caixa_mundo": [
+    2,
+    4,
+    14,
+    15
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "TV de tubo com antena (sobre a cômoda)",
+   "elevacao": 30,
+   "sobre": "comoda",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "tv_tubo_y",
+   "arquivo": "tv_tubo_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    66
+   ],
+   "ancora": [
+    16,
+    50
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 55,
+   "caixa_mundo": [
+    4,
+    2,
+    15,
+    14
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "TV de tubo com antena (sobre a cômoda)",
+   "elevacao": 30,
+   "sobre": "comoda",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "cadeira",
+   "arquivo": "cadeira.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    40
+   ],
+   "ancora": [
+    16,
+    24
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 28,
+   "caixa_mundo": [
+    4,
+    4,
+    12,
+    12
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Cadeira de madeira (quarto, casa de manutenção)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "cortina_x",
+   "arquivo": "cortina_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    79
+   ],
+   "ancora": [
+    16,
+    63
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 65,
+   "caixa_mundo": [
+    0,
+    4,
+    16,
+    6.5
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Cortinas abertas na janela (mesma célula da janela do motel)",
+   "elevacao": 18,
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "cortina_y",
+   "arquivo": "cortina_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    79
+   ],
+   "ancora": [
+    16,
+    63
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 65,
+   "caixa_mundo": [
+    4,
+    0,
+    6.5,
+    16
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Cortinas abertas na janela (mesma célula da janela do motel)",
+   "elevacao": 18,
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "quadro_x",
+   "arquivo": "quadro_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    61
+   ],
+   "ancora": [
+    16,
+    45
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 48,
+   "caixa_mundo": [
+    2.5,
+    4,
+    13.5,
+    5
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Quadro de paisagem torto na parede",
+   "elevacao": 33,
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "quadro_y",
+   "arquivo": "quadro_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    61
+   ],
+   "ancora": [
+    16,
+    45
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 48,
+   "caixa_mundo": [
+    4,
+    2.5,
+    5,
+    13.5
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Quadro de paisagem torto na parede",
+   "elevacao": 33,
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "mala",
+   "arquivo": "mala.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    30
+   ],
+   "ancora": [
+    16,
+    14
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 20,
+   "caixa_mundo": [
+    2,
+    6,
+    14,
+    11
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Mala fechada em pé",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "mala_aberta_x",
+   "arquivo": "mala_aberta_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    28
+   ],
+   "ancora": [
+    16,
+    4
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 7,
+   "caixa_mundo": [
+    1,
+    2,
+    30.11,
+    15.5
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Mala aberta com roupas para fora (fuga)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "mala_aberta_y",
+   "arquivo": "mala_aberta_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    28
+   ],
+   "ancora": [
+    32,
+    4
+   ],
+   "celulas": [
+    1,
+    2
+   ],
+   "altura": 7,
+   "caixa_mundo": [
+    2,
+    1,
+    15.5,
+    30.11
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Mala aberta com roupas para fora (fuga)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "box_chuveiro_x",
+   "arquivo": "box_chuveiro_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    64,
+    78
+   ],
+   "ancora": [
+    32,
+    46
+   ],
+   "celulas": [
+    2,
+    2
+   ],
+   "altura": 61,
+   "caixa_mundo": [
+    1,
+    4,
+    31.8,
+    31
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Box do chuveiro com cortina meio aberta",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "box_chuveiro_y",
+   "arquivo": "box_chuveiro_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    64,
+    78
+   ],
+   "ancora": [
+    32,
+    46
+   ],
+   "celulas": [
+    2,
+    2
+   ],
+   "altura": 61,
+   "caixa_mundo": [
+    4,
+    1,
+    31,
+    31.8
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Box do chuveiro com cortina meio aberta",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "toalha_x",
+   "arquivo": "toalha_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    58
+   ],
+   "ancora": [
+    16,
+    42
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 45,
+   "caixa_mundo": [
+    3,
+    4,
+    13,
+    7
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Toalheiro com toalha",
+   "elevacao": 26,
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "toalha_y",
+   "arquivo": "toalha_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    58
+   ],
+   "ancora": [
+    16,
+    42
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 45,
+   "caixa_mundo": [
+    4,
+    3,
+    7,
+    13
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Toalheiro com toalha",
+   "elevacao": 26,
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "prateleira_latas_x",
+   "arquivo": "prateleira_latas_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    74
+   ],
+   "ancora": [
+    16,
+    50
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 55,
+   "caixa_mundo": [
+    1,
+    4.5,
+    31.5,
+    14
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Prateleira de madeira com latas, galões e ferramentas",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "prateleira_latas_y",
+   "arquivo": "prateleira_latas_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    74
+   ],
+   "ancora": [
+    32,
+    50
+   ],
+   "celulas": [
+    1,
+    2
+   ],
+   "altura": 55,
+   "caixa_mundo": [
+    4.5,
+    1,
+    14,
+    31.5
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Prateleira de madeira com latas, galões e ferramentas",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "quadro_ferramentas_x",
+   "arquivo": "quadro_ferramentas_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    74
+   ],
+   "ancora": [
+    16,
+    50
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 52,
+   "caixa_mundo": [
+    1,
+    4,
+    31,
+    6.5
+   ],
+   "orientacao": "x",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Painel de ferramentas com contornos (falta uma)",
+   "elevacao": 20,
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "quadro_ferramentas_y",
+   "arquivo": "quadro_ferramentas_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    74
+   ],
+   "ancora": [
+    32,
+    50
+   ],
+   "celulas": [
+    1,
+    2
+   ],
+   "altura": 52,
+   "caixa_mundo": [
+    4,
+    1,
+    6.5,
+    31
+   ],
+   "orientacao": "y",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Painel de ferramentas com contornos (falta uma)",
+   "elevacao": 20,
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "gerador_x",
+   "arquivo": "gerador_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    45
+   ],
+   "ancora": [
+    16,
+    21
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 26,
+   "caixa_mundo": [
+    2,
+    5,
+    30,
+    17.45
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Gerador a gasolina",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "gerador_y",
+   "arquivo": "gerador_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    45
+   ],
+   "ancora": [
+    32,
+    21
+   ],
+   "celulas": [
+    1,
+    2
+   ],
+   "altura": 26,
+   "caixa_mundo": [
+    5,
+    2,
+    17.45,
+    30
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Gerador a gasolina",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "tambor",
+   "arquivo": "tambor.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    39
+   ],
+   "ancora": [
+    16,
+    23
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 26,
+   "caixa_mundo": [
+    2,
+    1.52,
+    14,
+    14.48
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Tambor de 200 L azul",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "tambor_b",
+   "arquivo": "tambor_b.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 2,
+   "tamanho": [
+    32,
+    39
+   ],
+   "ancora": [
+    16,
+    23
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 26,
+   "caixa_mundo": [
+    2,
+    1.52,
+    14,
+    14.48
+   ],
+   "orientacao": "-",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Tambor de 200 L verde",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "tambor_tombado_x",
+   "arquivo": "tambor_tombado_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    34
+   ],
+   "ancora": [
+    16,
+    10
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 13,
+   "caixa_mundo": [
+    2,
+    1.52,
+    31,
+    14.48
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Tambor deitado vazando",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "tambor_tombado_y",
+   "arquivo": "tambor_tombado_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    34
+   ],
+   "ancora": [
+    32,
+    10
+   ],
+   "celulas": [
+    1,
+    2
+   ],
+   "altura": 13,
+   "caixa_mundo": [
+    1.52,
+    2,
+    14.48,
+    31
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Tambor deitado vazando",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "armario_metal_x",
+   "arquivo": "armario_metal_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    78
+   ],
+   "ancora": [
+    16,
+    54
+   ],
+   "celulas": [
+    2,
+    1
+   ],
+   "altura": 56,
+   "caixa_mundo": [
+    1,
+    4.5,
+    31,
+    14
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Armário de metal verde de 2 portas",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "armario_metal_y",
+   "arquivo": "armario_metal_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    48,
+    78
+   ],
+   "ancora": [
+    32,
+    54
+   ],
+   "celulas": [
+    1,
+    2
+   ],
+   "altura": 56,
+   "caixa_mundo": [
+    4.5,
+    1,
+    14,
+    31
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Armário de metal verde de 2 portas",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "mesa_mapa_x",
+   "arquivo": "mesa_mapa_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    64,
+    50
+   ],
+   "ancora": [
+    32,
+    18
+   ],
+   "celulas": [
+    2,
+    2
+   ],
+   "altura": 25,
+   "caixa_mundo": [
+    2,
+    2,
+    30,
+    30
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Mesa com mapa da região, caneca e lápis",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "mesa_mapa_y",
+   "arquivo": "mesa_mapa_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    64,
+    50
+   ],
+   "ancora": [
+    32,
+    18
+   ],
+   "celulas": [
+    2,
+    2
+   ],
+   "altura": 25,
+   "caixa_mundo": [
+    2,
+    2,
+    30,
+    30
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Mesa com mapa da região, caneca e lápis",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "lampiao",
+   "arquivo": "lampiao.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    26
+   ],
+   "ancora": [
+    16,
+    10
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 16,
+   "caixa_mundo": [
+    5,
+    5.04,
+    11,
+    10.96
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Lampião a querosene (apagado)",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "lampiao_mesa",
+   "arquivo": "lampiao_mesa.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    32,
+    46
+   ],
+   "ancora": [
+    16,
+    30
+   ],
+   "celulas": [
+    1,
+    1
+   ],
+   "altura": 36,
+   "caixa_mundo": [
+    5,
+    5.04,
+    11,
+    10.96
+   ],
+   "orientacao": "-",
+   "solido": false,
+   "provisorio": false,
+   "descricao": "Lampião sobre a mesa do mapa",
+   "elevacao": 20,
+   "sobre": "mesa_mapa",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "beliche_x",
+   "arquivo": "beliche_x.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    80,
+    94
+   ],
+   "ancora": [
+    32,
+    54
+   ],
+   "celulas": [
+    3,
+    2
+   ],
+   "altura": 56,
+   "caixa_mundo": [
+    0,
+    4.5,
+    48,
+    30.5
+   ],
+   "orientacao": "x",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Beliche simples com escada",
+   "tarefa": "T-078"
+  },
+  {
+   "nome": "beliche_y",
+   "arquivo": "beliche_y.png",
+   "grupo": "objeto",
+   "camada": "objeto",
+   "prioridade": 1,
+   "tamanho": [
+    80,
+    94
+   ],
+   "ancora": [
+    48,
+    54
+   ],
+   "celulas": [
+    2,
+    3
+   ],
+   "altura": 56,
+   "caixa_mundo": [
+    4.5,
+    0,
+    30.5,
+    48
+   ],
+   "orientacao": "y",
+   "solido": true,
+   "provisorio": false,
+   "descricao": "Beliche simples com escada",
+   "tarefa": "T-078"
   }
  ]
 }

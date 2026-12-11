@@ -330,3 +330,53 @@ func test_popups_do_not_overlap() -> void:
 	var b: Dictionary = ui.popups[1]
 	assert_true(a.slot != b.slot or a.side != b.side, "lugares diferentes")
 	_teardown()
+
+
+## I1 (T-080): a troca de mapa tira o TouchControls da árvore com o dedo no joystick; as ações
+## de andar (globais) têm que soltar, senão o jogador anda sozinho no mapa novo.
+func test_touch_releases_move_on_exit_tree() -> void:
+	_setup()
+	var touch: Control = load("res://src/ui/touch_controls.gd").new()
+	touch.ui = ui  # no runner (_initialize) a árvore ainda não roda: chama o _exit_tree direto
+	ui.touch_mode = true
+	touch.left.active = true
+	touch.left.index = 0
+	touch.left.vec = Vector2(1, 0)
+	touch._process(0.016)
+	assert_true(Input.is_action_pressed(&"move_right"), "joystick aperta andar")
+	assert_true(Input.is_action_pressed(&"run"), "borda corre")
+	touch._exit_tree()
+	assert_false(Input.is_action_pressed(&"move_right"), "soltou andar ao sair da árvore")
+	assert_false(Input.is_action_pressed(&"run"), "soltou correr")
+	assert_false(touch.left.active, "toque antigo esquecido")
+	touch.free()
+	ui.touch_mode = false
+	_teardown()
+
+
+## I4 (T-080): a dica só lista o que vale; sem arma, nada de atirar/mirar/trocar.
+func test_explore_hint_only_valid_controls() -> void:
+	_setup()
+	var hud: GDScript = load("res://src/ui/hud_view.gd")
+	var full: PackedStringArray = hud.explore_hint_tokens(ui, false)
+	assert_true(full.has(UiText.t("hud.hint_pc.shoot")), "com pistola: atira")
+	assert_true(full.has(UiText.t("hud.hint_pc.weapon")), "pistola e faca: troca")
+	assert_false(full.has(UiText.t("hud.hint_pc.use")), "sala sem interação: sem USAR")
+	room.player.weapons.clear()
+	room.player.equipped = &""
+	room.player.bandages = 0
+	room.player.medkits = 0
+	var bare: PackedStringArray = hud.explore_hint_tokens(ui, false)
+	for k in ["shoot", "aim", "weapon", "heal"]:
+		assert_false(bare.has(UiText.t("hud.hint_pc." + k)), "sem arma/cura: sem " + k)
+	assert_true(bare.has(UiText.t("hud.hint_pc.move")))
+	var t: PackedStringArray = hud.explore_hint_tokens(ui, true)
+	assert_eq(t.size(), 1, "toque sem arma: só andar")
+	_teardown()
+
+
+## I3 (T-080): ordinais têm desenho próprio (não viram "?").
+func test_pixel_font_ordinals() -> void:
+	for ch in ["º", "ª"]:
+		assert_true(PixelFont.has_glyph(ch), ch)
+		assert_true(PixelFont.glyph_rects(ch) != PixelFont.glyph_rects("?"), ch)

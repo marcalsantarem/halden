@@ -1,0 +1,30 @@
+{
+  "versao": 1,
+  "tarefa": "T-077",
+  "descricao": "Interior mínimo de teste (quarto): porta de volta (pilha), entrada virada para dentro, cama (save), parede da frente cortada.",
+  "tamanho": [8, 7],
+  "interior": true,
+  "luz": {"noite": "interior_noite", "dia": "interior_dia"},
+  "telhado_some": false,
+  "jogador": [3.5, 4.5],
+  "entradas": [
+    {"id": "porta", "celula": [3.5, 4.5], "dir": "n"}
+  ],
+  "chao": [
+    {"area": [0, 0, 8, 7], "peca": "chao_motel_carpete"}
+  ],
+  "paredes": [
+    {"estilo": "motel_int", "eixo": "x", "linha": 0, "de": 0, "ate": 8},
+    {"estilo": "motel_int", "eixo": "y", "linha": 0, "de": 0, "ate": 7},
+    {"estilo": "motel_int", "eixo": "x", "linha": 7, "de": 0, "ate": 8, "portas": [3], "corte": true},
+    {"estilo": "motel_int", "eixo": "y", "linha": 8, "de": 0, "ate": 7, "corte": true}
+  ],
+  "objetos": [
+    {"peca": "cama_x", "celula": [4, 1]}
+  ],
+  "interacoes": [
+    {"id": "cama", "celula": [5, 3], "tipo": "cama", "fala": "cama", "so_noite": true},
+    {"id": "lanterna_teste", "celula": [1, 2], "tipo": "item", "item": "lanterna", "fala": "porta_luvas", "fala_depois": "porta_luvas_vazio"},
+    {"id": "saida", "celula": [3, 6], "tipo": "porta", "destino": "voltar"}
+  ]
+}

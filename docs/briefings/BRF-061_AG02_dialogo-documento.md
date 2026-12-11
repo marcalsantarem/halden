@@ -1,0 +1,7 @@
+# BRF-061 — AG02 — T-059 Caixa de diálogo e tela de documento
+**Leia:** `docs/agentes/AG02_ui.md`; decisão 36; `data/i18n/prologo_pt_BR.json` (textos, T-057); `src/ui/game_ui.gd`, `hud_view.gd`. **Regra:** respostas curtas; sem commit/push/branches/`git add`/`git rm`. Em paralelo: AG01 faz a interação (T-058/T-061) e AG08 o retrato (T-060) — não mexa nos arquivos deles.
+**Contrato (o AG01 chama):** `GameUi.show_dialogue(lines: Array[String]) -> void`, `GameUi.show_document(id: StringName) -> void` (lê `documentos.<id>` do JSON), sinais `dialogue_closed` e `document_closed`, `GameUi.is_reading() -> bool`, `GameUi.set_documents_read(n: int, total: int)`.
+**Fazer:** (1) caixa de diálogo embaixo, com retrato à esquerda (`assets/ui/retrato_protagonista.png`, 64×64, vem da T-060; use um quadro provisório se ainda não existir), texto que aparece letra a letra, avança com clique/toque/E/Espaço (primeiro completa, depois avança). (2) Tela de documento: papel no centro com título, local e texto com rolagem; fecha com clique fora/toque/E/Esc; contador "DOCUMENTOS 2/4" ao abrir. (3) Legível no celular (texto ≥ tamanho dos botões atuais). Fonte e estilo do HUD atual.
+**Permitido:** `src/ui/` (exceto `touch_controls.gd`), `data/i18n/ui_pt_BR.json`, `tests/ui/`. **Proibido:** `src/match/`, `assets/`, o JSON do prólogo (só leitura).
+**Pronto quando:** testes da caixa e da tela; `./scripts/test.sh` passa; captura de cada uma em `/tmp/claude-0/s/096661945774/scratchpad/t059/`.
+**Entrega:** até 5 linhas.

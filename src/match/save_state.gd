@@ -2,12 +2,16 @@ class_name SaveState
 extends RefCounted
 ## Retrato do estado da sala para checkpoint (decisão 22). Só tipos de JSON (vetores
 ## como [x, y]), para gravar em arquivo depois sem mudar a estrutura.
-## Jogador: vida, munição (tambor e reserva), itens, lanterna e posição.
+## Jogador: vida, munição (tambor e reserva), itens, lanterna (tem/acesa) e posição.
+## Mundo (T-061): o que a sala devolver em world_state() (CAMPANHA: documentos lidos e
+## interações usadas), restaurado por apply_world_state().
+## T-071: pé de cabra vai em "weapons"/"equipped" (ITEM_PROPS); passagens forçadas em
+## world["opened"] (Interactions.state()).
 ## Infectados: os vivos no momento (mortos ficam mortos), com posição e vida; ao
 ## restaurar voltam calmos (o estado da IA não é guardado).
 
 const VERSION := 1
-const PLAYER_PROPS := ["hp", "max_hp", "mag", "reserve", "flashlight_on", "dir8"]
+const PLAYER_PROPS := ["hp", "max_hp", "mag", "reserve", "has_flashlight", "flashlight_on", "dir8"]
 ## Itens: os campos que existirem no jogador (o inventário é do AG04 e pode crescer).
 const ITEM_PROPS := ["bandages", "medkits", "weapons", "equipped", "inventory", "items", "keys"]
 
@@ -39,7 +43,10 @@ static func capture(room: Node, checkpoint_id: StringName = &"") -> Dictionary:
 	for c in room.checkpoints():
 		if c.reached or c.get_id() == checkpoint_id:
 			reached.append(String(c.get_id()))
-	return {"version": VERSION, "checkpoint": String(checkpoint_id), "player": pl, "infected": inf, "reached": reached}
+	var snap := {"version": VERSION, "checkpoint": String(checkpoint_id), "player": pl, "infected": inf, "reached": reached}
+	if room.has_method(&"world_state"):
+		snap["world"] = _plain(room.world_state())
+	return snap
 
 
 ## Restaura o retrato na sala. Infectados vivos fora do retrato somem; os do retrato que
@@ -87,6 +94,8 @@ static func apply(room: Node, snap: Dictionary) -> void:
 	var reached: Array = snap.get("reached", [])
 	for c in room.checkpoints():
 		c.reached = reached.has(String(c.get_id()))
+	if snap.has("world") and room.has_method(&"apply_world_state"):
+		room.apply_world_state(snap["world"])
 
 
 static func _calm(e: Node2D, info: Dictionary) -> void:
@@ -126,6 +135,34 @@ static func _set_pos(n: Node2D, v: Vector2) -> void:
 		n.global_position = v
 	else:
 		n.position = v
+
+
+# --- Arquivo (T-062: save manual ao dormir) ---
+
+## Grava o retrato em JSON. Retorna se gravou.
+static func write_file(path: String, snap: Dictionary) -> bool:
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		push_warning("Save: não gravou %s (%d)" % [path, FileAccess.get_open_error()])
+		return false
+	f.store_string(JSON.stringify(snap))
+	f.close()
+	return true
+
+
+## Lê o retrato; vazio se não existe, é inválido ou de outra versão.
+static func read_file(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {}
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not (parsed is Dictionary) or int(parsed.get("version", -1)) != VERSION:
+		return {}
+	return parsed
+
+
+static func delete_file(path: String) -> void:
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(path)
 
 
 static func vec(v: Vector2) -> Array:
