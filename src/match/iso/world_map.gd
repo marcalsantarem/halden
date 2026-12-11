@@ -51,6 +51,11 @@ extends RefCounted
 ##   colisão (não é desenhada; só as paredes do fundo aparecem).
 ## - "telhado_some": false desliga o telhado/fachada que some com o jogador dentro ou atrás
 ##   (prédios fechados por fora); padrão true.
+## T-079 (interiores montados): "comodos": [{"id", "area"}] (células) nomeiam cômodos do interior;
+## objeto ou segmento de "paredes" com "so_em": [cômodos] só aparece com o jogador num deles e
+## com "fora_de": [cômodos] some com ele num deles (divisória cheia vista da frente, cortada
+## quando ele entra no cômodo de trás; a colisão não muda). "fase": "noite" | "dia" desenha a
+## peça só naquela fase (janelas com a luz de fora).
 
 const DEFAULT_PATH := "res://data/mundo/prologo.json"
 const DIR := "res://data/mundo/"
@@ -94,6 +99,8 @@ var interior := false
 ## Perfis de ambiente por fase ("noite"/"dia" -> nome em data/luz.json "ambiente").
 var light_profiles: Dictionary = {}
 var roof_hides := true
+## T-079: cômodos (id -> Rect2 no mundo), para "so_em"/"fora_de".
+var rooms: Dictionary = {}
 
 const BACK := "voltar"
 ## Nomes de "dir" das entradas na ordem do dir8 (IsoMath: 0 = e ... 2 = s ... 6 = n).
@@ -157,7 +164,7 @@ func build(data: Dictionary, kit: IsoKit) -> void:
 		objects = Interactions.open_objects(objects, opened)
 	for o in objects:
 		var c: Array = o.get("celula", [0, 0])
-		_add_piece(kit, String(o.get("peca", "")), Vector2i(int(c[0]), int(c[1])), String(o.get("predio", "")), bool(o.get("corte", false)))
+		_add_piece(kit, String(o.get("peca", "")), Vector2i(int(c[0]), int(c[1])), String(o.get("predio", "")), bool(o.get("corte", false)), o)
 	decals.sort_custom(func(a: Dictionary, b: Dictionary): return IsoMath.depth(a["pos"]) < IsoMath.depth(b["pos"]))
 	for r in data.get("solidos", []):
 		extra_solids.append(_cells_rect(r))
@@ -166,6 +173,8 @@ func build(data: Dictionary, kit: IsoKit) -> void:
 		lights.append({"tipo": String(l.get("tipo", "lampada")), "pos": (Vector2(float(c[0]), float(c[1])) + Vector2(0.5, 0.5)) * cell})
 	for b in data.get("predios", []):
 		buildings[String(b.get("id", ""))] = _cells_rect(b.get("area", [0, 0, 0, 0]))
+	for b in data.get("comodos", []):
+		rooms[String(b.get("id", ""))] = _cells_rect(b.get("area", [0, 0, 0, 0]))
 	var j: Array = data.get("jogador", [0, 0])
 	spawn = Vector2(float(j[0]), float(j[1])) * cell
 	interactions = []
@@ -292,11 +301,12 @@ func _build_wall(w: Dictionary, kit: IsoKit) -> void:
 		kind = String(special.get(str(i), kind))
 		var name := "parede_%s_%s_%s" % [String(w.get("estilo", "")), kind, axis]
 		var c := Vector2i(i, line) if axis == "x" else Vector2i(line, i)
-		_add_piece(kit, name, c, String(w.get("predio", "")), cut)
+		_add_piece(kit, name, c, String(w.get("predio", "")), cut, w)
 
 
 ## T-077: peça cortada (parede da frente do interior): "<nome>_corte" do kit ou escondida.
-func _add_piece(kit: IsoKit, name: String, c: Vector2i, building: String, cut := false) -> void:
+## T-079: "so_em"/"fora_de"/"fase" de src (objeto ou segmento) vão para "show_in"/"hide_in"/"fase".
+func _add_piece(kit: IsoKit, name: String, c: Vector2i, building: String, cut := false, src: Dictionary = {}) -> void:
 	if not kit.has(name):
 		errors.append("peça desconhecida: " + name)
 		return
@@ -323,6 +333,8 @@ func _add_piece(kit: IsoKit, name: String, c: Vector2i, building: String, cut :=
 		"elev": elev,
 		"roof": building != "" and (layer == "telhado" or (elev > 0.0 and not p.has("sobre"))),
 		"hidden": hidden,
+		"show_in": _strings(src.get("so_em", [])), "hide_in": _strings(src.get("fora_de", [])),
+		"fase": String(src.get("fase", "")),
 	})
 	if p.has("sobre"):
 		_sort_on(pieces[-1], String(p["sobre"]))
@@ -374,6 +386,22 @@ static func merge_rects(input: Array[Rect2]) -> Array[Rect2]:
 			if changed:
 				break
 	return rs
+
+
+static func _strings(a: Variant) -> PackedStringArray:
+	var out := PackedStringArray()
+	if a is Array:
+		for v in a:
+			out.append(String(v))
+	return out
+
+
+## Cômodo (T-079) cuja área contém o ponto (mundo); "" fora de todos.
+func room_at(p: Vector2) -> String:
+	for id in rooms:
+		if (rooms[id] as Rect2).has_point(p):
+			return id
+	return ""
 
 
 ## Prédio cuja área contém o ponto (mundo); "" fora de todos.

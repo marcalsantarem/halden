@@ -201,22 +201,29 @@ func test_trail_end_screen_clears_save() -> void:
 
 
 ## CAMPANHA fora da árvore (o runner não roda _ready): os passos do _ready um a um.
-func _campaign() -> Node:
-	CampaignWorld.pending = {}
+## CAMPANHA fora da árvore com os passos do _ready; o mapa sai da viagem pendente ou do save
+## (T-079: a cama está no motel.json).
+func _campaign(pending := {}) -> Node:
+	CampaignWorld.pending = pending
 	var main: Node = load("res://src/core/campanha.tscn").instantiate()
 	var world: CampaignWorld = main.get_node("Campaign")
 	world.save_path = TEST_SAVE
-	world.map = WorldMap.load_file()
+	world.change_scene = false
+	world.kit = IsoKit.load_file()
+	world.resolve_start()
+	world.load_map()
+	world.add_backdrop()
 	world.add_interactables()
 	var p := Player.new()
 	p._ready()
 	p.setup(CombatData.load_default(), "start_act1")
 	CampaignWorld.start_without_items(p)
 	p.position = world.map.spawn
+	p.room = world
 	world.player = p
 	world.ui = load("res://src/ui/game_ui.tscn").instantiate()
 	world.add_fog()
-	world.set_phase(CampaignWorld.PHASE_NIGHT)
+	world.set_phase(StringName(world.map.phase) if world.map.phase != "" else CampaignWorld.PHASE_NIGHT)
 	world.start_prologue()
 	return main
 
@@ -246,6 +253,7 @@ func test_campaign_new_sleep_continue() -> void:
 	var main := _campaign()
 	var world: CampaignWorld = main.get_node("Campaign")
 	# Jogo novo: noite, chuva, abertura.
+	assert_eq(world.map_id(), "prologo")
 	assert_eq(world.phase, CampaignWorld.PHASE_NIGHT)
 	assert_true(world.night and world.get_node("ScreenFx/Rain").visible)
 	assert_false(world.fog.visible, "sem neblina à noite")
@@ -259,39 +267,52 @@ func test_campaign_new_sleep_continue() -> void:
 	assert_false(world.is_reading())
 	world._process(0.0)
 	assert_false(world.player.locked)
-	# Cama e trilha existem (marcos do mapa).
-	var bed := _find(world, &"cama")
+	# Trilha no prólogo; a cama foi para o motel (T-079): nada de cama de reserva aqui.
 	var trail := _find(world, &"trilha")
-	assert_not_null(bed)
 	assert_not_null(trail)
-	if bed == null or trail == null:
+	assert_true(_find(world, &"cama") == null, "cama só no interior do motel")
+	if trail == null:
 		_free_campaign(main)
 		return
 	var r := world.run_interaction(trail)
 	assert_eq(r.event, &"", "trilha à noite: bloqueada")
 	assert_eq(world.flow.step, PrologueFlow.Step.IDLE)
 	_close_dialogue(world)
-	world.player.has_flashlight = true
-	world.player.set_flashlight(true)
+	_free_campaign(main)
+
+	# Dentro do motel (chegando pela porta), com a lanterna: dorme.
+	main = _campaign({"version": SaveState.VERSION, "mapa": "motel", "entrada": "porta",
+			"player": {"pos": [0, 0], "has_flashlight": true, "flashlight_on": true},
+			"world": {"fase": "noite", "pilha": [{"mapa": "prologo", "entrada": "porta_motel", "pos": [568, 184]}]}})
+	world = main.get_node("Campaign")
+	assert_eq(world.map_id(), "motel")
+	_run_for(world.flow, PrologueFlow.FADE_S + 0.1)
+	_close_dialogue(world)
+	var bed := _find(world, &"cama")
+	assert_not_null(bed)
+	if bed == null:
+		_free_campaign(main)
+		return
 	world.player.position = bed.position + Vector2(0, 8)
 	r = world.run_interaction(bed)
 	assert_eq(r.event, &"sleep")
 	assert_eq(world.flow.step, PrologueFlow.Step.SLEEP_WAIT)
 	_close_dialogue(world)
 	_run_for(world.flow, 0.1 + PrologueFlow.FADE_S + 0.1)
-	# Escuro: já é dia e salvou.
+	# Escuro: já é dia e salvou (dentro: sem chuva nem neblina, luz do interior de dia).
 	assert_eq(world.flow.step, PrologueFlow.Step.NOON)
 	assert_eq(world.phase, CampaignWorld.PHASE_DAY)
 	assert_false(world.night)
 	assert_false(world.get_node("ScreenFx/Rain").visible, "sem chuva de dia")
-	assert_true(world.fog.visible, "neblina de dia")
-	assert_eq(world.get_node("CanvasModulate").color, LightConfig.ambient_profile(LightConfig.get_default(), "dia_neblina"))
+	assert_false(world.fog.visible, "sem neblina dentro")
+	assert_eq(world.get_node("CanvasModulate").color, LightConfig.ambient_profile(LightConfig.get_default(), "interior_dia"))
 	assert_false(world.player.flashlight_on, "acorda com a lanterna apagada")
 	assert_true(world.player.has_flashlight, "mas continua com ela")
 	assert_false(bed.can_interact(), "cama só à noite")
 	assert_true(world.has_checkpoint(), "save vira checkpoint")
 	var saved := SaveState.read_file(TEST_SAVE)
 	assert_eq(saved.get("world", {}).get("fase"), "dia", "fase no save")
+	assert_eq(saved.get("mapa"), "motel", "salvou no motel")
 	assert_true(CampaignWorld.has_save(TEST_SAVE))
 	_run_for(world.flow, PrologueFlow.NOON_S + PrologueFlow.FADE_S + 0.2)
 	assert_true(world.is_reading(), "fala de acordar")
@@ -301,16 +322,32 @@ func test_campaign_new_sleep_continue() -> void:
 	# CONTINUAR (save existe): abre de dia, sem abertura, onde dormiu.
 	main = _campaign()
 	world = main.get_node("Campaign")
+	assert_eq(world.map_id(), "motel")
 	assert_eq(world.phase, CampaignWorld.PHASE_DAY, "continua de dia")
 	assert_eq(world.flow.step, PrologueFlow.Step.FADE_IN, "sem abertura ao continuar")
-	assert_true(world.fog.visible and not world.get_node("ScreenFx/Rain").visible)
 	assert_true(world.player.position.distance_to(bed_pos) < 1.0, "no quarto do motel")
 	assert_true(world.player.has_flashlight)
 	assert_true(world.interactions.docs_read.is_empty())
+	assert_eq(world.return_stack.size(), 1, "pilha no save")
 	_run_for(world.flow, PrologueFlow.FADE_S + 0.1)
 	assert_true(world.flow.is_idle())
 	assert_false(world.is_reading(), "continuar não repete fala")
-	world.change_scene = false
+	# Sai pela porta da recepção: prólogo de dia, com neblina, na frente do motel.
+	world.player.position = world.map.entry_point("porta")
+	world._process(0.0)
+	world.player.position = (Vector2(world.map.doors[0]["cell"]) + Vector2(0.5, 0.5)) * 16
+	assert_true(world.check_doors(), "sai do motel")
+	_run_for(world.flow, PrologueFlow.DOOR_FADE_S + 0.1)
+	var pending := CampaignWorld.pending.duplicate(true)
+	assert_eq(pending.get("mapa"), "prologo")
+	_free_campaign(main)
+	main = _campaign(pending)
+	world = main.get_node("Campaign")
+	assert_eq(world.map_id(), "prologo")
+	assert_true(world.player.position.distance_to(world.map.entry_point("motel")) < 1.0, "na frente do motel")
+	assert_eq(world.phase, CampaignWorld.PHASE_DAY)
+	assert_true(world.fog.visible and not world.get_node("ScreenFx/Rain").visible)
+	_run_for(world.flow, PrologueFlow.DOOR_FADE_S + 0.1)
 	r = world.run_interaction(_find(world, &"trilha"))
 	assert_eq(r.event, &"trail", "de dia: placa e viagem")
 	assert_eq(world.flow.step, PrologueFlow.Step.TRAVEL_WAIT, "T-072: trilha leva à floresta")

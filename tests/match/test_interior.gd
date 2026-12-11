@@ -100,9 +100,118 @@ func test_interior_map_data() -> void:
 		if r.has_point(Vector2(1.5 * 16, 7 * 16 + 1)):
 			blocked = true
 	assert_true(blocked, "parede cortada continua sólida")
-	# Mapas de fora: sem portas, telhado some (padrão).
+	# T-079: o prólogo tem prédios fechados e as portas para os interiores.
 	var prol := WorldMap.load_file(WorldMap.DEFAULT_PATH)
-	assert_true(prol.roof_hides and not prol.interior and prol.doors.is_empty())
+	assert_true(not prol.roof_hides and not prol.interior and prol.doors.size() == 2)
+
+
+## T-079: os três interiores montados (lanchonete, motel, casa de manutenção) e as portas de fora.
+func test_built_interiors() -> void:
+	var outside := {"lanchonete": "prologo", "motel": "prologo", "manutencao": "floresta"}
+	var kit := IsoKit.load_file()
+	for id: String in outside:
+		var m := WorldMap.load_file(WorldMap.path_for(id), kit)
+		assert_true(m.errors.is_empty(), "%s sem erros: %s" % [id, m.errors])
+		assert_true(m.interior and not m.roof_hides, id + ": interior fechado")
+		assert_eq(m.light_profiles, {"noite": "interior_noite", "dia": "interior_dia"}, id + ": luz")
+		assert_true(m.pieces.size() > 50, id + ": detalhado")
+		assert_true(m.decals.size() >= 2, id + ": decalques")
+		# Uma porta de saída para fora, na entrada certa do mapa de fora; chega fora dela.
+		assert_eq(m.doors.size(), 1, id + ": porta de saída")
+		var d: Dictionary = m.doors[0]
+		var out := WorldMap.load_file(WorldMap.path_for(outside[id]), kit)
+		assert_eq(d["destino"], outside[id])
+		assert_true(out.entries.has(d["entrada"]), "%s: entrada %s lá fora" % [id, d["entrada"]])
+		assert_true(m.door_at(m.entry_point("porta")).is_empty(), id + ": entrada fora da porta")
+		assert_true(out.door_at(out.entry_point(d["entrada"])).is_empty(), id + ": chega fora da porta de fora")
+		# A porta de fora leva à entrada "porta" do interior.
+		var back := {}
+		for od: Dictionary in out.doors:
+			if od["destino"] == id:
+				back = od
+		assert_eq(back.get("entrada"), "porta", id + ": porta de fora")
+		# Paredes da frente cortadas (peças _corte_ do kit) e janelas com a fase.
+		var cut := 0
+		var phases := {}
+		for p in m.pieces:
+			if String(p["peca"]).contains("_corte_"):
+				cut += 1
+			if p["fase"] != "":
+				phases[p["fase"]] = true
+		assert_true(cut > 10, id + ": frente cortada")
+		assert_true(phases.has("noite") and phases.has("dia"), id + ": janelas de noite e de dia")
+		# Anda da entrada até a porta e até cada interação.
+		var nav := CampaignWorld.build_fast_nav(m.world_rect, m.solid_rects(), Player.RADIUS + 0.5)
+		var start := m.entry_point("porta")
+		var goals: Array = [(Vector2(d["cell"]) + Vector2(0.5, 0.5)) * 16.0]
+		for it in m.interactions:
+			if not String(it["id"]).begins_with("porta_interna"):
+				var c: Array = it["celula"]
+				goals.append((Vector2(float(c[0]), float(c[1])) + Vector2(0.5, 0.5)) * 16.0)
+		for g: Vector2 in goals:
+			var ok := false
+			for k in 16:
+				var c := g + Vector2.from_angle(TAU * k / 16.0) * (0.0 if k == 0 and g == goals[0] else 14.0)
+				var path := nav.path(start, c)
+				if not nav._blocked(c) and path.size() > 0 and path[-1].distance_to(c) < 1.0:
+					ok = true
+					break
+			assert_true(ok, "%s: chega andando em %s" % [id, g / 16.0])
+
+
+## T-079: divisória cheia vista da frente e cortada de dentro dos cômodos de trás; janela por fase.
+func test_room_cut_and_phase_windows() -> void:
+	var m := WorldMap.load_file(WorldMap.path_for("lanchonete"))
+	assert_eq(m.room_at(Vector2(8.5, 15.5) * 16), "salao")
+	assert_eq(m.room_at(Vector2(5, 3) * 16), "cozinha")
+	var full: Dictionary = {}
+	var half: Dictionary = {}
+	for p in m.pieces:
+		if (p["pos"] as Vector2) == Vector2(3, 7) * 16:
+			if (p["hide_in"] as PackedStringArray).has("cozinha"):
+				full = p
+			elif (p["show_in"] as PackedStringArray).has("cozinha"):
+				half = p
+	assert_eq(full.get("peca"), "parede_lanchonete_int_lisa_x", "divisória cheia")
+	assert_eq(half.get("peca"), "parede_lanchonete_corte_meia_x", "divisória cortada")
+	var kit := IsoKit.load_file()
+	var a := IsoTiles.make_piece(full, kit)
+	var b := IsoTiles.make_piece(half, kit)
+	assert_true(a.shown("salao", "noite") and not b.shown("salao", "noite"), "do salão: cheia")
+	assert_true(not a.shown("cozinha", "noite") and b.shown("cozinha", "noite"), "da cozinha: cortada")
+	a.free()
+	b.free()
+	var night := IsoTiles.Piece.new()
+	night.phase = "noite"
+	assert_true(night.shown("", "noite") and night.shown("", "") and not night.shown("", "dia"))
+	night.free()
+	# IsoTiles aplica ao montar e na troca de fase.
+	var tiles := IsoTiles.new()
+	var focus := Node2D.new()
+	focus.position = Vector2(5, 3) * 16
+	tiles.phase = "dia"
+	tiles.setup(m, kit, focus)
+	var shown := {"cheia": 0, "meia": 0, "noite": 0, "dia": 0}
+	for p: IsoTiles.Piece in tiles.pieces:
+		if p.visible and not p.show_in.is_empty():
+			shown["meia"] += 1
+		if p.visible and not p.hide_in.is_empty():
+			shown["cheia"] += 1
+		if p.visible and p.phase != "":
+			shown[p.phase] += 1
+	assert_eq(shown["cheia"], 0, "na cozinha, nenhuma peça cheia da divisória")
+	assert_true(shown["meia"] > 0)
+	assert_true(shown["dia"] > 0 and shown["noite"] == 0, "janelas de dia")
+	tiles.set_phase("noite")
+	var nights := 0
+	for p: IsoTiles.Piece in tiles.pieces:
+		if p.visible and p.phase == "dia":
+			nights -= 100
+		if p.visible and p.phase == "noite":
+			nights += 1
+	assert_true(nights > 0, "janelas de noite")
+	tiles.free()
+	focus.free()
 
 
 func test_roof_option() -> void:

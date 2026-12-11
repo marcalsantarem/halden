@@ -254,6 +254,8 @@ func set_phase(p: StringName) -> void:
 	if fog:
 		fog.visible = not night and not inside
 		fog.set_process(not night and not inside)
+	if tiles != null:
+		tiles.set_phase(String(phase))  # T-079: janelas com a luz de fora da fase
 	for c in get_children():
 		if c is SceneLamp:
 			c.visible = night
@@ -420,9 +422,11 @@ func check_dark() -> bool:
 	return true
 
 
+## T-079: com os prédios fechados por fora ("telhado_some": false), só o interior conta (a célula
+## da porta fica dentro da área do prédio e não deve falar antes de trocar de mapa).
 func in_dark() -> bool:
 	return night and player != null and not player.has_flashlight and map != null \
-		and (map.interior or map.building_at(player.position) != "")
+		and (map.interior or (map.roof_hides and map.building_at(player.position) != ""))
 
 
 ## Alvo da dica "E USAR" (PC): o do USAR; nulo no toque ou lendo.
@@ -625,4 +629,5 @@ static func build_fast_nav(area: Rect2, rects: Array, clearance: float) -> NavGr
 
 func setup_view() -> void:
 	super.setup_view()
+	tiles.phase = String(phase)
 	tiles.setup(map, kit, player)

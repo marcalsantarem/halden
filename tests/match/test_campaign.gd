@@ -41,10 +41,10 @@ func test_walls_by_edge_doors_open() -> void:
 	assert_false(_solid_at(rects, Vector2(33.5 * 16, 32 * 16 + 2)), "porta da lanchonete aberta")
 	assert_true(_solid_at(rects, Vector2(34.5 * 16, 32 * 16 + 2)), "parede ao lado da porta")
 	assert_true(_solid_at(rects, Vector2(35.5 * 16, 32 * 16 + 2)), "janela é sólida")
-	assert_false(_solid_at(rects, Vector2(38.5 * 16, 22 * 16 + 2)), "porta dos fundos")
-	# Motel: portas na borda y = 10; abertas só a do quarto (11) e a da recepção (35) (T-063).
+	assert_true(_solid_at(rects, Vector2(38.5 * 16, 22 * 16 + 2)), "porta dos fundos fechada (T-079)")
+	# Motel: portas na borda y = 10; aberta só a da recepção (35), que leva ao interior (T-079).
 	for x in range(11, 38, 4):
-		var open := x == 11 or x == 35
+		var open := x == 35
 		assert_eq(_solid_at(rects, Vector2((x + 0.5) * 16, 10 * 16 + 2)), not open, "porta do quarto %d" % x)
 		assert_true(_solid_at(rects, Vector2((x + 1.5) * 16, 10 * 16 + 2)), "parede ao lado do quarto %d" % x)
 	# Canto fecha o encontro da fachada com a lateral.
@@ -147,11 +147,20 @@ func test_tiles_from_map() -> void:
 	assert_eq(tiles.pieces.size(), m.pieces.size(), "uma peça por item do mapa")
 	assert_eq(tiles.floor_layer.items.size(), m.floor_cells.size() + m.decals.size(), "chão e decalques juntos")
 	assert_eq(tiles.transform, IsoMath.inverse_basis(), "desenha em px de tela")
-	# Item sobre o balcão vai logo depois dele (mesma célula).
+	# Árvore de 1 célula: faixas de mesmo z juntas (poucos sprites).
+	for p in tiles.pieces:
+		if p.name.begins_with("pinheiro_a"):
+			assert_true(p.get_child_count() <= 4, "pinheiro com %d sprites" % p.get_child_count())
+			break
+	tiles.free()
+	# Item sobre o balcão vai logo depois dele (mesma célula); o balcão está na lanchonete (T-079).
+	m = WorldMap.load_file(WorldMap.path_for("lanchonete"))
+	tiles = IsoTiles.new()
+	tiles.setup(m, kit, null)
 	var counter: IsoTiles.Piece = null
 	var register: IsoTiles.Piece = null
 	for p in tiles.pieces:
-		if p.name.begins_with("balcao_x_496_400"):
+		if p.name.begins_with("balcao_x_48_160"):
 			counter = p
 		elif p.name.begins_with("caixa_registradora"):
 			register = p
@@ -160,11 +169,6 @@ func test_tiles_from_map() -> void:
 	if counter and register:
 		assert_true(_max_z(register) > _max_z(counter), "caixa por cima do balcão")
 		assert_eq((counter.get_child(0) as Sprite2D).light_mask, 2, "luz sem sombra")
-	# Árvore de 1 célula: faixas de mesmo z juntas (poucos sprites).
-	for p in tiles.pieces:
-		if p.name.begins_with("pinheiro_a"):
-			assert_true(p.get_child_count() <= 4, "pinheiro com %d sprites" % p.get_child_count())
-			break
 	tiles.free()
 
 
@@ -207,13 +211,16 @@ func test_roof_hides_inside_and_behind() -> void:
 
 
 func test_walk_from_road_to_motel_room() -> void:
-	# Navegação pelas peças: do início (estrada, perto da picape) até o quarto, a lanchonete
-	# e a placa da trilha, passando pelas portas de 1 célula.
+	# Navegação pelas peças: do início (estrada, perto da picape) até as portas (células do vão,
+	# T-079) da recepção do motel e da lanchonete e a placa da trilha, passando pelas portas de 1 célula.
 	var m := _map()
 	var nav := CampaignWorld.build_fast_nav(m.world_rect, m.solid_rects(), Infected.RADIUS + TestRoom.NAV_MARGIN_PX)
-	for goal in [Vector2(12.5, 8.5), Vector2(35, 28.5), Vector2(51.5, 19)]:
+	for goal in [Vector2(35.5, 9.5), Vector2(33.5, 31.5), Vector2(51.5, 19)]:
 		var path := nav.path(m.spawn, goal * 16)
 		assert_true(path.size() > 0 and path[-1].distance_to(goal * 16) < 1.0, "caminho até %s" % goal)
+	# Prédios fechados: o quarto do motel não é alcançável por fora (a porta 11 está trancada).
+	var path := nav.path(m.spawn, Vector2(12.5, 8.5) * 16)
+	assert_false(path.size() > 0 and path[-1].distance_to(Vector2(12.5, 8.5) * 16) < 1.0, "quarto fechado")
 	# Paredes de verdade continuam fechadas: não há linha reta da rua para dentro do quarto.
 	assert_false(nav.clear(Vector2(12.5, 12) * 16, Vector2(12.5, 8.5) * 16 + Vector2(16, 0)))
 
@@ -224,16 +231,17 @@ func test_m4_landmarks() -> void:
 	for p in m.pieces:
 		found[String(p["peca"])] = p["pos"]
 	assert_true(found.has("placa_trilha_ashford_x"), "placa da trilha")
-	for n in ["telefone_parede_y", "radio", "prato", "bilhete", "bilhete_balcao", "balcao_recepcao_x", "livro_hospedes"]:
-		assert_true(found.has(n), "peça nova da T-060 no mapa: " + n)
 	assert_true(found.has("carro_f_x"), "picape do protagonista")
 	assert_true(m.spawn.distance_to(found["carro_f_x"] + Vector2(56, 24)) < 10 * 16, "começa perto da picape")
 	assert_eq(m.building_at(Vector2(12.5, 8.5) * 16), "motel")
-	var bed := false
-	for p in m.pieces:
-		if String(p["peca"]).begins_with("cama") and m.building_at((p["box"] as Rect2).get_center()) == "motel":
-			bed = true
-	assert_true(bed, "quarto do motel com cama")
+	# T-079: as peças de dentro (T-060) estão nos interiores.
+	var inside := {}
+	for id in ["lanchonete", "motel"]:
+		for p in WorldMap.load_file(WorldMap.path_for(id)).pieces:
+			inside[String(p["peca"])] = id
+	for n in ["telefone_parede_x", "radio", "prato", "bilhete", "bilhete_balcao", "balcao_recepcao_x", "livro_hospedes"]:
+		assert_true(inside.has(n), "peça da T-060 num interior: " + n)
+	assert_eq(inside.get("cama_casal_y"), "motel", "quarto do motel com cama")
 
 
 func test_weighted_floor_is_fixed() -> void:

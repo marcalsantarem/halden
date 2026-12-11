@@ -77,7 +77,7 @@
 | T-076 | Floresta com as peças reais da T-070: rodar `scripts/mundo/gerar_floresta.py`, conferir nomes e capturas (tam. P) | M4 | AG07 | feita |
 | T-077 | Mapas internos: porta como transição (fade, mapa do interior, volta para a frente da porta), save por mapa, prédios fechados por fora (decisão 44) (tam. M) | M4 | AG07 | feita |
 | T-078 | Kit de interiores por script: lanchonete (salão, cozinha, banheiros, depósito), motel (recepção, corredor, quartos com banheiro) e casa de manutenção, bem detalhados (tam. G) | M4 | AG08 | feita |
-| T-079 | Montar os interiores (lanchonete, motel único, casa de manutenção) e mover as interações para dentro; exteriores com portas-transição (tam. M; depois da T-077 e T-078) | M4 | AG07 | em andamento |
+| T-079 | Montar os interiores (lanchonete, motel único, casa de manutenção) e mover as interações para dentro; exteriores com portas-transição (tam. M; depois da T-077 e T-078) | M4 | AG07 | feita |
 | T-074 | Validação do M4 (prólogo e floresta) e roteiro de teste para o dono (tam. P; última) | M4 | AG03 | a fazer |
 
 ## Fora de marco

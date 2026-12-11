@@ -110,6 +110,31 @@ func _visit(world: CampaignWorld, nav: NavGrid, id: String) -> Dictionary:
 	return r
 
 
+## Anda até a porta que leva a dest (alcançável), pisa nela e abre a cena do outro lado
+## (já clareada). Retorna a cena nova.
+func _through_door(main: Node, nav: NavGrid, dest: String) -> Node:
+	var world: CampaignWorld = main.get_node("Campaign")
+	var door := {}
+	for d: Dictionary in world.map.doors:
+		if d["destino"] == dest:
+			door = d
+	assert_false(door.is_empty(), "porta para " + dest)
+	var c: Vector2 = (Vector2(door.get("cell", Vector2i.ZERO)) + Vector2(0.5, 0.5)) * 16.0
+	assert_true(_reaches(nav, world.player.position, c), "chega andando na porta para " + dest)
+	world._process(0.0)  # fora das portas: arma
+	world.player.position = c
+	world._process(0.0)
+	_run_for(world.flow, PrologueFlow.DOOR_FADE_S + 0.1)
+	var pending := CampaignWorld.pending.duplicate(true)
+	assert_eq(pending.get("mapa"), dest, "atravessou para " + dest)
+	_free(main)
+	main = _campaign(pending)
+	world = main.get_node("Campaign")
+	_run_for(world.flow, PrologueFlow.DOOR_FADE_S + 0.1)
+	_close(world)
+	return main
+
+
 func test_forest_map_data() -> void:
 	var m := WorldMap.load_file(FOREST)
 	assert_true(m.errors.is_empty(), "sem erros: %s" % [m.errors])
@@ -143,7 +168,15 @@ func test_forest_map_data() -> void:
 		else:
 			assert_false(inter.lines(String(d.get("fala", ""))).is_empty(), "fala de " + String(d["id"]))
 	assert_eq(kinds.get("forcar"), 2, "duas passagens forçáveis")
-	assert_eq(kinds.get("item"), 1, "pé de cabra")
+	assert_eq(kinds.get("item"), null, "pé de cabra: no interior (T-079)")
+	assert_eq(m.doors.size(), 1, "porta da casa de manutenção")
+	assert_eq(m.doors[0]["destino"], "manutencao")
+	assert_false(m.roof_hides, "casa fechada por fora")
+	var house := WorldMap.load_file(WorldMap.path_for("manutencao"))
+	var items := 0
+	for d in house.interactions:
+		items += 1 if String(d.get("tipo", "")) == "item" else 0
+	assert_eq(items, 1, "pé de cabra na casa")
 	assert_eq(kinds.get("trilha"), 1, "saída: fim provisório")
 	# Bloqueios abertos viram a peça aberta (T-076: portão de tela aberto, não sólido).
 	var open := WorldMap.load_file(FOREST, null, ["portao_cerca", "portao_captacao"])
@@ -286,9 +319,20 @@ func test_forest_walk_crowbar_gates_and_end() -> void:
 	assert_false(_by_id(world, "portao_cerca").used)
 	_visit(world, nav, "casa_porta")
 	_visit(world, nav, "casa_fundos")
-	_visit(world, nav, "anotacao_trabalhador")
-	_visit(world, nav, "pe_de_cabra")
+	# T-079: entra na casa pela porta dos fundos, pega o pé de cabra e volta.
+	main = _through_door(main, nav, "manutencao")
+	world = main.get_node("Campaign")
+	assert_eq(world.map_id(), "manutencao")
+	var house_nav := _nav(world)
+	_visit(world, house_nav, "anotacao_trabalhador")
+	_visit(world, house_nav, "pe_de_cabra")
 	assert_true(Interactions.has_crowbar(world.player), "pegou o pé de cabra")
+	main = _through_door(main, house_nav, "floresta")
+	world = main.get_node("Campaign")
+	assert_eq(world.map_id(), "floresta")
+	assert_true(Interactions.has_crowbar(world.player), "com o pé de cabra lá fora")
+	assert_true(world.player.position.distance_to(world.map.entry_point("manutencao")) < 1.0, "na frente da casa")
+	nav = _nav(world)
 	var rects_before := world.map.solid_rects().size()
 	r = _visit(world, nav, "portao_cerca")
 	assert_eq(r.get("event"), &"force")

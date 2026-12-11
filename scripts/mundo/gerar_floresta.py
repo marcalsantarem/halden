@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Gera data/mundo/floresta.json (T-072; peças reais da T-070 na T-076).
+"""Gera data/mundo/floresta.json (T-072; peças reais da T-070 na T-076; T-079: casa fechada, interior em
+manutencao.json, gerado por scripts/mundo/gerar_interiores.py).
 
 Uso (na raiz do repositório):  python3 scripts/mundo/gerar_floresta.py .
 Determinístico: sem aleatoriedade (sorteios por hash da célula); rodar de novo dá o mesmo arquivo.
@@ -184,10 +185,7 @@ for yy in range(17, 26):
     for xx in range(49, 59):
         occupied.add((xx, yy))
 place('canto_manutencao_ext', 57, 24, B, force=True)
-place('bancada_x', 51, 19, B, force=True)
-place('pe_de_cabra_bancada_x', 51, 19, B, extra={'bloqueio': 'pe_de_cabra_bancada'}, force=True)  # mesma célula da bancada ("sobre")
-place('galao', 56, 20, B, force=True)
-place('galao_tombado_x', 50, 23, B, force=True)
+# T-079: prédio fechado; bancada, pé de cabra e anotação estão no interior (manutencao.json).
 for yy in range(19, 24):
     for xx in range(50, 57):
         place('telhado_manutencao_b' if h(xx, yy, 44) < 0.2 else 'telhado_manutencao', xx, yy, B, force=True)
@@ -279,8 +277,8 @@ it('placa_halden', (45, 25), 'fala', fala='placa_halden')
 it('aviso_cerca', (45, 23), 'documento', documento='aviso_cerca')
 it('casa_porta', (53, 25), 'fala', fala='casa_manutencao_trancada')
 it('casa_fundos', (58, 21), 'fala', fala='casa_manutencao_aberta')
-it('pe_de_cabra', (52, 20), 'item', item='pe_de_cabra', fala='pe_de_cabra', abre='pe_de_cabra_bancada')
-it('anotacao_trabalhador', (55, 21), 'documento', documento='anotacao_trabalhador')
+# T-079: porta dos fundos (aberta) leva ao interior; célula do vão, do lado de dentro.
+it('porta_manutencao', (56, 21), 'porta', destino='manutencao', entrada='porta')
 it('portao_cerca', (45, 28), 'forcar', fala_sem='cadeado_sem_ferramenta', fala='forcar_cadeado', abre='portao_cerca')
 it('portao_captacao', (21, 15), 'forcar', fala_sem='cadeado_sem_ferramenta', fala='forcar_cadeado', abre='portao_captacao')
 it('portoes_estrada', (29, 6), 'fala', fala='estrada_servico')
@@ -288,13 +286,15 @@ it('saida_estrada', (1, 6), 'trilha', fala='fim_trecho', destino='fim')
 
 data = {
     'versao': 1,
-    'tarefa': 'T-076',
-    'descricao': 'Floresta (roteiro 7.3, decisão 41): trilha sinuosa da placa (SE) até a estrada de serviço (NO); madeireira, cervo morto, cerca da Halden com placa e portão de tela forçável, casa de manutenção (pé de cabra na bancada), cerca da área de captação com portão de tela, estrada de serviço de cascalho com o portão da Halden aberto (fim provisório a oeste). Peças da T-070. Gerado por scripts/mundo/gerar_floresta.py (T-072/T-076).',
+    'tarefa': 'T-079',
+    'descricao': 'Floresta (roteiro 7.3, decisão 41): trilha sinuosa da placa (SE) até a estrada de serviço (NO); madeireira, cervo morto, cerca da Halden com placa e portão de tela forçável, casa de manutenção (fechada por fora; a porta dos fundos leva ao interior, com o pé de cabra na bancada), cerca da área de captação com portão de tela, estrada de serviço de cascalho com o portão da Halden aberto (fim provisório a oeste). Peças da T-070. Gerado por scripts/mundo/gerar_floresta.py (T-072/T-076/T-079).',
     'tamanho': [W, H],
     'fase': 'dia',
     'textos': 'floresta',
     'jogador': [91.5, 79.5],
-    'entradas': {'trilha': {'celula': [91.5, 79.5], 'fala': 'entrar_trilha'}},
+    'telhado_some': False,
+    'entradas': {'trilha': {'celula': [91.5, 79.5], 'fala': 'entrar_trilha'},
+                 'manutencao': {'celula': [58.5, 21.5], 'dir': 'e'}},
     'chao': floor,
     'paredes': walls,
     'objetos': objs,
