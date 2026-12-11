@@ -1,7 +1,7 @@
 extends "res://tests/test_case.gd"
 ## Mapas do M5 (T-086, decisões 44 e 50, roteiro 7.4): entrada de Ashford, loja do posto e sala do
 ## gerente (dados, portas, textos, inimigo, alcance andando), a saída da floresta levando à entrada
-## e o percurso floresta → entrada → loja → gerente → loja → fundos (fim provisório). O combate
+## e o percurso floresta → entrada → loja → gerente → loja → fundos → ruas (T-096). O combate
 ## com o homem ferido é do AG01 (T-085): aqui o ferido já vem derrotado no save e os inimigos não
 ## são montados (sem add_foes).
 
@@ -179,7 +179,7 @@ func test_posto_maps_data() -> void:
 			if dest:
 				assert_true(dest.entries.has(d["entrada"]), "%s → %s: entrada %s" % [id, d["destino"], d["entrada"]])
 				assert_true(dest.door_at(dest.entry_point(d["entrada"])).is_empty(), "chega fora da porta")
-	# Loja: curativo na gaveta, fundos = fim provisório, homem ferido no fundo.
+	# Loja: curativo na gaveta, fundos = saída para as ruas (T-096), homem ferido no fundo.
 	var loja: WorldMap = maps["posto_loja"]
 	var by_id := {}
 	for d in loja.interactions:
@@ -188,7 +188,7 @@ func test_posto_maps_data() -> void:
 	assert_eq(by_id["gaveta_caixa"].get("item"), String(Interactions.ITEM_BANDAGE))
 	assert_eq(by_id["porta_fundos"].get("tipo"), "trilha")
 	assert_eq(by_id["porta_fundos"].get("fala"), "placa:posto.fundos+fim_trecho", "placa Saída e a fala")
-	assert_eq(by_id["porta_fundos"].get("destino"), CampaignWorld.END)
+	assert_eq([by_id["porta_fundos"].get("destino"), by_id["porta_fundos"].get("entrada")], ["ruas", "posto"], "T-096: fundos → ruas")
 	var foes: Array = JSON.parse_string(FileAccess.get_file_as_string(WorldMap.path_for("posto_loja"))).get("inimigos", [])
 	assert_eq(foes.size(), 1, "só o ferido no M5")
 	var f: Dictionary = foes[0]
@@ -234,10 +234,10 @@ func test_forest_exit_leads_to_ashford() -> void:
 
 
 func test_documents_total() -> void:
-	assert_eq(CampaignWorld.documents_total(), 10, "prólogo 4 + floresta 3 + posto 3")
+	assert_eq(CampaignWorld.documents_total(), 16, "prólogo 4 + floresta 3 + posto 3 + ruas 6 (T-096)")
 
 
-## Floresta (estrada de serviço) → entrada → loja → gerente → loja → fundos: fim provisório.
+## Floresta (estrada de serviço) → entrada → loja → gerente → loja → fundos → ruas (T-096).
 func test_walk_forest_to_back_door() -> void:
 	SaveState.delete_file(TEST_SAVE)
 	SaveState.write_file(TEST_SAVE, {"version": SaveState.VERSION, "mapa": "floresta", "entrada": "trilha",
@@ -276,7 +276,7 @@ func test_walk_forest_to_back_door() -> void:
 	for id in ["carros_abandonados", "malas", "barreira_tombada", "aviso_evacuacao", "cidade_vazia", "placa_posto"]:
 		_visit(world, nav, id)
 	assert_true(world.interactions.docs_read.has(&"aviso_evacuacao"))
-	assert_eq(world.ui.reading.docs_total, 10, "DOCUMENTOS n/10")
+	assert_eq(world.ui.reading.docs_total, 16, "DOCUMENTOS n/16")
 	main = _through_door(main, "posto_loja")
 	world = main.get_node("Campaign")
 
@@ -314,25 +314,42 @@ func test_walk_forest_to_back_door() -> void:
 	main = _through_door(main, "posto_loja")
 	world = main.get_node("Campaign")
 
-	# De volta à loja (na porta da gerência), com o estado; sai pelos fundos: fim provisório.
+	# De volta à loja (na porta da gerência), com o estado; sai pelos fundos para as ruas (T-096).
 	assert_eq(world.map_id(), "posto_loja")
 	assert_true(world.player.position.distance_to(world.map.entry_point("gerente")) < 1.0)
 	assert_true(_by_id(world, "gaveta_caixa").used, "estado da loja")
 	assert_eq(world.player.bandages, bandages + 1)
 	assert_eq(world.interactions.docs_read.size(), 4, "aviso_agua + 3 do posto")
 	nav = _nav_of(world.map)
-	var ended := [0]
-	world.flow.change_scene = false
-	world.flow.prologue_ended.connect(func(): ended[0] += 1)
 	r = _visit(world, nav, "porta_fundos")
 	assert_eq(r.get("event"), &"trail")
 	assert_eq(r.get("lines"), world.interactions.lines("placa:posto.fundos+fim_trecho"))
-	assert_eq((r.get("lines") as Array).back(), world.interactions.lines("fim_trecho").back())
 	_run_for(world.flow, 0.1 + PrologueFlow.FADE_S + 0.2)
-	assert_eq(world.flow.step, PrologueFlow.Step.END_SCREEN, "tela de fim provisória")
-	_run_for(world.flow, PrologueFlow.END_AUTO_S + 0.2)
-	assert_eq(ended[0], 1)
-	assert_false(CampaignWorld.has_save(TEST_SAVE), "save apagado no fim")
+	assert_eq(world.flow.step, PrologueFlow.Step.TRAVEL_DARK, "viagem para as ruas, sem tela de fim")
+	pending = CampaignWorld.pending.duplicate(true)
+	assert_eq([pending.get("mapa"), pending.get("entrada")], ["ruas", "posto"])
+	assert_eq(SaveState.read_file(TEST_SAVE).get("mapa"), "ruas", "save já nas ruas")
+	_free(main)
+
+	# Ruas (T-096): chega no oeste da Rua das Tílias, fim de tarde, com a fala; pega a pistola.
+	main = _campaign(pending)
+	world = main.get_node("Campaign")
+	assert_eq(world.map_id(), "ruas")
+	assert_eq(world.phase, CampaignWorld.PHASE_DAY)
+	assert_eq(world.ambient_name(), "fim_tarde", "luz de fim de tarde")
+	assert_true(world.player.position.distance_to(world.map.entry_point("posto")) < 1.0)
+	_run_for(world.flow, PrologueFlow.FADE_S + 0.1)
+	assert_eq(_line(world), world.interactions.lines("ruas_entrada")[0])
+	_close(world)
+	assert_eq(world.player.bandages, bandages + 1, "inventário viajou")
+	nav = _nav_of(world.map)
+	r = _visit(world, nav, "carro_policia")
+	assert_eq(r.get("lines"), world.interactions.lines("carro_policia_ver+carro_policia_pistola+carro_policia_balas"))
+	assert_true((world.player.weapons as Array).has(Interactions.WEAPON_PISTOL), "pistola")
+	assert_eq(world.player.equipped, Interactions.WEAPON_PISTOL, "na mão")
+	assert_eq(world.player.mag + world.player.reserve, Interactions.PISTOL_AMMO, "7 balas")
+	_visit(world, nav, "prancheta_viatura")
+	assert_eq(world.interactions.docs_read.size(), 5, "+ prancheta")
 	_free(main)
 	SaveState.delete_file(TEST_SAVE)
 

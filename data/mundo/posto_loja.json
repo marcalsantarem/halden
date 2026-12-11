@@ -1,7 +1,7 @@
 {
   "versao": 1,
   "tarefa": "T-086",
-  "descricao": "Loja do Posto Serra Norte por dentro (roteiro 7.4, decisões 44 e 50): salão saqueado (gôndolas, geladeiras, cigarros), balcão com o caixa aberto (só um curativo na gaveta) e o bilhete do funcionário, rastro de sangue da porta até o fundo, onde o homem ferido está sentado (\"inimigos\"), banheiro, estoque com a porta dos fundos (fim provisório) e a porta da gerência (posto_gerente). Gerado por scripts/mundo/gerar_posto.py (T-086).",
+  "descricao": "Loja do Posto Serra Norte por dentro (roteiro 7.4, decisões 44 e 50): salão saqueado (gôndolas, geladeiras, cigarros), balcão com o caixa aberto (só um curativo na gaveta) e o bilhete do funcionário, rastro de sangue da porta até o fundo, onde o homem ferido está sentado (\"inimigos\"), banheiro, estoque com a porta dos fundos (para as ruas, T-096) e a porta da gerência (posto_gerente). Gerado por scripts/mundo/gerar_posto.py (T-086).",
   "tamanho": [22, 16],
   "interior": true,
   "luz": {"noite": "interior_noite", "dia": "interior_dia"},
@@ -212,7 +212,7 @@
     {"id": "sinais_recentes", "celula": [0, 8], "tipo": "fala", "fala": "sinais_recentes"},
     {"id": "bilhete_funcionario", "celula": [13, 9], "tipo": "documento", "documento": "bilhete_funcionario"},
     {"id": "gaveta_caixa", "celula": [14, 9], "tipo": "item", "item": "curativo", "fala": "gaveta_caixa", "fala_depois": "gaveta_vazia"},
-    {"id": "porta_fundos", "celula": [9, 0], "tipo": "trilha", "fala": "placa:posto.fundos+fim_trecho", "destino": "fim"},
+    {"id": "porta_fundos", "celula": [9, 0], "tipo": "trilha", "fala": "placa:posto.fundos+fim_trecho", "destino": "ruas", "entrada": "posto"},
     {"id": "placa_gerente", "celula": [19, 6], "tipo": "fala", "fala": "placa:posto.gerente"},
     {"id": "saida", "celula": [0, 12], "tipo": "porta", "destino": "entrada_ashford", "entrada": "posto_loja"},
     {"id": "porta_gerente", "celula": [20, 5], "tipo": "porta", "destino": "posto_gerente", "entrada": "porta"}

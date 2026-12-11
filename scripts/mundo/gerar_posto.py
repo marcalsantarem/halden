@@ -7,6 +7,7 @@ Determinístico: sem aleatoriedade (sorteios por hash da célula); rodar de novo
 Só usa peças do kit (assets/tiles/iso/kit_iso.json; peças do posto da T-084); peça que falta é erro.
 Montagens das prévias do AG08 (scripts/art/iso/gerar_cenario_iso.py: scene_entrada, scene_posto,
 scene_int_posto), juntadas num mapa de rua (entrada + posto) e dois interiores (loja e gerência).
+T-096: a porta dos fundos da loja leva às ruas (data/mundo/ruas.json, entrada "posto").
 Contrato (src/match/iso/world_map.gd): portas/entradas (T-077), "comodos"/"so_em"/"fora_de"/"fase"
 (T-079) e "inimigos" (T-085, lido pela CAMPANHA do AG01: o homem ferido no fundo da loja).
 Ids de interações, entradas, portas e inimigos são contrato com o jogo e os testes: não renomear.
@@ -319,7 +320,7 @@ def loja():
     m.it('sinais_recentes', (0, 8), 'fala', fala='sinais_recentes')
     m.it('bilhete_funcionario', (13, 9), 'documento', documento='bilhete_funcionario')
     m.it('gaveta_caixa', (14, 9), 'item', item='curativo', fala='gaveta_caixa', fala_depois='gaveta_vazia')
-    m.it('porta_fundos', (9, 0), 'trilha', fala='placa:posto.fundos+fim_trecho', destino='fim')
+    m.it('porta_fundos', (9, 0), 'trilha', fala='placa:posto.fundos+fim_trecho', destino='ruas', entrada='posto')  # T-096
     m.it('placa_gerente', (19, J), 'fala', fala='placa:posto.gerente')  # T-089: porta da gerência
     m.entries.append({'id': 'porta', 'celula': [2.5, 12.5], 'dir': 'e', 'fala': 'loja_aberta'})
     m.entries.append({'id': 'gerente', 'celula': [20.5, J + 1.5], 'dir': 's'})
@@ -328,7 +329,7 @@ def loja():
     d = m.data('Loja do Posto Serra Norte por dentro (roteiro 7.4, decisões 44 e 50): salão saqueado (gôndolas, '
                'geladeiras, cigarros), balcão com o caixa aberto (só um curativo na gaveta) e o bilhete do '
                'funcionário, rastro de sangue da porta até o fundo, onde o homem ferido está sentado ("inimigos"), '
-               'banheiro, estoque com a porta dos fundos (fim provisório) e a porta da gerência (posto_gerente). '
+               'banheiro, estoque com a porta dos fundos (para as ruas, T-096) e a porta da gerência (posto_gerente). '
                'Gerado por scripts/mundo/gerar_posto.py (T-086).',
                {'tarefa': 'T-086', 'fase': 'dia', 'textos': 'posto'})
     d['inimigos'] = [{'id': 'ferido', 'tipo': 'ferido', 'celula': [10, J + 1], 'dir': 's'}]

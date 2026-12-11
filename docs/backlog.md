@@ -99,7 +99,7 @@
 | T-093 | Textos do M6 (decisão 56): ruas, 6–7 casas, igreja-abrigo (fim do Ato I), documentos da evacuação e da água, carro de polícia com a pistola; ajustar roteiro 7.5 (tam. M) | M6 | AG06 | feita |
 | T-094 | Arte do bairro por script: casas com fachadas distintas, pátios, cercas, carro de polícia, igreja por fora (tam. G) | M6 | AG08 | feita |
 | T-095 | Arte dos interiores das casas (arquitetura distinta por casa) e da igreja (tam. G) | M6 | AG08 | em andamento |
-| T-096 | Mapa das ruas: 5 quadras, pátios, ~10 infectados, carro de polícia, ligação vinda do posto (tam. G) | M6 | AG07 | em andamento |
+| T-096 | Mapa das ruas: 5 quadras, pátios, ~10 infectados, carro de polícia, ligação vinda do posto (tam. G) | M6 | AG07 | feita |
 | T-097 | Interiores das casas 1–3 (tam. M) | M6 | AG07 | a fazer |
 | T-098 | Interiores das casas 4–7 e da igreja, com fim do Ato I (tam. M) | M6 | AG07 | a fazer |
 | T-099 | Pistola e munição na campanha (achar no carro de polícia) e infectados comuns nos mapas da campanha (tam. M) | M6 | AG01 | feita |
