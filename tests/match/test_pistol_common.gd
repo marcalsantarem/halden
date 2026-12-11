@@ -156,12 +156,12 @@ func test_pick_pistol_from_police_car() -> void:
 		it.run(obj, p)
 		assert_true(p.weapons.has(&"pistol"), "pistola no inventário")
 		assert_eq(p.equipped, &"pistol", "vai para a mão")
-		assert_eq(p.mag, 4, "munição curta no tambor")
-		assert_eq(p.reserve, 0)
+		assert_eq(p.mag, 6, "7 balas: tambor cheio")
+		assert_eq(p.reserve, 1, "a 7ª na reserva")
 		assert_true(obj.used)
 		# De novo: o carro está vazio (sem mais balas).
 		it.run(obj, p)
-		assert_eq(p.mag, 4)
+		assert_eq(p.mag, 6)
 		assert_eq(obj.current_line(), "pistola_carro_vazio"))
 
 
@@ -330,7 +330,7 @@ func test_campaign_spawns_commons_and_saves_death() -> void:
 	assert_eq(c2.rest_state, Infected.State.IDLE)
 	var car: Interactable = world.get_node("Interactables/Interacao_carro_policia")
 	assert_eq(car.item, &"pistola")
-	assert_eq(car.amount, 4)
+	assert_eq(car.amount, -1, "sem \"balas\": usa PISTOL_AMMO")
 	c1.knock_down(false)
 	var s := world.world_state()
 	assert_eq(s["mapas"]["mapa_comum"]["inimigos"], {"comum_1": "morto"}, "morte por mapa")

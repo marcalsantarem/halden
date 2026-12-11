@@ -50,7 +50,7 @@ const WEAPON_CROWBAR := &"crowbar"
 const ITEM_PISTOL := &"pistola"
 const ITEM_AMMO := &"balas"
 const WEAPON_PISTOL := &"pistol"
-const PISTOL_AMMO := 4
+const PISTOL_AMMO := 7
 const AMMO_PICKUP := 6
 const FORCE_NOISE_PX := 140.0
 ## T-089: chave de fala que lê "placas" de SIGN_TEXTS_FMT % <textos>.

@@ -12,7 +12,7 @@
     {"peca": "carro_a_x", "celula": [3, 7]}
   ],
   "interacoes": [
-    {"id": "carro_policia", "celula": [3, 9], "tipo": "item", "item": "pistola", "balas": 4, "fala": "pistola_pegou", "fala_depois": "pistola_carro_vazio"},
+    {"id": "carro_policia", "celula": [3, 9], "tipo": "item", "item": "pistola", "fala": "pistola_pegou", "fala_depois": "pistola_carro_vazio"},
     {"id": "balas_1", "celula": [6, 11], "tipo": "item", "item": "balas", "balas": 6, "fala": "balas_pegou"}
   ],
   "inimigos": [
