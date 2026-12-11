@@ -81,7 +81,15 @@
 | T-074 | Validação do M4 (prólogo e floresta) e roteiro de teste para o dono (tam. P; última) | M4 | AG03 | feita |
 | T-080 | Correções da validação do M4: deriva no toque após porta (I1), monte do deslizamento visível (I2), "º" na fonte (I3), dica sobre o documento (I4), fala da bancada vazia (I5), HUD 0 0 sem itens (I6) (tam. P) | M4 | AG02 + AG07 + AG08 | feita |
 | T-081 | Proposta do protagonista: nome, passado e motivo da viagem; registrar decisões 46–48 no glossário (tam. P) | M4 | AG06 | feita |
+
+## M5 — Posto (v0.5.0)
 | T-082 | Protagonista Jonah Kerr (decisão 49): oficializar em `docs/narrativa.md`, propor o ajuste no roteiro 6 e citar a Nora nas falas do prólogo (telefone, cama, acordar) (tam. P) | M5 | AG06 | a fazer |
+| T-083 | Textos do M5: entrada de Ashford, posto, falas do homem ferido (1–2 linhas), rádio oficial interrompido, 2–3 documentos; ajustar roteiro 7.4 (sem arma no posto) (decisão 50) (tam. P) | M5 | AG06 | a fazer |
+| T-084 | Arte do M5 por script: kit da entrada de Ashford (carros abandonados, malas, barreiras, placas) e do posto (bombas, cobertura, loja e sala do gerente por dentro), e o sprite do homem ferido em estágio 1 com animações (tam. G) | M5 | AG08 | a fazer |
+| T-085 | Infectado em incubação: fala, ataque de repente, combate por turnos com empurrar/pé de cabra/fugir; derrota = morte e checkpoint (tam. M) | M5 | AG01 | a fazer |
+| T-086 | Mapas do M5: entrada de Ashford com o posto, interiores da loja e da sala do gerente, ligação vinda da floresta, rádio oficial e saída para as ruas (fim provisório) (tam. M; depois da T-084) | M5 | AG07 | a fazer |
+| T-087 | GDD: posto sem arma de fogo, recursos do Ato I, interiores em mapas, M4+M5 e decisões 39–50 (tam. P) | M5 | AG04 | a fazer |
+| T-088 | Validação do M5 e roteiro de teste para o dono (tam. P; última) | M5 | AG03 | a fazer |
 
 ## Fora de marco
 | T-037 | Tela deslocada no iPhone com o app instalado (PWA): faixa em cima e botões cortados (tam. P) | Fora de marco | AG07 | feita (confirmar no iPhone) |
