@@ -7797,6 +7797,2302 @@ def catalog_bairro(P, floor, obj, nat):
     obj("grade_ferro", 1, 2, 1, 40, grade_ferro_boxes(), "Gradil de ferro com pilarete de pedra (2 células)", ("x", "y"))
 
 
+# --------------------------------------------------------------------------------------
+# Interiores das casas e da igreja (T-095; decisões 44, 56, 58). Cada casa da T-094 ganha a família
+# de paredes de dentro (acabamento, rodapé, azulejo, porta e janela próprios), mesma convenção das
+# _int da T-078 (o gerador de mapas usa `parede_{estilo}_int_*`, `parede_{estilo}_corte_*`,
+# `canto_{estilo}_corte_*`). Pisos, escada dos sobrados, mobília comum e os traços de cada família
+# (docs/narrativa.md, "Casas das primeiras ruas"); igreja por dentro (nave, bancos, altar, velas,
+# cobertores, água lacrada, sacristia, baú da T-101).
+# --------------------------------------------------------------------------------------
+
+Z_ARMARIO = 24  # tampo dos armários da cozinha das casas
+Z_ALTAR = 28  # tampo do altar
+Z_MESINHA = 18  # tampo da mesinha de remédios
+IGREJA_INT_H = IGREJA_H  # paredes da nave por dentro (mesma altura de fora)
+INT_H["igreja"] = IGREJA_INT_H
+
+
+# --- acabamentos (cor por pixel da face; L ao longo da parede, z altura) ---
+
+def pap_listras(a, b, linha, seed):
+    """Papel de parede listrado e desbotado."""
+    def f(L, z):
+        i, zi = int(L), int(z)
+        u = i % 8
+        if u == 0:
+            return linha
+        c = a if u < 4 else b
+        if vnoise(L / 9, z / 9, seed) < 0.22:
+            return (c[0], max(0, c[1] - 1))  # desbotado / mancha
+        return c if rnd(i, zi, seed) > 0.04 else (c[0], max(0, c[1] - 1))
+    return f
+
+
+def lambri(c, junta, seed, passo=4, nos=False):
+    """Tábuas verticais (lambri)."""
+    def f(L, z):
+        i, zi = int(L), int(z)
+        if i % passo == 0:
+            return junta
+        if nos and rnd(i // passo, zi // 9, seed) < 0.07 and zi % 9 in (3, 4):
+            return junta  # nó da madeira
+        r = rnd(i, zi // 3, seed + 1)
+        return c if r > 0.12 else (c[0], max(0, c[1] - 1))
+    return f
+
+
+def tinta(c, c2, seed, p=0.06):
+    """Parede pintada com manchas suaves."""
+    def f(L, z):
+        if vnoise(L / 7, z / 7, seed) < 0.16 or rnd(int(L), int(z), seed) < p:
+            return c2
+        return c
+    return f
+
+
+def pap_folhas(seed):
+    """Papel verde com raminhos creme em grade desencontrada (casa verde)."""
+    def f(L, z):
+        i, zi = int(L), int(z)
+        row = zi // 8
+        u = (i + (4 if row % 2 else 0)) % 8
+        v = zi % 8
+        if (u, v) in ((3, 3), (4, 4), (5, 3), (4, 2)):
+            return ("creme", 2) if (u, v) != (4, 2) else ("verde", 5)
+        if (u, v) == (4, 5):
+            return ("verde", 3)
+        return ("verde", 4) if rnd(i, zi, seed) > 0.05 else ("verde", 3)
+    return f
+
+
+def pap_velho(seed):
+    """Papel antigo amarelado em losangos, descascando (reboco aparece) e com umidade."""
+    def f(L, z):
+        i, zi = int(L), int(z)
+        n = vnoise(L / 9, z / 9, seed)
+        if n < 0.1:
+            return ("conc", 1) if n < 0.08 else ("creme", 0)  # descascado
+        if (z > 64 or z < 16) and vnoise(L / 5, z / 3, seed + 1) < 0.3:
+            return ("terra", 2) if rnd(i, zi, seed) < 0.6 else ("creme", 0)  # umidade
+        if (i + zi) % 8 == 0 or (i - zi) % 8 == 0:
+            return ("creme", 1) if rnd(i, zi, seed + 2) > 0.25 else ("marrom", 3)
+        if (i + zi) % 8 == 4 and (i - zi) % 8 == 4:
+            return ("ambar", 0)
+        return ("creme", 2) if rnd(i, zi, seed + 3) > 0.06 else ("creme", 1)
+    return f
+
+
+# Por estilo (as 7 casas da T-094): parede de cima/baixo, rodapé (altura, cor), sanca, porta interna
+# (cor, tipo), batente, moldura da janela, azulejo (peça, alternada, faixa, largura, altura).
+CASA_INT = {
+    "casa_azul": dict(alto=pap_listras(("creme", 2), ("creme", 3), ("ambar", 0), 1301),
+                      baixo=lambri(("marrom", 2), ("marrom", 1), 1302), rail=(28, 30, ("marrom", 3)),
+                      rodape=(4, ("marrom", 1)), sanca=("creme", 3), porta=("branco", 1), porta_tipo="almofada",
+                      batente=("branco", 2), moldura=("branco", 2),
+                      azulejo=(("creme", 3), ("creme", 2), ("azul", 1), 8, 8),
+                      desc="papel listrado creme sobre lambri de madeira; portas brancas almofadadas"),
+    "casa_tijolo": dict(alto=tinta(("vidro", 2), ("azul", 2), 1303), rodape=(5, ("branco", 2)), sanca=("branco", 2),
+                        porta=("marrom", 1), porta_tipo="lisa", batente=("branco", 2), moldura=("branco", 2),
+                        azulejo=(("branco", 2), ("branco", 1), ("verde", 3), 8, 6),
+                        desc="pintura azul-acinzentada, rodapé branco alto; portas lisas de madeira escura"),
+    "casa_branca": dict(alto=tinta(("creme", 3), ("creme", 2), 1304), baixo=lambri(("branco", 2), ("branco", 1), 1305, 5),
+                        rail=(26, 28, ("verde", 2)), rodape=(4, ("branco", 1)), sanca=("branco", 2),
+                        porta=("branco", 2), porta_tipo="almofada", batente=("verde", 2), moldura=("verde", 2),
+                        azulejo=(("branco", 2), ("azul", 2), ("azul", 1), 6, 6),
+                        desc="creme claro sobre lambri branco com friso verde; portas brancas, batente verde"),
+    "casa_chale": dict(alto=lambri(("marrom", 3), ("marrom", 1), 1306, 5, nos=True), rodape=(5, ("marrom", 0)),
+                       sanca=("marrom", 1), porta=("marrom", 2), porta_tipo="rustica", batente=("marrom", 1),
+                       moldura=("marrom", 1), azulejo=(("creme", 2), ("laranja", 0), ("marrom", 2), 8, 8),
+                       desc="tudo em madeira (lambri com nós); portas rústicas de tábuas com travessa em Z"),
+    "casa_reboco": dict(alto=tinta(("branco", 2), ("conc", 3), 1307, 0.03), rodape=(3, ("asf", 2)),
+                        sanca=("branco", 2), porta=("conc", 3), porta_tipo="lisa_metal", batente=("conc", 3),
+                        moldura=("asf", 2), azulejo=(("conc", 3), ("conc", 2), None, 12, 8),
+                        desc="branca lisa, rodapé grafite fino; portas lisas cinza com puxador de metal"),
+    "casa_verde": dict(alto=pap_folhas(1308), baixo=tinta(("creme", 2), ("creme", 1), 1309), rail=(30, 32, ("creme", 3)),
+                       rodape=(5, ("creme", 1)), sanca=("creme", 3), porta=("creme", 3), porta_tipo="almofada",
+                       batente=("creme", 3), moldura=("creme", 3),
+                       azulejo=(("verde", 5), ("verde", 4), ("creme", 3), 8, 8),
+                       desc="papel verde de raminhos sobre barrado creme; portas creme"),
+    "casa_velha": dict(alto=pap_velho(1310), rodape=(8, ("marrom", 1)), sanca=("creme", 1), porta=("marrom", 2),
+                       porta_tipo="almofada_gasta", batente=("marrom", 1), moldura=("marrom", 1),
+                       azulejo=(("creme", 2), ("creme", 1), ("verde", 3), 8, 8), velho=True,
+                       desc="papel antigo em losangos descascando, umidade, rodapé alto; portas almofadadas gastas"),
+}
+CASA_INT_TIPOS = [("", t) for t in ("lisa", "porta", "porta_aberta", "janela_noite", "janela_dia", "tabuas")] + \
+                 [("azulejo", t) for t in ("lisa", "porta", "porta_aberta", "janela_noite", "janela_dia")]
+Z_AZULEJO = 52  # azulejo até ~1,9 m; pintura acima
+
+
+def casa_azulejo(cfg):
+    tile, alt, faixa, w, h = cfg["azulejo"]
+    velho = cfg.get("velho")
+
+    def f(L, z):
+        i, zi = int(L), int(z)
+        if faixa and 36 <= z < 38:
+            return faixa
+        if i % w == 0 or zi % h == 0:
+            return ("conc", 1) if velho and rnd(i, zi, 1311) < 0.3 else ("conc", 2)  # rejunte
+        if velho and rnd(i // w, zi // h, 1312) < 0.06:
+            return ("conc", 1)  # azulejo caído
+        if velho and abs((L % w) - (z % h) * 0.8) < 0.4 and rnd(i // w, zi // h, 1313) < 0.3:
+            return ("asf", 3)  # trinca
+        if cfg["azulejo"][1] == ("azul", 2):  # xadrez (casa branca)
+            return alt if (i // w + zi // h) % 2 else tile
+        if z < 10 and rnd(i, zi, 1314) < (10 - z) / 30:
+            return ("creme", 1)
+        return alt if rnd(i // w, zi // h, 1315) < 0.12 else tile
+    return f
+
+
+def casa_finish(estilo, acab=""):
+    """Material da parede de dentro (k, L, A, z)."""
+    cfg = CASA_INT[estilo]
+    H = ANDAR
+    azul = casa_azulejo(cfg)
+
+    def m(k, L, A, z):
+        if k == "top":
+            return cfg["sanca"]
+        if z >= H - 3:
+            return cfg["sanca"] if z < H - 1 else (cfg["sanca"][0], max(0, cfg["sanca"][1] - 1))
+        rh, rc = cfg["rodape"]
+        if acab == "azulejo":
+            if z < Z_AZULEJO:
+                return azul(L, z)
+            if z < Z_AZULEJO + 1:
+                return ("conc", 3)
+            return cfg["alto"](L, z)
+        if z < rh:
+            return (rc[0], min(rc[1] + 1, 4)) if z >= rh - 1 else rc
+        rail = cfg.get("rail")
+        if rail and rail[0] <= z < rail[1]:
+            return rail[2] if z >= rail[0] + 1 else (rail[2][0], max(0, rail[2][1] - 1))
+        if rail and z < rail[0] and "baixo" in cfg:
+            return cfg["baixo"](L, z)
+        return cfg["alto"](L, z)
+    return m
+
+
+def casa_porta_int(cfg, L, z, gasta_seed=0):
+    """Porta interna fechada (L 2..14, vão DOOR_H) no estilo da casa."""
+    if not (2 <= L < 14 and z < DOOR_H + 2):
+        return None
+    if L < 3 or L >= 13 or z >= DOOR_H:
+        return cfg["batente"]
+    pr, pl = cfg["porta"]
+    dk = (pr, max(0, pl - 1))
+    t = cfg["porta_tipo"]
+    if t == "lisa_metal":
+        if 9 <= L < 12 and 27 <= z < 28.5:
+            return ("conc", 4)
+        if 9 <= L < 10 and 25 <= z < 30:
+            return ("conc", 4)
+        return (pr, pl) if rnd(int(L), int(z), 1316) > 0.03 else dk
+    if 10 <= L < 11.5 and 26 <= z < 29:
+        return ("ambar", 2) if t != "rustica" else ("asf", 1)
+    if t == "lisa":
+        return (pr, pl) if rnd(int(L), int(z) // 3, 1317) > 0.12 else dk
+    if t == "rustica":
+        if int(z) in (10, 11, 46, 47) or abs((z - 12) - (L - 3) * 3.3) < 1.6 and 12 <= z < 46:
+            return ("marrom", 1)  # travessas em Z
+        if int(L) % 3 == 0:
+            return ("marrom", 1)
+        return (pr, pl) if rnd(int(L), int(z), 1318) > 0.1 else dk
+    # almofadada (4 almofadas); gasta: arranhões e pintura saindo
+    if t == "almofada_gasta" and rnd(int(L), int(z), 1319) < 0.07:
+        return ("creme", 1)
+    if (5 <= L < 11 and int(z) in (8, 26, 30, 50)) or (int(L) in (5, 10) and 8 <= z < 50) or \
+            (int(L) == 8 and (8 <= z < 26 or 30 <= z < 50)):
+        return dk
+    return (pr, pl) if rnd(int(L), int(z), 1320) > 0.05 else dk
+
+
+def casa_janela_int(cfg, L, z, luz, seed=0):
+    """Janela de guilhotina vista de dentro: moldura do estilo, travessa, luz de fora."""
+    if not (2 <= L < 14 and 22 <= z < 57):
+        return None
+    if z < 24:
+        return cfg["moldura"] if z >= 23 else (cfg["moldura"][0], max(0, cfg["moldura"][1] - 1))  # peitoril
+    if L < 3 or L >= 13 or z >= 54 or 38.5 <= z < 40:
+        return cfg["moldura"]
+    return win_light(L, z, 3, 13, 24, 54, luz, seed)
+
+
+def tabuas_janela(L, z, seed=1321):
+    """Janela tapada por dentro: tábuas pregadas, fresta de luz entre elas."""
+    if not (1 <= L < 15 and 20 <= z < 59):
+        return None
+    k = int((z - 20) // 6)
+    v = (z - 20 + (L - 8) * 0.1 * (1 if k % 2 else -1)) % 6
+    if v < 0.9:
+        return ("ambar", 0) if rnd(int(L), k, seed) < 0.5 else ("escuro", 0)  # fresta
+    if int(L) in (2, 13) and 2.5 <= v < 3.5:
+        return ("conc", 3)  # prego
+    return [("marrom", 2), ("marrom", 3), ("creme", 1), ("marrom", 2), ("terra", 2)][(k + seed) % 5] \
+        if rnd(int(L), int(z), seed + 1) > 0.07 else ("marrom", 1)
+
+
+def casa_int_boxes(estilo, acab, tipo, o):
+    """Parede cheia de dentro (fundo do cômodo), bloco na borda de trás da célula."""
+    cfg = CASA_INT[estilo]
+    H = ANDAR
+    T = WALL_T
+    base = casa_finish(estilo, acab)
+    if tipo == "porta_aberta":
+        frame = cfg["batente"]
+
+        def m(k, L, A, z):
+            if k == "end" and L <= 3.5 and z < DOOR_H:
+                return frame
+            if k == "side" and z < DOOR_H + 2 and (2 <= L < 14):
+                return frame
+            return base(k, L, A, z)
+        pr, pl = cfg["porta"]
+
+        def folha(k, L, A, z):
+            if k == "top":
+                return (pr, min(pl + 1, 4))
+            if k == "end" and WALL_T + 8 <= A < WALL_T + 9 and 26 <= z < 29:
+                return ("ambar", 2)
+            if k == "end" and cfg["porta_tipo"] in ("almofada", "almofada_gasta") and \
+                    (int(A) in (WALL_T + 2, WALL_T + 8) or int(z) in (8, 30, 50)):
+                return (pr, max(0, pl - 1))
+            return (pr, pl)
+        soleira = S(cfg["batente"], (cfg["batente"][0], max(0, cfg["batente"][1] - 1)))
+        return [Box(0, 0, 0, 3, T, H, m), Box(13, 0, 0, 16, T, H, m), Box(3, 0, DOOR_H, 13, T, H, m),
+                Box(3, 0, 0, 13, T, 0.6, soleira), Box(3, T, 0, 4.5, T + 10, DOOR_H - 1, folha)]
+
+    def m(k, L, A, z):
+        if k == "side":
+            c = None
+            if tipo == "porta":
+                c = casa_porta_int(cfg, L, z)
+            elif tipo.startswith("janela_"):
+                c = casa_janela_int(cfg, L, z, tipo[7:], seed=len(estilo))
+            elif tipo == "tabuas":
+                c = tabuas_janela(L, z)
+                if c is None:
+                    c = casa_janela_int(cfg, L, z, "dia")
+            if c:
+                return c
+        return base(k, L, A, z)
+    b = [Box(0, 0, 0, CELL, T, H, m)]
+    if tipo == "tabuas":
+        b.append(Box(1, T, 19, 15, T + 1, 59, lambda k, L, A, z: tabuas_janela(L, z) or ("marrom", 2)))
+    return b
+
+
+def casa_corte_boxes(estilo, corte, porta=False, canto=False):
+    """Parede cortada da casa (frente do mapa e divisórias); tampa escura = corte."""
+    h = CORTE_H[corte]
+    base = casa_finish(estilo)
+    cfg = CASA_INT[estilo]
+    T = WALL_T
+
+    def m(k, L, A, z):
+        if k == "top":
+            if A < 0.8 or A >= T - 0.8 or (canto and (L < 0.8 or L >= T - 0.8)):
+                return cfg["sanca"]
+            return ("escuro", 1)
+        return base(k, L + (6 if canto else 0), A, z)
+    if canto:
+        return [Box(0, 0, 0, T, T, h, m)]
+    if porta:
+        soleira = S(cfg["batente"], (cfg["batente"][0], max(0, cfg["batente"][1] - 1)))
+        return [Box(0, 0, 0, 3, T, h, m), Box(13, 0, 0, 16, T, h, m), Box(3, 0, 0, 13, T, 0.6, soleira)]
+    return [Box(0, 0, 0, CELL, T, h, m)]
+
+
+# --- igreja por dentro ---
+
+def igreja_finish():
+    pedra = clad_pedra(1330, 7)
+    H = IGREJA_INT_H
+
+    def m(k, L, A, z):
+        if k == "top":
+            return ("conc", 3)
+        i, zi = int(L), int(z)
+        if z >= H - 6:
+            return ("conc", 4) if z >= H - 3 or i % 4 else ("conc", 2)  # cornija
+        if z < 12:
+            return pedra(L, z) if z < 11 else ("conc", 4)  # barrado de pedra
+        n = vnoise(L / 8, z / 8, 1331)
+        if abs(n - 0.5) < 0.012 and z > 30:
+            return ("conc", 1)  # trinca no reboco
+        if z < 30 and rnd(i, zi, 1332) < (30 - z) / 90:
+            return ("creme", 1)  # umidade
+        if n < 0.18:
+            return ("creme", 2)
+        return ("creme", 3) if rnd(i, zi, 1333) > 0.05 else ("creme", 2)
+    return m
+
+
+def igreja_int_feature(tipo, L, z):
+    if tipo in ("janela_noite", "janela_dia", "janela_quebrada", "tabuas"):
+        if ogiva(L, z, 8, 5, 86) and z >= 40:
+            if not ogiva(L, z, 8, 4, 86) or z < 44:
+                return ("conc", 4)
+            if tipo == "tabuas" and z < 96:
+                k2 = int((z - 44) // 6)
+                if (z - 44) % 6 < 0.8:
+                    return ("ambar", 0)
+                return ("marrom", 2 + (k2 % 2))
+            if tipo == "janela_quebrada":
+                d = math.hypot((L - 8) * 1.6, z - 66) + (rnd(int(L), int(z), 1334) - 0.5) * 6
+                if d < 12:
+                    return ("escuro", 0) if d < 10 else ("vidro", 2)
+            c = vitral(L, z, 4, 12, 44, 100, 1335)
+            if tipo == "janela_noite":
+                return c if c[0] == "escuro" else (c[0], max(0, c[1] - 1))
+            return c
+        if 3 <= L < 13 and 38 <= z < 40:
+            return ("conc", 4)
+    if tipo in ("porta", "porta_aberta") and ogiva(L, z, 8, 5.5, 50):
+        if not ogiva(L, z, 8, 4.5, 50):
+            return ("conc", 4)
+        if tipo == "porta_aberta":
+            return ("escuro", 0) if rnd(int(L), int(z), 1336) > 0.05 else ("asf", 0)
+        if int(z) in (14, 36) or abs(L - 8) < 0.4:
+            return ("asf", 1)
+        return ("marrom", 1) if int(L) % 3 else ("marrom", 0)
+    if tipo == "via_sacra" and 4 <= L < 12 and 50 <= z < 64:
+        if L < 4.8 or L >= 11.2 or z < 50.8 or z >= 63.2:
+            return ("marrom", 1)
+        if 7.5 <= L < 8.5 and 52 <= z < 61 or 6 <= L < 10 and 57 <= z < 58:
+            return ("marrom", 3)  # cruzinha
+        return ("creme", 2) if z > 58 else ("creme", 1)
+    return None
+
+
+IGREJA_INT_TIPOS = ("lisa", "porta", "porta_aberta", "janela_noite", "janela_dia", "janela_quebrada", "tabuas",
+                    "coluna", "via_sacra")
+
+
+def igreja_int_boxes(tipo, o):
+    H = IGREJA_INT_H
+    T = WALL_T
+    base = igreja_finish()
+
+    def m(k, L, A, z):
+        if k == "side":
+            c = igreja_int_feature(tipo, L, z)
+            if c:
+                return c
+        return base(k, L, A, z)
+    b = [Box(0, 0, 0, CELL, T, H, m)]
+    if tipo == "coluna":  # pilastra com base e capitel
+        pedra = clad_pedra(1337, 7)
+        pm = lambda k, L, A, z: ("conc", 4) if k == "top" else (pedra(L, z) if z < 12 else
+                                                                 (("conc", 3) if int(z) % 12 else ("conc", 2)))
+        b += [Box(3, T, 0, 13, T + 5, 12, pm), Box(4, T, 12, 12, T + 4, H - 14, pm),
+              Box(3, T, H - 14, 13, T + 5, H - 8, S(("conc", 4), ("conc", 3)))]
+    if tipo == "porta_aberta":  # folha aberta para dentro
+        b.append(Box(2.5, T, 0, 4, T + 10, 56, lambda k, L, A, z: ("marrom", 1) if int(z) in (14, 36) else ("marrom", 2)))
+    if tipo in ("porta", "porta_aberta"):
+        b.append(Box(2, T, 0, 14, T + 4, 2, ("conc", 3)))  # soleira de pedra
+    return b
+
+
+def igreja_corte_boxes(corte, porta=False, canto=False):
+    h = CORTE_H[corte]
+    base = igreja_finish()
+    T = WALL_T
+
+    def m(k, L, A, z):
+        if k == "top":
+            if A < 0.8 or A >= T - 0.8 or (canto and (L < 0.8 or L >= T - 0.8)):
+                return ("conc", 3)
+            return ("escuro", 1)
+        return base(k, L + (6 if canto else 0), A, z)
+    if canto:
+        return [Box(0, 0, 0, T, T, h, m)]
+    if porta:
+        return [Box(0, 0, 0, 3, T, h, m), Box(13, 0, 0, 16, T, h, m), Box(3, 0, 0, 13, T, 0.6, S(("conc", 3), ("conc", 2)))]
+    return [Box(0, 0, 0, CELL, T, h, m)]
+
+
+# --- pisos ---
+
+def floor_assoalho(seed, cor=("marrom", 2), cor2=("marrom", 3), junta=("marrom", 0), gasto=0.0, larg=4):
+    """Assoalho de tábuas ao longo de L, emendas desencontradas (sem emenda entre células)."""
+    def m(k, L, A, z):
+        i, j = int(L), int(A)
+        r = j // larg
+        if j % larg == 0:
+            return junta
+        off = (r * 7 + 3) % 16
+        if i == off or (i == 0 and off > 2):
+            return junta
+        seg = 0 if i < off else 1
+        c = cor if rnd(r, seg, seed) < 0.55 else cor2
+        if gasto and vnoise(L / 5, A / 5, seed + 1, period=None) < gasto:
+            c = (c[0], max(0, c[1] - 1))
+        if rnd(i, j, seed + 2) < 0.07:
+            c = (c[0], max(0, c[1] - 1))  # veio
+        return c
+    return m
+
+
+def floor_xadrez_casa(seed, a, b, q=8, gasto=0.12):
+    def m(k, L, A, z):
+        i, j = int(L), int(A)
+        c = a if (i // q + j // q) % 2 == 0 else b
+        if vnoise(L / 5, A / 5, seed) < gasto:
+            return (c[0], max(0, c[1] - 1))
+        return c if rnd(i, j, seed + 1) > 0.05 else (c[0], max(0, c[1] - 1))
+    return m
+
+
+def floor_terracota(seed):
+    def m(k, L, A, z):
+        i, j = int(L), int(A)
+        if i % 8 == 0 or j % 8 == 0:
+            return ("creme", 0)
+        r = rnd(i // 8, j // 8, seed)
+        c = ("laranja", 0) if r < 0.5 else (("terra", 2) if r < 0.8 else ("terra", 3))
+        return c if rnd(i, j, seed + 1) > 0.08 else ("terra", 1)
+    return m
+
+
+def floor_hidraulico(seed):
+    """Ladrilho hidráulico 8 x 8: losango azul, cantos creme, borda cinza."""
+    def m(k, L, A, z):
+        u, v = L % 8, A % 8
+        if int(u) == 0 or int(v) == 0:
+            return ("conc", 1)
+        d = abs(u - 4) + abs(v - 4)
+        if d < 1.2:
+            return ("ambar", 1)
+        if d < 2.6:
+            return ("azul", 1)
+        if d < 3.2:
+            return ("creme", 3)
+        if min(u, v, 8 - u, 8 - v) < 1.6:
+            return ("conc", 2)
+        return ("creme", 2) if rnd(int(L), int(A), seed) > 0.08 else ("creme", 1)
+    return m
+
+
+def floor_porcelanato(seed):
+    def m(k, L, A, z):
+        i, j = int(L), int(A)
+        if i % 16 == 0 or j % 16 == 0:
+            return ("conc", 2)
+        if (L + A * 0.5) % 11 < 0.8:
+            return ("branco", 2)  # reflexo
+        return ("conc", 3) if vnoise(L / 6, A / 6, seed) > 0.2 else ("conc", 2)
+    return m
+
+
+def floor_igreja(seed, barro=0.0):
+    """Lajotas de pedra 8 x 8 em xadrez creme e cinza (nave)."""
+    def m(k, L, A, z):
+        i, j = int(L), int(A)
+        if i % 8 == 0 or j % 8 == 0:
+            return ("conc", 1)
+        if barro and vnoise(L / 4, A / 4, seed) < barro:
+            return ("terra", 2) if rnd(i, j, seed) < 0.6 else ("creme", 1)
+        c = ("creme", 2) if (i // 8 + j // 8) % 2 == 0 else ("conc", 2)
+        if rnd(i, j, seed + 1) < 0.07:
+            c = (c[0], c[1] - 1)
+        return c
+    return m
+
+
+_PISO_NAVE = floor_igreja(1340)
+
+
+def floor_tapete_igreja(k, L, A, z):
+    """Passadeira azul com borda âmbar ao longo de L (corredor da nave)."""
+    i, j = int(L), int(A)
+    if A < 1.5 or A >= 14.5:
+        return _PISO_NAVE(k, L, A, z)
+    if A < 3 or A >= 13:
+        return ("ambar", 0) if (i + j) % 4 else ("ambar", 1)
+    if (i % 8 == 4 and abs(A - 8) < 2.5 and abs(A - 8) < 3 - abs(L % 8 - 4)) or abs(A - 8) < 0.5 and i % 8 == 4:
+        return ("ambar", 0)  # losango bordado
+    return ("azul", 1) if rnd(i, j, 1341) > 0.1 else ("azul", 0)
+
+
+# --- decalques ---
+
+def decal_casa(seed, lx, ly, kind):
+    """tapete_oval, tapete, tapete_estrada, brinquedos, cartas, cobertores, cera."""
+    g = {}
+    R = 2
+
+    def put(x, y, col):
+        if 0 <= x < lx and 0 <= y < ly:
+            g[(int(x * R), int(y * R))] = col
+
+    def rect(cx, cy, w, h, ang, colf):
+        ca, sa = math.cos(ang), math.sin(ang)
+        rr = int(max(w, h) * R) + 2
+        for a in range(-rr, rr + 1):
+            for b in range(-rr, rr + 1):
+                x, y = cx + a / R, cy + b / R
+                u = (x - cx) * ca + (y - cy) * sa
+                v = -(x - cx) * sa + (y - cy) * ca
+                if abs(u) <= w / 2 and abs(v) <= h / 2:
+                    c = colf(u, v)
+                    if c:
+                        put(x, y, c)
+
+    if kind == "tapete_oval":  # trançado em anéis
+        cs = [("terra", 2), ("creme", 2), ("azul", 1), ("ambar", 0), ("verde", 3), ("creme", 1)]
+        for a in range(int(lx * R)):
+            for b in range(int(ly * R)):
+                x, y = a / R, b / R
+                d = math.hypot((x - lx / 2) / (lx / 2 - 1), (y - ly / 2) / (ly / 2 - 1))
+                if d < 1:
+                    ring = int(d * 7)
+                    c = cs[(ring + seed) % len(cs)]
+                    if int(x * 2 + y) % 3 == 0:
+                        c = (c[0], max(0, c[1] - 1))
+                    put(x, y, c)
+    elif kind == "tapete":  # retangular com barra
+        for a in range(int(lx * R)):
+            for b in range(int(ly * R)):
+                x, y = a / R, b / R
+                e = min(x - 2, y - 2, lx - 2 - x, ly - 2 - y)
+                if e < 0:
+                    if e > -1 and int(x + y) % 2 == 0:
+                        put(x, y, ("creme", 2))  # franja
+                    continue
+                if e < 2:
+                    put(x, y, ("ambar", 0))
+                elif e < 3:
+                    put(x, y, ("creme", 2))
+                else:
+                    u, v = (x - lx / 2), (y - ly / 2)
+                    if abs(abs(u) * 0.7 + abs(v) - 6) < 1:
+                        put(x, y, ("ambar", 1))
+                    else:
+                        put(x, y, ("verde", 2) if seed % 2 else ("azul", 0))
+    elif kind == "tapete_estrada":  # tapete de brincar: ruas, casinhas
+        for a in range(int(lx * R)):
+            for b in range(int(ly * R)):
+                x, y = a / R, b / R
+                if x < 1 or y < 1 or x >= lx - 1 or y >= ly - 1:
+                    put(x, y, ("azul", 1))
+                    continue
+                rua = abs(y - ly * 0.45) < 2.5 or abs(x - lx * 0.3) < 2.5 or abs(x - lx * 0.75) < 2.5
+                if rua:
+                    tr = (abs(y - ly * 0.45) < 0.3 and int(x) % 3 == 0) or \
+                         ((abs(x - lx * 0.3) < 0.3 or abs(x - lx * 0.75) < 0.3) and int(y) % 3 == 0)
+                    put(x, y, ("branco", 2) if tr else ("asf", 3))
+                elif (int(x) // 5 + int(y) // 4) % 5 == 0 and int(x) % 5 < 3 and int(y) % 4 < 3:
+                    put(x, y, ("ambar", 1) if int(x) % 2 else ("azul", 2))  # casinhas
+                else:
+                    put(x, y, ("verde", 4) if rnd(int(x), int(y), seed) > 0.1 else ("verde", 3))
+    elif kind == "brinquedos":
+        cs = [("azul", 2), ("ambar", 2), ("verde", 4), ("laranja", 1), ("branco", 2)]
+        for t in range(14):
+            cx, cy = 2 + rnd(seed, t, 1) * (lx - 4), 2 + rnd(seed, t, 2) * (ly - 4)
+            c = cs[t % len(cs)]
+            ang = rnd(seed, t, 3) * 3.14
+            if t % 4 == 0:  # carrinho
+                rect(cx, cy, 4, 2, ang, lambda u, v, c=c: ("escuro", 1) if abs(u) > 1.2 and abs(v) > 0.6 else c)
+            elif t % 4 == 1:  # bloco
+                rect(cx, cy, 1.6, 1.6, ang, lambda u, v, c=c: c)
+            elif t % 4 == 2:  # lápis de cor
+                rect(cx, cy, 3.5, 0.7, ang, lambda u, v, c=c: ("creme", 3) if u > 1.3 else c)
+            else:  # desenho
+                rect(cx, cy, 5, 4, ang, lambda u, v, c=c, t=t: c if abs(v + math.sin(u * 2 + t) * 1.2) < 0.4 else ("branco", 2))
+    elif kind == "cartas":
+        for t in range(7):
+            cx, cy = 2.5 + rnd(seed, t, 1) * (lx - 5), 2.5 + rnd(seed, t, 2) * (ly - 5)
+            ang = rnd(seed, t, 3) * 3.14
+            env = t % 2 == 0
+
+            def fol(u, v, env=env, t=t):
+                if env:
+                    if u > 1.3 and v < -0.6:
+                        return ("azul", 1)  # selo
+                    if abs(abs(u) * 0.6 - v - 0.4) < 0.35:
+                        return ("creme", 1)  # aba
+                    return ("creme", 3)
+                if abs(v) < 1.5 and int((v + 3) * 2) % 2 == 0 and abs(u) < 2.0 and rnd(int(u * 4), t, 1342) < 0.7:
+                    return ("azul", 0)  # letra à caneta
+                return ("branco", 2)
+            rect(cx, cy, 5.5 if env else 4.5, 3.6 if env else 5.5, ang, fol)
+    elif kind == "cobertores":
+        cs = [(("azul", 1), ("creme", 2)), (("verde", 3), ("ambar", 0)), (("marrom", 2), ("creme", 1)),
+              (("ambar", 0), ("marrom", 1))]
+        for t in range(4):
+            cx, cy = lx * (0.25 + 0.5 * (t % 2)) + (rnd(seed, t, 1) - 0.5) * 4, ly * (0.3 + 0.4 * (t // 2)) + (rnd(seed, t, 2) - 0.5) * 3
+            a, b2 = cs[(t + seed) % 4]
+            ang = rnd(seed, t, 3) * 1.2 - 0.6
+
+            def cob(u, v, a=a, b2=b2, t=t):
+                if (int(u + 10) // 2 + int(v + 10) // 2) % 2 == 0 and (int(u + 10) % 2 == 0 or int(v + 10) % 2 == 0):
+                    return b2  # xadrez
+                d = math.sin(u * 0.8 + v * 0.6 + t)
+                return (a[0], max(0, a[1] - 1)) if d > 0.7 else a
+            rect(cx, cy, lx * 0.42, ly * 0.32, ang, cob)
+            if t % 2 == 0:  # travesseiro
+                rect(cx - lx * 0.17, cy - 1, 3.5, 2.5, ang, lambda u, v: ("branco", 2) if u + v < 1 else ("branco", 1))
+    elif kind == "cera":  # pingos de cera, fósforos queimados
+        for t in range(18):
+            cx, cy = 2 + rnd(seed, t, 1) * (lx - 4), 2 + rnd(seed, t, 2) * (ly - 4)
+            r0 = 0.6 + rnd(seed, t, 3) * 1.4
+            for a in range(-6, 7):
+                for b in range(-6, 7):
+                    x, y = cx + a / R, cy + b / R
+                    if math.hypot(x - cx, y - cy) < r0:
+                        put(x, y, ("creme", 3) if (a + b) % 3 else ("branco", 2))
+        for t in range(8):
+            cx, cy = 2 + rnd(seed, t, 4) * (lx - 4), 2 + rnd(seed, t, 5) * (ly - 4)
+            ang = rnd(seed, t, 6) * 3.14
+            rect(cx, cy, 2.5, 0.5, ang, lambda u, v: ("escuro", 1) if u > 0.8 else ("creme", 1))
+
+    def m(k, L, A, z):
+        return g.get((int(L * R), int(A * R)))
+    return m
+
+
+# --- escada dos sobrados ---
+
+ESC_N = 12  # degraus
+ESC_P = 8  # piso (px ao longo de L)
+ESC_A = 21  # largura útil (A de WALL_T + 0.5 a 21)
+
+
+def escada_casa_boxes(cor=("marrom", 2), lado=("creme", 2)):
+    """Escada interna (6 x 2) encostada na parede de trás: sobe um andar para -L (o topo fica na ponta -L,
+    o pé na ponta +L, de frente para a câmera); corrimão do lado +A, lateral fechada com almofadas."""
+    T = WALL_T
+    rise = ANDAR / ESC_N
+    r, l = cor
+    l1 = ESC_N * ESC_P
+
+    def degrau(k, L, A, z):
+        if k == "top":
+            if L % ESC_P < 1:
+                return ("creme", 3)  # bocel claro (lê cada degrau)
+            return (r, min(l + 1, 3)) if rnd(int(L), int(A), 1350) > 0.1 else (r, l)
+        if k == "side":
+            if int(z) % 19 == 0 or int(L) % 24 == 0:
+                return (lado[0], max(0, lado[1] - 1))  # almofadas da lateral
+            return lado
+        return (r, max(0, l - 1)) if z % rise > rise - 1 else (r, l)  # espelho do degrau
+    b = []
+    for s in range(ESC_N):
+        b.append(Box(s * ESC_P, T + 0.5, 0, (s + 1) * ESC_P, ESC_A, (ESC_N - s) * rise, degrau))
+    ferro = lambda k, L, A, z: ("marrom", 1) if k != "top" else ("marrom", 3)
+    b.append(Box(l1 - 2.5, ESC_A - 0.5, 0, l1, ESC_A + 2, rise + 30, ferro))  # pilar de saída
+    zc = lambda L: (ESC_N - L / ESC_P) * rise + 24  # linha do corrimão
+    for s in range(ESC_N):
+        zt = (ESC_N - s) * rise
+        b.append(Box(s * ESC_P + 3, ESC_A, zt, s * ESC_P + 4, ESC_A + 1, zc(s * ESC_P + 3.5), ferro))  # balaústres
+    for L in range(0, l1 - 2):
+        b.append(Box(L, ESC_A - 0.5, zc(L + 0.5), L + 1, ESC_A + 1.5, zc(L + 0.5) + 2, ferro))  # corrimão
+    return b
+
+
+def escada_descida_render(oo):
+    """Vão da escada visto do andar de cima (mesma posição da escada_casa de baixo): chega-se pela ponta
+    -L e os degraus descem para +L, recortados no piso; guarda-corpo no lado +A e na ponta +L."""
+    T = WALL_T
+    rise = ANDAR / ESC_N
+    a0, a1, l1 = T + 0.5, ESC_A, ESC_N * ESC_P
+    fundo = -44  # o resto do poço fica escuro
+    escala = [("marrom", 2), ("marrom", 1), ("marrom", 0), ("asf", 0), ("escuro", 1), ("escuro", 0)]
+
+    def degrau(k, L, A, z):
+        n = min(len(escala) - 1, int(-z // 8))
+        if k == "top" and L % ESC_P < 1 and n < 3:
+            return ("creme", 2) if n == 0 else escala[n - 1]  # bocel
+        if k == "end":
+            return escala[min(len(escala) - 1, n + 1)]
+        return escala[n]
+
+    def poco(k, L, A, z):
+        return escala[min(len(escala) - 1, int(-z // 8) + 1)]
+    pit = [Box(0, 0, fundo, l1, a0, 0, poco), Box(-4, a0, fundo, 0, a1, 0, poco)]
+    for s in range(ESC_N):
+        zt = -(s + 1) * rise
+        if zt > fundo:
+            pit.append(Box(s * ESC_P, a0, fundo, (s + 1) * ESC_P, a1, zt, degrau))
+    ferro = lambda k, L, A, z: ("marrom", 1) if k != "top" else ("marrom", 3)
+    rail = [Box(0, a1, 0, l1 + 1.5, a1 + 1.5, 1.5, ferro), Box(l1, a0, 0, l1 + 1.5, a1 + 1.5, 1.5, ferro)]
+    for l in range(3, l1, 6):
+        rail.append(Box(l, a1, 0, l + 1, a1 + 1, 22, ferro))
+    for a in range(int(a0) + 2, int(a1), 6):
+        rail.append(Box(l1 + 0.5, a, 0, l1 + 1.5, a + 1, 22, ferro))
+    rail += [Box(l1, a0, 22, l1 + 1.5, a1 + 1.5, 24, ferro), Box(0, a1 - 0.5, 22, l1 + 1.5, a1 + 1.5, 24, ferro),
+             Box(0, a1 - 0.5, 0, 2.5, a1 + 2, 30, ferro)]
+    none = lambda k, L, A, z: None
+    cw, ch = (6, 2) if oo == "x" else (2, 6)
+    allb = pit + rail
+    img, anc = render(allb, cw, ch, oo)
+    only_rail = [Box(b.l0, b.a0, b.z0, b.l1, b.a1, b.z1, none) for b in pit] + rail
+    img_r, anc_r = render(only_rail, cw, ch, oo)
+    assert anc == anc_r and img.shape == img_r.shape
+    H, W = img.shape[:2]
+    ax, ay = anc
+    SX, SY = np.meshgrid(np.arange(W) + 0.5 - ax, np.arange(H) + 0.5 - ay)
+    X, Y = SY + SX / 2, SY - SX / 2
+    L, A = (X, Y) if oo == "x" else (Y, X)
+    dentro = (L >= 0) & (L < l1) & (A >= a0) & (A < a1)
+    corta = ~dentro & (img_r[:, :, 3] == 0)
+    out = img.copy()
+    out[corta] = 0
+    return out, anc, allb
+
+
+# --- mobília comum ---
+
+def tecido(cor, seed, costura=()):
+    """Estofado liso com costuras em L."""
+    def m(k, L, A, z):
+        for c in costura:
+            if c <= L < c + 0.8:
+                return (cor[0], max(0, cor[1] - 1))
+        if rnd(int(L), int(A), int(z), seed) < 0.06:
+            return (cor[0], max(0, cor[1] - 1))
+        return (cor[0], min(cor[1] + 1, 4)) if k == "top" and rnd(int(L), int(A), seed + 1) < 0.08 else cor
+    return m
+
+
+def manta(a, b2):
+    """Manta xadrez."""
+    def m(k, L, A, z):
+        u = int(L) // 2 + (int(A) // 2 if k == "top" else int(z) // 2)
+        return b2 if u % 3 == 0 else a
+    return m
+
+
+def sofa_boxes(cor=("verde", 3), seed=1360):
+    T = WALL_T
+    tec = tecido(cor, seed, (17, 30))
+    esc = tecido((cor[0], max(0, cor[1] - 1)), seed + 1)
+    pe = ("marrom", 0)
+    b = [Box(3, T + 2, 0, 5, T + 4, 3, pe), Box(43, T + 2, 0, 45, T + 4, 3, pe),
+         Box(3, 25, 0, 5, 27, 3, pe), Box(43, 25, 0, 45, 27, 3, pe),
+         Box(1, T + 1, 3, 47, 28, 8, esc),
+         Box(5, T + 7, 8, 43, 28, 13, tec),
+         Box(1, T + 1, 8, 47, T + 7, 30, esc),
+         Box(5, T + 7, 13, 43, T + 10, 26, tecido(cor, seed + 2, (17, 30))),
+         Box(1, T + 1, 8, 5, 28, 20, esc), Box(43, T + 1, 8, 47, 28, 20, esc)]
+    return b
+
+
+def poltrona_casa_boxes(cor=("azul", 1), com_manta=False, seed=1361):
+    T = WALL_T
+    tec = tecido(cor, seed)
+    pe = ("marrom", 0)
+    b = [Box(3, T + 1, 0, 4, T + 2, 3, pe), Box(12, T + 1, 0, 13, T + 2, 3, pe),
+         Box(3, 14, 0, 4, 15, 3, pe), Box(12, 14, 0, 13, 15, 3, pe),
+         Box(2, T + 1, 3, 14, 15, 11, tec), Box(2, T + 1, 11, 14, T + 4, 28, tec),
+         Box(1, T + 1, 3, 3, 15, 17, tec), Box(13, T + 1, 3, 15, 15, 17, tec)]
+    if com_manta:  # manta xadrez no encosto e no assento; chinelos
+        mt = manta(("ambar", 0), ("marrom", 1))
+        b += [Box(3, T + 3.5, 18, 13, T + 5, 29, mt), Box(3, T + 4, 11, 13, 15.5, 12.2, mt),
+              Box(3, 15, 4, 13, 15.8, 12, mt),
+              Box(4, 15.5, 0, 6.5, 19.5 - 3.5, 1.5, ("marrom", 2)), Box(8, 15.5, 0, 10.5, 16, 1.5, ("marrom", 2))]
+    return b
+
+
+def mesa_centro_boxes(seed=1362):
+    w = lambda k, L, A, z: wood(k, L, A, z, 2)
+    b = [Box(4, 4, 0, 6, 6, 9, w), Box(26, 4, 0, 28, 6, 9, w), Box(4, 10, 0, 6, 12, 9, w), Box(26, 10, 0, 28, 12, 9, w),
+         Box(3, 3, 9, 29, 13, 11, lambda k, L, A, z: wood(k, L, A, z, 2))]
+    b += [Box(6, 5, 11, 13, 10, 11.6, ("azul", 1)), Box(7, 6, 11.6, 14, 11, 12.1, ("branco", 2)),
+          Box(17, 5, 11, 21, 9, 11.4, ("creme", 2))]
+    b += cyl(24, 8, 1.5, 11, 14, cyl_mat("branco", 1, 24, 1.5, top=("terra", 1)))  # caneca
+    return b
+
+
+def estante_livros_boxes(seed=1363, vazia=0.0):
+    """Estante de livros (2 x 1), prateleiras na face +A."""
+    T = WALL_T
+    cores = [("azul", 1), ("verde", 3), ("marrom", 3), ("ambar", 0), ("creme", 2), ("azul", 0), ("terra", 2),
+             ("verde", 2), ("creme", 3), ("laranja", 0)]
+    pr = (0, 15, 29, 43, 57)
+
+    def m(k, L, A, z):
+        if k == "top":
+            return ("marrom", 3)
+        if k == "end":
+            return ("marrom", 2)
+        if L < 2 or L >= 30:
+            return ("marrom", 2)
+        for p0 in pr:
+            if p0 <= z < p0 + 2:
+                return ("marrom", 3) if z >= p0 + 1 else ("marrom", 1)
+        p = max(p0 for p0 in pr if p0 <= z)
+        u = int(L) + p
+        livro = int(u // 2)
+        if rnd(livro, p, seed) < vazia:
+            return ("marrom", 0)
+        h = 8 + rnd(livro, p, seed + 1) * 5
+        if z - p - 2 > h:
+            return ("marrom", 0)
+        c = cores[int(rnd(livro, p, seed + 2) * len(cores))]
+        if int(L) % 2 == 1 and rnd(livro, p, seed + 3) < 0.5:
+            c = (c[0], max(0, c[1] - 1))
+        if abs(z - p - 2 - h * 0.7) < 0.5:
+            return ("ambar", 1)  # título na lombada
+        return c
+    return [Box(1, T + 0.5, 0, 31, T + 9, 59, m)]
+
+
+def rack_tv_boxes(plana=False):
+    T = WALL_T
+    if plana:
+        rk = lambda k, L, A, z: ("asf", 3) if k == "top" else (("asf", 1) if int(L) in (10, 21) else ("asf", 2))
+        b = [Box(1, T + 1, 2, 31, T + 10, 12, rk), Box(3, T + 2, 0, 5, T + 4, 2, ("escuro", 1)),
+             Box(27, T + 2, 0, 29, T + 4, 2, ("escuro", 1)), Box(13, T + 3, 12, 19, T + 6, 13, ("asf", 1)),
+             Box(15.5, T + 3.5, 13, 16.5, T + 4.5, 17, ("asf", 1))]
+
+        def tela(k, L, A, z):
+            if k == "side":
+                if L < 3.6 or L >= 28.4 or z < 17.6 or z >= 34.4:
+                    return ("escuro", 1)
+                if (L - 4 + (34 - z)) % 13 < 1.2:
+                    return ("vidro", 1)  # reflexo
+                return ("vidro", 0)
+            return ("escuro", 1)
+        b.append(Box(3, T + 4, 17, 29, T + 5.5, 35, tela))
+        return b
+    w = lambda k, L, A, z: ("marrom", 3) if k == "top" else (("marrom", 1) if int(L) in (10, 21) or int(z) == 6 else ("marrom", 2))
+    b = [Box(1, T + 1, 0, 31, T + 11, 14, w)]
+    zc = 14
+
+    def gab(k, L, A, z):
+        if k == "side":
+            if 10 <= L < 20 and zc + 2 <= z < zc + 12:
+                d = ((L - 15) / 5) ** 2 + ((z - zc - 7) / 5) ** 2
+                if d > 0.95:
+                    return ("asf", 1)
+                return ("vidro", 0) if d > 0.2 else ("vidro", 1)
+            if 21 <= L < 22 and int(z) in (zc + 9, zc + 6):
+                return ("conc", 3)
+        if k == "top":
+            return ("marrom", 3)
+        return ("marrom", 2)
+    b += [Box(8, T + 3, zc, 23, T + 12, zc + 14, gab), Box(10, T + 1.5, zc + 2, 21, T + 3, zc + 12, ("asf", 2))]
+    for t in range(5):
+        b.append(Box(14 - t * 0.9, T + 6, zc + 14 + t * 2, 15 - t * 0.9, T + 7, zc + 16 + t * 2, ("conc", 3)))
+        b.append(Box(16 + t * 0.9, T + 6, zc + 14 + t * 2, 17 + t * 0.9, T + 7, zc + 16 + t * 2, ("conc", 3)))
+    return b
+
+
+def lareira_boxes(kind="pedra"):
+    """Lareira (2 x 1) com chaminé até o teto, consolo de madeira, cinzas e lenha."""
+    T = WALL_T
+    face = clad_pedra(1364, 6) if kind == "pedra" else clad_tijolo(1365)
+
+    def m(k, L, A, z):
+        if k == "top":
+            return ("conc", 2)
+        if k == "side" and 8 <= L < 24 and 3 <= z < 22:
+            if L < 9 or L >= 23 or z >= 21:
+                return ("asf", 1)
+            if z < 5:
+                return ("conc", 1) if rnd(int(L), int(z), 1366) > 0.3 else ("asf", 3)  # cinzas
+            if z < 9 and 10 <= L < 22 and abs((z - 5) - abs(L - 16) * 0.3) < 2:
+                return ("marrom", 1) if int(L) % 4 else ("terra", 1)  # lenha
+            return ("escuro", 0) if z > 12 else ("asf", 0)
+        return face(L, z)
+    b = [Box(2, 0, 0, 30, T + 7, ANDAR, m), Box(0, T + 7, 0, 32, T + 13, 3, S(("conc", 2), ("conc", 1))),
+         Box(1, T + 6, 26, 31, T + 9, 28.5, lambda k, L, A, z: wood(k, L, A, z, 2))]
+    b += [Box(4, T + 6.5, 28.5, 9, T + 7.5, 35, lambda k, L, A, z: ("ambar", 0) if (L < 4.8 or L >= 8.2 or z >= 34.2) else ("creme", 2)),
+          Box(22, T + 6.5, 28.5, 28, T + 7.5, 33, lambda k, L, A, z: ("marrom", 1) if (L < 22.8 or L >= 27.2 or z >= 32.2) else ("azul", 2))]
+    b += cyl(15, T + 7.5, 1, 28.5, 33, cyl_mat("creme", 3, 15, 1))  # vela apagada
+    return b
+
+
+def abajur_pe_boxes():
+    b = cyl(8, 8, 3, 0, 1.5, cyl_mat("asf", 2, 8, 3))
+    b.append(Box(7.5, 7.5, 1.5, 8.5, 8.5, 42, ("ambar", 0)))
+    for t in range(8):
+        r = 5.5 - t * 0.4
+        b += cyl(8, 8, r, 40 + t, 41 + t, cyl_mat("creme", 2, 8, r, top=("creme", 3)))
+    return b
+
+
+def quadros_familia_boxes():
+    """Três porta-retratos na parede (elevação 32)."""
+    def m(k, L, A, z):
+        if k != "side":
+            return ("marrom", 1)
+        for l0, l1, z0, z1, mold in ((1, 6, 38, 46, ("marrom", 1)), (7, 14, 34, 44, ("ambar", 0)), (3, 8, 48, 55, ("asf", 2))):
+            if l0 <= L < l1 and z0 <= z < z1:
+                if L < l0 + 0.8 or L >= l1 - 0.8 or z < z0 + 0.8 or z >= z1 - 0.8:
+                    return mold
+                cx = (l0 + l1) / 2
+                if (L - cx) ** 2 + (z - (z0 + z1) / 2 - 1) ** 2 < 2.2:
+                    return ("creme", 2)  # rosto
+                if z < (z0 + z1) / 2 - 1:
+                    return ("azul", 1) if l0 != 7 else ("verde", 3)
+                return ("creme", 3)
+        return None
+    return [Box(1, WALL_T, 34, 14, WALL_T + 0.8, 55, m)]
+
+
+def cortina_casa_boxes(cor=("creme", 2)):
+    """Cortinas abertas na janela da casa (z 20..58), varão. Elevação 20."""
+    def pano(k, L, A, z):
+        if k == "top":
+            return cor
+        f = int(L * 1.5) % 3
+        return (cor[0], max(0, cor[1] - 1)) if f == 0 else cor
+    return [Box(0.5, WALL_T, 20, 3.5, WALL_T + 2.5, 58, pano), Box(12.5, WALL_T, 20, 15.5, WALL_T + 2.5, 58, pano),
+            Box(0, WALL_T + 0.5, 58, 16, WALL_T + 1.5, 59.5, ("marrom", 1))]
+
+
+# --- cozinha ---
+
+def armario_cozinha_boxes(porta=("marrom", 2), tampo=("creme", 2), pia=False, seed=1370):
+    T = WALL_T
+    Z = Z_ARMARIO
+    pr, pl = porta
+
+    def corpo(k, L, A, z):
+        if k == "top":
+            return porta
+        if z < 3:
+            return ("escuro", 1)
+        if k == "side":
+            if 7.5 <= L < 8.5 or int(z) == 3 or z >= Z - 3:
+                return (pr, max(0, pl - 1))
+            if int(L) in (6, 9) and 15 <= z < 18:
+                return ("conc", 4)  # puxadores
+        return porta
+
+    def tp(k, L, A, z):
+        if k == "top":
+            if pia and 3 <= L < 13 and T + 3 <= A < 13:
+                if L < 3.8 or L >= 12.2 or A < T + 3.8 or A >= 12.2:
+                    return ("conc", 3)
+                if (L - 8) ** 2 + (A - 9) ** 2 < 1:
+                    return ("escuro", 1)  # ralo
+                return ("conc", 2) if A > 8 else ("conc", 1)
+            r = rnd(int(L), int(A), seed)
+            return (tampo[0], max(0, tampo[1] - 1)) if r < 0.15 else tampo
+        return (tampo[0], max(0, tampo[1] - 1))
+    b = [Box(0, T + 0.5, 0, 16, 14, Z - 1.5, corpo), Box(0, T + 0.5, Z - 1.5, 16, 15, Z, tp)]
+    if pia:
+        b += [Box(7, T + 0.8, Z, 9, T + 2.5, Z + 6, ("conc", 4)), Box(7.5, T + 2.5, Z + 4.5, 8.5, T + 6, Z + 6, ("conc", 4))]
+    return b
+
+
+def fogao_casa_boxes(panela=False):
+    T = WALL_T
+    Z = Z_ARMARIO
+
+    def corpo(k, L, A, z):
+        if k == "top":
+            for cl, ca in ((5, 7.5), (11, 7.5), (5, 12), (11, 12)):
+                d = math.hypot(L - cl, A - ca)
+                if d < 2.4:
+                    return ("escuro", 1) if d > 1.2 or d < 0.6 else ("asf", 2)
+            return ("branco", 2)
+        if k == "side":
+            if 3 <= L < 13 and 5 <= z < 17:
+                if L < 3.8 or L >= 12.2 or z < 5.8 or z >= 16.2:
+                    return ("conc", 2)
+                return ("vidro", 0) if (L + z) % 9 > 1 else ("vidro", 1)
+            if 3 <= L < 13 and 18 <= z < 19:
+                return ("conc", 4)
+            if z >= Z - 3:
+                return ("asf", 2) if int(L) % 3 == 1 else ("branco", 1)  # botões
+        if z < 2:
+            return ("asf", 2)
+        return ("branco", 1)
+    b = [Box(1, T + 1, 0, 15, 15, Z, corpo), Box(1, T + 0.5, Z, 15, T + 2.5, Z + 7, ("branco", 1))]
+    if panela:  # panelão de água fervida
+        b += cyl(8, 10, 4, Z, Z + 9, cyl_mat("conc", 3, 8, 4, top=lambda L, A: ("vidro", 2) if math.hypot(L - 8, A - 10) < 3.2 else ("conc", 3)))
+        b += [Box(3, 9.5, Z + 7, 4.5, 10.5, Z + 8, ("asf", 1)), Box(11.5, 9.5, Z + 7, 13, 10.5, Z + 8, ("asf", 1))]
+    return b
+
+
+def geladeira_casa_boxes(desenhos=False):
+    T = WALL_T
+    cs = [("azul", 2), ("ambar", 2), ("verde", 4), ("laranja", 1)]
+
+    def m(k, L, A, z):
+        if k == "top":
+            return ("creme", 3)
+        if k == "side":
+            if 35 <= z < 36:
+                return ("conc", 2)
+            if 12 <= L < 13 and (20 <= z < 32 or 39 <= z < 46):
+                return ("conc", 4)
+            if desenhos:
+                for t, (l0, z0, w, h) in enumerate(((2.5, 22, 5, 6), (6, 12, 6, 7), (3, 4, 5, 6), (8.5, 24, 4, 5), (3, 39, 6, 6))):
+                    if l0 <= L < l0 + w and z0 <= z < z0 + h:
+                        c = cs[t % 4]
+                        if z >= z0 + h - 1 and l0 + 1 <= L < l0 + 2:
+                            return c  # ímã
+                        if abs((z - z0) - (h / 2) - math.sin((L - l0) * 1.7 + t) * 1.6) < 0.5:
+                            return cs[(t + 1) % 4]  # rabisco de giz de cera
+                        if t == 1 and (L - l0 - 3) ** 2 + (z - z0 - 4.5) ** 2 < 2:
+                            return ("ambar", 2)  # sol
+                        return ("branco", 2)
+            if z < 2:
+                return ("asf", 2)
+        return ("creme", 3) if rnd(int(L), int(z), 1371) > 0.04 else ("creme", 2)
+    return [Box(1.5, T + 1, 0, 14.5, 15, 50, m)]
+
+
+def armario_parede_boxes(porta=("marrom", 2)):
+    """Armário aéreo da cozinha (elevação 40)."""
+    pr, pl = porta
+
+    def m(k, L, A, z):
+        if k == "side" and (7.5 <= L < 8.5 or int(z) in (40, 59)):
+            return (pr, max(0, pl - 1))
+        if k == "side" and int(L) in (6, 9) and 42 <= z < 45:
+            return ("conc", 4)
+        return porta
+    return [Box(0, WALL_T, 40, 16, WALL_T + 9, 60, m)]
+
+
+def cadeira_em(l, a, encosto, w=None):
+    """Cadeira de madeira com o encosto no lado indicado ('-A', '+A', '-L', '+L')."""
+    w = w or (lambda k, L, A, z: wood(k, L, A, z, 2))
+    b = []
+    for dl, da in ((0, 0), (7, 0), (0, 7), (7, 7)):
+        b.append(Box(l + dl, a + da, 0, l + dl + 1, a + da + 1, 11, w))
+    b.append(Box(l, a, 11, l + 8, a + 8, 12.5, w))
+    if encosto == "-A":
+        b.append(Box(l, a, 12.5, l + 8, a + 1, 25, w))
+    elif encosto == "+A":
+        b.append(Box(l, a + 7, 12.5, l + 8, a + 8, 25, w))
+    elif encosto == "-L":
+        b.append(Box(l, a, 12.5, l + 1, a + 8, 25, w))
+    else:
+        b.append(Box(l + 7, a, 12.5, l + 8, a + 8, 25, w))
+    return b
+
+
+def mesa_jantar_boxes(toalha=None, seed=1372):
+    """Mesa de jantar (2 x 2) com 4 cadeiras."""
+    w = lambda k, L, A, z: wood(k, L, A, z, 2)
+    b = []
+    for l, a in ((6, 8), (25, 8), (6, 23), (25, 23)):
+        b.append(Box(l, a, 0, l + 1.5, a + 1.5, 20, w))
+    tp = (lambda k, L, A, z: toalha if (int(L) + int(A)) % 4 else (toalha[0], max(0, toalha[1] - 1))) if toalha else \
+        (lambda k, L, A, z: wood(k, L, A, z, 2))
+    b.append(Box(5, 7, 20, 27, 25, 22, tp))
+    b += cadeira_em(8, 0, "-A") + cadeira_em(17, 0, "-A") + cadeira_em(8, 24, "+A") + cadeira_em(17, 24, "+A")
+    b += cyl(10, 12, 2.5, 22, 22.5, cyl_mat("branco", 2, 10, 2.5))
+    b += cyl(22, 19, 2.5, 22, 22.5, cyl_mat("branco", 2, 22, 2.5))
+    return b
+
+
+# --- banheiro e quarto ---
+
+def banheira_boxes():
+    T = WALL_T
+
+    def m(k, L, A, z):
+        if k == "top":
+            if 3 <= L < 29 and T + 3 <= A < 13:
+                if (L - 26) ** 2 + (A - 9) ** 2 < 1:
+                    return ("conc", 1)  # ralo
+                return ("branco", 1) if A > 9 else ("conc", 3)
+            return ("branco", 2)
+        if z < 2:
+            return ("conc", 3)
+        return ("branco", 2) if rnd(int(L), int(z), 1373) > 0.05 else ("branco", 1)
+    b = [Box(1, T + 0.5, 0, 31, 15, 16, m)]
+    b += [Box(26, T + 0.8, 16, 28, T + 2.5, 22, ("conc", 4)), Box(26.5, T + 2.5, 20, 27.5, T + 5, 21, ("conc", 4))]
+    return b
+
+
+def guarda_roupa_boxes(aberto=False):
+    T = WALL_T
+
+    def m(k, L, A, z):
+        if k == "top":
+            return ("marrom", 3)
+        if k == "side":
+            if z >= 58:
+                return ("marrom", 3) if z < 60 else ("marrom", 1)
+            if aberto and 2 <= L < 30 and 3 <= z < 57:
+                if z > 50 and z < 51:
+                    return ("conc", 3)  # cabideiro
+                if z < 50 and z > 24:
+                    u = int(L // 3)
+                    return [("azul", 1), ("creme", 2), ("verde", 3), ("marrom", 2), ("azul", 0), ("branco", 1)][u % 6] \
+                        if rnd(u, 1374) > 0.25 else ("marrom", 0)
+                return ("marrom", 0)
+            if 15.5 <= L < 16.5 or z < 3:
+                return ("marrom", 1)
+            if int(L) in (14, 18) and 28 <= z < 34:
+                return ("ambar", 1)
+        return ("marrom", 2) if rnd(int(L), int(z), 1375) > 0.08 else ("marrom", 1)
+    b = [Box(1, T + 0.5, 0, 31, 14, 62, m)]
+    if aberto:
+        f = lambda k, L, A, z: ("marrom", 2) if k != "top" else ("marrom", 3)
+        b += [Box(1, 14, 3, 2.5, 27, 57, f), Box(29.5, 14, 3, 31, 27, 57, f)]
+    return b
+
+
+# --- traços das famílias ---
+
+def beliche_meninos_boxes():
+    """Beliche dos meninos (3 x 2): pintado de azul, colchas azul e verde, bicho de pelúcia, escada."""
+    T = WALL_T
+    pint = lambda k, L, A, z: ("azul", 2) if k != "top" else ("azul", 3)
+    b = []
+    for l in (0, 46):
+        for a in (T + 0.5, 28):
+            b.append(Box(l, a, 0, l + 2, a + 2, 58, pint))
+    for zf, cor in ((8, (("azul", 1), ("branco", 2))), (36, (("verde", 4), ("ambar", 1)))):
+        b.append(Box(0, T + 0.5, zf, 48, 30, zf + 3, pint))
+        b.append(Box(2, T + 1, zf + 3, 46, 29.5, zf + 7, lencol))
+        b.append(Box(16, T + 0.5, zf + 3, 46.5, 30, zf + 8.5, colcha(cor[0], cor[1], 1376 + zf, desfeita=zf == 8)))
+        b.append(Box(3, T + 3, zf + 7, 11, 26, zf + 10, lencol))
+    b.append(Box(0, 28, 43, 36, 30, 49, pint))  # grade de cima
+    for zs in (14, 22, 30):
+        b.append(Box(38, 29.5, zs, 46, 30.5, zs + 1.5, pint))
+    b += cyl(8, 18, 3, 44, 49, cyl_mat("ambar", 1, 8, 3))  # urso
+    b += cyl(8, 18, 2, 49, 53, cyl_mat("ambar", 1, 8, 2))
+    return b
+
+
+def bau_brinquedos_boxes():
+    T = WALL_T
+    cx = lambda k, L, A, z: ("ambar", 2) if k == "top" else (("azul", 2) if int(z) in (2, 13) else ("ambar", 1))
+    b = [Box(1, T + 2, 0, 15, 14, 14, cx), Box(1, T + 0.5, 14, 15, T + 2, 28, cx)]
+    b += cyl(5, 9, 2.5, 14, 19, cyl_mat("verde", 4, 5, 2.5))  # bola
+    b += [Box(9, 7, 14, 13, 11, 22, S(("conc", 3), ("conc", 2))), Box(10, 8, 22, 12, 10, 25, ("conc", 3)),
+          Box(10.4, 10.5, 19, 11.6, 11.2, 20, ("ambar", 2))]  # robô
+    b.append(Box(3, 11, 14, 5, 12, 26, ("laranja", 1)))  # espada de brinquedo
+    return b
+
+
+def poster_boxes():
+    """Pôster de foguete e estrelas (elevação 30)."""
+    def m(k, L, A, z):
+        if k != "side":
+            return ("branco", 2)
+        if L < 2.6 or L >= 13.4 or z < 30.6 or z >= 49.4:
+            return ("branco", 2)
+        u, v = L - 8, z - 40
+        if abs(u) < 1.6 and -5 < v < 4 or abs(u) < 3.2 - (v - 4) * 0.9 and 4 <= v < 7:
+            return ("branco", 1) if u > 0 else ("branco", 2)  # foguete
+        if -7 < v <= -5 and abs(u) < 1.2:
+            return ("ambar", 2)  # fogo
+        if abs(u) < 3 and -5 < v < -2:
+            return ("azul", 2)  # aletas
+        if rnd(int(L), int(z), 1377) < 0.05:
+            return ("ambar", 2)
+        return ("azul", 0)
+    return [Box(2, WALL_T, 30, 14, WALL_T + 0.6, 50, m)]
+
+
+def escrivaninha_boxes(kind="meninos"):
+    T = WALL_T
+    w = lambda k, L, A, z: wood(k, L, A, z, 2)
+
+    def gav(k, L, A, z):
+        if k == "side" and int(z) in (7, 14) or k == "side" and 23 <= L < 24 and 3 <= z < 20:
+            return ("marrom", 1)
+        return wood(k, L, A, z, 2)
+    b = [Box(1, T + 1, 0, 3, 14, 20, w), Box(20, T + 1, 0, 31, 14, 20, gav), Box(0, T + 0.5, 20, 32, 15, 22, w)]
+    if kind == "meninos":
+        b += [Box(3, 6, 22, 10, 12, 22.4, ("branco", 2)), Box(11, 8, 22, 17, 13, 22.4, ("ambar", 2))]
+        for t, c in enumerate((("azul", 2), ("verde", 4), ("laranja", 1), ("ambar", 2))):
+            b.append(Box(5 + t * 2, 13, 22, 6 + t * 2, 14.5, 22.8, c))
+        b += cyl(26, 8, 2, 22, 28, cyl_mat("azul", 2, 26, 2, top=("escuro", 1)))  # porta-lápis
+    else:  # pilhas de cadernos da professora, caneta e maçã verde
+        for t, (l0, n) in enumerate(((2, 8), (8.5, 6), (15, 10), (22, 5))):
+            for q in range(n):
+                c = [("azul", 1), ("verde", 3), ("ambar", 1), ("creme", 3), ("marrom", 2)][(q + t) % 5]
+                d = (rnd(t, q, 1378) - 0.5) * 1.2
+                b.append(Box(l0 + d, 6 + d, 22 + q * 1.2, l0 + 5.5 + d, 12.5 + d, 23.2 + q * 1.2, S(c, ("branco", 2))))
+        b += cyl(29, 10, 1.6, 22, 25, cyl_mat("verde", 4, 29, 1.6))
+        b.append(Box(27, 13, 22, 31, 13.6, 22.6, ("azul", 1)))
+    b += cyl(28, 7, 2, 22, 23, cyl_mat("asf", 2, 28, 2))  # luminária
+    b.append(Box(27.5, 6.5, 23, 28.5, 7.5, 34, ("asf", 2)))
+    b.append(Box(22, 5, 33, 29, 10, 36, S(("ambar", 1), ("ambar", 0))))
+    return b
+
+
+def galoes_fileira_boxes():
+    """Galões de água fervida em fileira dupla (3 x 1)."""
+    b = []
+    for q in range(8):
+        cl, ca = 3 + q * 6, 6 + (q % 2) * 5
+        cheio = 14 - (q % 4) * 3
+
+        def m(k, L, A, z, cheio=cheio, cl=cl):
+            if k == "top":
+                return ("vidro", 2)
+            if z < cheio:
+                return ("vidro", 2) if L < cl - 1 else ("vidro", 1)
+            return ("branco", 1) if L < cl else ("conc", 3)
+        b += cyl(cl, ca, 2.8, 0, 16, m)
+        b += cyl(cl, ca, 1.3, 16, 18, cyl_mat("azul", 2, cl, 1.3))
+    return b
+
+
+def mesinha_remedios_boxes():
+    """Mesinha (1 x 1) com frascos de remédio, copo d'água e a agenda aberta."""
+    w = lambda k, L, A, z: wood(k, L, A, z, 2)
+    Z = Z_MESINHA
+    b = [Box(3, 3, 0, 4.5, 4.5, Z, w), Box(11.5, 3, 0, 13, 4.5, Z, w), Box(3, 11.5, 0, 4.5, 13, Z, w),
+         Box(11.5, 11.5, 0, 13, 13, Z, w), Box(2, 2, Z, 14, 14, Z + 1.5, w)]
+    for t, (l, a) in enumerate(((4.5, 4.5), (7, 4), (5.5, 7))):
+        b += cyl(l, a, 1.2, Z + 1.5, Z + 5 - t * 0.5, cyl_mat("ambar", 1, l, 1.2, top=("branco", 2)))
+    b += cyl(11, 5, 1.4, Z + 1.5, Z + 6, cyl_mat("vidro", 2, 11, 1.4, top=("vidro", 2)))
+    b += [Box(6, 9, Z + 1.5, 13, 13.5, Z + 2.2, lambda k, L, A, z: ("branco", 2) if abs(L - 9.5) > 0.3 else ("creme", 1)),
+          Box(6, 9, Z + 2.2, 13, 13.5, Z + 2.4, lambda k, L, A, z: ("azul", 0) if int(A * 2) % 2 and abs(L - 9.5) > 1 else ("branco", 2))]
+    return b
+
+
+def cama_hospitalar_boxes():
+    """Cama hospitalar (3 x 2) da avó acamada: cabeceira erguida, grades, manivela."""
+    T = WALL_T
+    met = lambda k, L, A, z: ("conc", 3) if k != "top" else ("conc", 4)
+    b = []
+    for l in (1, 45):
+        for a in (T + 1.5, 26):
+            b += cyl(l + 1, a + 1, 1, 0, 12, cyl_mat("conc", 2, l + 1, 1))
+    b.append(Box(0, T + 1, 10, 48, 28, 13, met))
+    b.append(Box(0, T + 0.5, 10, 2.5, 28.5, 34, lambda k, L, A, z: ("branco", 2) if int(z) % 6 else ("conc", 2)))  # cabeceira
+    b.append(Box(45.5, T + 0.5, 10, 48, 28.5, 26, lambda k, L, A, z: ("branco", 2) if int(z) % 6 else ("conc", 2)))
+    for t in range(6):  # colchão erguido na cabeceira
+        b.append(Box(2.5 + t * 2.5, T + 2, 13, 5 + t * 2.5, 27, 19 + (6 - t) * 1.8, lencol))
+    b.append(Box(17.5, T + 2, 13, 45.5, 27, 19, lencol))
+    b.append(Box(16, T + 1.5, 13, 45.5, 27.5, 21, colcha(("creme", 2), ("azul", 1), 1380)))
+    b.append(Box(4, T + 4, 26, 12, 25, 30, lencol))  # travesseiro
+    for l in range(6, 42, 5):  # grade do lado +A
+        b.append(Box(l, 28, 13, l + 1, 29, 26, met))
+    b.append(Box(5, 28, 26, 42, 29.5, 27.5, met))
+    b.append(Box(46, 18, 4, 48, 19, 9, ("asf", 2)))  # manivela
+    return b
+
+
+def suporte_soro_boxes():
+    b = []
+    for dl, da in ((-3, 0), (3, 0), (0, 3), (0, -3)):
+        b.append(Box(8 + min(0, dl), 8 + min(0, da), 0, 8 + max(1, dl), 8 + max(1, da), 1, ("conc", 3)))
+    b.append(Box(7.5, 7.5, 0, 8.5, 8.5, 62, ("conc", 3)))
+    b.append(Box(5, 7.5, 61, 11, 8.5, 62, ("conc", 3)))
+    b.append(Box(4.5, 7, 48, 7.5, 9, 58, lambda k, L, A, z: ("vidro", 2) if z > 51 else ("vidro", 1)))  # bolsa vazia
+    b.append(Box(5.8, 7.8, 30, 6.4, 8.4, 48, ("vidro", 2)))  # equipo
+    return b
+
+
+def cyl_a(cl, a0, a1, zc, r, mat):
+    """Cilindro deitado ao longo de A (roda vista de lado), fatias de 1 px em L."""
+    out = []
+    n = int(math.ceil(r))
+    for d in range(-n, n):
+        x = d + 0.5
+        h = math.sqrt(max(0.0, r * r - x * x))
+        if h >= 0.3:
+            out.append(Box(cl + d, a0, max(0, zc - h), cl + d + 1, a1, zc + h, mat))
+    return out
+
+
+def cadeira_rodas_boxes():
+    """Cadeira de rodas vazia (1 x 1), encosto em -L."""
+    met = lambda k, L, A, z: ("conc", 2) if k != "top" else ("conc", 3)
+    roda = lambda k, L, A, z: ("asf", 1) if k != "end" else ("asf", 0)
+    b = cyl_a(6, 2, 3, 7, 6.5, roda) + cyl_a(6, 13, 14, 7, 6.5, roda)
+    b += cyl_a(13, 4, 5, 2, 2, roda) + cyl_a(13, 11, 12, 2, 2, roda)
+    b += [Box(3, 3, 11, 13, 13, 13, S(("azul", 0), ("azul", 0))), Box(2, 3, 13, 4, 13, 28, S(("azul", 0), ("azul", 0))),
+          Box(2, 2.5, 11, 13, 3.5, 12, met), Box(2, 12.5, 11, 13, 13.5, 12, met),
+          Box(4, 2.5, 18, 12, 3.5, 19, met), Box(4, 12.5, 18, 12, 13.5, 19, met),
+          Box(12, 4, 3, 15, 12, 4, met), Box(1, 2.5, 26, 2.5, 3.5, 30, met), Box(1, 12.5, 26, 2.5, 13.5, 30, met)]
+    b.append(Box(4, 5, 13, 11, 11, 14, manta(("ambar", 0), ("marrom", 1))))
+    return b
+
+
+def barricada_boxes():
+    """Barricada contra a porta (2 x 1): guarda-roupa, cômoda, mesa virada, cadeira e tábuas."""
+    T = WALL_T
+    w2 = lambda k, L, A, z: wood(k, L, A, z, 2)
+    w1 = lambda k, L, A, z: ("marrom", 1) if k != "top" else ("marrom", 2)
+    b = [Box(1, T + 0.5, 0, 17, T + 10, 50, lambda k, L, A, z: ("marrom", 1) if k == "side" and (int(L) == 9 or z < 3)
+                                                               else wood(k, L, A, z, 2)),
+         Box(16, T + 1, 0, 31, T + 11, 20, lambda k, L, A, z: ("marrom", 0) if k == "side" and int(z) in (7, 14) else w2(k, L, A, z)),
+         Box(17, T + 2, 20, 30, T + 11, 22, w1)]
+    for l, a in ((18, T + 3), (28, T + 3), (18, T + 9), (28, T + 9)):
+        b.append(Box(l, a, 22, l + 1.5, a + 1.5, 36, w1))  # pernas da mesa virada
+    for t in range(4):  # tábuas encostadas
+        l0 = 2 + t * 7
+        b.append(Box(l0, T + 10 + (t % 2), 0, l0 + 3, T + 11.5 + (t % 2), 40 + t * 3,
+                     lambda k, L, A, z, t=t: [("marrom", 2), ("creme", 1), ("marrom", 3), ("terra", 2)][t]))
+    return b
+
+
+def caixas_mudanca_boxes(fila=False):
+    """Caixas de mudança fechadas com fita e anotações a caneta."""
+    def rot(seed, rotulo=True):
+        def m(k, L, A, z):
+            if rotulo and k == "side" and 3 <= L < 11 and 4 <= z < 8:
+                return ("asf", 2) if rnd(int(L), int(z), seed) < 0.45 else ("creme", 2)  # rabisco
+            if k == "side" and abs(L - 8) < 0.7:
+                return ("creme", 3)  # fita
+            return papelao(seed)(k, L, A, z)
+        return m
+    if not fila:
+        return [Box(1, 2, 0, 15, 14, 12, rot(1381)), Box(2, 3, 12, 14, 13, 22, rot(1382)), Box(3.5, 4, 22, 12, 12, 29, rot(1383, False))]
+    b = [Box(1, 2, 0, 15, 14, 12, rot(1384)), Box(16, 2, 0, 31, 14, 14, rot(1385)), Box(17, 3, 14, 29, 13, 22, rot(1386))]
+    return b
+
+
+def berco_boxes():
+    """Berço montado (2 x 1), branco, grades, colchão com manta e móbile."""
+    T = WALL_T
+    br = lambda k, L, A, z: ("branco", 2) if k != "end" else ("branco", 1)
+    b = []
+    for l in (1, 29.5):
+        for a in (T + 0.5, 13):
+            b.append(Box(l, a, 0, l + 1.5, a + 1.5, 34, br))
+    b.append(Box(1, T + 0.5, 10, 31, 14.5, 12, br))
+    b.append(Box(2.5, T + 2, 12, 29.5, 13, 16, lencol))
+    b.append(Box(14, T + 2, 16, 29, 13, 17.5, manta(("azul", 2), ("branco", 2))))
+    b.append(Box(4, T + 3, 16, 9, 11, 18, lencol))
+    for l in range(4, 29, 3):
+        b.append(Box(l, 13.5, 12, l + 1, 14.5, 30, br))  # grade da frente
+    b.append(Box(1, 13, 30, 31, 15, 32, br))
+    b.append(Box(1, T + 0.5, 12, 31, T + 2, 32, br))
+    b.append(Box(28, 9, 32, 29, 10, 52, br))  # haste do móbile
+    b.append(Box(20, 9, 51, 29, 10, 52, br))
+    for t, c in enumerate((("ambar", 2), ("azul", 2), ("verde", 4))):
+        b.append(Box(20.5 + t * 3, 8.5, 44, 22 + t * 3, 10.5, 46, c))
+        b.append(Box(21 + t * 3, 9.3, 46, 21.4 + t * 3, 9.7, 51, ("conc", 3)))
+    return b
+
+
+def trocador_boxes():
+    T = WALL_T
+    br = lambda k, L, A, z: ("branco", 2) if not (k == "side" and int(z) in (8, 16)) else ("branco", 1)
+    b = [Box(1, T + 0.5, 0, 15, 14, 24, br), Box(2, T + 1, 24, 14, 13.5, 27, S(("azul", 2), ("azul", 1)))]
+    b += [Box(3, T + 1.5, 27, 7, T + 6, 31, S(("branco", 2), ("branco", 1))),  # fraldas
+          Box(10, T + 2, 27, 12, T + 4, 31, S(("verde", 5), ("verde", 4)))]
+    return b
+
+
+def carrinho_bebe_boxes():
+    roda = lambda k, L, A, z: ("asf", 1)
+    b = cyl_a(4, 3, 4, 3, 3, roda) + cyl_a(12, 3, 4, 3, 3, roda) + cyl_a(4, 12, 13, 3, 3, roda) + cyl_a(12, 12, 13, 3, 3, roda)
+    b += [Box(3, 4, 7, 13, 12, 17, S(("azul", 1), ("azul", 0))), Box(4, 5, 17, 12, 11, 17.5, lencol),
+          Box(3, 4, 17, 6, 12, 25, S(("azul", 2), ("azul", 1))), Box(12, 7.5, 17, 16, 8.5, 26, ("conc", 3)),
+          Box(15, 4, 25, 16, 12, 26, ("conc", 3))]
+    return b
+
+
+def colchao_chao_boxes():
+    """Colchão no chão (3 x 2), lençol, travesseiros e edredom (casal recém-mudado)."""
+    T = WALL_T
+    b = [Box(1, T + 1, 0, 47, 30, 6, lambda k, L, A, z: ("creme", 3) if k == "top" else (("creme", 2) if int(z) % 3 else ("azul", 1))),
+         Box(2, T + 1.5, 6, 46, 29.5, 6.5, lencol),
+         Box(3, T + 3, 6.5, 12, 15, 10, lencol), Box(3, 17, 6.5, 12, 28, 10, lencol)]
+    for t in range(6):
+        l0 = 20 + rnd(1387, t, 1) * 20
+        a0 = T + 2 + rnd(1387, t, 2) * 18
+        b.append(Box(l0, a0, 6.5, l0 + 8, a0 + 6, 9 + rnd(1387, t, 3) * 2, colcha(("verde", 4), ("creme", 3), 1388 + t, True)))
+    return b
+
+
+def pilhas_cadernos_boxes():
+    b = []
+    for t, (l0, a0, n) in enumerate(((1.5, 2, 14), (8, 2.5, 10), (2, 9, 8), (9, 9.5, 12))):
+        for q in range(n):
+            c = [("azul", 1), ("verde", 3), ("ambar", 1), ("creme", 3), ("azul", 2), ("marrom", 2)][(q * 3 + t) % 6]
+            d = (rnd(t, q, 1389) - 0.5) * 1.4
+            b.append(Box(l0 + d, a0 + d * 0.5, q * 1.3, l0 + 5.5 + d, a0 + 5 + d * 0.5, q * 1.3 + 1.2, S(c, ("branco", 2))))
+    return b
+
+
+def planta_boxes(kind="costela", seed=1390):
+    """Plantas da professora: costela-de-adão, fícus alto, samambaia pendurada (elevação 40)."""
+    b = []
+    if kind == "pendurada":
+        b.append(Box(7.5, WALL_T + 3, 60, 8.5, WALL_T + 4, 76, ("conc", 2)))
+        b += cyl(8, WALL_T + 4, 3.5, 52, 58, cyl_mat("terra", 2, 8, 3.5, top=("terra", 0)))
+        for t in range(10):
+            l = 4.5 + rnd(seed, t, 1) * 7
+            a = WALL_T + 1.5 + rnd(seed, t, 2) * 5
+            z1 = 58 - rnd(seed, t, 3) * 4
+            z0 = 40 + rnd(seed, t, 4) * 10
+            b.append(Box(l, a, z0, l + 1.2, a + 1.2, z1, ("verde", 4) if t % 3 else ("verde", 3)))
+        return b
+    b += cyl(8, 9, 4.5, 0, 11, cyl_mat("terra", 2, 8, 4.5, top=("terra", 0), bands=(9,), band=("terra", 3)))
+    if kind == "costela":
+        for t in range(7):
+            ang = t / 7 * 6.28 + 0.3
+            l = 8 + math.cos(ang) * 4
+            a = 9 + math.sin(ang) * 3
+            z = 18 + rnd(seed, t, 1) * 12
+            b.append(Box(8, 8.5, 10, 9, 9.5, z, ("verde", 2)))
+            leaf = lambda k, L, A, zz, t=t: ("verde", 4) if (int(L + zz) % 3 or k == "top") else ("verde", 2)
+            b.append(Box(min(l, 8) - 2, a - 2, z - 1, max(l, 8) + 2, a + 2, z + 1, leaf))
+    else:  # fícus: tronco e copa em tufos
+        b.append(Box(7.5, 8.5, 10, 8.5, 9.5, 34, ("marrom", 1)))
+        for t in range(14):
+            l = 4 + rnd(seed, t, 1) * 8
+            a = 5 + rnd(seed, t, 2) * 8
+            z = 28 + rnd(seed, t, 3) * 22
+            b.append(Box(l, a, z, l + 3, a + 3, z + 3, ("verde", 3) if t % 3 else ("verde", 4)))
+    return b
+
+
+def quadro_negro_boxes():
+    """Quadro-negro pequeno com contas e letras a giz (elevação 26)."""
+    def m(k, L, A, z, o="x"):
+        if k != "side":
+            return ("marrom", 2)
+        if L < 1.8 or L >= 14.2 or z < 27.8 or z >= 47.2:
+            return ("marrom", 2)
+        if z < 29:
+            return ("marrom", 3)  # aparador do giz
+        if 40 <= z < 45 and text_on("ABC", L - 3, 44 - z):
+            return ("branco", 2)
+        if 32 <= z < 37 and text_on("2+2", L - 3, 36 - z):
+            return ("branco", 1)
+        return ("verde", 1) if rnd(int(L), int(z), 1391) > 0.1 else ("verde", 2)
+    return [Box(1, WALL_T, 26, 15, WALL_T + 1, 48, m), Box(4, WALL_T + 1, 28.5, 6, WALL_T + 2, 29.3, ("branco", 2))]
+
+
+def farda_cabide_boxes():
+    """Cabideiro com a farda do policial (camisa, quepe) e coturnos."""
+    b = cyl(8, 8, 3.5, 0, 1.5, cyl_mat("marrom", 1, 8, 3.5))
+    b.append(Box(7.5, 7.5, 1.5, 8.5, 8.5, 58, ("marrom", 2)))
+    camisa = lambda k, L, A, z: ("ambar", 1) if k == "side" and 9 <= L < 11 and 44 <= z < 47 else (
+        ("azul", 0) if int(z) % 9 else ("vidro", 0))
+    b += [Box(3, 6, 28, 13, 10, 52, camisa), Box(1.5, 6.5, 34, 3, 9.5, 51, ("azul", 0)), Box(13, 6.5, 34, 14.5, 9.5, 51, ("azul", 0)),
+          Box(6.5, 6, 50, 9.5, 10, 53, ("creme", 3))]
+    b += cyl(8, 8, 3.5, 58, 60, cyl_mat("azul", 0, 8, 3.5))
+    b += cyl(8, 8, 3, 60, 63, cyl_mat("azul", 0, 8, 3, top=("azul", 0)))
+    b.append(Box(7, 10.8, 60.5, 9, 11.3, 62.5, ("ambar", 2)))  # distintivo do quepe
+    for l in (3, 10):  # coturnos
+        b += [Box(l, 11, 0, l + 3, 15, 2.5, ("escuro", 1)), Box(l, 11, 2.5, l + 3, 13, 8, ("escuro", 1))]
+    return b
+
+
+def armario_armas_boxes():
+    """Armário de aço do policial, porta aberta, suportes vazios."""
+    T = WALL_T
+
+    def m(k, L, A, z):
+        if k == "top":
+            return ("conc", 1)
+        if k == "side" and 2 <= L < 14 and 3 <= z < 54:
+            if int(z) in (16, 36) and 3 <= L < 13:
+                return ("conc", 2)  # prateleira
+            if 38 <= z < 52 and int(L) % 3 == 0:
+                return ("asf", 3)  # suportes vazios
+            if 18 <= z < 22 and 4 <= L < 9:
+                return ("ambar", 0)  # caixa de munição vazia
+            return ("asf", 0)
+        return ("asf", 3) if rnd(int(L), int(z), 1392) > 0.05 else ("asf", 2)
+    return [Box(1, T + 0.5, 0, 15, 14, 56, m), Box(14, 14, 3, 15.5, 27, 54, S(("asf", 3), ("asf", 3)))]
+
+
+def cama_cachorro_boxes():
+    b = []
+    for t in range(4):
+        r = 6 - t * 0.3
+        b += cyl(7, 8, r, t * 1.5, t * 1.5 + 1.5, cyl_mat("ambar", 0, 7, r, top=("marrom", 2)))
+    b += cyl(7, 8, 4, 0, 2.5, cyl_mat("creme", 2, 7, 4, top=("creme", 2)))
+    b += cyl(13.5, 13.5, 2, 0, 2, cyl_mat("conc", 3, 13.5, 2, top=("conc", 1)))  # tigela vazia
+    b.append(Box(2, 13, 0, 8, 13.6, 0.6, ("conc", 3)))  # coleira largada
+    return b
+
+
+def quadro_diploma_boxes():
+    """Diploma da academia de polícia e foto de farda (elevação 34)."""
+    def m(k, L, A, z):
+        if k != "side":
+            return ("marrom", 1)
+        if 1 <= L < 8 and 36 <= z < 46:
+            if L < 1.8 or L >= 7.2 or z < 36.8 or z >= 45.2:
+                return ("ambar", 0)
+            if abs(z - 43) < 0.5 or (int(z) in (39, 41) and 2.5 <= L < 6.5):
+                return ("asf", 3)
+            if (L - 4.5) ** 2 + (z - 38) ** 2 < 1:
+                return ("ambar", 2)  # selo
+            return ("creme", 3)
+        if 9 <= L < 15 and 34 <= z < 44:
+            if L < 9.8 or L >= 14.2 or z < 34.8 or z >= 43.2:
+                return ("asf", 2)
+            if (L - 12) ** 2 + (z - 40.5) ** 2 < 2:
+                return ("creme", 2)
+            if z < 39:
+                return ("azul", 0)
+            return ("vidro", 2)
+        return None
+    return [Box(1, WALL_T, 34, 15, WALL_T + 0.8, 46, m)]
+
+
+def filtro_caseiro_boxes():
+    """Filtro caseiro sobre a bancada: garrafa cortada invertida com areia, carvão e pedras pingando no
+    pote (elevação Z_ARMARIO)."""
+    Z = Z_ARMARIO
+
+    def camadas(k, L, A, z):
+        if k == "top":
+            return ("vidro", 2)
+        u = z - Z
+        if u < 10:
+            return ("vidro", 1) if L > 8 else ("vidro", 2)
+        if u < 13:
+            return ("conc", 2) if rnd(int(L), int(z), 1393) > 0.3 else ("conc", 1)  # pedras
+        if u < 16:
+            return ("escuro", 1)  # carvão
+        if u < 21:
+            return ("creme", 2) if int(L + z) % 3 else ("creme", 1)  # areia
+        if u < 22:
+            return ("conc", 3)
+        return ("vidro", 2)
+    b = cyl(8, 9, 3.6, Z, Z + 9, cyl_mat("vidro", 2, 8, 3.6, top=("vidro", 1)))
+    b += cyl(8, 9, 3, Z + 9, Z + 26, camadas)
+    b += cyl(8, 9, 1, Z + 8, Z + 10, cyl_mat("azul", 2, 8, 1))
+    b.append(Box(10, 6, Z + 24, 11, 7, Z + 28, ("conc", 3)))  # pano amarrado
+    return b
+
+
+def garrafa(cl, ca, z0, h=11, cheia=0.8, tampa=("azul", 2), r=1.6):
+    m = lambda k, L, A, z: ("vidro", 2) if k == "top" else (("vidro", 2) if z < z0 + h * cheia and L < cl else
+                                                             ("vidro", 1) if z < z0 + h * cheia else ("branco", 1))
+    b = cyl(cl, ca, r, z0, z0 + h, m)
+    b += cyl(cl, ca, r * 0.5, z0 + h, z0 + h + 2, cyl_mat(tampa[0], tampa[1], cl, r * 0.5))
+    return b
+
+
+def mesa_cartas_boxes():
+    """Mesa (2 x 2) com garrafas de água, cartas e envelopes, 2 cadeiras."""
+    w = lambda k, L, A, z: wood(k, L, A, z, 2)
+    b = []
+    for l, a in ((6, 6), (25, 6), (6, 24), (25, 24)):
+        b.append(Box(l, a, 0, l + 1.5, a + 1.5, 20, w))
+    b.append(Box(5, 5, 20, 27, 26, 22, w))
+    b += cadeira_em(8, 26, "+A") + cadeira_em(19, 26, "+A")
+    for t, (l, a, h) in enumerate(((8, 9, 11), (11, 8, 11), (9.5, 12, 9), (24, 9, 11))):
+        b += garrafa(l, a, 22, h, 0.9 - t * 0.2)
+    for t in range(5):
+        l0 = 13 + rnd(1394, t, 1) * 8
+        a0 = 11 + rnd(1394, t, 2) * 10
+        env = t % 2 == 0
+        b.append(Box(l0, a0, 22 + t * 0.3, l0 + 5, a0 + (3.5 if env else 4.5), 22.3 + t * 0.3,
+                     lambda k, L, A, z, env=env: ("creme", 3) if env else (("azul", 0) if int(A * 2) % 2 and int(L) % 4 else ("branco", 2))))
+    b.append(Box(7, 18, 22, 8.2, 22, 22.6, ("azul", 1)))  # caneta
+    return b
+
+
+def garrafas_chao_boxes():
+    b = []
+    for t, (l, a) in enumerate(((3, 4), (6.5, 3.5), (10, 4.5), (4.5, 8), (8, 8.5), (12, 8))):
+        b += garrafa(l, a, 0, 11, 0.85 - (t % 3) * 0.25)
+    b += cyl_h(3, 13, 12.5, 1.6, 1.6, lambda k, L, A, z: ("vidro", 2) if k == "top" else ("vidro", 1))  # deitada
+    return b
+
+
+# --- igreja ---
+
+def banco_igreja_boxes(cobertor=False):
+    """Banco da nave (4 x 1), encosto em +A (olha para o altar no fundo), genuflexório."""
+    w = lambda k, L, A, z: wood(k, L, A, z, 1)
+    w2 = lambda k, L, A, z: wood(k, L, A, z, 2)
+    b = []
+    for l in (0.5, 61.5):
+        b.append(Box(l, 2, 0, l + 2, 15, 15, w))
+        b.append(Box(l, 10, 15, l + 2, 14, 32, w))
+        b.append(Box(l, 10.5, 32, l + 2, 13.5, 33.5, w2))
+    b.append(Box(2.5, 3, 12, 61.5, 11, 14, w2))  # assento
+    b.append(Box(2.5, 11, 14, 61.5, 13, 30, lambda k, L, A, z: ("marrom", 1) if k == "side" and int(z) in (14, 29) else w(k, L, A, z)))
+    b.append(Box(2.5, 11, 30, 61.5, 13.5, 31.5, w2))
+    b.append(Box(4, 13.5, 3, 60, 15.5, 5, w))  # genuflexório (da fileira de trás)
+    if cobertor:
+        mt = manta(("verde", 3), ("ambar", 0))
+        b += [Box(8, 3.5, 14, 30, 11, 15.5, mt), Box(8, 2.5, 6, 30, 3.5, 15.5, mt),
+              Box(32, 4, 14, 38, 10, 17, lencol),  # travesseiro
+              Box(44, 4, 14, 52, 9.5, 22, S(("verde", 2), ("verde", 1))), Box(45, 3.5, 17, 51, 4, 21, ("verde", 1))]  # mochila
+        b += garrafa(56, 7, 14, 10, 0.6)
+    return b
+
+
+def altar_boxes():
+    """Altar de pedra (3 x 1) com toalha branca de barra âmbar e cruz bordada."""
+    pedra = clad_pedra(1395, 6)
+
+    def m(k, L, A, z):
+        if k == "top":
+            return ("branco", 2) if rnd(int(L), int(A), 1396) > 0.05 else ("branco", 1)
+        if z >= 14:
+            if z < 16:
+                return ("ambar", 1) if int(L) % 2 else ("ambar", 0)  # barra
+            if k == "side" and (23 <= L < 25 and 17 <= z < 27 or 20 <= L < 28 and 23 <= z < 25):
+                return ("ambar", 1)  # cruz
+            return ("branco", 2) if int(L) % 6 else ("branco", 1)
+        return pedra(L if k == "side" else A, z)
+    return [Box(1, 2, 0, 47, 14, Z_ALTAR, m), Box(0, 1, Z_ALTAR - 1, 48, 15, Z_ALTAR, S(("branco", 2), ("branco", 1)))]
+
+
+def chama(cl, ca, z0, h=3):
+    return [Box(cl - 0.6, ca - 0.6, z0, cl + 0.6, ca + 0.6, z0 + h * 0.6, ("ambar", 2)),
+            Box(cl - 0.3, ca - 0.3, z0 + h * 0.6, cl + 0.3, ca + 0.3, z0 + h, ("branco", 2))]
+
+
+def vela(cl, ca, z0, h, r=1.1, acesa=True):
+    b = cyl(cl, ca, r, z0, z0 + h, cyl_mat("creme", 3, cl, r, top=("branco", 2)))
+    if acesa:
+        b += chama(cl, ca, z0 + h)
+    return b
+
+
+def velas_altar_boxes():
+    """Sobre o altar (3 x 1): dois castiçais, velas acesas e o livro aberto (elevação Z_ALTAR)."""
+    Z = Z_ALTAR
+    lat = lambda cl: cyl_mat("ambar", 1, cl, 2, top=("ambar", 2))
+    b = []
+    for cl in (6, 42):
+        b += cyl(cl, 8, 2.5, Z, Z + 1.5, lat(cl))
+        b.append(Box(cl - 0.5, 7.5, Z + 1.5, cl + 0.5, 8.5, Z + 10, ("ambar", 1)))
+        b += cyl(cl, 8, 1.8, Z + 10, Z + 11, lat(cl))
+        b += vela(cl, 8, Z + 11, 8)
+    for t, (l, a, h) in enumerate(((13, 6, 4), (15, 10, 6), (33, 7, 5), (35, 11, 3))):
+        b += vela(l, a, Z, h, 1)
+    b += [Box(19, 5, Z, 29, 12, Z + 1.5, S(("marrom", 1), ("marrom", 0))),
+          Box(19.5, 5.5, Z + 1.5, 24, 11.5, Z + 2.2, ("creme", 3)), Box(24, 5.5, Z + 1.5, 28.5, 11.5, Z + 2.2, ("branco", 2)),
+          Box(23.5, 11, Z + 0.5, 24.5, 12.6, Z + 2.4, ("ambar", 1))]  # fitinha
+    return b
+
+
+def castical_boxes():
+    lat = cyl_mat("ambar", 0, 8, 3, top=("ambar", 1))
+    b = cyl(8, 8, 3.5, 0, 2, lat)
+    b.append(Box(7.4, 7.4, 2, 8.6, 8.6, 34, ("ambar", 0)))
+    b += cyl(8, 8, 2.5, 34, 35.5, cyl_mat("ambar", 1, 8, 2.5, top=("ambar", 2)))
+    b += vela(8, 8, 35.5, 10, 1.3)
+    return b
+
+
+def velas_chao_boxes():
+    b = cyl(8, 8, 5, 0, 0.5, lambda k, L, A, z: ("creme", 3) if k == "top" else ("creme", 2))  # cera derretida
+    for t, (l, a, h) in enumerate(((5, 5, 9), (9, 4.5, 6), (11.5, 8, 11), (6.5, 10, 5), (10, 11.5, 7), (3.5, 8, 4))):
+        b += vela(l, a, 0.5, h, 1.1 + (t % 2) * 0.3)
+    return b
+
+
+def cruz_parede_boxes():
+    """Cruz grande de madeira na parede do fundo (elevação 46)."""
+    w = lambda k, L, A, z: wood(k, L, A, z, 2)
+    return [Box(6.5, WALL_T, 46, 9.5, WALL_T + 2, 92, w), Box(1, WALL_T, 76, 15, WALL_T + 2, 79, w),
+            Box(7, WALL_T + 2, 50, 9, WALL_T + 2.5, 52, ("ambar", 0))]
+
+
+def pulpito_boxes():
+    w = lambda k, L, A, z: wood(k, L, A, z, 2)
+    b = [Box(3, 3, 0, 13, 12, 3, w), Box(5, 5, 3, 11, 10, 30, lambda k, L, A, z: ("marrom", 1) if k == "side" and
+                                                                     (int(z) in (8, 26) or int(L) in (6, 9)) else wood(k, L, A, z, 2))]
+    for t in range(4):  # tampo inclinado (sobe para -A)
+        b.append(Box(3, 2 + t * 3, 30, 13, 5 + t * 3, 34 - t, w))
+    b += [Box(4.5, 4, 34, 11.5, 11, 34.6, ("branco", 2))]
+    return b
+
+
+def pia_batismal_boxes():
+    pedra = lambda k, L, A, z: ("conc", 4) if k == "top" else (("conc", 3) if L < 8 else ("conc", 2))
+    b = cyl(8, 8, 4.5, 0, 3, pedra) + cyl(8, 8, 2.2, 3, 18, pedra)
+    b += cyl(8, 8, 6, 18, 25, cyl_mat("conc", 3, 8, 6, top=lambda L, A: ("vidro", 1) if math.hypot(L - 8, A - 8) < 4.5 else ("conc", 4)))
+    return b
+
+
+def estrado_boxes():
+    def m(k, L, A, z):
+        if k == "top":
+            return wood("top", L, A, z, 2) if int(A) % 4 else ("marrom", 1)
+        return ("marrom", 1)
+    return [Box(0, 0, 0, CELL, CELL, 5, m)]
+
+
+def colchonete_boxes(cor=("azul", 1), seed=1397):
+    """Colchonete (2 x 1) com cobertor e travesseiro (quem dormiu na igreja)."""
+    b = [Box(1, 2, 0, 31, 14, 3, S(cor, (cor[0], max(0, cor[1] - 1)))),
+         Box(2, 4, 3, 8, 12, 5.5, lencol)]
+    for t in range(4):
+        l0 = 10 + rnd(seed, t, 1) * 14
+        b.append(Box(l0, 2.5, 3, l0 + 8, 13.5, 4.5 + rnd(seed, t, 2) * 2, colcha(("ambar", 0), ("marrom", 1), seed + t, True)))
+    return b
+
+
+def garrafas_lacradas_boxes():
+    """Fardos de água lacrada (tampa azul) empilhados."""
+    def fardo(seed):
+        def m(k, L, A, z):
+            if k == "top":
+                return ("azul", 2) if (int(L) % 4 in (1, 2) and int(A) % 4 in (1, 2)) else ("vidro", 2)
+            u = L if k == "side" else A
+            zz = z % 10
+            if 4 <= zz < 6.5:
+                return ("branco", 2) if int(u) % 4 else ("azul", 1)  # rótulo
+            if int(u) % 4 == 0:
+                return ("vidro", 1)
+            return ("vidro", 2)
+        return m
+    return [Box(1, 1, 0, 15, 15, 10, fardo(1)), Box(1.5, 1.5, 10, 14.5, 14.5, 20, fardo(2)), Box(2, 2, 20, 10, 14, 30, fardo(3))]
+
+
+def caixas_doacao_boxes():
+    def m(k, L, A, z):
+        if k == "top" and 2 <= L < 14 and 3 <= A < 13:
+            q = (int(L) // 3, int(A) // 3)
+            if (L % 3 - 1.5) ** 2 + (A % 3 - 1.5) ** 2 < 1.4:
+                return [("conc", 3), ("ambar", 1), ("verde", 4)][(q[0] + q[1]) % 3]  # latas
+            return ("marrom", 0)
+        return papelao(1398, fita=False)(k, L, A, z)
+    b = [Box(1, 2, 0, 15, 14, 11, m)]
+    b.append(Box(3, 3, 11, 13, 9, 13, manta(("azul", 1), ("creme", 2))))
+    return b
+
+
+def armario_sacristia_boxes():
+    T = WALL_T
+
+    def m(k, L, A, z):
+        if k == "top":
+            return ("marrom", 2)
+        if k == "side":
+            if z >= 58 and (int(L) % 4 == 0 or z >= 62):
+                return ("marrom", 2)
+            if 15.5 <= L < 16.5 or z < 3:
+                return ("marrom", 0)
+            if (int(L) in (4, 12, 20, 28) or int(z) in (10, 32, 54)) and 3 <= z < 56:
+                return ("marrom", 0)
+            if int(L) in (14, 18) and 30 <= z < 34:
+                return ("ambar", 1)
+        return ("marrom", 1) if rnd(int(L), int(z), 1399) > 0.08 else ("marrom", 0)
+    b = [Box(1, T + 0.5, 0, 31, 15, 64, m)]
+    b.append(Box(2, 15, 10, 6, 15.6, 40, lambda k, L, A, z: ("branco", 2) if int(z) % 6 else ("ambar", 1)))  # estola pendurada
+    return b
+
+
+def mesa_sacristia_boxes():
+    w = lambda k, L, A, z: wood(k, L, A, z, 1)
+    b = [Box(2, WALL_T + 2, 0, 4, WALL_T + 4, 24, w), Box(28, WALL_T + 2, 0, 30, WALL_T + 4, 24, w),
+         Box(2, 12, 0, 4, 14, 24, w), Box(28, 12, 0, 30, 14, 24, w), Box(1, WALL_T + 1, 24, 31, 15, 26, w)]
+    b += cyl(8, 9, 1.8, 26, 27, cyl_mat("ambar", 1, 8, 1.8)) + [Box(7.5, 8.5, 27, 8.5, 9.5, 30, ("ambar", 1))]
+    b += cyl(8, 9, 2, 30, 33, cyl_mat("ambar", 1, 8, 2, top=("ambar", 0)))  # cálice
+    b += [Box(13, 6, 26, 21, 13, 28, S(("marrom", 0), ("marrom", 0))), Box(13.5, 6.5, 28, 20.5, 12.5, 28.5, ("creme", 3))]
+    b += vela(25, 8, 26, 6, 1, acesa=False) + vela(27.5, 11, 26, 5, 1, acesa=False)
+    b += cyl(25, 12, 1.8, 26, 32, cyl_mat("conc", 3, 25, 1.8, top=("vidro", 1)))  # jarra
+    return b
+
+
+def bau_boxes(aberto=False):
+    """Baú de madeira com cintas de ferro (2 x 1) — o baú da igreja (T-101)."""
+    T = WALL_T
+
+    def m(k, L, A, z):
+        u = L if k != "end" else A
+        if int(u) in (3, 4, 27, 28) or (k != "top" and int(z) in (1, 12)):
+            return ("asf", 1)  # cintas
+        if k == "side" and 14 <= L < 18 and 8 <= z < 12:
+            return ("conc", 3) if not aberto else ("asf", 2)  # fechadura
+        if k == "top":
+            return ("marrom", 3) if int(A) % 4 else ("marrom", 2)
+        return ("marrom", 2) if int(z) % 5 else ("marrom", 1)
+    b = [Box(1, T + 2, 0, 31, 15, 13, m)]
+    if aberto:
+        b[0] = Box(1, T + 2, 0, 31, 15, 13, lambda k, L, A, z: ("marrom", 0) if k == "top" and 2.5 <= L < 29.5 and T + 3 <= A < 14
+                   else m(k, L, A, z))
+        b.append(Box(4, T + 4, 9, 18, 12, 12, manta(("azul", 1), ("creme", 2))))
+        b.append(Box(1, T + 0.5, 13, 31, T + 2, 26, lambda k, L, A, z: ("asf", 1) if int(L) in (3, 4, 27, 28) else ("marrom", 2)))
+    else:
+        b.append(Box(0.5, T + 1.5, 13, 31.5, 15.5, 15.5, lambda k, L, A, z: ("asf", 1) if int(L) in (3, 4, 27, 28) else
+                     (("marrom", 3) if k == "top" else ("marrom", 1))))
+    return b
+
+
+def catalog_casas(P, floor, obj):
+    """Peças da T-095 (no fim do catálogo; nenhuma peça existente muda)."""
+    def parede(nome, h, boxes, solido, desc, orients=("x", "y"), prio=1):
+        P.append(dict(nome=nome, grupo="parede", camada="parede", prioridade=prio, nl=1, na=1, altura=h,
+                      orients=orients, boxes=boxes, contorno=False, solido=solido, descricao=desc))
+
+    def decal(nome, nl, na, mat, desc, prio=1):
+        obj(nome, prio, nl, na, 0, [Box(0, 0, 0, nl * CELL, na * CELL, 0, mat)], desc, contorno=False,
+            camada="decoracao", solido=False, grupo="decoracao")
+
+    desc_t = {"lisa": "lisa", "porta": "porta interna fechada", "porta_aberta": "porta interna aberta (folha para dentro, +A)",
+              "janela_noite": "janela com luz de fora à noite (chuva)", "janela_dia": "janela com luz de fora de dia (nublado)",
+              "tabuas": "janela tapada por dentro com tábuas (frestas de luz)"}
+    for estilo, cfg in CASA_INT.items():
+        nome_c = estilo.replace("casa_", "casa ")
+        for acab, tipo in CASA_INT_TIPOS:
+            nome_t = tipo if not acab else (acab if tipo == "lisa" else f"{acab}_{tipo}")
+            parede(f"parede_{estilo}_int_{nome_t}", ANDAR,
+                   lambda o, e=estilo, a=acab, t=tipo: casa_int_boxes(e, a, t, o), not tipo.startswith("porta"),
+                   f"{nome_c} por dentro ({cfg['desc']}){', azulejo até 52 px' if acab else ''}: {desc_t[tipo]}",
+                   prio=1 if tipo in ("lisa", "porta", "porta_aberta", "janela_noite", "janela_dia") else 2)
+        for corte, h in CORTE_H.items():
+            alt = "meia altura" if corte == "meia" else "só o rodapé"
+            parede(f"parede_{estilo}_corte_{corte}", h, lambda o, e=estilo, c=corte: casa_corte_boxes(e, c), True,
+                   f"{nome_c} por dentro, parede cortada ({alt}, {h} px): frente do mapa ou divisória")
+            parede(f"parede_{estilo}_corte_{corte}_porta", h, lambda o, e=estilo, c=corte: casa_corte_boxes(e, c, True), False,
+                   f"{nome_c} por dentro, parede cortada ({alt}) com vão de porta e soleira")
+            parede(f"canto_{estilo}_corte_{corte}", h, casa_corte_boxes(estilo, corte, canto=True), True,
+                   f"{nome_c}: pilar que fecha o encontro de duas paredes cortadas ({alt})", orients=("-",))
+    desc_i = {"lisa": "lisa", "porta": "porta ogival de madeira (sacristia)", "porta_aberta": "porta ogival aberta (escuro além)",
+              "janela_noite": "vitral ogival à noite (cores apagadas)", "janela_dia": "vitral ogival de dia (luz colorida)",
+              "janela_quebrada": "vitral quebrado", "tabuas": "vitral tapado com tábuas por dentro",
+              "coluna": "pilastra de pedra com capitel", "via_sacra": "quadrinho da via-sacra com cruz"}
+    for tipo in IGREJA_INT_TIPOS:
+        parede(f"parede_igreja_int_{tipo}", IGREJA_INT_H, lambda o, t=tipo: igreja_int_boxes(t, o), not tipo.startswith("porta"),
+               f"Igreja por dentro (reboco creme, barrado de pedra, cornija; {IGREJA_INT_H} px): {desc_i[tipo]}")
+    for corte, h in CORTE_H.items():
+        alt = "meia altura" if corte == "meia" else "só o rodapé"
+        parede(f"parede_igreja_corte_{corte}", h, lambda o, c=corte: igreja_corte_boxes(c), True,
+               f"Igreja por dentro, parede cortada ({alt}, {h} px)")
+        parede(f"parede_igreja_corte_{corte}_porta", h, lambda o, c=corte: igreja_corte_boxes(c, True), False,
+               f"Igreja por dentro, parede cortada ({alt}) com vão de porta")
+        parede(f"canto_igreja_corte_{corte}", h, igreja_corte_boxes(corte, canto=True), True,
+               f"Igreja: pilar das paredes cortadas ({alt})", orients=("-",))
+
+    # pisos
+    floor("chao_assoalho", 1, floor_assoalho(1401), "Assoalho de tábuas (ao longo de x)")
+    floor("chao_assoalho_escuro", 1, floor_assoalho(1402, ("marrom", 1), ("marrom", 2), ("marrom", 0), gasto=0.25),
+          "Assoalho escuro e gasto (casa velha)")
+    floor("chao_assoalho_claro", 1, floor_assoalho(1403, ("creme", 1), ("creme", 2), ("creme", 0), larg=5),
+          "Assoalho claro de pinho (chalé, casa verde)")
+    floor("chao_carpete_bege", 1, floor_carpete_v(1404, ("creme", 2), ("creme", 1), 0.1), "Carpete bege (quartos e salas)")
+    floor("chao_carpete_azul", 1, floor_carpete_v(1405, ("azul", 1), ("azul", 0)), "Carpete azul (quarto dos meninos)")
+    floor("chao_linoleo", 1, floor_xadrez_casa(1406, ("creme", 3), ("verde", 4)), "Linóleo xadrez creme e verde (cozinha)")
+    floor("chao_terracota", 1, floor_terracota(1407), "Lajota de barro (cozinha, área)")
+    floor("chao_hidraulico", 1, floor_hidraulico(1408), "Ladrilho hidráulico (cozinha e banheiro antigos)")
+    floor("chao_porcelanato", 1, floor_porcelanato(1409), "Porcelanato cinza grande (casa de reboco)")
+    floor("chao_igreja", 1, floor_igreja(1410), "Lajotas de pedra em xadrez da nave")
+    floor("chao_igreja_b", 1, floor_igreja(1411, barro=0.3), "Lajotas da nave sujas de barro (pegadas)")
+    floor("chao_igreja_tapete", 1, floor_tapete_igreja, "Passadeira azul do corredor central (ao longo de L)",
+          orients=("x", "y"))
+
+    # decalques
+    decal("decal_tapete_oval", 3, 2, decal_casa(1, 48, 32, "tapete_oval"), "Tapete oval trançado (sala)")
+    decal("decal_tapete", 3, 3, decal_casa(1412, 48, 48, "tapete"), "Tapete retangular com barra e franja")
+    decal("decal_tapete_b", 3, 3, decal_casa(1413, 48, 48, "tapete"), "Tapete retangular azul", prio=2)
+    decal("decal_tapete_estrada", 3, 2, decal_casa(1414, 48, 32, "tapete_estrada"), "Tapete de brincar com ruas (meninos)")
+    decal("decal_brinquedos_quarto", 2, 2, decal_casa(1415, 32, 32, "brinquedos"), "Carrinhos, blocos, lápis e desenhos no chão")
+    decal("decal_cartas", 2, 2, decal_casa(1416, 32, 32, "cartas"), "Cartas e envelopes espalhados")
+    decal("decal_cobertores", 3, 3, decal_casa(1417, 48, 48, "cobertores"), "Cobertores e travesseiros no chão (dormiram aqui)")
+    decal("decal_cera", 2, 2, decal_casa(1418, 32, 32, "cera"), "Pingos de cera e fósforos queimados")
+
+    # escada dos sobrados
+    obj("escada_casa", 1, 6, 2, ANDAR + 24, escada_casa_boxes(),
+        "Escada interna dos sobrados (6 x 2): sobe um andar para -L (pé na ponta +L); corrimão em +A", ("x", "y"),
+        contorno=False)
+    P.append(dict(nome="escada_casa_descida", grupo="objeto", camada="objeto", prioridade=1, nl=6, na=2, altura=30,
+                  orients=("x", "y"), render=escada_descida_render, contorno=False, solido=True,
+                  descricao="Vão da escada no andar de cima (mesma posição da escada_casa de baixo): entra-se pela "
+                            "ponta -L e os degraus descem para +L; guarda-corpo em +A e na ponta +L"))
+
+    # sala
+    obj("sofa", 1, 3, 2, 30, sofa_boxes(("verde", 3), 1420), "Sofá de 3 lugares verde", ("x", "y"))
+    obj("sofa_b", 1, 3, 2, 30, sofa_boxes(("azul", 1), 1421), "Sofá de 3 lugares azul", ("x", "y"))
+    obj("sofa_c", 2, 3, 2, 30, sofa_boxes(("marrom", 2), 1422), "Sofá de 3 lugares marrom (couro gasto)", ("x", "y"))
+    obj("poltrona_casa", 1, 1, 1, 28, poltrona_casa_boxes(("azul", 1)), "Poltrona de sala", ("x", "y"))
+    obj("poltrona_manta", 1, 1, 1, 29, poltrona_casa_boxes(("verde", 2), True), "Poltrona do idoso com manta xadrez e chinelos",
+        ("x", "y"))
+    obj("mesa_centro", 1, 2, 1, 14, mesa_centro_boxes(), "Mesa de centro com revistas e caneca", ("x", "y"))
+    obj("estante_livros", 1, 2, 1, 59, estante_livros_boxes(1423), "Estante de livros cheia", ("x", "y"))
+    obj("estante_livros_b", 2, 2, 1, 59, estante_livros_boxes(1424, 0.35), "Estante de livros com falhas", ("x", "y"))
+    obj("rack_tv", 1, 2, 1, 38, rack_tv_boxes(), "Rack com TV de tubo", ("x", "y"))
+    obj("rack_tv_plana", 1, 2, 1, 35, rack_tv_boxes(True), "Rack baixo com TV de tela plana (casa nova)", ("x", "y"))
+    obj("lareira_pedra", 1, 2, 1, ANDAR, lareira_boxes("pedra"), "Lareira de pedra com chaminé até o teto, consolo e lenha",
+        ("x", "y"))
+    obj("lareira_tijolo", 1, 2, 1, ANDAR, lareira_boxes("tijolo"), "Lareira de tijolo com chaminé até o teto", ("x", "y"))
+    obj("abajur_pe", 1, 1, 1, 48, abajur_pe_boxes(), "Abajur de pé (apagado)", solido=False)
+    obj("quadros_familia", 1, 1, 1, 55, quadros_familia_boxes(), "Porta-retratos de família na parede", ("x", "y"),
+        solido=False, elevacao=34)
+    obj("cortina_casa", 1, 1, 1, 60, cortina_casa_boxes(("creme", 2)), "Cortinas creme abertas (janela das casas)",
+        ("x", "y"), solido=False, elevacao=20)
+    obj("cortina_casa_b", 2, 1, 1, 60, cortina_casa_boxes(("azul", 1)), "Cortinas azuis abertas", ("x", "y"),
+        solido=False, elevacao=20)
+
+    # cozinha
+    obj("armario_cozinha", 1, 1, 1, Z_ARMARIO, armario_cozinha_boxes(), "Armário de cozinha de madeira com tampo (módulo)",
+        ("x", "y"))
+    obj("armario_cozinha_b", 1, 1, 1, Z_ARMARIO, armario_cozinha_boxes(("verde", 4), ("creme", 3), seed=1425),
+        "Armário de cozinha de fórmica verde (módulo)", ("x", "y"))
+    obj("pia_casa", 1, 1, 1, Z_ARMARIO + 6, armario_cozinha_boxes(pia=True), "Pia da cozinha sobre o armário de madeira",
+        ("x", "y"))
+    obj("pia_casa_b", 1, 1, 1, Z_ARMARIO + 6, armario_cozinha_boxes(("verde", 4), ("creme", 3), True, 1426),
+        "Pia da cozinha sobre o armário de fórmica", ("x", "y"))
+    obj("fogao_casa", 1, 1, 1, Z_ARMARIO + 7, fogao_casa_boxes(), "Fogão de 4 bocas com forno", ("x", "y"))
+    obj("fogao_casa_panela", 1, 1, 1, Z_ARMARIO + 9, fogao_casa_boxes(True), "Fogão com panelão de água fervida (Holm)",
+        ("x", "y"))
+    obj("geladeira_casa", 1, 1, 1, 50, geladeira_casa_boxes(), "Geladeira de casa", ("x", "y"))
+    obj("geladeira_desenhos", 1, 1, 1, 50, geladeira_casa_boxes(True), "Geladeira com desenhos das crianças e ímãs (Aldin)",
+        ("x", "y"))
+    obj("armario_parede", 1, 1, 1, 60, armario_parede_boxes(), "Armário aéreo de madeira", ("x", "y"), solido=False,
+        elevacao=40)
+    obj("armario_parede_b", 2, 1, 1, 60, armario_parede_boxes(("verde", 4)), "Armário aéreo de fórmica verde", ("x", "y"),
+        solido=False, elevacao=40)
+    obj("mesa_jantar", 1, 2, 2, 25, mesa_jantar_boxes(), "Mesa de jantar com 4 cadeiras e pratos")
+    obj("mesa_jantar_toalha", 2, 2, 2, 25, mesa_jantar_boxes(("creme", 3)), "Mesa de jantar com toalha")
+
+    # banheiro e quarto
+    obj("banheira", 1, 2, 1, 22, banheira_boxes(), "Banheira esmaltada com torneira", ("x", "y"))
+    obj("guarda_roupa", 1, 2, 1, 62, guarda_roupa_boxes(), "Guarda-roupa de 2 portas", ("x", "y"))
+    obj("guarda_roupa_aberto", 1, 2, 2, 62, guarda_roupa_boxes(True), "Guarda-roupa aberto, roupas penduradas e falhas",
+        ("x", "y"))
+    obj("cama_casal_b", 1, 3, 3, 28, cama_v_boxes(3, ("azul", 2), ("branco", 2), seed=1427), "Cama de casal (colcha azul)",
+        ("x", "y"))
+    obj("cama_solteiro_b", 1, 3, 2, 26, cama_v_boxes(2, ("verde", 4), ("creme", 3), seed=1428), "Cama de solteiro (colcha verde)",
+        ("x", "y"))
+
+    # famílias (docs/narrativa.md, "Casas das primeiras ruas")
+    obj("beliche_meninos", 1, 3, 2, 58, beliche_meninos_boxes(), "Aldin: beliche dos meninos (azul), colchas e urso", ("x", "y"))
+    obj("bau_brinquedos", 1, 1, 1, 28, bau_brinquedos_boxes(), "Aldin: baú de brinquedos aberto (bola, robô, espada)",
+        ("x", "y"))
+    obj("poster_foguete", 1, 1, 1, 50, poster_boxes(), "Aldin: pôster de foguete na parede", ("x", "y"), solido=False,
+        elevacao=30)
+    obj("escrivaninha", 1, 2, 1, 36, escrivaninha_boxes("meninos"), "Escrivaninha com desenhos, lápis de cor e luminária",
+        ("x", "y"))
+    obj("escrivaninha_cadernos", 1, 2, 1, 36, escrivaninha_boxes("cadernos"), "Quill: escrivaninha com pilhas de cadernos",
+        ("x", "y"))
+    obj("galoes_fileira", 1, 3, 1, 18, galoes_fileira_boxes(), "Holm: galões de água fervida em fileira dupla", ("x", "y"))
+    obj("mesinha_remedios", 1, 1, 1, Z_MESINHA + 6, mesinha_remedios_boxes(), "Holm: mesinha com remédios, copo e agenda")
+    obj("cama_hospitalar", 1, 3, 2, 34, cama_hospitalar_boxes(), "Varga: cama hospitalar da avó acamada", ("x", "y"))
+    obj("suporte_soro", 1, 1, 1, 62, suporte_soro_boxes(), "Varga: suporte de soro (bolsa vazia)", solido=False)
+    obj("cadeira_rodas", 1, 1, 1, 30, cadeira_rodas_boxes(), "Varga: cadeira de rodas vazia com manta", ("x", "y"))
+    obj("barricada", 1, 2, 1, 52, barricada_boxes(), "Varga: móveis contra a porta (guarda-roupa, cômoda, mesa virada, tábuas)",
+        ("x", "y"))
+    obj("caixas_mudanca", 1, 1, 1, 29, caixas_mudanca_boxes(), "Fenwick: pilha de caixas de mudança fechadas")
+    obj("caixas_mudanca_fila", 1, 2, 1, 22, caixas_mudanca_boxes(True), "Fenwick: caixas de mudança em fila", ("x", "y"))
+    obj("berco", 1, 2, 1, 52, berco_boxes(), "Fenwick: berço montado com manta e móbile", ("x", "y"))
+    obj("trocador", 1, 1, 1, 31, trocador_boxes(), "Fenwick: trocador com fraldas", ("x", "y"))
+    obj("carrinho_bebe", 1, 1, 1, 26, carrinho_bebe_boxes(), "Fenwick: carrinho de bebê", ("x", "y"))
+    obj("colchao_chao", 1, 3, 2, 11, colchao_chao_boxes(), "Fenwick: colchão no chão (cama ainda não montada)", ("x", "y"),
+        solido=False)
+    obj("pilhas_cadernos", 1, 1, 1, 18, pilhas_cadernos_boxes(), "Quill: pilhas de cadernos dos alunos", solido=False)
+    obj("planta_costela", 1, 1, 1, 32, planta_boxes("costela", 1429), "Quill: costela-de-adão em vaso de barro")
+    obj("planta_ficus", 1, 1, 1, 52, planta_boxes("ficus", 1430), "Quill: fícus alto em vaso de barro")
+    obj("samambaia_pendurada", 1, 1, 1, 76, planta_boxes("pendurada", 1431), "Quill: samambaia pendurada no teto (perto da parede)",
+        ("x", "y"), solido=False, elevacao=40)
+    obj("quadro_negro", 1, 1, 1, 48, quadro_negro_boxes(), "Quill: quadro-negro pequeno com ABC e 2+2", ("x", "y"),
+        solido=False, elevacao=26)
+    obj("farda_cabide", 1, 1, 1, 63, farda_cabide_boxes(), "Dunn: cabideiro com a farda, o quepe e os coturnos")
+    obj("armario_armas", 1, 1, 1, 56, armario_armas_boxes(), "Dunn: armário de aço aberto, suportes vazios", ("x", "y"))
+    obj("cama_cachorro", 1, 1, 1, 6, cama_cachorro_boxes(), "Dunn: caminha de cachorro vazia, tigela e coleira", solido=False)
+    obj("quadro_diploma", 1, 1, 1, 46, quadro_diploma_boxes(), "Dunn: diploma da academia e foto de farda", ("x", "y"),
+        solido=False, elevacao=34)
+    obj("filtro_caseiro", 1, 1, 1, Z_ARMARIO + 28, filtro_caseiro_boxes(),
+        "Strand: filtro caseiro (garrafa com areia, carvão e pedras pingando no pote), sobre o armário",
+        elevacao=Z_ARMARIO, sobre="armario_cozinha", solido=False)
+    obj("mesa_cartas", 1, 2, 2, 34, mesa_cartas_boxes(), "Strand: mesa com garrafas de água, cartas e 2 cadeiras")
+    obj("garrafas_chao", 1, 1, 1, 13, garrafas_chao_boxes(), "Strand: garrafas de água no chão", solido=False)
+
+    # igreja
+    obj("banco_igreja", 1, 4, 1, 34, banco_igreja_boxes(), "Banco da nave (encosto em +A: olha para o altar no fundo)",
+        ("x", "y"))
+    obj("banco_igreja_cobertor", 1, 4, 1, 34, banco_igreja_boxes(True), "Banco da nave com cobertor, travesseiro, mochila e garrafa",
+        ("x", "y"))
+    obj("altar", 1, 3, 1, Z_ALTAR, altar_boxes(), "Altar de pedra com toalha (cruz bordada)", ("x", "y"))
+    obj("velas_altar", 1, 3, 1, Z_ALTAR + 22, velas_altar_boxes(), "Castiçais, velas acesas e livro aberto sobre o altar",
+        ("x", "y"), elevacao=Z_ALTAR, sobre="altar", solido=False)
+    obj("castical", 1, 1, 1, 49, castical_boxes(), "Castiçal alto de latão com vela acesa")
+    obj("velas_chao", 1, 1, 1, 15, velas_chao_boxes(), "Velas acesas no chão sobre cera derretida", solido=False)
+    obj("cruz_parede", 1, 1, 1, 92, cruz_parede_boxes(), "Cruz grande de madeira na parede do fundo", ("x", "y"), solido=False,
+        elevacao=46)
+    obj("pulpito", 1, 1, 1, 35, pulpito_boxes(), "Púlpito de madeira com a bíblia", ("x", "y"))
+    obj("pia_batismal", 1, 1, 1, 25, pia_batismal_boxes(), "Pia batismal de pedra com água")
+    obj("estrado", 1, 1, 1, 5, estrado_boxes(), "Estrado de madeira do presbitério (módulo de 1 célula, 5 px)", solido=False)
+    obj("colchonete", 1, 2, 1, 7, colchonete_boxes(), "Colchonete com cobertor e travesseiro", ("x", "y"), solido=False)
+    obj("colchonete_b", 2, 2, 1, 7, colchonete_boxes(("verde", 3), 1432), "Colchonete verde", ("x", "y"), solido=False)
+    obj("garrafas_lacradas", 1, 1, 1, 30, garrafas_lacradas_boxes(), "Fardos de água lacrada (tampa azul) empilhados")
+    obj("caixas_doacao", 1, 1, 1, 13, caixas_doacao_boxes(), "Caixa de doação com latas e cobertor dobrado")
+    obj("armario_sacristia", 1, 2, 1, 64, armario_sacristia_boxes(), "Sacristia: armário de vestes com estola", ("x", "y"))
+    obj("mesa_sacristia", 1, 2, 1, 34, mesa_sacristia_boxes(), "Sacristia: mesa com cálice, livro, velas e jarra", ("x", "y"))
+    obj("bau_igreja", 1, 2, 1, 16, bau_boxes(), "Baú de madeira com cintas de ferro (baú da T-101), fechado", ("x", "y"))
+    obj("bau_igreja_aberto", 1, 2, 1, 26, bau_boxes(True), "Baú da igreja aberto (tampa erguida, manta dentro)", ("x", "y"))
+
+
+# --- prévias dos interiores do M6 (T-095) ---
+
+def _int_casa(s, estilo, ox, oy, W, H, pisos, fundo=None, esquerda=None, divs=(), frente_portas=()):
+    """Casa por dentro na prévia: fundo e esquerda cheios, frente e direita só o rodapé, divisórias meia
+    altura. pisos: [(nomes, i0, j0, i1, j1)]; divs: [(eixo, linha, a, b, portas)] (coordenadas locais)."""
+    for k, (nomes, i0, j0, i1, j1) in enumerate(pisos):
+        s.ground(nomes, ox + i0, oy + j0, ox + i1, oy + j1, 1450 + k)
+    _paredes(s, estilo, "x", oy, ox, ox + W, {ox + i: t for i, t in (fundo or {}).items()})
+    _paredes(s, estilo, "y", ox, oy, oy + H, {oy + j: t for j, t in (esquerda or {}).items()})
+    for eixo, linha, a, b, portas in divs:
+        o0, o1 = (ox, oy) if eixo == "x" else (oy, ox)
+        _paredes(s, estilo, eixo, linha + o1, a + o0, b + o0, {p + o0: "porta" for p in portas}, corte="meia")
+    _paredes(s, estilo, "x", oy + H, ox, ox + W, {ox + p: "porta" for p in frente_portas}, corte="rodape")
+    _paredes(s, estilo, "y", ox + W, oy, oy + H, corte="rodape")
+    s.put(f"canto_{estilo}_corte_rodape", ox + W, oy + H)
+
+    def p(nome, i, j):
+        s.put(nome, ox + i, oy + j)
+    return p
+
+
+def scene_int_casas_a(manifest, imgs, repo):
+    """Casa branca (sugestão: Aldin): térreo com escada, sala e cozinha; andar de cima com o vão da
+    escada, quarto dos meninos, banheiro e quarto do casal."""
+    s = Scene(manifest, imgs, repo)
+    p = _int_casa(s, "casa_branca", 0, 0, 13, 10,
+                  [("chao_assoalho", 0, 0, 7, 10), ("chao_linoleo", 7, 0, 13, 5), ("chao_assoalho", 7, 5, 13, 10)],
+                  {9: "azulejo_janela_dia", 7: "azulejo", 8: "azulejo", 10: "azulejo", 11: "azulejo", 12: "azulejo"},
+                  {4: "janela_dia", 7: "janela_dia"}, [("y", 7, 0, 10, (7,)), ("x", 5, 7, 13, (10,))], (3,))
+    p("escada_casa_x", 1, 0)
+    p("sofa_y", 0, 4)
+    p("cortina_casa_y", 0, 7)
+    p("abajur_pe", 0, 8)
+    p("mesa_centro_y", 2, 5)
+    p("decal_tapete", 2, 4)
+    p("decal_brinquedos_quarto", 4, 7)
+    p("poltrona_casa_y", 0, 3)
+    for i, n in ((7, "armario_cozinha_x"), (8, "armario_cozinha_x"), (9, "pia_casa_x"), (10, "fogao_casa_x"),
+                 (11, "armario_cozinha_x"), (12, "geladeira_desenhos_x")):
+        p(n, 0 + i, 0)
+    p("armario_parede_x", 7, 0)
+    p("armario_parede_x", 8, 0)
+    p("armario_parede_x", 11, 0)
+    p("mesa_jantar", 8, 2)
+    p("decal_bicicleta_infantil", 9, 7)
+    s.actor(5.5, 8.5)
+    q = _int_casa(s, "casa_branca", 16, 0, 13, 10,
+                  [("chao_assoalho", 0, 0, 7, 4), ("chao_carpete_azul", 0, 4, 7, 10), ("chao_banheiro", 7, 0, 13, 4),
+                   ("chao_carpete_bege", 7, 4, 13, 10)],
+                  {7: "azulejo", 8: "azulejo", 9: "azulejo", 10: "azulejo_janela_dia", 11: "azulejo", 12: "azulejo"},
+                  {6: "janela_dia", 9: "janela_dia"}, [("x", 4, 0, 13, (3, 10)), ("y", 7, 0, 10, (2,))])
+    q("escada_casa_descida_x", 1, 0)
+    q("beliche_meninos_y", 0, 6)
+    q("poster_foguete_y", 0, 5)
+    q("escrivaninha_y", 0, 4)
+    q("decal_tapete_estrada", 2, 6)
+    q("bau_brinquedos_y", 3, 9)
+    q("decal_brinquedos_quarto", 4, 7)
+    q("banheira_x", 7, 0)
+    q("vaso_x", 9, 0)
+    q("pia_banheiro_x", 11, 0)
+    q("espelho_x", 11, 0)
+    q("toalha_x", 12, 0)
+    q("cama_casal_b_x", 8, 4)
+    q("criado_mudo_abajur_x", 7, 4)
+    q("guarda_roupa_x", 11, 4)
+    q("decal_roupas", 10, 8)
+    s.actor(16 + 5.5, 7.5)
+    return s
+
+
+def scene_int_casas_b(manifest, imgs, repo):
+    """Casa azul (sugestão: Holm, o viúvo) e casa velha (sugestão: Varga, barricada e avó acamada)."""
+    s = Scene(manifest, imgs, repo)
+    p = _int_casa(s, "casa_azul", 0, 0, 11, 9,
+                  [("chao_carpete_bege", 0, 0, 6, 9), ("chao_linoleo", 6, 0, 11, 5), ("chao_assoalho", 6, 5, 11, 9)],
+                  {1: "janela_dia", 6: "azulejo", 7: "azulejo", 8: "azulejo_janela_dia", 9: "azulejo", 10: "azulejo"},
+                  {3: "janela_dia"}, [("y", 6, 0, 9, (3, 7)), ("x", 5, 6, 11, (9,))], (2,))
+    p("poltrona_manta_x", 1, 0)
+    p("cortina_casa_x", 1, 0)
+    p("abajur_pe", 0, 0)
+    p("galoes_fileira_x", 2, 0)
+    p("quadros_familia_x", 3, 0)
+    p("mesinha_remedios", 2, 2)
+    p("rack_tv_y", 0, 4)
+    p("decal_tapete_oval", 1, 3)
+    p("galoes_agua_y", 0, 7)
+    for i, n in ((6, "armario_cozinha_x"), (7, "pia_casa_x"), (8, "armario_cozinha_x"), (9, "fogao_casa_panela_x"),
+                 (10, "geladeira_casa_x")):
+        p(n, i, 0)
+    p("galoes_agua_x", 6, 3)
+    p("cama_solteiro_b_x", 7, 5)
+    p("criado_mudo_abajur_x", 10, 5)
+    s.actor(4.5, 6.5)
+    q = _int_casa(s, "casa_velha", 14, 0, 12, 10,
+                  [("chao_assoalho_escuro", 0, 0, 12, 5), ("chao_assoalho_escuro", 0, 5, 6, 10), ("chao_hidraulico", 6, 5, 12, 10)],
+                  {8: "tabuas", 10: "tabuas"}, {3: "tabuas", 5: "tabuas", 8: "porta"},
+                  [("y", 6, 0, 10, (3, 8)), ("x", 5, 6, 12, (11,))], (2,))
+    q("escada_casa_x", 0, 0)
+    q("barricada_y", 0, 7)
+    q("sofa_c_y", 0, 3)
+    q("decal_sujeira", 2, 6)
+    q("lampiao", 3, 4)
+    q("cama_hospitalar_x", 7, 0)
+    q("mesinha_remedios", 6, 0)
+    q("suporte_soro", 10, 0)
+    q("cadeira_rodas_x", 7, 3)
+    for i, n in ((7, "armario_cozinha_x"), (8, "pia_casa_x"), (9, "fogao_casa_x"), (10, "geladeira_casa_x")):
+        q(n, i, 5)
+    q("decal_papeis", 8, 7)
+    s.actor(14 + 4.5, 8.5)
+    return s
+
+
+def scene_int_casas_c(manifest, imgs, repo):
+    """Casa de reboco (sugestão: Fenwick, casal jovem com bebê) e casa verde (sugestão: Quill, a professora)."""
+    s = Scene(manifest, imgs, repo)
+    p = _int_casa(s, "casa_reboco", 0, 0, 12, 9,
+                  [("chao_porcelanato", 0, 0, 12, 5), ("chao_carpete_bege", 0, 5, 6, 9), ("chao_assoalho_claro", 6, 5, 12, 9)],
+                  {5: "janela_dia", 6: "janela_dia", 8: "azulejo", 9: "azulejo", 10: "azulejo_janela_dia", 11: "azulejo"},
+                  {2: "janela_dia", 7: "janela_dia"}, [("x", 5, 0, 12, (3, 9)), ("y", 6, 5, 9, ())], (1,))
+    p("caixas_mudanca", 0, 0)
+    p("caixas_mudanca", 1, 0)
+    p("caixas_mudanca_fila_x", 2, 0)
+    p("sofa_b_y", 0, 2)
+    p("rack_tv_plana_x", 5, 0)
+    p("caixas_mudanca", 4, 3)
+    for i, n in ((8, "armario_cozinha_b_x"), (9, "pia_casa_b_x"), (10, "fogao_casa_x"), (11, "geladeira_casa_x")):
+        p(n, i, 0)
+    p("berco_x", 1, 5)
+    p("trocador_x", 3, 5)
+    p("carrinho_bebe_x", 4, 7)
+    p("colchao_chao_x", 7, 5)
+    p("caixas_mudanca", 10, 5)
+    p("caixas_mudanca", 11, 5)
+    p("mala_aberta_x", 9, 8)
+    s.actor(6.5, 3.5)
+    q = _int_casa(s, "casa_verde", 15, 0, 11, 9,
+                  [("chao_assoalho_claro", 0, 0, 6, 9), ("chao_linoleo", 6, 0, 11, 4), ("chao_carpete_bege", 6, 4, 11, 9)],
+                  {1: "janela_dia", 4: "janela_dia", 6: "azulejo", 7: "azulejo", 8: "azulejo_janela_dia", 9: "azulejo",
+                   10: "azulejo"}, {2: "janela_dia"}, [("y", 6, 0, 9, (2, 6)), ("x", 4, 6, 11, (10,))], (3,))
+    q("planta_costela", 0, 0)
+    q("estante_livros_x", 2, 0)
+    q("samambaia_pendurada_x", 4, 0)
+    q("planta_ficus", 5, 0)
+    q("escrivaninha_cadernos_y", 0, 4)
+    q("quadro_negro_y", 0, 6)
+    q("pilhas_cadernos", 0, 7)
+    q("planta_costela", 0, 8)
+    q("pilhas_cadernos", 3, 5)
+    q("poltrona_casa_x", 1, 0)
+    q("decal_tapete_b", 2, 3)
+    q("decal_papeis", 3, 6)
+    for i, n in ((6, "armario_cozinha_b_x"), (7, "armario_cozinha_b_x"), (8, "pia_casa_b_x"), (9, "fogao_casa_x"),
+                 (10, "geladeira_casa_x")):
+        q(n, i, 0)
+    q("planta_costela", 9, 2)
+    q("cama_casal_x", 7, 4)
+    q("pilhas_cadernos", 10, 4)
+    q("planta_ficus", 10, 7)
+    s.actor(15 + 4.5, 7.5)
+    return s
+
+
+def scene_int_casas_d(manifest, imgs, repo):
+    """Casa de tijolo (sugestão: Dunn, o policial) e chalé (sugestão: Strand, filtro e cartas)."""
+    s = Scene(manifest, imgs, repo)
+    p = _int_casa(s, "casa_tijolo", 0, 0, 12, 9,
+                  [("chao_assoalho", 0, 0, 7, 9), ("chao_terracota", 7, 0, 12, 9)],
+                  {4: "janela_dia", 7: "azulejo", 8: "azulejo", 9: "azulejo_janela_dia", 10: "azulejo", 11: "azulejo"},
+                  {}, [("y", 7, 0, 9, (3, 7)), ("x", 5, 7, 12, (9,))], (3,))
+    p("armario_armas_x", 0, 0)
+    p("quadro_diploma_x", 1, 0)
+    p("lareira_tijolo_x", 2, 0)
+    p("poltrona_casa_x", 4, 0)
+    p("sofa_c_x", 4, 3)
+    p("escada_casa_y", 0, 2)
+    p("cama_cachorro", 5, 6)
+    p("decal_tapete_oval", 3, 5)
+    for i, n in ((7, "armario_cozinha_x"), (8, "armario_cozinha_x"), (9, "pia_casa_x"), (10, "fogao_casa_x"),
+                 (11, "geladeira_casa_x")):
+        p(n, i, 0)
+    p("mesa_jantar_toalha", 8, 2)
+    p("farda_cabide", 8, 6)
+    p("guarda_roupa_aberto_x", 10, 5)
+    s.actor(6.5, 7.5)
+    q = _int_casa(s, "casa_chale", 15, 0, 10, 8,
+                  [("chao_assoalho", 0, 0, 10, 5), ("chao_assoalho", 0, 5, 5, 8), ("chao_hidraulico", 5, 5, 10, 8)],
+                  {1: "janela_dia", 6: "azulejo", 7: "azulejo_janela_dia", 8: "azulejo", 9: "azulejo"},
+                  {3: "janela_dia"}, [("x", 5, 0, 10, (2, 7)), ("y", 5, 5, 8, ())], (4,))
+    q("lareira_pedra_x", 2, 0)
+    q("poltrona_casa_x", 1, 0)
+    q("mesa_cartas", 2, 2)
+    q("decal_cartas", 1, 3)
+    q("garrafas_chao", 0, 1)
+    q("garrafas_chao", 4, 0)
+    q("armario_cozinha_x", 6, 0)
+    q("filtro_caseiro", 6, 0)
+    q("pia_casa_x", 7, 0)
+    q("fogao_casa_x", 8, 0)
+    q("geladeira_casa_x", 9, 0)
+    q("garrafas_chao", 8, 2)
+    q("cama_solteiro_x", 0, 5)
+    q("escrivaninha_x", 3, 5)
+    q("box_chuveiro_x", 5, 5)
+    q("vaso_x", 7, 5)
+    q("pia_banheiro_x", 8, 5)
+    q("espelho_x", 8, 5)
+    s.actor(15 + 6.5, 3.5)
+    return s
+
+
+def scene_int_igreja(manifest, imgs, repo):
+    """Igreja por dentro: nave com bancos, corredor, altar com velas e cruz, gente que dormiu ali
+    (cobertores, colchonetes, água lacrada, doações) e a sacristia com o baú (T-101)."""
+    s = Scene(manifest, imgs, repo)
+    W, H = 17, 20
+    s.ground(["chao_igreja", "chao_igreja", "chao_igreja_b"], 0, 0, W, H, 1460)
+    s.ground("chao_assoalho_escuro", 12, 0, W, 6)
+    for j in range(4, H):
+        s.floor[(6, j)] = "chao_igreja_tapete_y"
+    _paredes(s, "igreja", "x", 0, 0, W, {1: "janela_dia", 3: "coluna", 9: "coluna", 11: "janela_dia", 14: "janela_noite"})
+    _paredes(s, "igreja", "y", 0, 0, H, {2: "coluna", 4: "janela_dia", 6: "coluna", 8: "janela_quebrada", 10: "coluna",
+                                         12: "janela_dia", 14: "coluna", 16: "tabuas", 18: "via_sacra"})
+    _paredes(s, "igreja", "y", 12, 0, 6, {3: "porta"}, corte="meia")
+    _paredes(s, "igreja", "x", 6, 12, W, corte="meia")
+    _paredes(s, "igreja", "x", H, 0, W, {6: "porta"}, corte="rodape")
+    _paredes(s, "igreja", "y", W, 0, H, corte="rodape")
+    s.put("canto_igreja_corte_rodape", W, H)
+    for i in range(2, 11):
+        for j in (0, 1, 2):
+            if not (4 <= i < 9 and j == 0):
+                s.put("estrado", i, j)
+    s.put("altar_x", 5, 0)
+    s.put("velas_altar_x", 5, 0)
+    s.put("cruz_parede_x", 6, 0)
+    s.put("castical", 2, 1)
+    s.put("castical", 10, 1)
+    s.put("pulpito_y", 9, 3)
+    for j in (5, 7, 9, 11, 13, 15):
+        s.put("banco_igreja_cobertor_x" if j in (7, 13) else "banco_igreja_x", 2, j)
+        s.put("banco_igreja_x" if j != 9 else "banco_igreja_cobertor_x", 7, j)
+    s.put("velas_chao", 1, 4)
+    s.put("velas_chao", 11, 4)
+    s.put("decal_cera", 1, 3)
+    s.put("colchonete_y", 13, 8)
+    s.put("colchonete_b_y", 15, 8)
+    s.put("colchonete_y", 13, 12)
+    s.put("decal_cobertores", 14, 15)
+    s.put("garrafas_lacradas", 16, 7)
+    s.put("garrafas_lacradas", 16, 9)
+    s.put("garrafas_lacradas", 15, 11)
+    s.put("caixas_doacao", 16, 13)
+    s.put("caixas_doacao", 16, 18)
+    s.put("pia_batismal", 2, 18)
+    s.put("castical", 4, 18)
+    s.put("decal_sujeira", 6, 17)
+    s.put("armario_sacristia_x", 13, 0)
+    s.put("mesa_sacristia_x", 15, 0)
+    s.put("bau_igreja_y", 12, 3)
+    s.put("lampiao", 16, 3)
+    s.actor(6.5, 16.5)
+    return s
+
+
+def folha_casas(manifest, imgs):
+    """Folha da T-095 sem as paredes (são 300+); as paredes vão nas prévias e na folha_paredes."""
+    m = dict(manifest)
+    m["pecas"] = [p for p in manifest["pecas"] if p.get("tarefa") == "T-095" and p["grupo"] != "parede"]
+    return sheet(m, imgs)
+
+
+def folha_paredes_casas(manifest, imgs):
+    """Uma parede de cada tipo por casa (orientação x) e as da igreja."""
+    m = dict(manifest)
+    m["pecas"] = [p for p in manifest["pecas"] if p.get("tarefa") == "T-095" and p["grupo"] == "parede"
+                  and p["orientacao"] != "y" and "_corte_" not in p["nome"]]
+    return sheet(m, imgs)
+
+
 def catalog():
     P = []
 
@@ -8025,6 +10321,10 @@ def catalog():
     catalog_bairro(P, floor, obj, nat)
     for p in P[n3:]:
         p["tarefa"] = "T-094"
+    n4 = len(P)
+    catalog_casas(P, floor, obj)
+    for p in P[n4:]:
+        p["tarefa"] = "T-095"
     return P
 
 
@@ -8048,6 +10348,10 @@ def build(saida):
                 arr, anchor = p["sprite"]()
                 box = [4, 4, 12, 12] if p["solido"] else [6, 6, 10, 10]
                 box = [v * p["nl"] for v in box]
+                altura = p["altura"]
+            elif "render" in p:  # T-095: render próprio (ex.: vão da escada recortado no piso)
+                arr, anchor, boxes = p["render"](oo)
+                box = bounds(boxes, oo)
                 altura = p["altura"]
             else:
                 boxes = p["boxes"](oo) if callable(p["boxes"]) else p["boxes"]
@@ -9506,6 +11810,18 @@ def main():
             im, org = sc.render(skip) if skip else sc.render()
             save_preview(im, org, a.previa, nome, crops)
         folha_bairro(manifest, imgs).save(os.path.join(a.previa, "folha_bairro_x2.png"))
+        # T-095: interiores das casas e da igreja
+        for nome, sc, crops in (
+                ("int_casas_a", scene_int_casas_a(manifest, imgs, repo), [(5, 4, 460, 300), (22, 5, 460, 300)]),
+                ("int_casas_b", scene_int_casas_b(manifest, imgs, repo), [(4, 4, 420, 280), (20, 5, 460, 300)]),
+                ("int_casas_c", scene_int_casas_c(manifest, imgs, repo), [(5, 4, 440, 280), (20, 4, 420, 280)]),
+                ("int_casas_d", scene_int_casas_d(manifest, imgs, repo), [(5, 4, 440, 280), (20, 4, 400, 260)]),
+                ("int_igreja", scene_int_igreja(manifest, imgs, repo), [(7, 3, 520, 360), (12, 12, 520, 360),
+                                                                         (14, 3, 300, 220)])):
+            im, org = sc.render()
+            save_preview(im, org, a.previa, nome, crops)
+        folha_casas(manifest, imgs).save(os.path.join(a.previa, "folha_casas_x2.png"))
+        folha_paredes_casas(manifest, imgs).save(os.path.join(a.previa, "folha_paredes_casas_x2.png"))
         print(f"prévias em {a.previa}")
 
 

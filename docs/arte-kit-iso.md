@@ -541,7 +541,7 @@ Decisão 56 (ruas do M6). Mesmo gerador, formato e escala; peças novas têm `"t
 - **Viatura:** `carro_policia` (7×3) e `carro_policia_aberto` (7×5, porta do motorista aberta para +A; é a interagível da pistola, decisão 52). Branca, faixa azul com `POLÍCIA`, giroflex apagado azul e âmbar, para-choque de impulsão.
 - **Igreja:** paredes `parede_igreja_ext_{lisa,janela,janela_quebrada,tabuas,contraforte,porta,rosacea}` (130 px, pedra clara, vitrais ogivais), porta dupla em 2 células `porta_dupla_esq` + `_dir` (esq na célula de coordenada menor), com rosácea em cima, e a versão aberta `porta_dupla_aberta_esq/_dir` (folhas para dentro, luz de velas: "Tem luz lá dentro"); `canto_igreja_ext` com cunhais; `telhado_igreja` (ardósia, 1 × 10 de fundo; com a `_y` o oitão de pedra fica na fachada, nave de 10 células de largura); `torre_igreja` (3×3, ~14 m: relógio parado, sino, flecha e cruz; ao lado da fachada); adro `chao_adro(_b)`, `grade_ferro` + `portao_ferro_aberto`, `placa_igreja`, `banco_adro`, `poste_lampiao`.
 - **Prévias** (`--previa`): `bairro_rua` (4 casas de frente para a rua, varanda, garagem, cercas, viatura aberta), `bairro_rua_sem_telhado`, `bairro_quintais` (fundos de 3 casas com os pátios), `igreja` e `folha_bairro_x2.png`, sempre com o protagonista.
-- **Não feito aqui:** paredes de dentro e interiores das casas e da igreja (T-095); mapa (T-096).
+- **Não feito aqui:** mapa (T-096). Interiores das casas e da igreja: seção 11 (T-095).
 
 | Camada | Peça | Or. | Tamanho | Âncora | Células | Altura | Sól. | Prior. | Descrição |
 |---|---|---|---|---|---|---|---|---|---|
@@ -713,3 +713,134 @@ Decisão 56 (ruas do M6). Mesmo gerador, formato e escala; peças novas têm `"t
 | objeto | `banco_adro` | x/y | 64×57 | (16, 25) | 3×1 | 27 | s | P1 | Banco de madeira e ferro do adro (encosto em -A) |
 | objeto | `poste_lampiao` | - | 32×106 | (16, 90) | 1×1 | 97 | s | P1 | Poste de ferro com lampião apagado |
 | objeto | `grade_ferro` | x/y | 48×63 | (16, 39) | 2×1 | 40 | s | P1 | Gradil de ferro com pilarete de pedra (2 células) |
+
+## 11. Interiores das casas e da igreja (T-095)
+
+Decisões 44, 56 e 58; moradores e traços em `docs/narrativa.md` ("Casas das primeiras ruas"). Mesmo gerador, formato e escala; peças novas têm `"tarefa": "T-095"` no manifesto (417 PNG, total 1363). Nenhuma peça existente mudou (PNG e manifesto idênticos). **Paleta sem cores novas** (41); sem vermelho (velas e chamas em âmbar/branco). Prévias em `docs/arte/m6/`: `int_casas_a_x2` … `int_casas_d_x2`, `int_igreja_x2` e `folha_casas_x2` (sem as paredes); com `--previa` saem também os recortes ×3 e `folha_paredes_casas_x2`.
+
+- **Paredes de dentro por casa** (a arquitetura interna segue a fachada da T-094): `parede_{casa}_int_{tipo}` (x/y, 76 px, bloco na borda de trás, como as `_int` da T-078) com os tipos `lisa`, `porta`, `porta_aberta`, `janela_noite`, `janela_dia`, `tabuas` (janela tapada por dentro, frestas de luz) e, com azulejo até 52 px (cozinha, banheiro), `azulejo`, `azulejo_porta`, `azulejo_porta_aberta`, `azulejo_janela_noite`, `azulejo_janela_dia`. Cortadas: `parede_{casa}_corte_{rodape|meia}[_porta]` e `canto_{casa}_corte_*`. Os nomes batem com `Map.wall/cut/divider/corner` de `scripts/mundo/gerar_interiores.py` (estilo = `casa_azul` etc.; `janela` vira o par `_noite`/`_dia`).
+
+  | Casa (fachada) | Parede | Rodapé | Porta interna | Azulejo | Sugestão de família |
+  |---|---|---|---|---|---|
+  | `casa_azul` | papel listrado creme sobre lambri de madeira (friso marrom) | marrom 4 px | branca almofadada | creme, faixa azul | Holm (térrea, varanda, cadeira de balanço) |
+  | `casa_tijolo` | pintura azul-acinzentada | branco 5 px | lisa de madeira escura | branco, faixa verde | Dunn (sobrado, garagem) |
+  | `casa_branca` | creme sobre lambri branco, friso verde | branco 4 px | branca almofadada, batente verde | xadrez azul e branco | Aldin (sobrado, família) |
+  | `casa_chale` | toda em lambri de madeira com nós | marrom escuro 5 px | rústica de tábuas, travessa em Z | creme e barro | Strand |
+  | `casa_reboco` | branca lisa | grafite 3 px | lisa cinza, puxador de metal | cinza grande, sem faixa | Fenwick (casa nova, casal jovem) |
+  | `casa_verde` | papel verde de raminhos sobre barrado creme | creme 5 px | creme almofadada | verde-claro, faixa creme | Quill |
+  | `casa_velha` | papel antigo em losangos descascando, umidade | marrom 8 px | almofadada gasta | creme velho, trincas e falhas | Varga (sobrado velho, barricada) |
+
+  A família de cada casa é do mapa (T-096/T-097/T-098); a tabela é só sugestão. A mobília de cada família funciona em qualquer casa.
+- **Igreja por dentro:** `parede_igreja_int_{lisa, porta, porta_aberta, janela_noite, janela_dia, janela_quebrada, tabuas, coluna, via_sacra}` (130 px, reboco creme, barrado de pedra, cornija; vitrais ogivais com a luz de fora, apagados à noite) e `parede_igreja_corte_*` / `canto_igreja_corte_*`.
+- **Escada dos sobrados:** `escada_casa` (6×2, encosta na parede de trás) sobe para **-L**: o pé fica na ponta +L (de frente para a câmera) e o topo na -L; corrimão em +A. No andar de cima, `escada_casa_descida` na mesma posição: o vão recortado no piso (degraus descendo para +L, escurecendo) com guarda-corpo em +A e na ponta +L; chega-se pela ponta -L. Esta peça tem `render` próprio no gerador (máscara do vão), mesma âncora/formato das outras.
+- **Pisos:** assoalhos (`chao_assoalho`, `_escuro`, `_claro`), carpetes (`chao_carpete_bege`, `_azul`), `chao_linoleo`, `chao_terracota`, `chao_hidraulico`, `chao_porcelanato`; igreja `chao_igreja`, `chao_igreja_b` e `chao_igreja_tapete_x/_y` (passadeira do corredor). Reusam-se os da T-078 (`chao_cozinha`, `chao_banheiro`, tacos `chao_motel_recepcao`…).
+- **Mobília comum:** sofás, poltronas, mesa de centro, estantes, racks com TV, lareiras de pedra e de tijolo (chaminé até o teto), abajur, porta-retratos, cortinas da janela da casa (z 20..58), armários de cozinha (módulo, tampo em 24), pias, fogões, geladeiras, armários aéreos, mesas de jantar, banheira, guarda-roupas, camas. Reusam-se vaso, pia, espelho, box, toalha, cômoda, criado-mudo, camas e decalques da T-078.
+- **Traços das famílias:** Aldin (`beliche_meninos`, `bau_brinquedos`, `poster_foguete`, `escrivaninha`, `geladeira_desenhos`, `decal_tapete_estrada`, `decal_brinquedos_quarto`); Holm (`poltrona_manta`, `galoes_fileira`, `mesinha_remedios` com a agenda, `fogao_casa_panela`); Varga (`cama_hospitalar`, `suporte_soro`, `cadeira_rodas`, `barricada`, paredes `tabuas`); Fenwick (`caixas_mudanca`, `caixas_mudanca_fila`, `berco`, `trocador`, `carrinho_bebe`, `colchao_chao`); Quill (`pilhas_cadernos`, `escrivaninha_cadernos`, `planta_costela`, `planta_ficus`, `samambaia_pendurada`, `quadro_negro`); Dunn (`farda_cabide`, `armario_armas` aberto e vazio, `cama_cachorro`, `quadro_diploma`); Strand (`filtro_caseiro` sobre `armario_cozinha`, `mesa_cartas`, `garrafas_chao`, `decal_cartas`).
+- **Igreja:** `banco_igreja(_cobertor)` (4×1, encosto em +A: o altar fica na parede do fundo), `altar` + `velas_altar` (sobre o altar), `castical`, `velas_chao`, `decal_cera`, `cruz_parede`, `pulpito`, `pia_batismal`, `estrado` (módulo 5 px, não sólido), `colchonete(_b)`, `decal_cobertores`, `garrafas_lacradas`, `caixas_doacao`; sacristia: `armario_sacristia`, `mesa_sacristia`, **`bau_igreja` / `bau_igreja_aberto`** (para a T-101).
+
+Paredes (não listadas uma a uma): 7 casas × (11 tipos × x/y + 4 cortadas × x/y + 2 cantos) e igreja (9 tipos × x/y + 4 × x/y + 2 cantos). Demais peças:
+
+| Camada | Peça | Or. | Tamanho | Âncora | Células | Altura | Sól. | Prior. | Descrição |
+|---|---|---|---|---|---|---|---|---|---|
+| chao | `chao_assoalho` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Assoalho de tábuas (ao longo de x) |
+| chao | `chao_assoalho_escuro` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Assoalho escuro e gasto (casa velha) |
+| chao | `chao_assoalho_claro` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Assoalho claro de pinho (chalé, casa verde) |
+| chao | `chao_carpete_bege` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Carpete bege (quartos e salas) |
+| chao | `chao_carpete_azul` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Carpete azul (quarto dos meninos) |
+| chao | `chao_linoleo` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Linóleo xadrez creme e verde (cozinha) |
+| chao | `chao_terracota` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Lajota de barro (cozinha, área) |
+| chao | `chao_hidraulico` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Ladrilho hidráulico (cozinha e banheiro antigos) |
+| chao | `chao_porcelanato` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Porcelanato cinza grande (casa de reboco) |
+| chao | `chao_igreja` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Lajotas de pedra em xadrez da nave |
+| chao | `chao_igreja_b` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Lajotas da nave sujas de barro (pegadas) |
+| chao | `chao_igreja_tapete` | x/y | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Passadeira azul do corredor central (ao longo de L) |
+| decoracao | `decal_tapete_oval` | - | 80×40 | (32, 0) | 3×2 | 0 | n | P1 | Tapete oval trançado (sala) |
+| decoracao | `decal_tapete` | - | 96×48 | (48, 0) | 3×3 | 0 | n | P1 | Tapete retangular com barra e franja |
+| decoracao | `decal_tapete_b` | - | 96×48 | (48, 0) | 3×3 | 0 | n | P2 | Tapete retangular azul |
+| decoracao | `decal_tapete_estrada` | - | 80×40 | (32, 0) | 3×2 | 0 | n | P1 | Tapete de brincar com ruas (meninos) |
+| decoracao | `decal_brinquedos_quarto` | - | 64×32 | (32, 0) | 2×2 | 0 | n | P1 | Carrinhos, blocos, lápis e desenhos no chão |
+| decoracao | `decal_cartas` | - | 64×32 | (32, 0) | 2×2 | 0 | n | P1 | Cartas e envelopes espalhados |
+| decoracao | `decal_cobertores` | - | 96×48 | (48, 0) | 3×3 | 0 | n | P1 | Cobertores e travesseiros no chão (dormiram aqui) |
+| decoracao | `decal_cera` | - | 64×32 | (32, 0) | 2×2 | 0 | n | P1 | Pingos de cera e fósforos queimados |
+| objeto | `escada_casa` | x/y | 128×156 | (32, 92) | 6×2 | 102 | s | P1 | Escada interna dos sobrados (6 x 2): sobe um andar para -L (pé na ponta +L); corrimão em +A |
+| objeto | `escada_casa_descida` | x/y | 128×115 | (32, 20) | 6×2 | 30 | s | P1 | Vão da escada no andar de cima (mesma posição da escada_casa de baixo): entra-se pela ponta -L e os degraus descem para +L; guarda-corpo em +A e na ponta +L |
+| objeto | `sofa` | x/y | 80×67 | (32, 27) | 3×2 | 30 | s | P1 | Sofá de 3 lugares verde |
+| objeto | `sofa_b` | x/y | 80×67 | (32, 27) | 3×2 | 30 | s | P1 | Sofá de 3 lugares azul |
+| objeto | `sofa_c` | x/y | 80×67 | (32, 27) | 3×2 | 30 | s | P2 | Sofá de 3 lugares marrom (couro gasto) |
+| objeto | `poltrona_casa` | x/y | 32×41 | (16, 25) | 1×1 | 28 | s | P1 | Poltrona de sala |
+| objeto | `poltrona_manta` | x/y | 32×41 | (16, 25) | 1×1 | 29 | s | P1 | Poltrona do idoso com manta xadrez e chinelos |
+| objeto | `mesa_centro` | x/y | 48×32 | (16, 8) | 2×1 | 14 | s | P1 | Mesa de centro com revistas e caneca |
+| objeto | `estante_livros` | x/y | 48×81 | (16, 57) | 2×1 | 59 | s | P1 | Estante de livros cheia |
+| objeto | `estante_livros_b` | x/y | 48×81 | (16, 57) | 2×1 | 59 | s | P2 | Estante de livros com falhas |
+| objeto | `rack_tv` | x/y | 48×52 | (16, 28) | 2×1 | 38 | s | P1 | Rack com TV de tubo |
+| objeto | `rack_tv_plana` | x/y | 48×54 | (16, 30) | 2×1 | 35 | s | P1 | Rack baixo com TV de tela plana (casa nova) |
+| objeto | `lareira_pedra` | x/y | 49×100 | (17, 75) | 2×1 | 76 | s | P1 | Lareira de pedra com chaminé até o teto, consolo e lenha |
+| objeto | `lareira_tijolo` | x/y | 49×100 | (17, 75) | 2×1 | 76 | s | P1 | Lareira de tijolo com chaminé até o teto |
+| objeto | `abajur_pe` | - | 32×59 | (16, 43) | 1×1 | 48 | n | P1 | Abajur de pé (apagado) |
+| objeto | `quadros_familia` | x/y | 32×69 | (16, 53) | 1×1 | 55 | n | P1 | Porta-retratos de família na parede (elevação 34) |
+| objeto | `cortina_casa` | x/y | 32×74 | (16, 58) | 1×1 | 60 | n | P1 | Cortinas creme abertas (janela das casas) (elevação 20) |
+| objeto | `cortina_casa_b` | x/y | 32×74 | (16, 58) | 1×1 | 60 | n | P2 | Cortinas azuis abertas (elevação 20) |
+| objeto | `armario_cozinha` | x/y | 32×38 | (16, 22) | 1×1 | 24 | s | P1 | Armário de cozinha de madeira com tampo (módulo) |
+| objeto | `armario_cozinha_b` | x/y | 32×38 | (16, 22) | 1×1 | 24 | s | P1 | Armário de cozinha de fórmica verde (módulo) |
+| objeto | `pia_casa` | x/y | 32×41 | (16, 25) | 1×1 | 30 | s | P1 | Pia da cozinha sobre o armário de madeira |
+| objeto | `pia_casa_b` | x/y | 32×41 | (16, 25) | 1×1 | 30 | s | P1 | Pia da cozinha sobre o armário de fórmica |
+| objeto | `fogao_casa` | x/y | 32×45 | (16, 29) | 1×1 | 31 | s | P1 | Fogão de 4 bocas com forno |
+| objeto | `fogao_casa_panela` | x/y | 32×45 | (16, 29) | 1×1 | 33 | s | P1 | Fogão com panelão de água fervida (Holm) |
+| objeto | `geladeira_casa` | x/y | 32×63 | (16, 47) | 1×1 | 50 | s | P1 | Geladeira de casa |
+| objeto | `geladeira_desenhos` | x/y | 32×63 | (16, 47) | 1×1 | 50 | s | P1 | Geladeira com desenhos das crianças e ímãs (Aldin) |
+| objeto | `armario_parede` | x/y | 32×74 | (16, 58) | 1×1 | 60 | n | P1 | Armário aéreo de madeira (elevação 40) |
+| objeto | `armario_parede_b` | x/y | 32×74 | (16, 58) | 1×1 | 60 | n | P2 | Armário aéreo de fórmica verde (elevação 40) |
+| objeto | `mesa_jantar` | - | 64×53 | (32, 21) | 2×2 | 25 | s | P1 | Mesa de jantar com 4 cadeiras e pratos |
+| objeto | `mesa_jantar_toalha` | - | 64×53 | (32, 21) | 2×2 | 25 | s | P2 | Mesa de jantar com toalha |
+| objeto | `banheira` | x/y | 48×38 | (16, 14) | 2×1 | 22 | s | P1 | Banheira esmaltada com torneira |
+| objeto | `guarda_roupa` | x/y | 48×84 | (16, 60) | 2×1 | 62 | s | P1 | Guarda-roupa de 2 portas |
+| objeto | `guarda_roupa_aberto` | x/y | 64×92 | (32, 60) | 2×2 | 62 | s | P1 | Guarda-roupa aberto, roupas penduradas e falhas |
+| objeto | `cama_casal_b` | x/y | 96×76 | (48, 28) | 3×3 | 28 | s | P1 | Cama de casal (colcha azul) |
+| objeto | `cama_solteiro_b` | x/y | 80×66 | (32, 26) | 3×2 | 26 | s | P1 | Cama de solteiro (colcha verde) |
+| objeto | `beliche_meninos` | x/y | 80×96 | (32, 56) | 3×2 | 58 | s | P1 | Aldin: beliche dos meninos (azul), colchas e urso |
+| objeto | `bau_brinquedos` | x/y | 32×42 | (16, 26) | 1×1 | 28 | s | P1 | Aldin: baú de brinquedos aberto (bola, robô, espada) |
+| objeto | `poster_foguete` | x/y | 32×63 | (16, 47) | 1×1 | 50 | n | P1 | Aldin: pôster de foguete na parede (elevação 30) |
+| objeto | `escrivaninha` | x/y | 48×47 | (16, 23) | 2×1 | 36 | s | P1 | Escrivaninha com desenhos, lápis de cor e luminária |
+| objeto | `escrivaninha_cadernos` | x/y | 48×52 | (16, 28) | 2×1 | 36 | s | P1 | Quill: escrivaninha com pilhas de cadernos |
+| objeto | `galoes_fileira` | x/y | 64×47 | (16, 15) | 3×1 | 18 | s | P1 | Holm: galões de água fervida em fileira dupla |
+| objeto | `mesinha_remedios` | - | 32×36 | (16, 20) | 1×1 | 24 | s | P1 | Holm: mesinha com remédios, copo e agenda |
+| objeto | `cama_hospitalar` | x/y | 80×72 | (32, 32) | 3×2 | 34 | s | P1 | Varga: cama hospitalar da avó acamada |
+| objeto | `suporte_soro` | - | 32×72 | (16, 56) | 1×1 | 62 | n | P1 | Varga: suporte de soro (bolsa vazia) |
+| objeto | `cadeira_rodas` | x/y | 32×45 | (16, 29) | 1×1 | 30 | s | P1 | Varga: cadeira de rodas vazia com manta |
+| objeto | `barricada` | x/y | 48×72 | (16, 48) | 2×1 | 50 | s | P1 | Varga: móveis contra a porta (guarda-roupa, cômoda, mesa virada, tábuas) |
+| objeto | `caixas_mudanca` | - | 32×42 | (16, 26) | 1×1 | 29 | s | P1 | Fenwick: pilha de caixas de mudança fechadas |
+| objeto | `caixas_mudanca_fila` | x/y | 48×36 | (16, 12) | 2×1 | 22 | s | P1 | Fenwick: caixas de mudança em fila |
+| objeto | `berco` | x/y | 48×62 | (16, 38) | 2×1 | 52 | s | P1 | Fenwick: berço montado com manta e móbile |
+| objeto | `trocador` | x/y | 32×43 | (16, 27) | 1×1 | 31 | s | P1 | Fenwick: trocador com fraldas |
+| objeto | `carrinho_bebe` | x/y | 32×38 | (16, 22) | 1×1 | 26 | s | P1 | Fenwick: carrinho de bebê |
+| objeto | `colchao_chao` | x/y | 80×45 | (32, 5) | 3×2 | 11 | n | P1 | Fenwick: colchão no chão (cama ainda não montada) |
+| objeto | `pilhas_cadernos` | - | 32×33 | (16, 17) | 1×1 | 19 | n | P1 | Quill: pilhas de cadernos dos alunos |
+| objeto | `planta_costela` | - | 32×38 | (16, 22) | 1×1 | 29 | s | P1 | Quill: costela-de-adão em vaso de barro |
+| objeto | `planta_ficus` | - | 32×62 | (16, 46) | 1×1 | 52 | s | P1 | Quill: fícus alto em vaso de barro |
+| objeto | `samambaia_pendurada` | x/y | 32×85 | (16, 69) | 1×1 | 76 | n | P1 | Quill: samambaia pendurada no teto (perto da parede) (elevação 40) |
+| objeto | `quadro_negro` | x/y | 32×62 | (16, 46) | 1×1 | 48 | n | P1 | Quill: quadro-negro pequeno com ABC e 2+2 (elevação 26) |
+| objeto | `farda_cabide` | - | 32×74 | (16, 58) | 1×1 | 63 | s | P1 | Dunn: cabideiro com a farda, o quepe e os coturnos |
+| objeto | `armario_armas` | x/y | 32×73 | (16, 54) | 1×1 | 56 | s | P1 | Dunn: armário de aço aberto, suportes vazios |
+| objeto | `cama_cachorro` | - | 32×19 | (16, 3) | 1×1 | 6 | n | P1 | Dunn: caminha de cachorro vazia, tigela e coleira |
+| objeto | `quadro_diploma` | x/y | 32×60 | (16, 44) | 1×1 | 46 | n | P1 | Dunn: diploma da academia e foto de farda (elevação 34) |
+| objeto | `filtro_caseiro` | - | 32×60 | (16, 44) | 1×1 | 52 | n | P1 | Strand: filtro caseiro (garrafa com areia, carvão e pedras pingando no pote), sobre o armário (elevação 24, sobre `armario_cozinha`) |
+| objeto | `mesa_cartas` | - | 64×60 | (32, 28) | 2×2 | 35 | s | P1 | Strand: mesa com garrafas de água, cartas e 2 cadeiras |
+| objeto | `garrafas_chao` | - | 32×27 | (16, 11) | 1×1 | 13 | n | P1 | Strand: garrafas de água no chão |
+| objeto | `banco_igreja` | x/y | 80×68 | (16, 28) | 4×1 | 34 | s | P1 | Banco da nave (encosto em +A: olha para o altar no fundo) |
+| objeto | `banco_igreja_cobertor` | x/y | 80×68 | (16, 28) | 4×1 | 34 | s | P1 | Banco da nave com cobertor, travesseiro, mochila e garrafa |
+| objeto | `altar` | x/y | 64×60 | (16, 28) | 3×1 | 28 | s | P1 | Altar de pedra com toalha (cruz bordada) |
+| objeto | `velas_altar` | x/y | 64×76 | (16, 44) | 3×1 | 50 | n | P1 | Castiçais, velas acesas e livro aberto sobre o altar (elevação 28, sobre `altar`) |
+| objeto | `castical` | - | 32×57 | (16, 41) | 1×1 | 49 | s | P1 | Castiçal alto de latão com vela acesa |
+| objeto | `velas_chao` | - | 32×24 | (16, 8) | 1×1 | 15 | n | P1 | Velas acesas no chão sobre cera derretida |
+| objeto | `cruz_parede` | x/y | 32×103 | (16, 87) | 1×1 | 92 | n | P1 | Cruz grande de madeira na parede do fundo (elevação 46) |
+| objeto | `pulpito` | x/y | 32×48 | (16, 32) | 1×1 | 35 | s | P1 | Púlpito de madeira com a bíblia |
+| objeto | `pia_batismal` | - | 32×38 | (16, 22) | 1×1 | 25 | s | P1 | Pia batismal de pedra com água |
+| objeto | `estrado` | - | 32×21 | (16, 5) | 1×1 | 5 | n | P1 | Estrado de madeira do presbitério (módulo de 1 célula, 5 px) |
+| objeto | `colchonete` | x/y | 48×27 | (16, 3) | 2×1 | 7 | n | P1 | Colchonete com cobertor e travesseiro |
+| objeto | `colchonete_b` | x/y | 48×27 | (16, 3) | 2×1 | 7 | n | P2 | Colchonete verde |
+| objeto | `garrafas_lacradas` | - | 32×44 | (16, 28) | 1×1 | 30 | s | P1 | Fardos de água lacrada (tampa azul) empilhados |
+| objeto | `caixas_doacao` | - | 32×26 | (16, 10) | 1×1 | 13 | s | P1 | Caixa de doação com latas e cobertor dobrado |
+| objeto | `armario_sacristia` | x/y | 48×86 | (16, 62) | 2×1 | 64 | s | P1 | Sacristia: armário de vestes com estola |
+| objeto | `mesa_sacristia` | x/y | 48×51 | (16, 27) | 2×1 | 33 | s | P1 | Sacristia: mesa com cálice, livro, velas e jarra |
+| objeto | `bau_igreja` | x/y | 48×37 | (16, 13) | 2×1 | 16 | s | P1 | Baú de madeira com cintas de ferro (baú da T-101), fechado |
+| objeto | `bau_igreja_aberto` | x/y | 48×48 | (16, 24) | 2×1 | 26 | s | P1 | Baú da igreja aberto (tampa erguida, manta dentro) |
