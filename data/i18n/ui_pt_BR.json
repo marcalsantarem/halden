@@ -162,6 +162,7 @@
   "msg.heal_none": "NADA PARA CURAR",
   "msg.weapon": "EM MÃOS: {w}",
   "hud.checkpoint": "CHECKPOINT",
+  "hud.saved": "PROGRESSO SALVO",
   "death.continue": "CONTINUAR",
   "death.restart": "RECOMEÇAR",
   "death.hint_pc": "A/D ESCOLHE · ENTER CONFIRMA",

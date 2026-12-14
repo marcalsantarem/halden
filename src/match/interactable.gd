@@ -8,10 +8,11 @@ extends Node2D
 ## T-099: "item": "pistola" (carro de polícia) ou "balas", com "balas": quantas (contrato em
 ## interactions.gd).
 ## T-101: "bau" abre a tela do baú (contrato em interactions.gd).
+## T-105: "salvar" grava o save e o checkpoint ali (contrato em interactions.gd).
 ## Fica no centro da célula, no grupo "interactable" (TestRoom.interactable_near acha o mais
 ## perto). Usar só avisa a sala (room.run_interaction); o efeito é da CAMPANHA (Interactions).
 
-const KINDS: Array[StringName] = [&"fala", &"documento", &"item", &"cama", &"trilha", &"forcar", &"bau"]
+const KINDS: Array[StringName] = [&"fala", &"documento", &"item", &"cama", &"trilha", &"forcar", &"bau", &"salvar"]
 
 var id: StringName = &""
 var kind: StringName = &"fala"

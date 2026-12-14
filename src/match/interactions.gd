@@ -38,6 +38,12 @@ extends RefCounted
 ##   vai para o baú. Guardar a arma em mãos deixa o jogador sem arma; o tambor fica com ele.
 ##   chest_store/chest_take/chest_carried são a API da interface.
 ##
+## T-105 salvar (decisão 61): {"id", "celula", "tipo": "salvar", "fala"?} (ex.: na igreja).
+##   run() não muda nada no mundo (nem marca usado: usável quantas vezes quiser) e devolve
+##   event &"save" com as falas de "fala" (se houver). A sala (CampaignWorld.run_interaction)
+##   grava o save completo e o checkpoint de derrota ali e junta a confirmação SAVE_DONE_KEY
+##   (data/i18n/ui_pt_BR.json) às falas. Em luta ou morto não salva (nada acontece).
+##
 ## T-089 placas: "placas" dos textos (objeto chave → texto) viram fala curta pela chave
 ## "placa:<textos>.<placa>" (ex.: "placa:posto.entrada" lê placas.entrada de
 ## data/i18n/posto_pt_BR.json). "+" junta chaves numa leitura só: "placa:posto.posto+posto_avistar"
@@ -66,6 +72,8 @@ const EVENT_CHEST := &"chest"
 const CHEST_ITEMS: Array[StringName] = [&"pistola", &"pe_de_cabra", &"faca", &"balas", &"curativo", &"kit"]
 ## Item do baú -> arma do jogador (CombatData).
 const CHEST_WEAPONS := {&"pistola": &"pistol", &"pe_de_cabra": &"crowbar", &"faca": &"knife"}
+## T-105: evento do ponto de salvar.
+const EVENT_SAVE := &"save"
 ## T-089: chave de fala que lê "placas" de SIGN_TEXTS_FMT % <textos>.
 const SIGN_PREFIX := "placa:"
 const SIGN_TEXTS_FMT := "res://data/i18n/%s_pt_BR.json"
@@ -178,6 +186,10 @@ func run(obj: Interactable, player: Node) -> Dictionary:
 		&"bau":
 			out.event = EVENT_CHEST
 			return out  # nada muda no mundo; a interface abre a tela do baú
+		&"salvar":
+			out.event = EVENT_SAVE
+			out.lines = lines(obj.line_key)
+			return out  # T-105: a sala salva; usável de novo
 		&"forcar":
 			if not has_crowbar(player):
 				out.lines = lines(obj.line_without)

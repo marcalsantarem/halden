@@ -33,6 +33,10 @@ extends RefCounted
 ##   conteúdo é global (todos os baús compartilham) e vai no save em world["bau"]. A peça do
 ##   baú no mapa é um objeto comum de "objetos"; a interação fica na célula dele ou na da frente.
 ##   Contrato em interactions.gd.
+## - T-105 salvar (decisão 61): item de "interacoes" {"id", "celula", "tipo": "salvar",
+##   "fala"?} (ex.: "salvar_igreja"). Vira Interactable (USAR/E), usável quantas vezes quiser
+##   (fora de luta): grava o save completo (CONTINUAR abre ali) e o checkpoint de derrota naquele
+##   ponto, e mostra "fala" (se houver) e a confirmação curta. Contrato em interactions.gd.
 ## - "inimigos" (T-085/T-099, lidos por CampaignEnemies): [{"id", "tipo": "ferido" | "comum" |
 ##   "corredor", "celula": [x, y], "dir"?, "estado"?: "vagando" | "parado", "raio"?}]; mortos ficam
 ##   no save do mapa (world.mapas.<id>.inimigos: id -> "morto"). Contrato em campaign_enemies.gd.

@@ -29,6 +29,7 @@ extends TestRoom
 ## curto e viagem como a da trilha; interior com fundo preto, luz própria, sem chuva/neblina.
 ## T-100: furtividade (agachar no Player, visão em cone no Infected) e falas do primeiro grupo
 ## (GroupLines, marco "grupo"; estado em mapas.<id>.grupo).
+## T-105 (decisão 61): ponto "salvar" (contrato em interactions.gd): save_game(id) + confirmação.
 
 ## Pediu para dormir (cama) / seguir a trilha (T-062 liga o efeito).
 signal sleep_requested
@@ -85,6 +86,8 @@ var foes: CampaignEnemies = null
 var group: GroupLines = null
 
 const SCENE := "res://src/core/campanha.tscn"
+## T-105: confirmação do ponto de salvar (data/i18n/ui_pt_BR.json).
+const SAVE_DONE_KEY := "hud.saved"
 const TEXTS_FMT := "res://data/i18n/%s_pt_BR.json"
 const END := "fim"
 ## Viagem em andamento (retrato) para a próxima cena da campanha.
@@ -221,9 +224,9 @@ static func has_save(path := PrologueFlow.SAVE_PATH) -> bool:
 	return not SaveState.read_file(path).is_empty()
 
 
-## Save manual (dormir): retrato da sala no arquivo e como checkpoint.
-func save_game() -> bool:
-	checkpoint = SaveState.capture(self, &"cama")
+## Save manual (dormir; T-105 ponto "salvar"): retrato da sala no arquivo e como checkpoint.
+func save_game(id: StringName = &"cama") -> bool:
+	checkpoint = SaveState.capture(self, id)
 	checkpoint["mapa"] = map_id()
 	return SaveState.write_file(save_path, checkpoint)
 
@@ -469,6 +472,8 @@ func hint_target() -> Node2D:
 ## Interactable.interact chama: aplica o efeito e manda os textos para a interface.
 func run_interaction(obj: Interactable) -> Dictionary:
 	var r := interactions.run(obj, player)
+	if r.event == Interactions.EVENT_SAVE:
+		_save_here(obj, r)
 	if r.document != &"":
 		_show_document(r.document)
 	if not (r.lines as Array).is_empty():
@@ -481,6 +486,17 @@ func run_interaction(obj: Interactable) -> Dictionary:
 		trail_target = {"destino": String(d.get("destino", "")), "entrada": String(d.get("entrada", ""))}
 		trail_requested.emit()
 	return r
+
+
+## T-105: ponto "salvar": fora de luta e vivo, grava save + checkpoint e junta a confirmação
+## (SAVE_DONE_KEY) às falas; senão nada acontece (sem falas nem evento).
+func _save_here(obj: Interactable, r: Dictionary) -> void:
+	var empty: Array[String] = []
+	if (turn != null and turn.active) or player.hp <= 0 or not save_game(obj.id):
+		r.event = &""
+		r.lines = empty
+		return
+	(r.lines as Array).append(UiText.t(SAVE_DONE_KEY))
 
 
 func _on_flashlight_missing() -> void:
