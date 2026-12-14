@@ -42,7 +42,8 @@ EXTRA_98 = {'tarefa': 'T-098', 'fase': 'dia', 'textos': 'ruas'}
 def stairs(m, x0, cima, dest, entry_dir='s'):
     """Escada ao longo de x encostada na parede do fundo (células x0..x0+5, y 0..1).
     Térreo: porta no pé (x0 + 6, 1) para o andar de cima; cima: porta no topo (x0 - 1, 2) para baixo.
-    Entrada "escada" dos dois lados, 1,5 célula para a frente da porta (centro)."""
+    Entrada "escada" dos dois lados na frente do meio da escada (x0 + 3,5; y 4), a 3+ células da
+    porta para não descer/subir sem querer ao chegar (T-108, K4 do qa-M6; testes: STAIR_GAP)."""
     if cima:
         m.put('escada_casa_descida_x', x0, 0)
         door = (x0 - 1, 2)  # ao lado do topo (o vão avança 4 px na célula x0 - 1)
@@ -50,7 +51,7 @@ def stairs(m, x0, cima, dest, entry_dir='s'):
         m.put('escada_casa_x', x0, 0)
         door = (x0 + 6, 1)
     m.door_out('escada', door, dest, 'escada')
-    m.entries.append({'id': 'escada', 'celula': [door[0] + 0.5, door[1] + 2.0], 'dir': entry_dir})
+    m.entries.append({'id': 'escada', 'celula': [x0 + 3.5, 4.0], 'dir': entry_dir})
 
 
 # --- Aldin: casa azul térrea; casal e dois meninos, saíram correndo (porta destrancada) ---

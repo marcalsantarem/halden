@@ -9,6 +9,7 @@ const HOUSES := ["casa_fenwick", "casa_quill", "casa_dunn", "casa_strand"]
 const UPSTAIRS := {"casa_fenwick": "casa_fenwick_cima"}
 const STYLE := {"casa_fenwick": "casa_tijolo", "casa_fenwick_cima": "casa_tijolo", "casa_quill": "casa_chale",
 		"casa_dunn": "casa_verde", "casa_strand": "casa_reboco"}
+const STAIR_GAP := 3.0  ## T-108: distância mínima (células) da chegada "escada" à porta da escada.
 const MAPS := ["casa_fenwick", "casa_fenwick_cima", "casa_quill", "casa_dunn", "casa_strand"]
 
 
@@ -208,6 +209,13 @@ func test_casas_4_7_maps_data() -> void:
 				if d["destino"] == pair[1]:
 					to.append(d["entrada"])
 			assert_eq(to, ["escada"], "%s → %s pela escada" % [pair[0], pair[1]])
+			# T-108 (K4 do qa-M6): chega a STAIR_GAP+ células da porta da escada (não volta sem querer).
+			var e := m.entry_point("escada")
+			for d: Dictionary in m.doors:
+				if d["destino"] == pair[1]:
+					var r: Rect2 = d["rect"]
+					var gap := e.distance_to(e.clamp(r.position, r.end)) / m.cell
+					assert_true(gap >= STAIR_GAP, "%s: chegada da escada a %.2f células da porta" % [pair[0], gap])
 	# Traços das famílias (docs/narrativa.md, casas).
 	var want := {"casa_fenwick": ["caixas_mudanca", "carrinho_bebe"], "casa_fenwick_cima": ["berco", "trocador", "colchao_chao"],
 			"casa_quill": ["pilhas_cadernos", "escrivaninha_cadernos", "quadro_negro", "planta_ficus", "planta_costela"],

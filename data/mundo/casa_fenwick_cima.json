@@ -8,9 +8,9 @@
   "telhado_some": false,
   "fase": "dia",
   "textos": "ruas",
-  "jogador": [6.5, 4.0],
+  "jogador": [10.5, 4.0],
   "entradas": [
-    {"id": "escada", "celula": [6.5, 4.0], "dir": "s"}
+    {"id": "escada", "celula": [10.5, 4.0], "dir": "s"}
   ],
   "comodos": [
     {"id": "banheiro", "area": [0, 0, 5, 5]},
