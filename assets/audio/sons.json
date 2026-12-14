@@ -1,0 +1,221 @@
+{
+  "passo_terra": {
+    "arquivo": "res://assets/audio/passo_terra.wav",
+    "barramento": "efeitos",
+    "volume_db": -8.0,
+    "loop": false,
+    "variacoes": [
+      "res://assets/audio/passo_terra.wav",
+      "res://assets/audio/passo_terra_2.wav",
+      "res://assets/audio/passo_terra_3.wav"
+    ]
+  },
+  "passo_asfalto": {
+    "arquivo": "res://assets/audio/passo_asfalto.wav",
+    "barramento": "efeitos",
+    "volume_db": -8.0,
+    "loop": false,
+    "variacoes": [
+      "res://assets/audio/passo_asfalto.wav",
+      "res://assets/audio/passo_asfalto_2.wav",
+      "res://assets/audio/passo_asfalto_3.wav"
+    ]
+  },
+  "passo_madeira": {
+    "arquivo": "res://assets/audio/passo_madeira.wav",
+    "barramento": "efeitos",
+    "volume_db": -8.0,
+    "loop": false,
+    "variacoes": [
+      "res://assets/audio/passo_madeira.wav",
+      "res://assets/audio/passo_madeira_2.wav",
+      "res://assets/audio/passo_madeira_3.wav"
+    ]
+  },
+  "respirar_ferido": {
+    "arquivo": "res://assets/audio/respirar_ferido.wav",
+    "barramento": "efeitos",
+    "volume_db": -10.0,
+    "loop": true
+  },
+  "dano_jogador": {
+    "arquivo": "res://assets/audio/dano_jogador.wav",
+    "barramento": "efeitos",
+    "volume_db": -2.0,
+    "loop": false
+  },
+  "morte_jogador": {
+    "arquivo": "res://assets/audio/morte_jogador.wav",
+    "barramento": "efeitos",
+    "volume_db": 0.0,
+    "loop": false
+  },
+  "tiro_pistola": {
+    "arquivo": "res://assets/audio/tiro_pistola.wav",
+    "barramento": "efeitos",
+    "volume_db": -2.0,
+    "loop": false
+  },
+  "recarga_pistola": {
+    "arquivo": "res://assets/audio/recarga_pistola.wav",
+    "barramento": "efeitos",
+    "volume_db": -4.0,
+    "loop": false
+  },
+  "pistola_vazia": {
+    "arquivo": "res://assets/audio/pistola_vazia.wav",
+    "barramento": "efeitos",
+    "volume_db": -4.0,
+    "loop": false
+  },
+  "golpe_pe_de_cabra": {
+    "arquivo": "res://assets/audio/golpe_pe_de_cabra.wav",
+    "barramento": "efeitos",
+    "volume_db": -2.0,
+    "loop": false
+  },
+  "empurrao": {
+    "arquivo": "res://assets/audio/empurrao.wav",
+    "barramento": "efeitos",
+    "volume_db": -4.0,
+    "loop": false
+  },
+  "infectado_gemido": {
+    "arquivo": "res://assets/audio/infectado_gemido.wav",
+    "barramento": "efeitos",
+    "volume_db": -8.0,
+    "loop": true
+  },
+  "infectado_alerta": {
+    "arquivo": "res://assets/audio/infectado_alerta.wav",
+    "barramento": "efeitos",
+    "volume_db": -3.0,
+    "loop": false
+  },
+  "infectado_ataque": {
+    "arquivo": "res://assets/audio/infectado_ataque.wav",
+    "barramento": "efeitos",
+    "volume_db": -3.0,
+    "loop": false
+  },
+  "infectado_dano": {
+    "arquivo": "res://assets/audio/infectado_dano.wav",
+    "barramento": "efeitos",
+    "volume_db": -4.0,
+    "loop": false
+  },
+  "infectado_morte": {
+    "arquivo": "res://assets/audio/infectado_morte.wav",
+    "barramento": "efeitos",
+    "volume_db": -3.0,
+    "loop": false
+  },
+  "ferido_fala": {
+    "arquivo": "res://assets/audio/ferido_fala.wav",
+    "barramento": "efeitos",
+    "volume_db": -6.0,
+    "loop": false
+  },
+  "porta_abrir": {
+    "arquivo": "res://assets/audio/porta_abrir.wav",
+    "barramento": "efeitos",
+    "volume_db": -5.0,
+    "loop": false
+  },
+  "porta_trancada": {
+    "arquivo": "res://assets/audio/porta_trancada.wav",
+    "barramento": "efeitos",
+    "volume_db": -5.0,
+    "loop": false
+  },
+  "forcar": {
+    "arquivo": "res://assets/audio/forcar.wav",
+    "barramento": "efeitos",
+    "volume_db": -4.0,
+    "loop": false
+  },
+  "item_pegar": {
+    "arquivo": "res://assets/audio/item_pegar.wav",
+    "barramento": "efeitos",
+    "volume_db": -6.0,
+    "loop": false
+  },
+  "documento_abrir": {
+    "arquivo": "res://assets/audio/documento_abrir.wav",
+    "barramento": "efeitos",
+    "volume_db": -6.0,
+    "loop": false
+  },
+  "salvar": {
+    "arquivo": "res://assets/audio/salvar.wav",
+    "barramento": "efeitos",
+    "volume_db": -6.0,
+    "loop": false
+  },
+  "bau": {
+    "arquivo": "res://assets/audio/bau.wav",
+    "barramento": "efeitos",
+    "volume_db": -5.0,
+    "loop": false
+  },
+  "ui_mover": {
+    "arquivo": "res://assets/audio/ui_mover.wav",
+    "barramento": "ui",
+    "volume_db": -10.0,
+    "loop": false
+  },
+  "ui_confirmar": {
+    "arquivo": "res://assets/audio/ui_confirmar.wav",
+    "barramento": "ui",
+    "volume_db": -8.0,
+    "loop": false
+  },
+  "ui_voltar": {
+    "arquivo": "res://assets/audio/ui_voltar.wav",
+    "barramento": "ui",
+    "volume_db": -8.0,
+    "loop": false
+  },
+  "amb_floresta": {
+    "arquivo": "res://assets/audio/amb_floresta.wav",
+    "barramento": "ambiente",
+    "volume_db": -12.0,
+    "loop": true
+  },
+  "amb_vento": {
+    "arquivo": "res://assets/audio/amb_vento.wav",
+    "barramento": "ambiente",
+    "volume_db": -12.0,
+    "loop": true
+  },
+  "amb_chuva": {
+    "arquivo": "res://assets/audio/amb_chuva.wav",
+    "barramento": "ambiente",
+    "volume_db": -12.0,
+    "loop": true
+  },
+  "amb_noite": {
+    "arquivo": "res://assets/audio/amb_noite.wav",
+    "barramento": "ambiente",
+    "volume_db": -12.0,
+    "loop": true
+  },
+  "amb_interior": {
+    "arquivo": "res://assets/audio/amb_interior.wav",
+    "barramento": "ambiente",
+    "volume_db": -14.0,
+    "loop": true
+  },
+  "musica_menu": {
+    "arquivo": "res://assets/audio/musica_menu.wav",
+    "barramento": "musica",
+    "volume_db": -14.0,
+    "loop": true
+  },
+  "musica_tensao": {
+    "arquivo": "res://assets/audio/musica_tensao.wav",
+    "barramento": "musica",
+    "volume_db": -14.0,
+    "loop": true
+  }
+}

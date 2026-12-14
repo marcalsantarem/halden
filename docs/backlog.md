@@ -114,7 +114,7 @@
 | T-103 | Validação enxuta do M6 (decisão 54) (tam. P; última) | M6 | AG03 | feita |
 
 ## M7 — Polimento (v0.7.0)
-| T-109 | Áudio por script: passos, tiros, recarga, golpes, infectados (gemido, alerta, ataque, morte), portas, itens, UI, ambiente (vento, chuva, noite) e trilha simples (tam. G) | M7 | AG08 | em andamento |
+| T-109 | Áudio por script: passos, tiros, recarga, golpes, infectados (gemido, alerta, ataque, morte), portas, itens, UI, ambiente (vento, chuva, noite) e trilha simples (tam. G) | M7 | AG08 | feita |
 | T-110 | Sistema de áudio: autoload com barramentos (Master, Efeitos, Ambiente, Música), sons ligados aos eventos do jogo, volume salvo (tam. M) | M7 | AG01 | em andamento |
 | T-111 | Menus: título, opções (volume, tamanho do texto, idioma), pausa e créditos (tam. M) | M7 | AG02 | em andamento |
 | T-112 | Tela "FIM DO ATO I" mantendo o save para o Ato II (decisão 62) (tam. P) | M7 | AG02 | a fazer |

@@ -149,3 +149,29 @@ Todas as animações abaixo já estão desenhadas por script (T-053), nas 5 dire
 2. A lista de animações e os quadros da seção 4 (proposta B) estão bons? O que corta ou adia?
 3. ~~Sombra~~: do jogo (decisão 33).
 4. A lanterna trocando de mão no espelho continua aceita na arte final?
+
+## Áudio (T-109, decisão 62)
+
+Todo o áudio é sintetizado por script, como a arte: sem baixar nada, determinístico (semente fixa por som; mesma entrada, mesma saída). Clima: horror contido, cidade pequena abandonada; música discreta.
+
+- **Gerar:** `python3 -I scripts/audio/gerar_sons.py` (Python + numpy) → `assets/audio/<id>.wav` e `assets/audio/sons.json`. Depois, `godot --headless --path . --import`.
+- **Formato:** WAV PCM 16-bit, mono, 22 050 Hz (importado pela Godot como QOA). Total ≈ 5,4 MB em 40 arquivos.
+- **Loops:** o WAV leva um bloco `smpl` (loop de 0 ao fim); a Godot detecta na importação (`loop_mode` = *Detect From WAV*), então `AudioStreamWAV.loop_mode` já vem `LOOP_FORWARD`. A cauda de cada loop é dobrada sobre o começo (ou fade cruzado), sem estalo na emenda.
+- **Manifesto** (`sons.json`, contrato com o jogo):
+  `{"<id>": {"arquivo": "res://assets/audio/<id>.wav", "barramento": "efeitos|ambiente|musica|ui", "volume_db": n, "loop": bool, "variacoes"?: [...]}}`
+  - `variacoes` (só nos passos): lista com todos os arquivos, o 1º é o próprio `arquivo` (`<id>.wav`, `<id>_2.wav`, `<id>_3.wav`); o jogo sorteia um.
+  - `volume_db` é o volume de partida no jogo (os arquivos saem normalizados em pico; o ajuste fino é por aqui).
+- **Ids:**
+
+| Grupo | Ids | Loop |
+|---|---|---|
+| Jogador | `passo_terra`, `passo_asfalto`, `passo_madeira` (3 variações cada), `respirar_ferido`, `dano_jogador`, `morte_jogador` | `respirar_ferido` |
+| Armas | `tiro_pistola`, `recarga_pistola`, `pistola_vazia`, `golpe_pe_de_cabra`, `empurrao` | — |
+| Infectados | `infectado_gemido`, `infectado_alerta`, `infectado_ataque`, `infectado_dano`, `infectado_morte`, `ferido_fala` | `infectado_gemido` (3 s) |
+| Mundo | `porta_abrir`, `porta_trancada`, `forcar`, `item_pegar`, `documento_abrir`, `salvar`, `bau` | — |
+| UI | `ui_mover`, `ui_confirmar`, `ui_voltar` | — |
+| Ambiente | `amb_floresta` (14 s), `amb_vento` (12 s), `amb_chuva`, `amb_noite`, `amb_interior` (10 s) | todos |
+| Música | `musica_menu` (24 s, ré menor, pad + piano esparso), `musica_tensao` (16 s, drone dissonante + pulso de coração) | todas |
+
+- **Teste:** `tests/audio/test_audio_assets.gd` confere ids mínimos, campos do manifesto, arquivos existentes e importados, loop do import igual ao do manifesto, mono 16-bit, duração por barramento (efeitos ≤ 4 s, ui ≤ 0,5 s, ambiente 6–30 s, música 12–90 s), pico sem clipar e nível mínimo.
+- **Trocar um som:** mude a função do id em `gerar_sons.py` (ou grave um WAV por cima, com o mesmo nome) e rode de novo; WAV feito à mão pelo dono deve sair do `CATALOGO` para não ser sobrescrito.
