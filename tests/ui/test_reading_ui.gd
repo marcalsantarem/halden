@@ -55,7 +55,7 @@ func test_document_opens_and_closes() -> void:
 	assert_eq(ui.reading.mode, ReadingState.Mode.DOCUMENT)
 	assert_eq(ui.reading.doc.titulo, "BILHETE NO CAIXA")
 	assert_eq(ui.reading.doc.local, "Balcão da lanchonete")
-	assert_eq(UiText.t("read.counter", {n = ui.reading.docs_read, total = ui.reading.docs_total}), "DOCUMENTOS 2/7")
+	assert_eq(UiText.t("read.counter", {n = ui.reading.docs_read, total = ui.reading.docs_total}), "DOCUMENTOS 2/16")
 	ui.advance_dialogue()
 	assert_true(ui.is_reading(), "avançar diálogo não fecha documento")
 	ui.close_document()
@@ -71,7 +71,7 @@ func test_forest_document_opens() -> void:
 	assert_true(ui.is_reading(), "documento da floresta abre pelo id")
 	assert_eq(ui.reading.doc_id, &"ordem_servico")
 	assert_true(String(ui.reading.doc.titulo) != "")
-	assert_eq(ui.reading.docs_total, 7, "total = prólogo (4) + floresta (3)")
+	assert_eq(ui.reading.docs_total, 16, "total = documentos de todos os mapas (T-101)")
 	ui.close_document()
 	for id in [&"aviso_cerca", &"anotacao_trabalhador", &"aviso_agua"]:
 		ui.show_document(id)

@@ -27,6 +27,24 @@ extends TestRoom
 ## T-077 (decisão 44): portas para interiores (contrato no topo de world_map.gd): ao pisar na
 ## célula da porta (check_doors), pilha de retorno (return_stack, no save em world.pilha), fade
 ## curto e viagem como a da trilha; interior com fundo preto, luz própria, sem chuva/neblina.
+## T-100: furtividade (agachar no Player, visão em cone no Infected) e falas do primeiro grupo
+## (GroupLines, marco "grupo"; estado em mapas.<id>.grupo).
+## T-105 (decisão 61): ponto "salvar" (contrato em interactions.gd): save_game(id) + confirmação.
+## T-107 (K2/K3 do qa-M6), regra do save: há UM save; o arquivo e o checkpoint da morte são o
+## mesmo retrato ("ponto de volta"). Grava:
+## 1. no ponto "salvar" (manual, com "ponto": true): volta àquela posição;
+## 2. ao trocar de mapa (automático, na entrada do mapa novo), EXCETO a viagem que sai do mapa
+##    onde o último save é de ponto "salvar" (sair da igreja não o substitui: keeps_save);
+## 3. ao pegar item (persist_pickup): o inventário, o baú e as marcas do mapa atual (usados e
+##    abertos) entram no save na hora, sem mudar o ponto de volta (mapa, posição, vida, inimigos).
+## Morrer → CONTINUAR e CONTINUAR do menu abrem no ponto de volta; se ele é de outro mapa, a cena
+## recarrega nele (continue_from_checkpoint). Itens pegos nunca se perdem nem reaparecem.
+
+const MANUAL_KEY := "ponto"
+## Na viagem que não grava (keeps_save): o save que continua valendo no mapa novo.
+const KEEP_KEY := "save"
+## Inventário do jogador que vai para o save ao pegar item (além de player.items).
+const PICKUP_PROPS := ["mag", "reserve", "has_flashlight"]
 
 ## Pediu para dormir (cama) / seguir a trilha (T-062 liga o efeito).
 signal sleep_requested
@@ -79,8 +97,12 @@ var door_front := Vector2.ZERO
 var door_trip: Dictionary = {}
 ## T-085: inimigos do mapa e encontro do ferido.
 var foes: CampaignEnemies = null
+## T-100: falas do primeiro grupo de infectados (nulo se o mapa não tem o marco "grupo").
+var group: GroupLines = null
 
 const SCENE := "res://src/core/campanha.tscn"
+## T-105: confirmação do ponto de salvar (data/i18n/ui_pt_BR.json).
+const SAVE_DONE_KEY := "hud.saved"
 const TEXTS_FMT := "res://data/i18n/%s_pt_BR.json"
 const END := "fim"
 ## Viagem em andamento (retrato) para a próxima cena da campanha.
@@ -117,6 +139,8 @@ func _ready() -> void:
 	add_child(layer)
 	if ui == null and get_parent():
 		ui = get_parent().get_node_or_null(^"GameUi")
+	if ui != null and is_inside_tree():
+		CrouchButton.attach(self)  # T-100: AGACHAR no toque
 	add_fog()
 	set_phase(StringName(map.phase) if map.phase != "" else PHASE_NIGHT)
 	update_doc_counter()
@@ -194,13 +218,17 @@ func _on_trail() -> void:
 ## Viagem (PrologueFlow, no escuro): salva já no mapa novo (CONTINUAR abre lá) e recarrega a
 ## cena com ele. Retorna o retrato.
 func travel(dest: String, entry: String) -> Dictionary:
+	var keep := keeps_save()
 	var snap := SaveState.capture(self, &"mapa")
 	snap["mapa"] = dest
 	snap["entrada"] = entry
 	snap.erase("infected")  # são do mapa que fica (T-085)
 	if door_trip.has("volta"):
 		snap["volta"] = door_trip["volta"]
-	SaveState.write_file(save_path, snap)
+	if keep:
+		snap[KEEP_KEY] = checkpoint.duplicate(true)  # T-107: o save manual segue valendo
+	else:
+		SaveState.write_file(save_path, snap)
 	snap["chegando"] = true
 	if not door_trip.is_empty():
 		snap["porta"] = true
@@ -215,11 +243,64 @@ static func has_save(path := PrologueFlow.SAVE_PATH) -> bool:
 	return not SaveState.read_file(path).is_empty()
 
 
-## Save manual (dormir): retrato da sala no arquivo e como checkpoint.
-func save_game() -> bool:
-	checkpoint = SaveState.capture(self, &"cama")
+## T-107: a viagem não grava se o último save é de ponto "salvar" feito neste mapa.
+func keeps_save() -> bool:
+	return bool(checkpoint.get(MANUAL_KEY, false)) and String(checkpoint.get("mapa", "")) == map_id()
+
+
+## Save manual (dormir; T-105 ponto "salvar", point = true): retrato da sala no arquivo e como
+## checkpoint.
+func save_game(id: StringName = &"cama", point := false) -> bool:
+	checkpoint = SaveState.capture(self, id)
 	checkpoint["mapa"] = map_id()
+	if point:
+		checkpoint[MANUAL_KEY] = true
 	return SaveState.write_file(save_path, checkpoint)
+
+
+## T-107 (K3): item pego vai para o save na hora (arquivo e checkpoint): inventário, baú,
+## documentos lidos e as marcas do mapa atual. O ponto de volta não muda. Sem save, nada.
+func persist_pickup() -> bool:
+	if checkpoint.is_empty():
+		return false
+	var now := SaveState.capture(self)
+	var pl: Dictionary = checkpoint.get("player", {})
+	for k in PICKUP_PROPS:
+		if now["player"].has(k):
+			pl[k] = now["player"][k]
+	pl["items"] = now["player"]["items"]
+	checkpoint["player"] = pl
+	var nw: Dictionary = now.get("world", {})
+	var w: Dictionary = checkpoint.get("world", {})
+	for k in ["docs_read", "bau"]:
+		if nw.has(k):
+			w[k] = nw[k]
+	var cur := map_id()
+	var ms: Dictionary = (nw.get("mapas", {}) as Dictionary).get(cur, {})
+	var maps: Dictionary = w.get("mapas", {})
+	var saved: Dictionary = maps.get(cur, {})
+	saved["used"] = ms.get("used", [])
+	saved["opened"] = ms.get("opened", [])
+	maps[cur] = saved
+	w["mapas"] = maps
+	if String(checkpoint.get("mapa", cur)) == cur:
+		w["used"] = saved["used"].duplicate()
+		w["opened"] = saved["opened"].duplicate()
+	checkpoint["world"] = w
+	return SaveState.write_file(save_path, checkpoint)
+
+
+## Morreu → CONTINUAR (T-107): ponto de volta de outro mapa (save na igreja, morte na rua) recarrega
+## a cena nele; do mesmo mapa, como na sala de teste.
+func continue_from_checkpoint() -> bool:
+	if not has_checkpoint() or String(checkpoint.get("mapa", map_id())) == map_id():
+		return super()
+	turn.abort()
+	set_frozen(false)
+	pending = checkpoint.duplicate(true)
+	if change_scene and is_inside_tree():
+		get_tree().change_scene_to_file.call_deferred(SCENE)
+	return true
 
 
 ## Aplica o retrato; com "entrada" (veio de outro mapa), o jogador fica nela.
@@ -242,6 +323,8 @@ func load_game(snap: Dictionary) -> void:
 		checkpoint["player"]["pos"] = SaveState.vec(p)
 	if not snap.has("infected"):
 		checkpoint["infected"] = SaveState.capture(self)["infected"]  # os deste mapa (T-085)
+	if snap.get(KEEP_KEY) is Dictionary:
+		checkpoint = (snap[KEEP_KEY] as Dictionary).duplicate(true)  # T-107: vale o save manual
 
 
 ## Noite: chuva, ambiente escuro, luzes de cenário. Dia: neblina, ambiente "dia_neblina",
@@ -357,6 +440,8 @@ func _process(delta: float) -> void:
 	player.locked = is_reading() or (flow != null and flow.locks_player()) or (events != null and events.locks_player())
 	if foes != null:
 		foes.tick(delta)
+	if group != null:
+		group.tick()
 	check_dark()
 	check_doors()
 
@@ -460,7 +545,12 @@ func hint_target() -> Node2D:
 
 ## Interactable.interact chama: aplica o efeito e manda os textos para a interface.
 func run_interaction(obj: Interactable) -> Dictionary:
+	var fresh := obj.kind == &"item" and not obj.used
 	var r := interactions.run(obj, player)
+	if fresh and obj.used:
+		persist_pickup()  # T-107 (K3)
+	if r.event == Interactions.EVENT_SAVE:
+		_save_here(obj, r)
 	if r.document != &"":
 		_show_document(r.document)
 	if not (r.lines as Array).is_empty():
@@ -473,6 +563,17 @@ func run_interaction(obj: Interactable) -> Dictionary:
 		trail_target = {"destino": String(d.get("destino", "")), "entrada": String(d.get("entrada", ""))}
 		trail_requested.emit()
 	return r
+
+
+## T-105: ponto "salvar": fora de luta e vivo, grava save + checkpoint e junta a confirmação
+## (SAVE_DONE_KEY) às falas; senão nada acontece (sem falas nem evento).
+func _save_here(obj: Interactable, r: Dictionary) -> void:
+	var empty: Array[String] = []
+	if (turn != null and turn.active) or player.hp <= 0 or not save_game(obj.id, true):
+		r.event = &""
+		r.lines = empty
+		return
+	(r.lines as Array).append(UiText.t(SAVE_DONE_KEY))
 
 
 func _on_flashlight_missing() -> void:
@@ -554,6 +655,8 @@ func world_state() -> Dictionary:
 		map_states[map_id()]["eventos"] = events.state()
 	if foes != null:
 		map_states[map_id()]["inimigos"] = foes.state()
+	if group != null:
+		map_states[map_id()]["grupo"] = group.state()
 	s["mapas"] = map_states.duplicate(true)
 	s["pilha"] = return_stack.duplicate(true)
 	return s
@@ -577,6 +680,8 @@ func apply_world_state(s: Dictionary) -> void:
 		events.apply_state(map_states.get(map_id(), {}).get("eventos", []))
 	if foes != null:
 		foes.apply_state(map_states.get(map_id(), {}).get("inimigos", {}))
+	if group != null:
+		group.apply_state(map_states.get(map_id(), {}).get("grupo", {}))
 	if map != null and map.phase != "":
 		set_phase(StringName(map.phase))
 	elif s.has("fase"):
@@ -626,7 +731,13 @@ func add_foes() -> void:
 	foes.cell = map.cell
 	add_child(foes)
 	foes.bind(self)
-	foes.spawn(CampaignEnemies.read_list(map_path), $Actors)
+	var list := CampaignEnemies.read_list(map_path)
+	foes.spawn(list, $Actors)
+	group = GroupLines.from_map(map, list)
+	if group != null:
+		group.name = "GroupLines"
+		group.world = self
+		add_child(group)
 
 
 ## T-073: eventos por marco (só se o mapa tem gatilhos).

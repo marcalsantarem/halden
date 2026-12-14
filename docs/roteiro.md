@@ -358,7 +358,9 @@ O protagonista deixa o posto e chega às primeiras ruas da entrada norte. A luz 
 
 Documentos espalhados falam da evacuação e de semanas de reclamações sobre a água.
 
-**Fim do Ato I:** ao anoitecer, ele chega a um abrigo seguro para passar a primeira noite em Ashford. O local ainda será definido (opções: escola, igreja ou uma casa barricada).
+Numa viatura abandonada, encontra a primeira arma de fogo, uma pistola com pouca munição, pouco antes do primeiro grupo de infectados (decisão 52).
+
+**Fim do Ato I:** ao anoitecer, ele chega à igreja do bairro. A porta está aberta, com velas, cobertores e água lacrada, mas ninguém lá dentro: quem se abrigou ali já saiu. Ele tranca a porta e passa a primeira noite em Ashford. Era o dia do aniversário da filha.
 
 ---
 

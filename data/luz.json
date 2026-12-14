@@ -4,7 +4,8 @@
     "dia": [0.45, 0.45, 0.5],
     "dia_neblina": [0.66, 0.68, 0.7],
     "interior_noite": [0.12, 0.12, 0.15],
-    "interior_dia": [0.5, 0.5, 0.52]
+    "interior_dia": [0.5, 0.5, 0.52],
+    "fim_tarde": [0.62, 0.5, 0.42]
   },
   "lanterna": {
     "alcance_px": 270,

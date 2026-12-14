@@ -22,6 +22,28 @@ extends RefCounted
 ##   open_objects(objetos, opened) aplica isso à lista crua de "objetos" antes de montar o
 ##   mapa (ao carregar o save e ao abrir: refazer Walls.rects e o desenho).
 ##
+## T-099 pistola e munição (decisões 52 e 56):
+## - {"tipo": "item", "item": "pistola", "balas"?: n, "fala", "fala_depois"?} (carro de polícia):
+##   a pistola entra em player.weapons como &"pistol" e vai para a mão; vem com n balas (padrão
+##   PISTOL_AMMO, curto): enchem o tambor (até a capacidade) e o resto vai para a reserva.
+## - {"tipo": "item", "item": "balas", "balas": n, "fala"}: n balas na reserva (padrão AMMO_PICKUP).
+## - Inventário (pistola, tambor, reserva, curativos) vai no save pelo SaveState (PLAYER_PROPS e
+##   ITEM_PROPS); a tela de inventário é da interface.
+##
+## T-101 baú (decisão 56): {"id", "celula", "tipo": "bau"}: run() não muda nada no mundo (nem
+##   marca usado) e devolve event &"chest"; a interface abre a tela de guardar/retirar. O conteúdo
+##   é um só para todos os baús (`chest`: item -> quantidade) e vai no save em state()["bau"].
+##   Itens do baú (CHEST_ITEMS): "pistola", "pe_de_cabra", "faca" (armas, 0/1), "balas" (a
+##   reserva; guarda e retira tudo de uma vez), "curativo" e "kit" (1 por vez). A lanterna não
+##   vai para o baú. Guardar a arma em mãos deixa o jogador sem arma; o tambor fica com ele.
+##   chest_store/chest_take/chest_carried são a API da interface.
+##
+## T-105 salvar (decisão 61): {"id", "celula", "tipo": "salvar", "fala"?} (ex.: na igreja).
+##   run() não muda nada no mundo (nem marca usado: usável quantas vezes quiser) e devolve
+##   event &"save" com as falas de "fala" (se houver). A sala (CampaignWorld.run_interaction)
+##   grava o save completo e o checkpoint de derrota ali e junta a confirmação SAVE_DONE_KEY
+##   (data/i18n/ui_pt_BR.json) às falas. Em luta ou morto não salva (nada acontece).
+##
 ## T-089 placas: "placas" dos textos (objeto chave → texto) viram fala curta pela chave
 ## "placa:<textos>.<placa>" (ex.: "placa:posto.entrada" lê placas.entrada de
 ## data/i18n/posto_pt_BR.json). "+" junta chaves numa leitura só: "placa:posto.posto+posto_avistar"
@@ -37,8 +59,22 @@ const LINE_BED := "cama"
 const ITEM_CROWBAR := &"pe_de_cabra"
 ## T-086: curativo da gaveta do caixa do posto (decisão 50): +1 em player.bandages.
 const ITEM_BANDAGE := &"curativo"
+const ITEM_MEDKIT := &"kit"  # T-104: kit de primeiros socorros (soma em player.medkits)
 const WEAPON_CROWBAR := &"crowbar"
+## T-099: pistola do carro de polícia e munição avulsa.
+const ITEM_PISTOL := &"pistola"
+const ITEM_AMMO := &"balas"
+const WEAPON_PISTOL := &"pistol"
+const PISTOL_AMMO := 7
+const AMMO_PICKUP := 6
 const FORCE_NOISE_PX := 140.0
+## T-101: baú (evento da interação) e itens que ele aceita, na ordem da tela.
+const EVENT_CHEST := &"chest"
+const CHEST_ITEMS: Array[StringName] = [&"pistola", &"pe_de_cabra", &"faca", &"balas", &"curativo", &"kit"]
+## Item do baú -> arma do jogador (CombatData).
+const CHEST_WEAPONS := {&"pistola": &"pistol", &"pe_de_cabra": &"crowbar", &"faca": &"knife"}
+## T-105: evento do ponto de salvar.
+const EVENT_SAVE := &"save"
 ## T-089: chave de fala que lê "placas" de SIGN_TEXTS_FMT % <textos>.
 const SIGN_PREFIX := "placa:"
 const SIGN_TEXTS_FMT := "res://data/i18n/%s_pt_BR.json"
@@ -52,6 +88,8 @@ var no_light_said := false
 var opened: Array[StringName] = []
 ## Fase da CAMPANHA (a sala atualiza): muda o efeito de cama e trilha.
 var night := true
+## T-101: conteúdo do baú (compartilhado por todos): item -> quantidade (só os > 0).
+var chest: Dictionary = {}
 
 
 static func load_file(path := TEXTS_PATH) -> Interactions:
@@ -123,7 +161,7 @@ func run(obj: Interactable, player: Node) -> Dictionary:
 	match obj.kind:
 		&"item":
 			if not obj.used:
-				give_item(obj.item, player)
+				give_item(obj.item, player, obj.amount)
 				out.lines = lines(obj.line_key)
 				if obj.opens != &"":  # T-073: a peça do item some do mapa (bloqueio)
 					open_block(obj.opens, player)
@@ -146,6 +184,13 @@ func run(obj: Interactable, player: Node) -> Dictionary:
 			else:
 				out.lines = lines(obj.line_key if obj.line_key != "" else LINE_TRAIL_DAY)
 				out.event = &"trail"
+		&"bau":
+			out.event = EVENT_CHEST
+			return out  # nada muda no mundo; a interface abre a tela do baú
+		&"salvar":
+			out.event = EVENT_SAVE
+			out.lines = lines(obj.line_key)
+			return out  # T-105: a sala salva; usável de novo
 		&"forcar":
 			if not has_crowbar(player):
 				out.lines = lines(obj.line_without)
@@ -162,8 +207,9 @@ func run(obj: Interactable, player: Node) -> Dictionary:
 
 
 ## Dá o item ao jogador. Lanterna: passa a ter e já acende. Pé de cabra: arma branca (equipa
-## se estiver sem arma em mãos). Curativo: mais um item de cura.
-static func give_item(item: StringName, player: Node) -> void:
+## se estiver sem arma em mãos). Curativo: mais um item de cura. T-099: pistola (vai para a mão,
+## com amount balas; -1 = PISTOL_AMMO) e balas (amount na reserva; -1 = AMMO_PICKUP).
+static func give_item(item: StringName, player: Node, amount := -1) -> void:
 	if player == null:
 		return
 	if item == ITEM_FLASHLIGHT:
@@ -171,10 +217,30 @@ static func give_item(item: StringName, player: Node) -> void:
 		player.set_flashlight(true)
 	elif item == ITEM_BANDAGE:
 		player.bandages += 1
+	elif item == ITEM_MEDKIT:
+		player.medkits += 1
+	elif item == ITEM_PISTOL:
+		player.add_weapon(WEAPON_PISTOL)
+		player.equip(WEAPON_PISTOL)
+		add_ammo(player, PISTOL_AMMO if amount < 0 else amount, true)
+	elif item == ITEM_AMMO:
+		add_ammo(player, AMMO_PICKUP if amount < 0 else amount, false)
 	elif item == ITEM_CROWBAR:
 		player.add_weapon(WEAPON_CROWBAR)
 		if player.equipped == &"":
 			player.equip(WEAPON_CROWBAR)
+
+
+## Balas para o jogador: com load, enchem o tambor primeiro (até a capacidade); o resto vai
+## para a reserva.
+static func add_ammo(player: Node, n: int, load: bool) -> void:
+	if n <= 0:
+		return
+	if load:
+		var put := mini(n, maxi(0, int(player.mag_capacity) - int(player.mag)))
+		player.mag += put
+		n -= put
+	player.reserve += n
 
 
 static func has_crowbar(player: Node) -> bool:
@@ -227,6 +293,83 @@ static func open_objects(objects: Array, open_ids: Array) -> Array:
 	return out
 
 
+# --- Baú (T-101) ---
+
+## Quanto o jogador carrega do item do baú (armas: 0/1; balas: a reserva).
+static func chest_carried(player: Node, item: StringName) -> int:
+	if player == null:
+		return 0
+	if CHEST_WEAPONS.has(item):
+		return 1 if (player.weapons as Array).has(CHEST_WEAPONS[item]) else 0
+	match item:
+		&"balas":
+			return int(player.reserve)
+		&"curativo":
+			return int(player.bandages)
+		&"kit":
+			return int(player.medkits)
+	return 0
+
+
+func chest_count(item: StringName) -> int:
+	return int(chest.get(String(item), 0))
+
+
+## Leva do jogador para o baú (armas e curas: 1; balas: todas). Retorna quantos foram.
+func chest_store(player: Node, item: StringName) -> int:
+	var have := chest_carried(player, item)
+	if have <= 0 or not CHEST_ITEMS.has(item):
+		return 0
+	var n := have if item == ITEM_AMMO else 1
+	if CHEST_WEAPONS.has(item):
+		var w: StringName = CHEST_WEAPONS[item]
+		if player.equipped == w:
+			player.equip(&"")
+		(player.weapons as Array).erase(w)
+	else:
+		_add_carried(player, item, -n)
+	_add_chest(item, n)
+	return n
+
+
+## Leva do baú para o jogador (armas e curas: 1; balas: todas). Arma retirada vai para a mão se
+## ele estiver sem arma. Retorna quantos foram.
+func chest_take(player: Node, item: StringName) -> int:
+	var have := chest_count(item)
+	if have <= 0 or player == null:
+		return 0
+	var n := have if item == ITEM_AMMO else 1
+	if CHEST_WEAPONS.has(item):
+		var w: StringName = CHEST_WEAPONS[item]
+		if (player.weapons as Array).has(w):
+			return 0
+		player.add_weapon(w)
+		if player.equipped == &"":
+			player.equip(w)
+	else:
+		_add_carried(player, item, n)
+	_add_chest(item, -n)
+	return n
+
+
+func _add_chest(item: StringName, n: int) -> void:
+	var v := chest_count(item) + n
+	if v > 0:
+		chest[String(item)] = v
+	else:
+		chest.erase(String(item))
+
+
+static func _add_carried(player: Node, item: StringName, n: int) -> void:
+	match item:
+		&"balas":
+			player.reserve += n
+		&"curativo":
+			player.bandages += n
+		&"kit":
+			player.medkits += n
+
+
 ## Estado para o save (só tipos de JSON).
 func state() -> Dictionary:
 	var docs: Array = []
@@ -235,7 +378,7 @@ func state() -> Dictionary:
 	var op: Array = []
 	for b in opened:
 		op.append(String(b))
-	return {"docs_read": docs, "no_light_said": no_light_said, "opened": op}
+	return {"docs_read": docs, "no_light_said": no_light_said, "opened": op, "bau": chest.duplicate()}
 
 
 func apply_state(s: Dictionary) -> void:
@@ -246,3 +389,9 @@ func apply_state(s: Dictionary) -> void:
 	opened.clear()
 	for b in s.get("opened", []):
 		opened.append(StringName(String(b)))
+	chest.clear()
+	var bau: Variant = s.get("bau", {})
+	if bau is Dictionary:
+		for k in bau:
+			if int(bau[k]) > 0:
+				chest[String(k)] = int(bau[k])

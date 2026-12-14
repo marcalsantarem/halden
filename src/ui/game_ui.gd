@@ -8,6 +8,8 @@ extends CanvasLayer
 ## T-026: arma em mãos (Player.equip/weapons, livre), cura fora da luta (Player.use_item, sinal
 ## healed), escolha curativo/kit na luta, aviso de checkpoint e tela de morte (CONTINUAR/RECOMEÇAR).
 ## T-059: caixa de diálogo com retrato e tela de documento (show_dialogue/show_document; ReadingView desenha).
+## T-101: telas de inventário (I / botão ITENS), baú (interação "bau") e mapa (M / botão MAPA);
+## pausam o jogo; estado em InventoryUi (screens), desenho e entrada na ScreensView.
 
 signal dialogue_closed
 signal document_closed
@@ -32,6 +34,9 @@ const PIP_FLASH_S := 0.5
 ## Troca de arma no PC: X ou roda do mouse (1–3 já são itens na luta).
 const WEAPON_KEY := KEY_X
 const HEAL_COLOR := Color(0.5, 0.92, 0.5)
+## T-101: teclas das telas de inventário e mapa (PC).
+const INVENTORY_KEY := KEY_I
+const MAP_KEY := KEY_M
 ## Menu inicial (T-047): o botão MENU do canto volta para cá.
 const MENU_SCENE := "res://src/ui/menu.tscn"
 
@@ -79,12 +84,19 @@ var item_choice_open := false  # escolhedor curativo/kit aberto (ação Item na 
 var death_sel := 0  # opção escolhida no teclado na tela de morte
 var menu_requested := false  # botão MENU apertado (troca de cena adiada)
 var reading := ReadingState.new()  # diálogo/documento aberto (T-059)
+var screens := InventoryUi.new()  # T-101: inventário, baú e mapa
+var _paused_by_screen := false
 
 @onready var marks: Node2D = $Marks
 @onready var hud: Control = $Hud
 @onready var touch: Control = $Touch
 @onready var rotate_overlay: Control = $Rotate
 @onready var reading_view: Control = get_node_or_null(^"Reading")
+@onready var screens_view: Control = get_node_or_null(^"Screens")
+
+
+func _init() -> void:
+	screens.ui = self
 
 
 func _ready() -> void:
@@ -116,6 +128,8 @@ func bind(p_room: Object) -> void:
 	player.weapon_changed.connect(_on_weapon_changed)
 	if room.has_signal(&"checkpoint_reached"):
 		room.checkpoint_reached.connect(_on_checkpoint_reached)
+	if room.has_signal(&"interacted"):
+		room.interacted.connect(_on_interacted)
 
 
 func is_bound() -> bool:
@@ -250,9 +264,84 @@ func show_document(id: StringName, data := {}) -> void:
 		document_closed.emit()
 
 
-## Diálogo ou documento na tela (a partida deve parar o jogador e a interação).
+## Diálogo, documento ou tela (T-101) aberta: a partida deve parar o jogador e a interação.
 func is_reading() -> bool:
-	return reading.is_reading()
+	return reading.is_reading() or screens.is_open()
+
+
+# --- Inventário, baú e mapa (T-101) ---
+
+## Pode abrir uma tela agora: exploração, vivo, sem leitura nem outra tela, jogador livre.
+func can_open_screen() -> bool:
+	if not is_bound() or is_dead() or in_turn() or is_reading():
+		return false
+	return not bool(player.get(&"locked"))
+
+
+func can_open_map() -> bool:
+	return can_open_screen() and screens.has_map()
+
+
+func open_inventory() -> bool:
+	return _open_screen(InventoryUi.Screen.INVENTORY, can_open_screen())
+
+
+## Baú (interação "bau"): só na CAMPANHA (precisa do conteúdo do baú nas Interactions).
+func open_chest() -> bool:
+	return _open_screen(InventoryUi.Screen.CHEST, can_open_screen() and screens.interactions() != null)
+
+
+func open_map() -> bool:
+	return _open_screen(InventoryUi.Screen.MAP, can_open_map())
+
+
+## Troca a tela aberta (inventário <-> mapa) sem despausar.
+func switch_screen(s: InventoryUi.Screen) -> bool:
+	if not screens.is_open() or reading.is_reading():
+		return false
+	if s == InventoryUi.Screen.MAP and not screens.has_map():
+		return false
+	screens.open(s)
+	return true
+
+
+func _open_screen(s: InventoryUi.Screen, ok: bool) -> bool:
+	if not ok:
+		return false
+	screens.open(s)
+	item_choice_open = false
+	_reset_ghost()
+	if touch:
+		touch.release_all()
+	if is_inside_tree() and not get_tree().paused:
+		get_tree().paused = true
+		_paused_by_screen = true
+	return true
+
+
+func close_screen() -> void:
+	if reading.is_reading():
+		_close_reading()
+	screens.close()
+	if _paused_by_screen and is_inside_tree() and not rotate_overlay.visible:
+		get_tree().paused = false
+	_paused_by_screen = false
+
+
+func _on_interacted(_obj: Node, result: Dictionary) -> void:
+	if result.get("event", &"") == Interactions.EVENT_CHEST:
+		open_chest()
+
+
+## I/M na exploração (PC).
+func _screen_key(event: InputEvent) -> bool:
+	if not (event is InputEventKey) or not event.pressed or event.echo:
+		return false
+	if event.physical_keycode == INVENTORY_KEY:
+		return open_inventory()
+	if event.physical_keycode == MAP_KEY:
+		return open_map()
+	return false
 
 
 ## Mais um arquivo de textos (documentos.<id>) para show_document achar pelo id.
@@ -665,6 +754,7 @@ func _process(delta: float) -> void:
 	_since_touch += delta
 	messages.tick(delta)
 	reading.tick(delta)
+	screens.tick(delta)
 	start_t = maxf(0.0, start_t - delta)
 	tick_simple(delta)
 	reinforce_t = maxf(0.0, reinforce_t - delta)
@@ -684,6 +774,8 @@ func _process(delta: float) -> void:
 	rotate_overlay.queue_redraw()
 	if reading_view:
 		reading_view.queue_redraw()
+	if screens_view:
+		screens_view.queue_redraw()
 
 
 ## Tempos do simples: banners, linha de resultado, números e gomo piscando.
@@ -837,6 +929,9 @@ func _is_weapon_key(event: InputEvent) -> bool:
 
 
 func _explore_input(event: InputEvent) -> void:
+	if _screen_key(event):
+		get_viewport().set_input_as_handled()
+		return
 	var mouse: Vector2 = room.get_global_mouse_position()
 	if event.is_action_pressed(&"shoot") and event is InputEventMouseButton and press_menu_button(event.position):
 		get_viewport().set_input_as_handled()
@@ -969,7 +1064,7 @@ func _on_resize() -> void:
 		get_tree().paused = true
 		_paused_by_rotation = true
 	elif not portrait and _paused_by_rotation:
-		get_tree().paused = false
+		get_tree().paused = _paused_by_screen  # T-101: tela aberta segue pausada
 		_paused_by_rotation = false
 	if portrait:
 		touch.release_all()

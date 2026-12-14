@@ -95,6 +95,24 @@
 | T-091 | Luta do ferido (qa-M5): fala de fuga e estado "fuga" ao sair (J2), fuga possível e empurrar sem travar a luta (J3), chave "enemy.ferido" (J4) (tam. P) | M5 | AG01 | feita |
 | T-092 | Toque: o toque que fecha a fala do ferido conta como ação e a luta abre na rodada 2 (J5 do qa-M5) (tam. P) | M5 | AG01 | feita (conferir no celular) |
 
+## M6 — Primeiras ruas (v0.6.0)
+| T-093 | Textos do M6 (decisão 56): ruas, 6–7 casas, igreja-abrigo (fim do Ato I), documentos da evacuação e da água, carro de polícia com a pistola; ajustar roteiro 7.5 (tam. M) | M6 | AG06 | feita |
+| T-094 | Arte do bairro por script: casas com fachadas distintas, pátios, cercas, carro de polícia, igreja por fora (tam. G) | M6 | AG08 | feita |
+| T-095 | Arte dos interiores das casas (arquitetura distinta por casa) e da igreja (tam. G) | M6 | AG08 | feita |
+| T-096 | Mapa das ruas: 5 quadras, pátios, ~10 infectados, carro de polícia, ligação vinda do posto (tam. G) | M6 | AG07 | feita |
+| T-097 | Interiores das casas 1–3 (tam. M) | M6 | AG07 | feita |
+| T-098 | Interiores das casas 4–7 e da igreja, com fim do Ato I (tam. M) | M6 | AG07 | feita |
+| T-099 | Pistola e munição na campanha (achar no carro de polícia) e infectados comuns nos mapas da campanha (tam. M) | M6 | AG01 | feita |
+| T-100 | Furtividade na campanha: agachar, ruído e visão dos infectados; fala ao ver o primeiro grupo (tam. M) | M6 | AG01 | feita |
+| T-101 | Inventário, baú da igreja e tela de mapa (tam. M) | M6 | AG02 | feita |
+| T-102 | GDD do M6 (tam. P) | M6 | AG04 | feita |
+| T-104 | Recursos do Ato I (decisão 61): ~36 balas e 3 curativos + 1 kit no total, espalhados nas ruas, casas e igreja (tam. P) | M6 | AG07 | feita |
+| T-105 | Salvar à mão (decisão 61): interação `salvar` que grava o save/checkpoint com fala de confirmação; um ponto na igreja (tam. P) | M6 | AG01 | feita |
+| T-106 | Botão "REINICIAR SAVE" no menu inicial: confirma e apaga o save da campanha (pedido do dono) (tam. P) | M6 | AG02 | feita |
+| T-107 | Correções do qa-M6: fala do 1º grupo antes da emboscada (K1), salvar à mão não sobrescrito pelo autosave (K2), save dentro de casa sem perder itens (K3) (tam. P) | M6 | AG01 | feita |
+| T-108 | Correção do qa-M6 (K4): chegada no andar de cima longe do topo da escada nos sobrados (tam. P) | M6 | AG07 | feita |
+| T-103 | Validação enxuta do M6 (decisão 54) (tam. P; última) | M6 | AG03 | feita |
+
 ## Fora de marco
 | T-037 | Tela deslocada no iPhone com o app instalado (PWA): faixa em cima e botões cortados (tam. P) | Fora de marco | AG07 | feita (confirmar no iPhone) |
 | T-031 | Jogo instalável como PWA no celular: tela cheia, paisagem, offline, ícones (pedido do dono) (tam. P) | Fora de marco | AG07 | feita |
