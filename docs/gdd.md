@@ -1,7 +1,7 @@
 # ASHFORD
 ## Game Design Document (GDD)
-**Versão:** 1.3 — 14/12/2026 (M6: primeiras ruas, pistola, furtividade, inventário, baú, mapa, igreja e fim do Ato I; decisões 52 e 55 a 60)  
-**Versão anterior:** 1.2 — 11/12/2026 (M4/M5: sem fôlego, marcos renumerados, interiores, Jonah Kerr, posto, arte v2; decisões 33 a 51)  
+**Versão:** 1.4 — 14/12/2026 (M7: áudio por script, menus, tela "FIM DO ATO I", inglês, celular, equilíbrio, agachar; decisões 61 a 65)  
+**Versão anterior:** 1.3 — 14/12/2026 (M6: primeiras ruas, pistola, furtividade, inventário, baú, mapa, igreja e fim do Ato I; decisões 52 e 55 a 60)  
 **Status:** Pré-produção  
 **Documento irmão:** `roteiro.md` (história, lore e personagens)
 
@@ -22,7 +22,8 @@ Ashford é um survival horror visto de cima, em pixel art isométrica (decisão 
 | Câmera | Isométrica em pixel art (estilo Project Zomboid), próxima do personagem (decisão 32). A visão 2D saiu do jogo (decisão 34) |
 | Combate | Híbrido: exploração em tempo real, luta por turnos no mesmo cenário (decisões 10 e 26) |
 | Referências | Resident Evil 1 a 3, Silent Hill, Darkwood |
-| Plataformas | PC (Steam), navegador, celular (modo paisagem) |
+| Plataformas | PC (Steam), navegador, celular (modo paisagem; instalável como app pelo navegador, 10.4) |
+| Idiomas | Português e inglês, com seletor nas OPÇÕES (decisões 62 e 63; 8.6) |
 | Motor | Godot 4 |
 | Equipe | 1 pessoa |
 | Prazo | 6 a 12 meses para a primeira versão jogável |
@@ -61,12 +62,11 @@ Ashford é um survival horror visto de cima, em pixel art isométrica (decisão 
 | Trocar arma | X ou roda do mouse | Botão ARMA (livre, também na luta; decisão 27) |
 | Lanterna | F | Botão LUZ |
 | Curar | Q | Botão CURA |
-| Menu inicial | Botão MENU (canto superior direito) | Botão MENU |
+| Pausa (CONTINUAR, OPÇÕES, MENU INICIAL) | Esc (Start no controle) ou botão MENU (canto superior direito) | Botão MENU |
 | Inventário | I | Botão ITENS (abaixo do MENU) |
 | Mapa | M | Botão MAPA (abaixo do MENU) |
-| Pausa (prevista, ainda não existe) | Esc ou P | Botão II |
 
-**Menu inicial (decisão 34):** SALA DE TESTE (sala iso para testar combate e sistemas) e CAMPANHA (o mundo da campanha, para testar mundo e arte). PC: setas e Enter, ou clique; celular: toque.
+**Tela de título (decisões 34 e 62, 8.6):** SALA DE TESTE (sala iso para testar combate e sistemas) e CAMPANHA; embaixo, OPÇÕES, CRÉDITOS e REINICIAR SAVE (só com save). PC: setas e Enter, ou clique; controle: direcional e A; celular: toque.
 
 No celular, o jogo pede para girar o aparelho e entra em tela cheia. Os joysticks aparecem onde o polegar toca.
 
@@ -100,7 +100,7 @@ No celular, o jogo pede para girar o aparelho e entra em tela cheia. Os joystick
 
 Números em `src/match/perception.gd` e `src/match/infected.gd` (T-100). Vale nos mapas da campanha; a sala de teste segue com a percepção por proximidade.
 
-- **Agachar (C / botão AGACHAR):** anda a 38 px/s, sem barulho, e os infectados só o veem de mais perto. Correr levanta.
+- **Agachar (C / botão AGACHAR):** anda a 38 px/s, sem barulho, e os infectados só o veem de mais perto. Correr levanta. Animação própria de agachado, parado e andando, 8 direções (decisão 64).
 - **Visão em cone:** cada infectado vê pela direção em que olha (meia abertura de ~52°), até 150 px com o jogador visível (dia, ou com luz nele). À noite com o jogador sem luz, o alcance cai a 45%; agachado, a 55% (os dois se somam). Paredes e prédios cortam a linha de visão.
 - **Em volta:** fora do cone, o infectado sente o jogador encostado (22 px; agachado, 12 px).
 - **Barulho:** corrida e tiro (4.3) alertam quem está no raio.
@@ -111,7 +111,7 @@ Números em `src/match/perception.gd` e `src/match/infected.gd` (T-100). Vale no
 
 ## 4.5. Combate
 
-Detalhes e números: `docs/design/combate-turnos.md`, `docs/design/combate-simplificado.md`, `docs/design/equilibrio-m2.md` e `data/combate_ato1.json`.
+Detalhes e números: `docs/design/combate-turnos.md`, `docs/design/combate-simplificado.md`, `docs/design/equilibrio-m2.md`, `docs/design/equilibrio-m7.md` (equilíbrio aprovado, decisão 65) e `data/combate_ato1.json`.
 
 - **Híbrido (decisão 10):** ao começar a luta, o mundo congela no mesmo cenário, sem trocar de tela. Cada rodada: o jogador faz 1 ação e depois os infectados agem. Sem tempo por rodada; "rodada com tempo" é opcional nos ajustes (decisão 12).
 - **Distância em 3 faixas:** Perto (até 40 px), Médio (até 110 px), Longe (até 200 px).
@@ -122,7 +122,7 @@ Detalhes e números: `docs/design/combate-turnos.md`, `docs/design/combate-simpl
 - **Corpo a corpo (decisões 23, 29 e 31):** a Perto, com arma branca.
   - **Pé de cabra:** menor dano, mas o golpe que acerta empurra o infectado (abre distância) e solta um agarrão.
   - **Faca:** maior dano, mas expõe: todo golpe, mesmo errado, dá ao infectado que sobrevive chance de contra-atacar na hora.
-- **Empurrão:** sempre disponível a Perto, sem arma. Afasta, atordoa 1 rodada e solta um agarrão. Sem dano e sem custo. Não atordoa quem estava atordoado na rodada anterior, para a luta não travar (decisão 55).
+- **Empurrão:** sempre disponível a Perto, sem arma. Afasta, atordoa (o comum 2 rodadas, decisão 65; o ferido do posto 1) e solta um agarrão. Sem dano e sem custo. Não atordoa quem estava atordoado na rodada anterior, para a luta não travar (decisão 55).
 - **Fugir (decisão 55):** exige ninguém a Perto; vale também logo após um recuo que andou (≥ 12 px) ou um empurrão que atordoou, e com o alvo atordoado a Perto. Agarrado nunca foge.
 - **Agarrão:** o infectado comum agarra ao atacar. Agarrado, o jogador só empurra ou ataca quem o agarra; outra escolha leva dano extra.
 - **Barulho:** cada ação gera a onda de som do 4.3; infectados próximos ficam alertas e chegam como reforço.
@@ -154,6 +154,8 @@ Detalhes e números: `docs/design/combate-turnos.md`, `docs/design/combate-simpl
 - **Abrigos seguros:** salvamento manual (a cama do motel é o primeiro).
 - **Checkpoints automáticos (decisão 22):** antes de eventos importantes e ao trocar de região. Pensado para sessões curtas no celular.
 - Ao morrer, o jogo volta ao último checkpoint.
+- **Fim do Ato I (decisão 62, T-112):** o save é mantido, com a marca `ato1_concluido`, inventário e estado do mundo intactos, para o Ato II. Com a marca, CAMPANHA não reabre a partida: mostra "FIM DO ATO I" e "ATO II EM BREVE". REINICIAR SAVE apaga tudo.
+- **Ajustes** (volumes, tamanho do texto, idioma) ficam num arquivo próprio (`user://ajustes.cfg`), fora do save da partida.
 
 ## 4.10. Mapa
 
@@ -189,7 +191,7 @@ Os infectados são pessoas vivas (ver `roteiro.md`, seção 4). Mantêm aparênc
 | Inimigo | Estágio | Comportamento | Vida | Passo / dano por rodada | Aparece |
 |---|---|---|---|---|---|
 | Infectado em incubação | 1 | Fala, pede ajuda, ataca de repente. Pode ser acalmado (Falar), exceto o homem ferido do posto (decisão 50). Só em cenas de roteiro. | 20 | 50 px / 10 | Ato I (posto: só o homem ferido) |
-| Infectado comum | 2 | Lento, vaga ou fica parado olhando para um lado; reage muito ao som. Vê em cone, investiga, persegue e agarra (4.4). | 30 | 40 px / 15 | Ato I (primeiras ruas: cerca de 10, decisão 56) |
+| Infectado comum | 2 | Lento, vaga ou fica parado olhando para um lado; reage muito ao som. Vê em cone, investiga, persegue e agarra (4.4). Empurrão o atordoa 2 rodadas (decisão 65). | 30 | 40 px / 15 | Ato I (primeiras ruas: cerca de 10, decisão 56) |
 | Infectado agachado | 2 | Comendo ou parado; percebe menos, dá o bote quando incomodado. | 30 | 50 px / 20 no bote, 15 depois | A definir (não entrou no M6) |
 | Corredor | 2 | Parado até ouvir algo, então grita, corre muito e salta para trás. | 20 | 110 px / 12 | Ato II (decisão 56) |
 | Colapsado | 3 | Espasmos, movimento imprevisível, muita resistência; tiros não o empurram. | 100 | 0, 40 ou 90 px (sorteio) / 25 | Atos III a V |
@@ -243,9 +245,11 @@ Duração estimada: 40 minutos. O Ato I vai das 3h da madrugada ao anoitecer do 
 | Estrada de serviço | M4 | 15h | 18–22 min | Portões da Halden abertos até a entrada de Ashford | — | Nenhum |
 | Entrada de Ashford e posto | M5 | 15h–17h | 22–30 min | Mapa curto (carros abandonados, malas, barreiras tombadas) e posto; loja e sala do gerente são interiores. Homem ferido fala uma ou duas linhas e ataca, sem opção de acalmar; só um curativo na gaveta do caixa; rádio oficial interrompido; saída pelos fundos (decisão 50) | Combate por turnos: empurrar, golpear com o pé de cabra, fugir; derrota = morte e checkpoint | Só o homem ferido (1 em incubação) |
 | Primeiras ruas (Bairro Vale Norte) | M6 | 17h–19h | 30–40 min | A luz cai; 5 quadras, 7 casas exploráveis com pátios; documentos da evacuação e da água; pistola na viatura Unidade 4, antes do primeiro grupo de infectados (decisões 52, 56 e 58) | Furtividade (agachar, cone de visão), inventário, tela de mapa; atirar, recarregar, barulho do tiro | Cerca de 10 comuns |
-| Abrigo (Igreja da Colina) | M6 | 19h | 40 min | Igreja vazia, primeira noite, aniversário da Nora. Deitar no colchonete dispara as falas da primeira noite e a tela "CONTINUA..." (fim do Ato I) | Abrigo seguro, baú | — |
+| Abrigo (Igreja da Colina) | M6 | 19h | 40 min | Igreja vazia, primeira noite, aniversário da Nora. Deitar no colchonete dispara as falas da primeira noite e a tela "FIM DO ATO I"; depois volta ao título, com o save mantido (decisão 62, 4.9) | Abrigo seguro, baú | — |
 
 **Recursos no Ato I (decisão 61):** 36 balas, 3 curativos e 1 kit, todos no M6 menos o curativo do posto. Pé de cabra (casa de manutenção, floresta); pistola com 7 balas na viatura das ruas (decisões 52 e 57), o único item antes do primeiro grupo; munição recompensa a exploração (29 balas): casas Aldin (3, criado-mudo), Varga em cima (3), Fenwick em cima (3, guarda-roupa), Quill (2), Dunn (2); pátios das ruas (12): cortador de grama dos Holm, churrasqueira dos Strand, caixas da mudança dos Fenwick, casinha do cachorro dos Dunn (3 cada); sacristia da igreja (4). Curativos: caixa do posto (decisão 50), armário do banheiro do Holm (em cima) e remédios do menino nos Strand. Kit: armário da sacristia. Cerca de 10 comuns nas ruas (2 tiros cada): ainda não dá para matar todos, contornar é parte do plano. Na igreja dá para salvar à mão, diante do altar. Documentos espalhados pelas ruas, casas e igreja (contador na tela de leitura). O posto não tem arma de fogo nem munição (decisão 50).
+
+**Equilíbrio aprovado (decisão 65, `docs/design/equilibrio-m7.md`):** quem luta contra o primeiro grupo (3 comuns, só as 7 balas) morre ~15% das vezes; quem contorna chega à igreja com 18 a 33 balas sobrando, que ficam de reserva para o Ato II (decisão 61 mantida); o pé de cabra contra 1 comum custa ~8 de vida.
 
 **Curva de tensão:** calma e solidão até o minuto 18 (deslizamento, sem perigo) → estranheza na estrada de serviço e na entrada de Ashford → primeiro susto real no posto (minuto 25), só com empurrão e pé de cabra → primeira arma de fogo e subida constante nas ruas ao anoitecer → alívio no abrigo.
 
@@ -277,7 +281,7 @@ Duração estimada: 40 minutos. O Ato I vai das 3h da madrugada ao anoitecer do 
 |---|---|
 | Resolução interna | 216 px de altura; largura acompanha a tela (mínimo 320 px, sem máximo); tela cheia, ampliada sem suavização, escala fracionária; telas mais estreitas que 320:216 ganham faixas em cima e embaixo (decisão 20) |
 | Projeção | Isométrica 2:1; tile do chão 32×16, célula do mundo de 16 px (≈ 0,6 m); paredes finas de 64 px na borda da célula no protótipo (decisões 33 e 38) |
-| Personagens | 32 × 48 px (decisão 18) em quadro 48 × 48 com o pé em (24, 46); a sombra é desenhada pelo jogo (decisão 33); 8 direções; animações da decisão 53 |
+| Personagens | 32 × 48 px (decisão 18) em quadro 48 × 48 com o pé em (24, 46); a sombra é desenhada pelo jogo (decisão 33); 8 direções; animações da decisão 53 + agachado parado e andando (decisão 64) |
 | Escala do cenário (kit v2) | Andar de 76 px (1,6 personagem); motel de 2 andares com passarela e escada; carro de 7 × 3 células (~2,6 personagens na tela) (decisão 38) |
 | Textos do cenário | Em pt-BR (MOTEL, VAGAS, LANCHONETE, ESTRADA FECHADA) (decisão 38) |
 | Paleta | Cenário da parada: 40 cores (kit v2, decisão 38) + `sangue` de uso restrito (decisão 45); outras regiões compartilham os tons base |
@@ -307,10 +311,22 @@ Duração estimada: 40 minutos. O Ato I vai das 3h da madrugada ao anoitecer do 
 - Dicas de tutorial em caixa curta, com textos diferentes para PC e celular.
 - Fonte em pixel própria (3 × 5), sem depender de fontes externas.
 
+## 8.6. Menus e idiomas (M7, decisões 62 e 63)
+
+- **Título:** ASHFORD · ATO I, fundo animado por script (chuva, névoa, bairro com a igreja, relâmpago) e `musica_menu`. Botões: SALA DE TESTE, CAMPANHA, OPÇÕES, CRÉDITOS e REINICIAR SAVE (pede confirmação).
+- **OPÇÕES** (no título e na pausa): volume geral, efeitos, ambiente e música; tamanho do texto (normal ou grande, vale na leitura e no HUD); idioma.
+- **PAUSA** (Esc, Start ou botão MENU; 3): CONTINUAR, OPÇÕES, MENU INICIAL (avisa que a partida volta ao último save). Não abre lendo, com tela aberta ou morto.
+- **CRÉDITOS:** lista simples (direção do dono, time de agentes de IA, arte e som por script, fonte própria, Godot).
+- **FIM DO ATO I:** tela com "PROGRESSO GUARDADO PARA O ATO II"; volta ao título (4.9).
+- **Idiomas:** português e inglês para UI, falas e documentos; chave faltando cai no português. No inglês, nomes de lugares (ruas, posto, bairro, igreja) são traduzidos; nomes de pessoas e o nome da cidade ficam (decisão 63).
+
 ---
 
 # 9. Áudio
 
+- **Gerado por script (decisão 62):** todos os sons são sintetizados em Python, determinísticos, sem bancos externos (`scripts/audio/gerar_sons.py` → `assets/audio/`, manifesto `sons.json`; `docs/arte.md`). Música discreta.
+- **Barramentos:** Geral (Master), Efeitos, Ambiente, Música e UI. Volumes Geral, Efeitos, Ambiente e Música nas OPÇÕES, salvos nos ajustes (4.9). No navegador, o som só começa após o primeiro toque, clique ou tecla.
+- **Ligado aos eventos (T-110):** passos por tipo de chão, tiro posicional, recarga, golpes, dano e morte, infectados, portas, itens, documentos, salvar, baú, sons de UI; ambiente por mapa; `musica_menu` no título e `musica_tensao` no combate.
 - **Ambiente:** zumbido grave, chuva (só em áreas externas), vento e mata.
 - **Infectados:** gemidos com volume pela distância; grito do corredor ao detectar o jogador.
 - **Armas:** disparo, cápsulas caindo, recarga, clique sem munição.
@@ -330,7 +346,7 @@ Duração estimada: 40 minutos. O Ato I vai das 3h da madrugada ao anoitecer do 
 | Pixel art e animação | Aseprite compilado do código-fonte | Grátis (uso pessoal) |
 | Geração de sprites | Scripts em Lua para o Aseprite | Grátis |
 | Normal maps | Laigter | Grátis |
-| Áudio | Sons sintetizados + bancos CC0 (Freesound) | Grátis |
+| Áudio | Sons sintetizados por script em Python (decisão 62) | Grátis |
 | Controle de versão | Git + GitHub | Grátis |
 
 ## 10.2. Fluxo de arte
@@ -356,6 +372,9 @@ Duração estimada: 40 minutos. O Ato I vai das 3h da madrugada ao anoitecer do 
 - Resolução interna baixa; tela cheia com escala fracionária (decisão 20).
 - Número de luzes simultâneas limitado por tela.
 - Infectados fora da área próxima ficam em modo econômico (sem perseguição nem verificação de visão).
+- **M7 (T-114, `docs/tecnico.md`):** o mapa das ruas desenha só as peças perto da tela, em blocos e atlas; no navegador de teste caiu de ~374 para ~165 chamadas de desenho e ficou no nível de um mapa pequeno. Não conferido em celular real.
+- **PWA:** instalável pelo navegador (Android e iPhone), tela cheia e paisagem, abre sem rede depois da 1ª carga e troca para o build novo na abertura, nunca no meio da partida.
+- **Toque (T-114):** botões revisados (tamanho, posição, área segura), sem gesto que vaze para a ação errada.
 
 ---
 
@@ -375,7 +394,7 @@ Duração estimada: 40 minutos. O Ato I vai das 3h da madrugada ao anoitecer do 
 | 2 | Arte base | Scripts de sprites, tileset da lanchonete/motel e da floresta, protagonista e infectado comum |
 | 3 | Ato I parte 1 | Estrada, lanchonete, motel e floresta jogáveis |
 | 4 | Ato I parte 2 | Posto, primeiras ruas e abrigo; combate completo |
-| 5 | Polimento do Ato I | Celular, áudio, menus, salvamento e playtests |
+| 5 | Polimento do Ato I | Celular, áudio, menus, salvamento e playtests (M7 feito, sem playtest guiado; decisão 62) |
 | 6 | Lançamento da demo | Ato I gratuito publicado no itch.io e na Steam |
 | 7 em diante | Atos II a V | Um ato a cada 1 a 2 meses, conforme o retorno da demo |
 
@@ -405,9 +424,13 @@ Duração estimada: 40 minutos. O Ato I vai das 3h da madrugada ao anoitecer do 
 - [ ] Momento e local do primeiro encontro com Sarah (Ato II).
 - [ ] Aprovação final do combate: refino do clássico e do simplificado (decisões 11 e 26).
 - [ ] Números de rifle, metralhadora e magnum (decisão 28).
-- [ ] Rebalancear a munição do Ato I (decisão 31).
-- [ ] Tela final do Ato I mostra só "CONTINUA...", sem "FIM DO ATO I" (M6).
+- [x] Rebalancear a munição do Ato I (decisão 31): resolvida pelas decisões 61 e 65.
+- [x] Tela final do Ato I provisória ("CONTINUA..."): resolvida na T-112, tela "FIM DO ATO I" com save mantido.
 - [x] Fala `igreja_ver` sem uso no mapa (M6): resolvida na T-117, abre a fala de entrada da igreja.
 - [ ] Corredor fica para o Ato II (decisão 56); infectado agachado sem ato definido.
-- [ ] Animação própria de agachar (hoje o sprite é achatado; decisão 53).
+- [x] Animação própria de agachar: feita na T-116 e aprovada (decisão 64).
+- [x] "Fôlego" no doc de combate: limpo na T-117 (decisão 39).
+- [ ] `supply_act1.weapons.pistol` em `data/combate_ato1.json` ainda diz `"station"`; a pistola é da viatura das ruas (decisão 52). O teste do AG01 confere o valor.
+- [ ] Aprendizado "Empurrão com o ombro" passa a +1 rodada (o comum já fica 2, decisão 65); ainda não existe no jogo.
+- [ ] Celular (T-114): desempenho e app instalado no iPhone ainda não conferidos em aparelho real.
 - [ ] Mapa de região encontrado no cenário e marcas de portas trancadas e objetivos (4.10).
