@@ -1,6 +1,6 @@
 {
   "falas": {
-    "ruas_entrada": ["Rua das Tílias. Houses, yards, nobody.", "It's getting dark fast."],
+    "ruas_entrada": ["Linden Street. Houses, yards, nobody.", "It's getting dark fast."],
     "carro_policia_ver": ["Patrol car. Driver's door open.", "Siren off. Radio dead."],
     "carro_policia_pistola": ["A pistol in the glove box.", "I've never held a real one."],
     "carro_policia_balas": ["Not much ammo. Every shot counts."],
@@ -22,13 +22,13 @@
   "documentos": {
     "aviso_bairro": {
       "titulo": "EVACUATION NOTICE",
-      "local": "Post on Rua das Tílias",
-      "texto": "Town of Ashford — Civil Defense.\n\nVale Norte district: bus at the square at 2 PM. Last departure.\n\nOne suitcase per person. No animals.\n\nIf someone at home is sick, tell the police. Do not transport them yourself.\n\nDo not use tap water."
+      "local": "Pole on Linden Street",
+      "texto": "Town of Ashford — Civil Defense.\n\nNorth Valley district: bus at the square at 2 PM. Last departure.\n\nOne suitcase per person. No animals.\n\nIf someone at home is sick, tell the police. Do not transport them yourself.\n\nDo not use tap water."
     },
     "reclamacao_agua": {
       "titulo": "LETTER",
       "local": "Kitchen table, Strand house",
-      "texto": "To the Water Service,\n\nThird letter in three weeks.\n\nThe water smells of iron and foams in the glass. My son had a fever for two days. So did the neighbor.\n\nYou say it's maintenance. Maintenance of what?\n\nWe want the lab report.\n\n— Iris Strand, Rua do Moinho, 12"
+      "texto": "To the Water Service,\n\nThird letter in three weeks.\n\nThe water smells of iron and foams in the glass. My son had a fever for two days. So did the neighbor.\n\nYou say it's maintenance. Maintenance of what?\n\nWe want the lab report.\n\n— Iris Strand, 12 Mill Street"
     },
     "resposta_agua": {
       "titulo": "REPLY",
@@ -43,7 +43,7 @@
     "prancheta_viatura": {
       "titulo": "CLIPBOARD",
       "local": "Patrol car seat",
-      "texto": "Unit 4 — afternoon shift.\n\n2:00 PM — escort bus, Vale Norte. Chief Reed's orders: no one left behind.\n3:40 PM — bus left with 31. Houses missing.\n4:55 PM — call: fight on Rua do Moinho. Resident bitten.\n5:10 PM — on my way.\n\n(no further entries)"
+      "texto": "Unit 4 — afternoon shift.\n\n2:00 PM — escort bus, North Valley. Chief Reed's orders: no one left behind.\n3:40 PM — bus left with 31. Houses missing.\n4:55 PM — call: fight on Mill Street. Resident bitten.\n5:10 PM — on my way.\n\n(no further entries)"
     },
     "bilhete_igreja": {
       "titulo": "NOTE",
@@ -52,24 +52,24 @@
     }
   },
   "placas": {
-    "rua_tilias": "Rua das Tílias",
-    "rua_moinho": "Rua do Moinho",
-    "rua_igreja": "Rua da Igreja",
-    "travessa_fonte": "Travessa da Fonte",
-    "rua_alta": "Rua Alta",
-    "bairro": "Bairro Vale Norte",
+    "rua_tilias": "Linden Street",
+    "rua_moinho": "Mill Street",
+    "rua_igreja": "Church Street",
+    "travessa_fonte": "Fountain Lane",
+    "rua_alta": "High Street",
+    "bairro": "North Valley District",
     "evacuacao_rota": "Evacuation — Head to the square",
     "evacuacao_onibus": "Boarding point — Bus 2 PM",
     "agua_impropria": "Unsafe water — Do not drink",
     "escola": "Municipal School — Closed",
-    "igreja": "Igreja da Colina — Doors open",
+    "igreja": "Hillside Church — Doors open",
     "casa_aldin": "Aldin Family",
     "casa_holm": "E. Holm",
     "casa_varga": "Varga",
     "casa_fenwick": "Lise and Tom Fenwick",
     "casa_quill": "M. Quill",
     "casa_dunn": "Dunn",
-    "casa_strand": "Strand — Rua do Moinho, 12"
+    "casa_strand": "Strand — 12 Mill Street"
   },
   "casas": {
     "aldin": {"quem": "Aldin family: a couple and two boys", "traco": "Bikes and a swing in the yard; drawings on the fridge"},

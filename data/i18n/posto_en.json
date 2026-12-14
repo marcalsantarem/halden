@@ -41,13 +41,13 @@
     "registro_entregas": {
       "titulo": "DELIVERY LOG",
       "local": "Manager's office",
-      "texto": "Posto Serra Norte — this week\n\nMon — fuel, tank 2 — ok\nTue — Halden Biotechnologies: 60 jugs of bottled water. Pickup at the station. Company account.\nWed — Halden: 80 more jugs. Driver in a hurry, no receipt.\nThu — ice and soda — didn't come. Road closed.\n\nPell: bill Halden at the end of the month."
+      "texto": "North Ridge Station — this week\n\nMon — fuel, tank 2 — ok\nTue — Halden Biotechnologies: 60 jugs of bottled water. Pickup at the station. Company account.\nWed — Halden: 80 more jugs. Driver in a hurry, no receipt.\nThu — ice and soda — didn't come. Road closed.\n\nPell: bill Halden at the end of the month."
     }
   },
   "placas": {
     "entrada": "Ashford — Welcome",
     "barreira": "Police — Roadblock",
-    "posto": "Posto Serra Norte — 24 hours",
+    "posto": "North Ridge Station — 24 hours",
     "loja": "Convenience store",
     "gerente": "Office — Staff only",
     "fundos": "Exit"
