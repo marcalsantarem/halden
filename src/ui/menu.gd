@@ -11,6 +11,8 @@ extends Control
 ## relâmpago), música `musica_menu`; fileira de baixo com OPÇÕES, CRÉDITOS e REINICIAR SAVE.
 ## Teclado: esquerda/direita andam pelos botões, cima/baixo trocam de fileira; Esc volta das
 ## OPÇÕES e dos CRÉDITOS. Sons de UI via Audio.play_ui (UiSettings).
+## T-112: CAMPANHA com o Ato I concluído (ActEnd.FLAG no save) não abre a partida: mostra a tela
+## "FIM DO ATO I" com "ATO II EM BREVE"; qualquer toque, clique ou tecla volta (depois de ACT_END_MIN_S).
 
 const SCENE_TEST_ROOM := "res://src/core/sala_teste.tscn"
 const SCENE_CAMPAIGN := "res://src/core/campanha.tscn"
@@ -22,7 +24,8 @@ const SMALL_LABELS := {&"options": "menu.options", &"credits": "menu.credits", &
 const SMALL_W := 104.0
 const SMALL_GAP := 8.0
 const MUSIC := &"musica_menu"
-enum Screen { MAIN, OPTIONS, CREDITS }
+enum Screen { MAIN, OPTIONS, CREDITS, ACT_END }
+const ACT_END_MIN_S := 0.6
 const BG := Color(0.03, 0.03, 0.04)
 const TEXT := Color(0.92, 0.9, 0.82)
 const DIM := Color(0.55, 0.55, 0.57)
@@ -48,6 +51,8 @@ var soon_t := 0.0
 var _last_win := Vector2.ZERO
 var save_path := PrologueFlow.SAVE_PATH  # trocável nos testes
 var has_save := false
+var act_done := false  # T-112: save com o Ato I concluído
+var act_end_t := 0.0
 var confirming := false
 var confirm_yes := false  # foco na confirmação (NÃO de partida)
 var size_override := Vector2.ZERO  # testes fora da árvore
@@ -73,6 +78,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	soon_t = maxf(0.0, soon_t - delta)
 	_t += delta
+	act_end_t += delta
 	if Vector2(get_tree().root.size) != _last_win:
 		_on_resize()
 	queue_redraw()
@@ -85,6 +91,7 @@ func campaign_available() -> bool:
 ## Relê se há save da campanha (mesma regra do CONTINUAR da campanha).
 func refresh_save() -> void:
 	has_save = CampaignWorld.has_save(save_path)
+	act_done = has_save and ActEnd.is_done(save_path)
 	selected = mini(selected, options().size() - 1)
 
 
@@ -129,6 +136,11 @@ func choose(option: StringName) -> bool:
 		UiSettings.play_ui(&"ui_confirmar")
 		screen = Screen.CREDITS
 		return false
+	if option == &"campaign" and act_done:
+		UiSettings.play_ui(&"ui_confirmar")
+		screen = Screen.ACT_END
+		act_end_t = 0.0
+		return false
 	var path := scene_for(option)
 	if path == "":
 		UiSettings.play_ui(&"ui_voltar")
@@ -165,9 +177,11 @@ func move_row(step: int) -> void:
 	UiSettings.play_ui(&"ui_mover")
 
 
-## Volta das OPÇÕES/CRÉDITOS para o título.
+## Volta das OPÇÕES/CRÉDITOS/FIM DO ATO I para o título.
 func back_to_main() -> void:
 	if screen == Screen.MAIN:
+		return
+	if screen == Screen.ACT_END and act_end_t < ACT_END_MIN_S:
 		return
 	screen = Screen.MAIN
 	UiSettings.play_ui(&"ui_voltar")
@@ -258,7 +272,7 @@ func press_at(pos: Vector2) -> bool:
 		if settings_menu.closed:
 			screen = Screen.MAIN
 		return true
-	if screen == Screen.CREDITS:
+	if screen == Screen.CREDITS or screen == Screen.ACT_END:
 		back_to_main()
 		return true
 	if confirming:
@@ -287,7 +301,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseMotion:
 		if screen == Screen.OPTIONS:
 			settings_menu.hover(event.position, _size(), safe)
-		elif screen == Screen.CREDITS:
+		elif screen == Screen.CREDITS or screen == Screen.ACT_END:
 			pass
 		elif confirming:
 			var c := confirm_at(event.position)
@@ -306,7 +320,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			screen = Screen.MAIN
 	elif event.is_echo():
 		handled = false
-	elif screen == Screen.CREDITS:
+	elif screen == Screen.CREDITS or screen == Screen.ACT_END:
 		touch_mode = false
 		handled = event.is_pressed() and (event is InputEventKey or event is InputEventJoypadButton or event is InputEventAction)
 		if handled:
@@ -380,6 +394,9 @@ func _draw() -> void:
 		return
 	if screen == Screen.CREDITS:
 		Credits.draw(self, s, safe, touch_mode, _t)
+		return
+	if screen == Screen.ACT_END:
+		ActEnd.draw(self, s, safe, 0.9, act_end_t, touch_mode, true)  # o fundo do título aparece de leve
 		return
 	var title_y := maxf(safe.y + 8.0, (rects[OPTIONS[0]] as Rect2).position.y - 58.0)
 	_draw_title(cx, title_y)

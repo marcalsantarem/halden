@@ -174,12 +174,13 @@ func test_sleep_fade_noon_and_wake() -> void:
 	w.free()
 
 
-func test_trail_end_screen_clears_save() -> void:
+## T-112: o fim marca o Ato I no save, sem apagar o resto.
+func test_trail_end_screen_keeps_save() -> void:
 	var w := FakeWorld.new()
 	var flow := PrologueFlow.new()
 	flow.world = w
 	flow.change_scene = false
-	SaveState.write_file(TEST_SAVE, {"version": SaveState.VERSION})
+	SaveState.write_file(TEST_SAVE, {"version": SaveState.VERSION, "mapa": "igreja"})
 	var ended := [0]
 	flow.prologue_ended.connect(func(): ended[0] += 1)
 	flow.start_end()
@@ -191,7 +192,9 @@ func test_trail_end_screen_clears_save() -> void:
 	flow.skip()
 	assert_eq(ended[0], 1, "fecha e volta ao menu")
 	assert_true(flow.is_idle())
-	assert_false(FileAccess.file_exists(TEST_SAVE), "save apagado no fim")
+	var snap := SaveState.read_file(TEST_SAVE)
+	assert_eq(snap.get("mapa"), "igreja", "save mantido no fim")
+	assert_true(ActEnd.is_done(TEST_SAVE), "Ato I marcado")
 	# Sozinho, depois de END_AUTO_S.
 	flow.start_end()
 	_run_for(flow, PrologueFlow.FADE_S + PrologueFlow.END_AUTO_S + 0.3)

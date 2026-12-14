@@ -7,8 +7,9 @@ extends CanvasLayer
 ##   (save manual), mostra "12H", clareia e diz `acordar`.
 ## - Viagem (T-072, trilha com destino): espera a fala fechar, escurece e chama
 ##   world.travel(mapa, entrada) no escuro (a cena nova clareia na entrada, sem tela de fim).
-## - Fim (trilha sem destino / "fim", hoje a saída da floresta: fim provisório): espera a fala
-##   fechar, escurece, "CONTINUA…", apaga o save e volta ao menu.
+## - Fim (trilha sem destino / "fim": o colchonete da igreja): espera a fala fechar, escurece,
+##   T-112: tela "FIM DO ATO I" (ActEnd, música do título), marca o save (ActEnd.FLAG, sem apagar
+##   o resto: vai para o Ato II) e volta ao menu.
 ## - T-077: porta (start_travel com DOOR_FADE_S): igual à viagem, com fade curto; a cena nova
 ##   clareia com start_fade_in("", DOOR_FADE_S).
 ## A sala (`world`) dá: is_reading(), show_line(key), set_phase(fase), save_game(), travel().
@@ -36,7 +37,7 @@ const FADE_S := 1.0
 const DOOR_FADE_S := 0.35
 const NOON_S := 1.8
 const END_MIN_S := 1.0  # antes disso o clique não fecha
-const END_AUTO_S := 6.0
+const END_AUTO_S := 8.0
 
 const BG := Color(0.0, 0.0, 0.0)
 const TEXT := Color(0.92, 0.9, 0.82)
@@ -185,6 +186,8 @@ func tick(delta: float) -> void:
 		Step.END_OUT:
 			if t >= FADE_S:
 				_go(Step.END_SCREEN)
+				ActEnd.mark_done(save_file())
+				UiSettings.set_music(ActEnd.MUSIC)
 		Step.END_SCREEN:
 			if t >= END_AUTO_S:
 				_finish()
@@ -252,6 +255,11 @@ func _go(s: Step) -> void:
 		_screen.queue_redraw()
 
 
+## Arquivo do save da sala (ou o padrão).
+func save_file() -> String:
+	return world.get(&"save_path") if world and world.get(&"save_path") != null else SAVE_PATH
+
+
 func _reading() -> bool:
 	return world != null and world.has_method(&"is_reading") and world.is_reading()
 
@@ -265,8 +273,6 @@ func _finish() -> void:
 	if step == Step.IDLE:
 		return
 	_go(Step.IDLE)
-	var path: String = world.get(&"save_path") if world and world.get(&"save_path") != null else SAVE_PATH
-	SaveState.delete_file(path)
 	prologue_ended.emit()
 	if change_scene and is_inside_tree():
 		get_tree().change_scene_to_file.call_deferred(MENU_SCENE)
@@ -322,8 +328,7 @@ func draw_on(ci: CanvasItem) -> void:
 	elif step == Step.NOON:
 		PixelFont.draw_centered(ci, cx, roundf(s.y / 2.0 - 10.0), UiText.t("prologue.noon"), Color(TEXT, noon_alpha()), 3, false)
 	elif step == Step.END_SCREEN:
-		var ea := clampf(t / 0.6, 0.0, 1.0)
-		PixelFont.draw_centered(ci, cx, roundf(s.y / 2.0 - 10.0), UiText.t("prologue.end"), Color(TEXT, ea), 2, false)
+		ActEnd.draw(ci, s, Vector4.ZERO, 1.0, t, touch_mode)
 
 
 class _Screen extends Node2D:

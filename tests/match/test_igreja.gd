@@ -238,7 +238,7 @@ func test_igreja_map_data() -> void:
 
 
 ## Ruas → porta da igreja → chega com as falas → baú na sacristia → colchonete: primeira noite,
-## escurece, tela de fim (CONTINUA...), apaga o save. O fim do Ato I.
+## escurece, tela "FIM DO ATO I" e o save fica (marcado, T-112). O fim do Ato I.
 func test_walk_to_end_of_act1() -> void:
 	SaveState.delete_file(TEST_SAVE)
 	SaveState.write_file(TEST_SAVE, {"version": SaveState.VERSION, "mapa": "ruas", "entrada": "posto",
@@ -281,10 +281,11 @@ func test_walk_to_end_of_act1() -> void:
 	assert_eq(world.flow.step, PrologueFlow.Step.END_WAIT, "espera as falas fecharem")
 	_close(world)
 	_run_for(world.flow, PrologueFlow.FADE_S + 0.2)
-	assert_eq(world.flow.step, PrologueFlow.Step.END_SCREEN, "tela de fim (CONTINUA...)")
+	assert_eq(world.flow.step, PrologueFlow.Step.END_SCREEN, "tela FIM DO ATO I")
 	assert_eq(ended[0], 0)
 	_run_for(world.flow, PrologueFlow.END_AUTO_S + 0.2)
 	assert_eq(ended[0], 1, "fim do Ato I")
-	assert_false(FileAccess.file_exists(TEST_SAVE), "save apagado no fim")
+	assert_true(ActEnd.is_done(TEST_SAVE), "T-112: Ato I marcado no save")
+	assert_eq(SaveState.read_file(TEST_SAVE).get("mapa"), "igreja", "save mantido para o Ato II")
 	_free(main)
 	SaveState.delete_file(TEST_SAVE)
