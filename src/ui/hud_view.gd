@@ -81,6 +81,9 @@ func _draw_health(p: Player, low: bool) -> void:
 	draw_rect(Rect2(bar.position, Vector2(roundf(bar.size.x * frac), bar.size.y)), HP_COLOR.lightened(0.2) if beat else HP_COLOR)
 	var y := o.y + 7
 	y = _draw_items(p, Vector2(o.x, y))
+	if bool(p.get(&"crouching")):  # T-100/T-101: agachado
+		PixelFont.draw(self, Vector2(o.x, y), UiText.t("hud.crouching"), Color(TEXT, 0.85))
+		y += PixelFont.LINE_H
 	if low:
 		PixelFont.draw(self, Vector2(o.x, y), UiText.t("hud.low_hp"), HP_COLOR.lightened(0.3) if beat else HP_COLOR.lightened(0.15))
 
@@ -427,6 +430,9 @@ static func explore_hint_tokens(g: GameUi, touch: bool) -> PackedStringArray:
 		out.append(UiText.t("hud.hint_pc.heal"))
 	if g.can_swap_weapon():
 		out.append(UiText.t("hud.hint_pc.weapon"))
+	out.append(UiText.t("hud.hint_pc.inventory"))  # T-101
+	if g.screens.has_map():
+		out.append(UiText.t("hud.hint_pc.map"))
 	if armed:
 		out.append(UiText.t("hud.hint_pc.shoot"))
 		out.append(UiText.t("hud.hint_pc.aim"))

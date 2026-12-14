@@ -6,6 +6,7 @@ extends Control
 ## esquerdo arrasta o fantasma do recuar e soltar confirma. Simples (T-033): 4 botões fixos (Item;
 ## Empurrar, Fugir, ATACAR) apagados com o motivo quando indisponíveis; botão REINICIAR (T-041).
 ## T-026: CURA e ARMA na exploração, ARMA na luta, escolhedor curativo/kit e botões da tela de morte.
+## T-101: ITENS e MAPA (exploração, abaixo do MENU) abrem as telas de inventário e mapa.
 ## Toques tratados direto (multitoque), sem depender do mouse sintético.
 
 const STICK_R := 20.0
@@ -65,7 +66,22 @@ func visible_buttons() -> Dictionary:
 			out[&"heal"] = extra[&"heal"]
 		if ui.can_swap_weapon():
 			out[&"weapon"] = extra[&"weapon"]
+		var scr := screen_button_rects(size_v, ui.safe)
+		if ui.can_open_screen():
+			out[&"inventory"] = scr[&"inventory"]
+		if ui.can_open_map():
+			out[&"map"] = scr[&"map"]
 	return out
+
+
+## T-101: botões ITENS e MAPA, lado a lado abaixo do MENU (coluna da direita).
+static func screen_button_rects(size_v: Vector2, safe := Vector4.ZERO) -> Dictionary:
+	var menu := SimpleCombat.menu_button_rect(size_v, safe)
+	var w := CombatUiLogic.BTN_W
+	var h := CombatUiLogic.BTN_H
+	var y := menu.end.y + CombatUiLogic.BTN_GAP
+	var x := menu.end.x - w
+	return {&"map": Rect2(x, y, w, h), &"inventory": Rect2(x - w - CombatUiLogic.BTN_GAP, y, w, h)}
 
 
 ## Botões da tela de morte (CONTINUAR/RECOMEÇAR) -> Rect2.
@@ -185,7 +201,11 @@ func _on_drag(ev: InputEventScreenDrag) -> void:
 
 
 func _press(id: StringName) -> void:
-	if id == &"weapon":
+	if id == &"inventory":
+		ui.open_inventory()
+	elif id == &"map":
+		ui.open_map()
+	elif id == &"weapon":
 		ui.cycle_weapon()
 	elif LoadoutUi.HEALS.has(id):
 		ui.pick_item(id)
@@ -299,6 +319,11 @@ func _draw_extra_button(id: StringName, r: Rect2) -> void:
 
 
 func _draw_button(id: StringName, r: Rect2, acts: Array) -> void:
+	if id == &"inventory" or id == &"map":
+		draw_rect(r, Color(0.25, 0.22, 0.18, 0.8) if pressed.values().has(id) else BTN_BG)
+		draw_rect(r, BTN_EDGE, false, 1.0)
+		PixelFont.draw_centered(self, r.get_center().x, r.get_center().y - 5, UiText.t("%s.button" % ("inv" if id == &"inventory" else "map")), BTN_TEXT)
+		return
 	if id == &"weapon" or id == &"heal" or LoadoutUi.HEALS.has(id):
 		_draw_extra_button(id, r)
 		return

@@ -28,6 +28,11 @@ extends RefCounted
 ## - T-099 pistola: item de "interacoes" {"id", "celula", "tipo": "item", "item": "pistola",
 ##   "balas"?, "fala", "fala_depois"?} (carro de polícia; munição avulsa: "item": "balas",
 ##   "balas": n). Contrato em interactions.gd.
+## - T-101 baú: item de "interacoes" {"id", "celula", "tipo": "bau"} (ex.: "bau_igreja"). Vira
+##   Interactable (USAR/E); não muda o mundo: a interface abre a tela de guardar/retirar. O
+##   conteúdo é global (todos os baús compartilham) e vai no save em world["bau"]. A peça do
+##   baú no mapa é um objeto comum de "objetos"; a interação fica na célula dele ou na da frente.
+##   Contrato em interactions.gd.
 ## - "inimigos" (T-085/T-099, lidos por CampaignEnemies): [{"id", "tipo": "ferido" | "comum" |
 ##   "corredor", "celula": [x, y], "dir"?, "estado"?: "vagando" | "parado", "raio"?}]; mortos ficam
 ##   no save do mapa (world.mapas.<id>.inimigos: id -> "morto"). Contrato em campaign_enemies.gd.

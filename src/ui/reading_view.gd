@@ -90,7 +90,7 @@ func _size() -> Vector2:
 # --- Entrada ---
 
 func _input(event: InputEvent) -> void:
-	if ui == null or not ui.is_reading():
+	if ui == null or not ui.reading.is_reading():
 		_touch.index = -1
 		return
 	if ui.rotate_overlay and ui.rotate_overlay.visible:
@@ -159,7 +159,7 @@ func _document_input(event: InputEvent) -> void:
 # --- Desenho ---
 
 func _draw() -> void:
-	if ui == null or not ui.is_reading():
+	if ui == null or not ui.reading.is_reading():
 		return
 	if ui.reading.mode == ReadingState.Mode.DIALOGUE:
 		_draw_dialogue(_size())

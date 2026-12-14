@@ -32,11 +32,25 @@ static func load_docs(locale := UiText.DEFAULT_LOCALE) -> Dictionary:
 		return _docs
 	_docs_locale = locale
 	_docs = {}
-	for m in CAMPAIGN_TEXTS:
+	for m in campaign_texts():
 		_merge_file(DOCS_PATH % [m, locale])
 	for p in _extra_paths:
 		_merge_file(p)
 	return _docs
+
+
+## T-101: textos da campanha: CAMPAIGN_TEXTS e os "textos" de todos os mapas (data/mundo/*.json),
+## sem repetir (a tela de inventário lê documentos de mapas por onde o jogador já passou).
+static func campaign_texts() -> Array[String]:
+	var out: Array[String] = CAMPAIGN_TEXTS.duplicate()
+	for f in DirAccess.get_files_at(WorldMap.DIR):
+		if f.get_extension() != "json":
+			continue
+		var m: Variant = JSON.parse_string(FileAccess.get_file_as_string(WorldMap.DIR + f))
+		var t := String(m.get("textos", "")) if m is Dictionary else ""
+		if t != "" and not out.has(t):
+			out.append(t)
+	return out
 
 
 ## Junta os documentos de outro arquivo de textos (ex.: de um mapa novo).

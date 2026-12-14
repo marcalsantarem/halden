@@ -30,6 +30,14 @@ extends RefCounted
 ## - Inventário (pistola, tambor, reserva, curativos) vai no save pelo SaveState (PLAYER_PROPS e
 ##   ITEM_PROPS); a tela de inventário é da interface.
 ##
+## T-101 baú (decisão 56): {"id", "celula", "tipo": "bau"}: run() não muda nada no mundo (nem
+##   marca usado) e devolve event &"chest"; a interface abre a tela de guardar/retirar. O conteúdo
+##   é um só para todos os baús (`chest`: item -> quantidade) e vai no save em state()["bau"].
+##   Itens do baú (CHEST_ITEMS): "pistola", "pe_de_cabra", "faca" (armas, 0/1), "balas" (a
+##   reserva; guarda e retira tudo de uma vez), "curativo" e "kit" (1 por vez). A lanterna não
+##   vai para o baú. Guardar a arma em mãos deixa o jogador sem arma; o tambor fica com ele.
+##   chest_store/chest_take/chest_carried são a API da interface.
+##
 ## T-089 placas: "placas" dos textos (objeto chave → texto) viram fala curta pela chave
 ## "placa:<textos>.<placa>" (ex.: "placa:posto.entrada" lê placas.entrada de
 ## data/i18n/posto_pt_BR.json). "+" junta chaves numa leitura só: "placa:posto.posto+posto_avistar"
@@ -53,6 +61,11 @@ const WEAPON_PISTOL := &"pistol"
 const PISTOL_AMMO := 7
 const AMMO_PICKUP := 6
 const FORCE_NOISE_PX := 140.0
+## T-101: baú (evento da interação) e itens que ele aceita, na ordem da tela.
+const EVENT_CHEST := &"chest"
+const CHEST_ITEMS: Array[StringName] = [&"pistola", &"pe_de_cabra", &"faca", &"balas", &"curativo", &"kit"]
+## Item do baú -> arma do jogador (CombatData).
+const CHEST_WEAPONS := {&"pistola": &"pistol", &"pe_de_cabra": &"crowbar", &"faca": &"knife"}
 ## T-089: chave de fala que lê "placas" de SIGN_TEXTS_FMT % <textos>.
 const SIGN_PREFIX := "placa:"
 const SIGN_TEXTS_FMT := "res://data/i18n/%s_pt_BR.json"
@@ -66,6 +79,8 @@ var no_light_said := false
 var opened: Array[StringName] = []
 ## Fase da CAMPANHA (a sala atualiza): muda o efeito de cama e trilha.
 var night := true
+## T-101: conteúdo do baú (compartilhado por todos): item -> quantidade (só os > 0).
+var chest: Dictionary = {}
 
 
 static func load_file(path := TEXTS_PATH) -> Interactions:
@@ -160,6 +175,9 @@ func run(obj: Interactable, player: Node) -> Dictionary:
 			else:
 				out.lines = lines(obj.line_key if obj.line_key != "" else LINE_TRAIL_DAY)
 				out.event = &"trail"
+		&"bau":
+			out.event = EVENT_CHEST
+			return out  # nada muda no mundo; a interface abre a tela do baú
 		&"forcar":
 			if not has_crowbar(player):
 				out.lines = lines(obj.line_without)
@@ -260,6 +278,83 @@ static func open_objects(objects: Array, open_ids: Array) -> Array:
 	return out
 
 
+# --- Baú (T-101) ---
+
+## Quanto o jogador carrega do item do baú (armas: 0/1; balas: a reserva).
+static func chest_carried(player: Node, item: StringName) -> int:
+	if player == null:
+		return 0
+	if CHEST_WEAPONS.has(item):
+		return 1 if (player.weapons as Array).has(CHEST_WEAPONS[item]) else 0
+	match item:
+		&"balas":
+			return int(player.reserve)
+		&"curativo":
+			return int(player.bandages)
+		&"kit":
+			return int(player.medkits)
+	return 0
+
+
+func chest_count(item: StringName) -> int:
+	return int(chest.get(String(item), 0))
+
+
+## Leva do jogador para o baú (armas e curas: 1; balas: todas). Retorna quantos foram.
+func chest_store(player: Node, item: StringName) -> int:
+	var have := chest_carried(player, item)
+	if have <= 0 or not CHEST_ITEMS.has(item):
+		return 0
+	var n := have if item == ITEM_AMMO else 1
+	if CHEST_WEAPONS.has(item):
+		var w: StringName = CHEST_WEAPONS[item]
+		if player.equipped == w:
+			player.equip(&"")
+		(player.weapons as Array).erase(w)
+	else:
+		_add_carried(player, item, -n)
+	_add_chest(item, n)
+	return n
+
+
+## Leva do baú para o jogador (armas e curas: 1; balas: todas). Arma retirada vai para a mão se
+## ele estiver sem arma. Retorna quantos foram.
+func chest_take(player: Node, item: StringName) -> int:
+	var have := chest_count(item)
+	if have <= 0 or player == null:
+		return 0
+	var n := have if item == ITEM_AMMO else 1
+	if CHEST_WEAPONS.has(item):
+		var w: StringName = CHEST_WEAPONS[item]
+		if (player.weapons as Array).has(w):
+			return 0
+		player.add_weapon(w)
+		if player.equipped == &"":
+			player.equip(w)
+	else:
+		_add_carried(player, item, n)
+	_add_chest(item, -n)
+	return n
+
+
+func _add_chest(item: StringName, n: int) -> void:
+	var v := chest_count(item) + n
+	if v > 0:
+		chest[String(item)] = v
+	else:
+		chest.erase(String(item))
+
+
+static func _add_carried(player: Node, item: StringName, n: int) -> void:
+	match item:
+		&"balas":
+			player.reserve += n
+		&"curativo":
+			player.bandages += n
+		&"kit":
+			player.medkits += n
+
+
 ## Estado para o save (só tipos de JSON).
 func state() -> Dictionary:
 	var docs: Array = []
@@ -268,7 +363,7 @@ func state() -> Dictionary:
 	var op: Array = []
 	for b in opened:
 		op.append(String(b))
-	return {"docs_read": docs, "no_light_said": no_light_said, "opened": op}
+	return {"docs_read": docs, "no_light_said": no_light_said, "opened": op, "bau": chest.duplicate()}
 
 
 func apply_state(s: Dictionary) -> void:
@@ -279,3 +374,9 @@ func apply_state(s: Dictionary) -> void:
 	opened.clear()
 	for b in s.get("opened", []):
 		opened.append(StringName(String(b)))
+	chest.clear()
+	var bau: Variant = s.get("bau", {})
+	if bau is Dictionary:
+		for k in bau:
+			if int(bau[k]) > 0:
+				chest[String(k)] = int(bau[k])
