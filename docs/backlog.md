@@ -120,7 +120,7 @@
 | T-112 | Tela "FIM DO ATO I" mantendo o save para o Ato II (decisão 62) (tam. P) | M7 | AG02 | feita |
 | T-113 | Tradução para inglês de textos e UI (tam. M) | M7 | AG06 | em andamento |
 | T-114 | Celular: desempenho no mapa das ruas, PWA, revisão do toque (tam. M) | M7 | AG07 | em andamento |
-| T-115 | Equilíbrio: dano, vida, munição e dificuldade com a simulação (tam. M) | M7 | AG04 | em andamento |
+| T-115 | Equilíbrio: dano, vida, munição e dificuldade com a simulação (tam. M) | M7 | AG04 | feita |
 | T-116 | Animação de agachar (tam. P) | M7 | AG08 | em andamento |
 | T-117 | Limpeza: fala `igreja_ver` e "fôlego" no doc de combate (tam. P) | M7 | AG06 + AG04 | feita |
 | T-118 | GDD do M7 (tam. P) | M7 | AG04 | a fazer |

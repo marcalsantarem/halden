@@ -44,7 +44,7 @@ Dilema central: apagar a lanterna ajuda a passar despercebido (GDD 4.4), mas, se
 | **Atirar** | Tiro no alvo escolhido. Se acerta, empurra o alvo 16 px (exceto colapsado) | 1 bala | 200 px |
 | **Mirar** | Respira e firma a mão: +20 de acerto no próximo tiro (perde-se se levar dano) | — | 0 |
 | **Recarregar** | Revólver: põe até 3 balas no tambor | — | 0 |
-| **Empurrar** | Só em alvo a Perto. Afasta até 56 px e atordoa 1 rodada. Não atordoa quem estava atordoado na rodada anterior (decisão 55). Sem dano. Solta um agarrão | — | 40 px |
+| **Empurrar** | Só em alvo a Perto. Afasta até 56 px e atordoa 1 rodada (comum: 2, T-115; `push_stun`). Não atordoa quem estava atordoado na rodada anterior (decisão 55). Sem dano. Solta um agarrão | — | 40 px |
 | **Recuar** | Anda até 48 px (o jogador arrasta um "fantasma" do destino; paredes e móveis contam) | — | 0 |
 | **Item** | Curativo (+35), kit médico (+75), sinalizador (Ato II) | o item | 0 |
 | **Lanterna** | Liga/desliga, ou aponta para um alvo (ilumina, mas irrita: estágio 1 +1 agitação; agachado acorda) | — | 0 |
@@ -123,7 +123,7 @@ Vida em pontos equivale ao GDD 5 em tiros de revólver (10 por tiro): 2, 3, 3, 2
 |---|---|---|---|
 | 1 | Mão mais firme | Mira 1 (+5) | Fim do Ato I |
 | 2 | Recarga sem olhar | Revólver: 4 balas por rodada; outras armas: −1 rodada quando a recarga leva 2 | Ato II |
-| 3 | Empurrão com o ombro | Empurrão atordoa 2 rodadas | Ato III |
+| 3 | Empurrão com o ombro | Empurrão atordoa +1 rodada (T-115: o comum já fica 2) | Ato III |
 | 4 | Mão mais firme II | Mira 2 (+10) | Ato IV |
 
 - Teto baixo: Mira máxima 3 (+15) no fim do jogo; nenhum tiro múltiplo, nenhum ataque especial. Medo continua: "mãos tremendo" (−15) vale até o fim.

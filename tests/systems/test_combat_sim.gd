@@ -71,3 +71,32 @@ func test_act_crowbar_before_pistol() -> void:
 			65, {melee_first = true})
 	assert_true(r.swings > 0, "posto: pé de cabra")
 	assert_eq(r.ammo_left, 12 - int(r.shots))
+
+
+func test_act_gain_and_loot_only_steps() -> void:
+	# T-115: itens achados no caminho (gain) entram antes do encontro; passo sem inimigos só coleta.
+	var sim := CombatSim.new({}, SEED)
+	var r: Dictionary = sim.run_act([{enemies = [], pistol = true, gain = {bandage = 1}},
+			{enemies = [], gain = {ammo = 4, medkit = 1}}], {ammo = 7})
+	assert_eq(r.result, &"win")
+	assert_eq(r.shots, 0)
+	assert_eq(r.ammo_left, 11)
+	assert_eq(r.bandage_left, 1)
+	assert_eq(r.medkit_left, 1)
+	assert_eq(r.encounters, 2)
+
+
+func test_wounded_uses_base_stats() -> void:
+	# Ferido do posto: "base": "incubating" (20 de vida), agitação 3, só pé de cabra.
+	var r: Dictionary = CombatSim.new({}, SEED).batch(100, ["ferido"], {gun = "", melee = "crowbar"},
+			{no_calm = true, melee_first = true})
+	assert_true(r.win_pct >= 95.0, "vitória %.1f" % r.win_pct)
+	assert_true(r.swings >= 2.0, "2 golpes de 10: %.2f" % r.swings)
+
+
+func test_act1_m6_street_group() -> void:
+	# T-115: grupo de 3 comuns com as 7 balas da viatura, atirando primeiro: morte ≤ 25%.
+	var r: Dictionary = CombatSim.new({}, SEED).batch(400, ["common", "common", "common"],
+			{loaded = 6, reserve = 1, bandage = 1, melee = "crowbar"})
+	assert_true(r.dead_pct <= 25.0, "morte %.1f" % r.dead_pct)
+	assert_true(r.shots <= 7.0)
