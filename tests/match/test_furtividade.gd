@@ -61,6 +61,20 @@ class World extends Node:
 		lines.append(key)
 
 
+## T-107: linha de visão pelos blocos sólidos de um mapa de verdade (amostra a cada 2 px).
+class MapWorld extends World:
+	var rects: Array[Rect2] = []
+
+	func has_los(a: Vector2, b: Vector2) -> bool:
+		var n := maxi(1, int(a.distance_to(b) / 2.0))
+		for i in n + 1:
+			var q := a.lerp(b, float(i) / n)
+			for r in rects:
+				if r.has_point(q):
+					return false
+		return true
+
+
 var data := CombatData.load_default()
 var nodes: Array = []
 
@@ -278,6 +292,7 @@ func _world() -> World:
 	for id in ["g1", "g2"]:
 		var e := Infected.new()
 		e.name = id
+		e.position = Vector2(320, 0) if id == "g1" else Vector2(336, 16)  # perto do marco
 		e.state = Infected.State.IDLE
 		w.infected.append(e)
 		nodes.append(e)
@@ -351,4 +366,54 @@ func test_group_dead_before_seen_no_lines() -> void:
 		e.hp = 0
 	w.player.position = Vector2(300, 0)
 	assert_eq(g.tick(), "", "sem ninguém do grupo: não fala")
+	_teardown()
+
+
+## T-107 (K1 do qa-M6): vindo pela rua do oeste (entrada do posto) até o marco, a fala sai antes
+## de qualquer um do grupo poder ver o jogador, mesmo em pé, de dia e com luz (maior alcance).
+func test_group_line_before_any_member_sees() -> void:
+	var path := "res://data/mundo/ruas.json"
+	var m := WorldMap.load_file(path)
+	var list := CampaignEnemies.read_list(path)
+	var w := MapWorld.new()
+	w.rects = m.solid_rects()
+	w.player = _player("start_act1")
+	nodes.append(w)
+	var g := GroupLines.from_map(m, list)
+	assert_not_null(g)
+	if g == null:
+		_teardown()
+		return
+	g.world = w
+	nodes.append(g)
+	for d in list:
+		if not g.members.has(String(d["id"])):
+			continue
+		var e := Infected.new()
+		e.name = String(d["id"])
+		e.position = CampaignEnemies.cell_point(d["celula"], m.cell)
+		e.look = IsoMath.dir8_world(WorldMap.DIR_NAMES.find(String(d.get("dir", "s"))))
+		w.infected.append(e)
+		nodes.append(e)
+	var from := m.entry_point("posto")
+	var to := g.point
+	var fired := -1.0
+	var seen := -1.0
+	var x := from.x
+	while x <= to.x and seen < 0.0:
+		var p := Vector2(x, from.y)
+		w.player.position = p
+		if fired < 0.0 and g.tick() == GroupLines.LINE_SEE:
+			fired = x
+		for e in w.infected:
+			if Perception.sees(e.position, e.look, p, w.has_los(e.position, p), false, false):
+				seen = x
+				break
+		x += 2.0
+	assert_true(fired >= 0.0, "a fala sai no caminho")
+	assert_true(seen >= 0.0, "alguém do grupo acaba vendo (o teste anda até lá)")
+	assert_true(fired >= 0.0 and fired < seen - 16.0,
+		"fala (x=%.0f) antes de ser visto (x=%.0f)" % [fired, seen])
+	# Agachado o alcance é menor: a fala sai ainda mais cedo em relação à visão.
+	assert_true(Perception.sight_reach(false, true) < GroupLines.WATCH_PX)
 	_teardown()

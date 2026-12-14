@@ -2,6 +2,9 @@ class_name GroupLines
 extends Node
 ## T-100: falas do Jonah no primeiro grupo de infectados (marco "grupo" do mapa; ruas.json).
 ## Chegando a SEE_CELLS do marco, com linha de visão, e alguém do grupo vivo: "infectados_grupo_ver".
+## T-107 (K1 do qa-M6): também a WATCH_PX de um do grupo, com linha de visão até ele. WATCH_PX é
+## o maior alcance da visão em cone (Perception.SIGHT_PX: em pé, com luz) + WARN_PX: a fala sai
+## antes de qualquer um do grupo poder ver o jogador (agachado ou não, de qualquer lado).
 ## Depois, com o grupo derrotado (todos mortos) ou contornado (o jogador passou PASS_CELLS além
 ## do marco, na direção em que chegou, sem ninguém do grupo alerta): "infectados_grupo_depois".
 ## Uma vez cada; estado no save do mapa (world.mapas.<id>.grupo: {"ver", "depois", "de": [x, y]}).
@@ -16,6 +19,9 @@ const LINE_AFTER := "infectados_grupo_depois"
 const SEE_CELLS := 7.0
 const MEMBER_CELLS := 6.0
 const PASS_CELLS := 6.0
+## T-107: folga antes do alcance da visão (2 células).
+const WARN_PX := 32.0
+const WATCH_PX := Perception.SIGHT_PX + WARN_PX
 
 var world: Node = null
 var cell := 16.0
@@ -65,7 +71,7 @@ func tick() -> String:
 		return ""
 	var p: Vector2 = world.player.global_position
 	if not seen:
-		if p.distance_to(point) > SEE_CELLS * cell or alive().is_empty() or not world.has_los(p, point):
+		if not sees_group(p):
 			return ""
 		seen = true
 		approach = p
@@ -76,6 +82,21 @@ func tick() -> String:
 	after = true
 	world.show_line(LINE_AFTER)
 	return LINE_AFTER
+
+
+## Avista o grupo (alguém dele vivo): perto do marco com linha de visão até ele, ou a WATCH_PX
+## de um do grupo com linha de visão até esse (T-107).
+func sees_group(p: Vector2) -> bool:
+	var left := alive()
+	if left.is_empty():
+		return false
+	if p.distance_to(point) <= SEE_CELLS * cell and world.has_los(p, point):
+		return true
+	for e in left:
+		var q: Vector2 = e.global_position if e.is_inside_tree() else e.position
+		if p.distance_to(q) <= WATCH_PX and world.has_los(p, q):
+			return true
+	return false
 
 
 ## Grupo derrotado, ou contornado (passou do marco e ninguém do grupo alerta).
