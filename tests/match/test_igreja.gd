@@ -1,6 +1,6 @@
 extends "res://tests/test_case.gd"
 ## Igreja da Colina por dentro (T-098; decisões 44, 56, 58; roteiro 7.5): dados, falas ao entrar
-## (igreja_porta + igreja_dentro), peças (nave, altar, velas, cobertores, água lacrada, sacristia), o baú
+## (igreja_ver + igreja_porta + igreja_dentro), peças (nave, altar, velas, cobertores, água lacrada, sacristia), o baú
 ## (peça bau_igreja + interação "bau" da T-101) e o fim do Ato I (colchonete = trilha com destino "fim":
 ## primeira_noite_1..3, escurece, CONTINUA..., apaga o save). Percurso ruas → igreja → fim.
 
@@ -171,8 +171,8 @@ func test_igreja_map_data() -> void:
 		decal_cob = decal_cob or d["peca"] == "decal_cobertores"
 	assert_true(decal_cob, "cobertores no chão")
 	# Chegada: falas da igreja; porta para as ruas e de volta.
-	assert_eq(m.entry_line("porta"), "igreja_porta+igreja_dentro")
-	assert_eq(inter.lines(m.entry_line("porta")), inter.lines("igreja_porta") + inter.lines("igreja_dentro"))
+	assert_eq(m.entry_line("porta"), "igreja_ver+igreja_porta+igreja_dentro")
+	assert_eq(inter.lines(m.entry_line("porta")), inter.lines("igreja_ver") + inter.lines("igreja_porta") + inter.lines("igreja_dentro"))
 	var out := {}
 	for d: Dictionary in m.doors:
 		if d["destino"] == "ruas":
@@ -255,7 +255,7 @@ func test_walk_to_end_of_act1() -> void:
 	assert_true(world.map.interior)
 	assert_eq(world.phase, CampaignWorld.PHASE_DAY)
 	assert_true(world.is_reading(), "fala ao entrar")
-	assert_eq(world.ui.reading.lines, world.interactions.lines("igreja_porta+igreja_dentro"))
+	assert_eq(world.ui.reading.lines, world.interactions.lines("igreja_ver+igreja_porta+igreja_dentro"))
 	_close(world)
 	assert_eq(SaveState.read_file(TEST_SAVE).get("mapa"), "igreja", "save já na igreja")
 	var nav := _nav_of(world.map)

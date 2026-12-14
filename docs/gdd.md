@@ -407,7 +407,7 @@ Duração estimada: 40 minutos. O Ato I vai das 3h da madrugada ao anoitecer do 
 - [ ] Números de rifle, metralhadora e magnum (decisão 28).
 - [ ] Rebalancear a munição do Ato I (decisão 31).
 - [ ] Tela final do Ato I mostra só "CONTINUA...", sem "FIM DO ATO I" (M6).
-- [ ] Fala `igreja_ver` ("A igreja. Tem luz lá dentro.") escrita mas sem uso no mapa (M6).
+- [x] Fala `igreja_ver` sem uso no mapa (M6): resolvida na T-117, abre a fala de entrada da igreja.
 - [ ] Corredor fica para o Ato II (decisão 56); infectado agachado sem ato definido.
 - [ ] Animação própria de agachar (hoje o sprite é achatado; decisão 53).
 - [ ] Mapa de região encontrado no cenário e marcas de portas trancadas e objetivos (4.10).

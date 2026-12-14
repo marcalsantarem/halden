@@ -10,7 +10,7 @@
   "textos": "ruas",
   "jogador": [6.5, 17.5],
   "entradas": [
-    {"id": "porta", "celula": [6.5, 17.5], "dir": "n", "fala": "igreja_porta+igreja_dentro"}
+    {"id": "porta", "celula": [6.5, 17.5], "dir": "n", "fala": "igreja_ver+igreja_porta+igreja_dentro"}
   ],
   "comodos": [
     {"id": "sacristia", "area": [12, 0, 5, 6]},

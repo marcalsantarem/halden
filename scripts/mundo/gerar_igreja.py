@@ -9,7 +9,7 @@ prévia do AG08 (scripts/art/iso/gerar_cenario_iso.py, scene_int_igreja), com o 
 - Nave com os bancos (corredor central com a passadeira), presbitério no estrado com o altar, as velas,
   a cruz e o púlpito; pia batismal na entrada; no canto direito, quem dormiu ali: colchonetes,
   cobertores, água lacrada e caixas de doação; sacristia nos fundos à direita (armário, mesa e o baú).
-- Ao entrar: falas igreja_porta + igreja_dentro.
+- Ao entrar: falas igreja_ver + igreja_porta + igreja_dentro (T-117).
 - Baú: interação {"id": "bau_igreja", "tipo": "bau"} (o tipo é da T-101, AG02) sobre a peça bau_igreja.
 - Fim do Ato I: o colchonete do jogador é uma "trilha" com "destino": "fim" (mecanismo da T-062/T-072:
   falas primeira_noite_1..3, escurece, CONTINUA..., apaga o save e volta ao menu). Não é "cama": a
@@ -91,7 +91,7 @@ def igreja():
     m.it('mesa_sacristia', (15, 0), 'item', item='balas', balas=4, fala='carro_policia_balas')
     m.it('salvar_igreja', (6, 1), 'salvar')
     m.it('dormir_igreja', (13, 8), 'trilha', fala=FIM_ATO_1, destino='fim')
-    m.entries.append({'id': 'porta', 'celula': [6.5, H - 2.5], 'dir': 'n', 'fala': 'igreja_porta+igreja_dentro'})
+    m.entries.append({'id': 'porta', 'celula': [6.5, H - 2.5], 'dir': 'n', 'fala': 'igreja_ver+igreja_porta+igreja_dentro'})
     m.door_out('saida', (6, H - 1), 'ruas', 'igreja')
     return m.data('Igreja da Colina por dentro (T-098; decisões 44, 56 e 58; roteiro 7.5): nave com os bancos e a '
                   'passadeira, presbitério com o altar, as velas acesas, a cruz e o púlpito; pia batismal na '
