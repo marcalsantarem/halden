@@ -10,6 +10,8 @@ extends CanvasLayer
 ## T-059: caixa de diálogo com retrato e tela de documento (show_dialogue/show_document; ReadingView desenha).
 ## T-101: telas de inventário (I / botão ITENS), baú (interação "bau") e mapa (M / botão MAPA);
 ## pausam o jogo; estado em InventoryUi (screens), desenho e entrada na ScreensView.
+## T-111: PAUSA (Esc, Start ou botão MENU): CONTINUAR, OPÇÕES, MENU INICIAL; estado em PauseMenu,
+## desenho e entrada na PauseView. Tamanho do texto e idioma vêm de UiSettings.
 
 signal dialogue_closed
 signal document_closed
@@ -86,6 +88,8 @@ var menu_requested := false  # botão MENU apertado (troca de cena adiada)
 var reading := ReadingState.new()  # diálogo/documento aberto (T-059)
 var screens := InventoryUi.new()  # T-101: inventário, baú e mapa
 var _paused_by_screen := false
+var pause := PauseMenu.new()  # T-111
+var _paused_by_pause := false
 
 @onready var marks: Node2D = $Marks
 @onready var hud: Control = $Hud
@@ -93,10 +97,12 @@ var _paused_by_screen := false
 @onready var rotate_overlay: Control = $Rotate
 @onready var reading_view: Control = get_node_or_null(^"Reading")
 @onready var screens_view: Control = get_node_or_null(^"Screens")
+@onready var pause_view: Control = get_node_or_null(^"Pause")
 
 
 func _init() -> void:
 	screens.ui = self
+	pause.ui = self
 
 
 func _ready() -> void:
@@ -104,7 +110,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	process_physics_priority = 100  # depois do Player: a mira por toque prevalece
 	touch_mode = DisplayServer.is_touchscreen_available()
-	UiText.load_locale()
+	UiSettings.apply()
 	if not room_path.is_empty():
 		bind(get_node_or_null(room_path))
 	get_tree().root.size_changed.connect(_on_resize)
@@ -170,20 +176,46 @@ func is_simple() -> bool:
 	return combat_mode() == SimpleCombat.MODE_SIMPLE
 
 
-## Botão MENU no canto (T-041/T-047; toque ou clique, dentro e fora da luta): volta ao menu inicial.
+## Botão MENU no canto (T-041/T-047; toque ou clique, dentro e fora da luta): abre a PAUSA (T-111).
 ## Retorna se o ponto (px da tela) caiu no botão. A tela de morte segue com CONTINUAR/RECOMEÇAR.
 func press_menu_button(pos: Vector2) -> bool:
 	if not is_bound() or is_dead():
 		return false
 	if not SimpleCombat.menu_button_rect(get_viewport().get_visible_rect().size if is_inside_tree() else Vector2(384, 216), safe).grow(2).has_point(pos):
 		return false
-	go_to_menu()
+	open_pause()
 	return true
 
 
+## PAUSA (T-111): abre por cima do jogo e pausa a árvore. Não abre lendo, com tela aberta ou morto.
+func open_pause() -> bool:
+	if not is_bound() or is_dead() or reading.is_reading() or screens.is_open() or pause.is_open():
+		return false
+	pause.open()
+	item_choice_open = false
+	_reset_ghost()
+	if touch:
+		touch.release_all()
+	UiSettings.play_ui(&"ui_confirmar")
+	if is_inside_tree() and not get_tree().paused:
+		get_tree().paused = true
+		_paused_by_pause = true
+	return true
+
+
+## CONTINUAR: fecha a pausa e solta a árvore (se foi ela que pausou).
+func resume() -> void:
+	pause.close()
+	if _paused_by_pause and is_inside_tree() and not rotate_overlay.visible:
+		get_tree().paused = false
+	_paused_by_pause = false
+
+
 ## Volta ao menu inicial (T-047). Adiado como o restart (T-039): trocar a cena tira a GameUi da árvore.
+## O jogo volta ao último save (a campanha só guarda ao salvar).
 func go_to_menu() -> void:
 	menu_requested = true
+	pause.close()
 	if is_inside_tree():
 		get_tree().paused = false
 		get_tree().change_scene_to_file.call_deferred(MENU_SCENE)
@@ -266,7 +298,7 @@ func show_document(id: StringName, data := {}) -> void:
 
 ## Diálogo, documento ou tela (T-101) aberta: a partida deve parar o jogador e a interação.
 func is_reading() -> bool:
-	return reading.is_reading() or screens.is_open()
+	return reading.is_reading() or screens.is_open() or pause.is_open()
 
 
 # --- Inventário, baú e mapa (T-101) ---
@@ -776,6 +808,8 @@ func _process(delta: float) -> void:
 		reading_view.queue_redraw()
 	if screens_view:
 		screens_view.queue_redraw()
+	if pause_view:
+		pause_view.queue_redraw()
 
 
 ## Tempos do simples: banners, linha de resultado, números e gomo piscando.
@@ -876,6 +910,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if player.hp <= 0:
 		_death_input(event)
 		return
+	if _pause_key(event):
+		get_viewport().set_input_as_handled()
+		return
 	if _is_weapon_key(event):
 		get_viewport().set_input_as_handled()
 		cycle_weapon()
@@ -917,6 +954,15 @@ func _death_input(event: InputEvent) -> void:
 	else:
 		return
 	get_viewport().set_input_as_handled()
+
+
+## Esc ou Start abrem a PAUSA (T-111). Na luta, Esc ainda cancela antes o recuo e o escolhedor de item.
+func _pause_key(event: InputEvent) -> bool:
+	if not PauseMenu.is_pause_key(event) or event.is_echo():
+		return false
+	if in_turn() and (ghost_active or item_choice_open) and not (event is InputEventJoypadButton):
+		return false
+	return open_pause()
 
 
 ## X ou roda do mouse: troca de arma (livre).
@@ -1064,7 +1110,7 @@ func _on_resize() -> void:
 		get_tree().paused = true
 		_paused_by_rotation = true
 	elif not portrait and _paused_by_rotation:
-		get_tree().paused = _paused_by_screen  # T-101: tela aberta segue pausada
+		get_tree().paused = _paused_by_screen or _paused_by_pause  # T-101/T-111: tela ou pausa seguem pausadas
 		_paused_by_rotation = false
 	if portrait:
 		touch.release_all()

@@ -8,7 +8,7 @@ extends Control
 const PORTRAIT_PATH := "res://assets/ui/retrato_protagonista.png"
 const PORTRAIT := 64
 const TEXT_SCALE := 1  # mesmo tamanho do texto dos botões (legível no celular como eles)
-const LINE_STEP := 10  # PixelFont.LINE_H + 2
+const LINE_STEP := 10  # PixelFont.LINE_H + 2 (texto normal)
 const BOX_H := 46
 const BOX_LINES := 3
 const PAD := 4
@@ -45,14 +45,23 @@ func _process(delta: float) -> void:
 
 # --- Medidas (estáticas, para os testes) ---
 
+## T-111: OPÇÕES > TAMANHO DO TEXTO. Normal = TEXT_SCALE; grande = dobro.
+static func text_k() -> int:
+	return TEXT_SCALE * UiSettings.text_scale()
+
+
+static func line_step() -> int:
+	return PixelFont.LINE_H * text_k() + 2
+
 ## Caixa de diálogo -> {box, portrait, text}: caixa embaixo; o retrato 64×64 sobe acima dela.
 static func dialogue_layout(size_v: Vector2, safe := Vector4.ZERO) -> Dictionary:
 	var left := safe.x + PAD
 	var right := size_v.x - safe.z - PAD
-	var box := Rect2(left, size_v.y - safe.w - PAD - BOX_H, right - left, BOX_H)
+	var box_h := BOX_H + BOX_LINES * (line_step() - LINE_STEP)
+	var box := Rect2(left, size_v.y - safe.w - PAD - box_h, right - left, box_h)
 	var pr := Rect2(box.position.x + PAD, box.end.y - PAD - PORTRAIT, PORTRAIT, PORTRAIT)
 	var tx := pr.end.x + 6
-	var text := Rect2(tx, box.position.y + 5, box.end.x - 6 - tx, BOX_LINES * LINE_STEP)
+	var text := Rect2(tx, box.position.y + 5, box.end.x - 6 - tx, BOX_LINES * line_step())
 	return {box = box, portrait = pr, text = text}
 
 
@@ -67,11 +76,11 @@ static func document_layout(size_v: Vector2, safe := Vector4.ZERO) -> Dictionary
 
 
 static func chars_for(width: float) -> int:
-	return int((width + 1) / (PixelFont.ADVANCE * TEXT_SCALE))
+	return int((width + 1) / (PixelFont.ADVANCE * text_k()))
 
 
 static func body_lines(body: Rect2) -> int:
-	return maxi(1, int(body.size.y / LINE_STEP))
+	return maxi(1, int(body.size.y / line_step()))
 
 
 ## Linhas do texto do documento quebradas na largura do papel.
@@ -178,7 +187,7 @@ func _draw_dialogue(size_v: Vector2) -> void:
 	var shown := ReadingState.reveal(wrapped, int(ui.reading.shown))
 	var first := maxi(0, shown.size() - BOX_LINES)  # fala longa: as últimas linhas à mostra
 	for i in range(first, shown.size()):
-		PixelFont.draw(self, Vector2(text_r.position.x, text_r.position.y + (i - first) * LINE_STEP), shown[i], TEXT, TEXT_SCALE)
+		PixelFont.draw(self, Vector2(text_r.position.x, text_r.position.y + (i - first) * line_step()), shown[i], TEXT, text_k())
 	if ui.reading.line_done() and fmod(_t, 0.8) < 0.5:  # pronto para avançar
 		var last := ui.reading.index >= ui.reading.lines.size() - 1
 		PixelFont.draw(self, Vector2(box.end.x - 8, box.end.y - 10), "." if last else ">", TEXT, 1)
@@ -219,7 +228,7 @@ func _draw_document(size_v: Vector2) -> void:
 	var max_s := maxi(0, wrapped.size() - n)
 	ui.reading.scroll = clampi(ui.reading.scroll, 0, max_s)
 	for i in range(ui.reading.scroll, mini(wrapped.size(), ui.reading.scroll + n)):
-		PixelFont.draw(self, Vector2(body.position.x, body.position.y + (i - ui.reading.scroll) * LINE_STEP), wrapped[i], INK, TEXT_SCALE, false)
+		PixelFont.draw(self, Vector2(body.position.x, body.position.y + (i - ui.reading.scroll) * line_step()), wrapped[i], INK, text_k(), false)
 	if ui.reading.scroll > 0:
 		PixelFont.draw(self, Vector2(paper.end.x - 7, body.position.y - 2), "^", INK_DIM, 1, false)
 	if ui.reading.scroll < max_s:
