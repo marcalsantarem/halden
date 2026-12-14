@@ -122,7 +122,7 @@
 | T-114 | Celular: desempenho no mapa das ruas, PWA, revisão do toque (tam. M) | M7 | AG07 | a fazer |
 | T-115 | Equilíbrio: dano, vida, munição e dificuldade com a simulação (tam. M) | M7 | AG04 | a fazer |
 | T-116 | Animação de agachar (tam. P) | M7 | AG08 | a fazer |
-| T-117 | Limpeza: fala `igreja_ver` e "fôlego" no doc de combate (tam. P) | M7 | AG06 + AG04 | a fazer |
+| T-117 | Limpeza: fala `igreja_ver` e "fôlego" no doc de combate (tam. P) | M7 | AG06 + AG04 | em andamento |
 | T-118 | GDD do M7 (tam. P) | M7 | AG04 | a fazer |
 | T-119 | Validação enxuta do M7 (decisão 54) (tam. P; última) | M7 | AG03 | a fazer |
 
