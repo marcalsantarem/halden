@@ -18,6 +18,7 @@ signal document_closed
 
 const PICK_MOUSE_PX := 12.0
 const PICK_TOUCH_PX := 18.0
+const MENU_TOUCH_GROW := 6.0  # T-114: MENU de 14 px vira ~26 px de acerto no toque
 const GHOST_SPEED := 90.0  # px/s do fantasma do recuar com WASD
 const START_SHOW_S := 1.8
 const REINFORCE_SHOW_S := 2.5
@@ -178,10 +179,13 @@ func is_simple() -> bool:
 
 ## Botão MENU no canto (T-041/T-047; toque ou clique, dentro e fora da luta): abre a PAUSA (T-111).
 ## Retorna se o ponto (px da tela) caiu no botão. A tela de morte segue com CONTINUAR/RECOMEÇAR.
-func press_menu_button(pos: Vector2) -> bool:
+## T-114: no toque, a área de acerto cresce mais na vertical (o botão tem 14 px de altura).
+func press_menu_button(pos: Vector2, touch := false) -> bool:
 	if not is_bound() or is_dead():
 		return false
-	if not SimpleCombat.menu_button_rect(get_viewport().get_visible_rect().size if is_inside_tree() else Vector2(384, 216), safe).grow(2).has_point(pos):
+	var r := SimpleCombat.menu_button_rect(get_viewport().get_visible_rect().size if is_inside_tree() else Vector2(384, 216), safe)
+	r = r.grow_individual(2, MENU_TOUCH_GROW, 2, MENU_TOUCH_GROW) if touch else r.grow(2)
+	if not r.has_point(pos):
 		return false
 	open_pause()
 	return true

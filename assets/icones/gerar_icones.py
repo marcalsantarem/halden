@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""Gera os ícones provisórios do PWA (144, 180, 512 px) a partir do quadro 0 do
+"""Gera os ícones provisórios do PWA (144, 180, 192, 512 px) a partir do quadro 0 do
 sprite do protagonista, ampliado sem suavização sobre fundo escuro.
+Sem o sprite antigo (trocado pelo iso), deriva os que faltam do icone_512.png (T-114: 192 px,
+pedido pelo Chrome para instalar).
 Uso: python3 assets/icones/gerar_icones.py  (requer Pillow)."""
 from pathlib import Path
 from PIL import Image
@@ -25,7 +27,15 @@ def gerar(tamanho: int) -> None:
     icone.convert("RGB").save(AQUI / f"icone_{tamanho}.png", optimize=True)
 
 
+def derivar(tamanho: int) -> None:
+    base = Image.open(AQUI / "icone_512.png").convert("RGB")
+    base.resize((tamanho, tamanho), Image.LANCZOS).save(AQUI / f"icone_{tamanho}.png", optimize=True)
+
+
 if __name__ == "__main__":
-    for t in (144, 180, 512):
-        gerar(t)
+    for t in (144, 180, 192, 512):
+        if SPRITE.exists():
+            gerar(t)
+        elif not (AQUI / f"icone_{t}.png").exists():
+            derivar(t)
     print("Ícones gerados em", AQUI)
