@@ -12,6 +12,15 @@ const DEFAULT_JOIN_PX := 200.0  # alertas a até aqui entram na luta
 const TRACK_PX := 120.0  # perseguindo: segue o jogador no escuro até aqui
 const DAY_SCALE := 0.75  # de dia percebem menos (GDD 4.12)
 
+## T-100 (furtividade na campanha): visão em cone dos infectados do mapa, pela direção do olhar.
+const SIGHT_PX := 150.0  # alcance com o jogador visível (dia, ou com luz)
+const SIGHT_HALF_ANGLE := 0.9  # rad (~52°), meia abertura do cone de visão
+const SIGHT_DARK_SCALE := 0.45  # noite e jogador sem luz
+const SIGHT_CROUCH_SCALE := 0.55  # jogador agachado
+const CLOSE_PX := 22.0  # sente o jogador em volta (fora do cone) até aqui
+const CLOSE_CROUCH_PX := 12.0  # agachado
+const CONFIRM_S := 0.6  # investigando, vendo o jogador por isso: persegue
+
 static var trigger_px := DEFAULT_TRIGGER_PX
 static var join_px := DEFAULT_JOIN_PX
 
@@ -46,6 +55,34 @@ static func notices(dist: float, flashlight_on: bool, lit_by_flashlight: bool, l
 	if flashlight_on and lit_by_flashlight:
 		return true
 	return dist <= notice_radius(flashlight_on, night)
+
+
+## Alcance da visão em cone: menor no escuro (noite sem luz no jogador) e com ele agachado.
+static func sight_reach(dark: bool, crouching: bool) -> float:
+	var r := SIGHT_PX
+	if dark:
+		r *= SIGHT_DARK_SCALE
+	if crouching:
+		r *= SIGHT_CROUCH_SCALE
+	return r
+
+
+## Raio em volta (fora do cone) em que sente o jogador.
+static func close_radius(crouching: bool) -> float:
+	return CLOSE_CROUCH_PX if crouching else CLOSE_PX
+
+
+## Visão em cone (T-100): exige linha de visão (paredes e prédios cortam); vê no cone do olhar
+## (facing, vetor no mundo) até sight_reach, ou bem perto em qualquer direção.
+static func sees(origin: Vector2, facing: Vector2, point: Vector2, los: bool, dark: bool, crouching: bool) -> bool:
+	if not los:
+		return false
+	var d := origin.distance_to(point)
+	if d <= close_radius(crouching):
+		return true
+	if facing.length_squared() < 0.0001:
+		return false
+	return in_cone(origin, facing.angle(), point, sight_reach(dark, crouching), SIGHT_HALF_ANGLE)
 
 
 ## Ouve um barulho de raio radius a dist px da origem.

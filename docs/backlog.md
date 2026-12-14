@@ -103,7 +103,7 @@
 | T-097 | Interiores das casas 1–3 (tam. M) | M6 | AG07 | feita |
 | T-098 | Interiores das casas 4–7 e da igreja, com fim do Ato I (tam. M) | M6 | AG07 | em andamento |
 | T-099 | Pistola e munição na campanha (achar no carro de polícia) e infectados comuns nos mapas da campanha (tam. M) | M6 | AG01 | feita |
-| T-100 | Furtividade na campanha: agachar, ruído e visão dos infectados; fala ao ver o primeiro grupo (tam. M) | M6 | AG01 | em andamento |
+| T-100 | Furtividade na campanha: agachar, ruído e visão dos infectados; fala ao ver o primeiro grupo (tam. M) | M6 | AG01 | feita |
 | T-101 | Inventário, baú da igreja e tela de mapa (tam. M) | M6 | AG02 | em andamento |
 | T-102 | GDD do M6 (tam. P) | M6 | AG04 | a fazer |
 | T-103 | Validação enxuta do M6 (decisão 54) (tam. P; última) | M6 | AG03 | a fazer |

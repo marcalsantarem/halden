@@ -17,6 +17,7 @@ extends Node
 ## no combate por turnos da sala (pistola, empurrão, pé de cabra; agarrão do comum). Qualquer
 ## inimigo do mapa derrubado (o nó sumiu ou vida 0) vai como "morto" no save do mapa, em qualquer
 ## luta; ferido e comum mortos não voltam.
+## T-100: os inimigos do mapa veem em cone (Infected.sight_cone): furtividade na campanha.
 ##
 ## world: CampaignWorld (ou dublê) com player, turn, show_line(key), is_reading(), has_los(a, b)
 ## e infected_list().
@@ -107,6 +108,7 @@ func spawn(list: Array, parent: Node) -> Array:
 			push_warning("Inimigos: estado inválido %s em %s" % [st, id])
 		if d.has("raio"):
 			e.wander_radius = float(d["raio"]) * cell
+		e.sight_cone = true  # T-100: visão em cone pela direção do olhar
 		parent.add_child(e)
 		_spawned.append([parent, id])
 		out.append(e)

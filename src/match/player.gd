@@ -6,8 +6,15 @@ extends CharacterBody2D
 ## No modo turno (in_turn) fica parado; o TurnController mexe nos números.
 ## Animações (T-056): base idle/walk/run/aim; ações de uma vez (shoot, reload, melee, push,
 ## use, hit) por play_action, que voltam à base ao terminar; death na queda (fica no fim).
+## T-100: agachar (ação "crouch", tecla C; botão de toque AGACHAR): anda devagar, sem barulho, e os
+## infectados o veem de mais perto; correr levanta. Andar normal também não faz barulho; correr sim.
 
 const WALK_SPEED := 72.0
+const CROUCH_SPEED := 38.0
+## Agachado: sprite achatado a partir do pé (até haver animação própria).
+const CROUCH_SCALE := Vector2(1.0, 0.82)
+const CROUCH_ACTION := &"crouch"
+const CROUCH_KEY := KEY_C
 const RUN_SPEED := 114.0
 const STEP_INTERVAL_S := 0.32
 const RADIUS := 5.0
@@ -38,8 +45,12 @@ signal healed(item: StringName, amount: int)
 signal weapon_changed(weapon_id: StringName)
 ## Tentou acender a lanterna sem ter uma (T-061).
 signal flashlight_missing
+## Agachou/levantou (T-100).
+signal crouch_changed(on: bool)
 
 var running := false
+## Agachado (T-100): devagar e silencioso; visto de mais perto.
+var crouching := false
 ## Tem a lanterna (T-061: a CAMPANHA começa sem; acha no porta-luvas). Sem ela, F não acende.
 var has_flashlight := true
 var flashlight_on := true
@@ -78,6 +89,7 @@ var action_anim := ""
 
 
 func _ready() -> void:
+	ensure_crouch_action()
 	add_to_group(&"player")
 	collision_layer = 2
 	collision_mask = 1 | 4
@@ -221,17 +233,25 @@ func _physics_process(delta: float) -> void:
 		return
 	var dir := input_to_world(Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down"))
 	var want_run := Input.is_action_pressed(&"run") and dir != Vector2.ZERO
+	if want_run and crouching:
+		set_crouch(false)  # correr levanta
 	running = want_run
-	velocity = dir * (RUN_SPEED if running else WALK_SPEED)
+	velocity = dir * move_speed()
 	follow_walk(dir, delta)
 	move_and_slide()
-	if running:
+	var noise := footstep_noise()
+	if noise > 0.0:
 		_step_t -= delta
 		if _step_t <= 0.0:
 			_step_t = STEP_INTERVAL_S
-			NoiseEmitter.broadcast(self, global_position, NoiseEmitter.RUN_STEP_PX, self)
+			NoiseEmitter.broadcast(self, global_position, noise, self)
 	else:
 		_step_t = 0.0
+
+
+## Raio do barulho dos passos agora: só correndo (andar e agachado são silenciosos).
+func footstep_noise() -> float:
+	return NoiseEmitter.RUN_STEP_PX if running else 0.0
 
 
 func _process(delta: float) -> void:
@@ -259,6 +279,7 @@ func _process(delta: float) -> void:
 ## volta do pé e escurece.
 func fall() -> void:
 	fallen = true  # a vista para de desenhar a mira
+	set_crouch(false)
 	action_anim = ""
 	if sprite == null:
 		return
@@ -340,10 +361,48 @@ func update_animation(speed: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if in_turn or hp <= 0 or locked:
 		return
-	if event.is_action_pressed(&"flashlight"):
+	if InputMap.has_action(CROUCH_ACTION) and event.is_action_pressed(CROUCH_ACTION):
+		toggle_crouch()
+	elif event.is_action_pressed(&"flashlight"):
 		toggle_flashlight()
 	elif event.is_action_pressed(&"heal"):
 		use_item()
+
+
+# --- Agachar (T-100) ---
+
+## Ação "crouch" (tecla C) criada em tempo de execução se o projeto não a tiver. No turno a mesma
+## tecla é Ficar quieto (como Shift: correr fora, fugir na luta).
+static func ensure_crouch_action() -> void:
+	if InputMap.has_action(CROUCH_ACTION):
+		return
+	InputMap.add_action(CROUCH_ACTION)
+	var k := InputEventKey.new()
+	k.physical_keycode = CROUCH_KEY
+	InputMap.action_add_event(CROUCH_ACTION, k)
+
+
+## Velocidade de andar agora: correndo, agachado ou normal.
+func move_speed() -> float:
+	if running:
+		return RUN_SPEED
+	return CROUCH_SPEED if crouching else WALK_SPEED
+
+
+## Agacha/levanta (vivo; fora da luta). Retorna o estado final.
+func set_crouch(on: bool) -> bool:
+	if on and (hp <= 0 or in_turn):
+		on = false
+	if crouching != on:
+		crouching = on
+		if sprite:
+			sprite.scale = CROUCH_SCALE if on else Vector2.ONE
+		crouch_changed.emit(on)
+	return crouching
+
+
+func toggle_crouch() -> bool:
+	return set_crouch(not crouching)
 
 
 ## Mira num ponto do mundo até release_external_aim().

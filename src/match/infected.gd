@@ -9,8 +9,15 @@ extends CharacterBody2D
 ## T-085 (decisão 50): "ferido" (homem ferido, estágio 1, folha própria) começa sentado (SEATED,
 ## idle sentado), não ouve nem persegue; fala (TALK, "fala") e levanta (RISE, "levantar") pelo
 ## CampaignEnemies; acordado (awake) age como o comum. Sentado é "interactable" (USAR fala).
+## T-100 (furtividade): no mapa da campanha (sight_cone) vê em cone pela direção do olhar (look),
+## com alcance menor no escuro e com o jogador agachado, cortado por paredes e prédios. Calmo, ao
+## ver ou ouvir fica alerta e vai investigar; só investigando, vendo o jogador por
+## Perception.CONFIRM_S, passa a perseguir (e daí o modo turno). Aviso discreto: anel no
+## infectado (âmbar: ouviu/desconfiou; vermelho: viu e persegue) e o sinal alerted.
 
 signal downed(infected: Infected)
+## Ficou alerta: reason &"heard" (barulho), &"seen" (desconfiou: vai investigar) ou &"chase" (viu).
+signal alerted(infected: Infected, reason: StringName)
 
 enum State { WANDER, IDLE, INVESTIGATE, CHASE, SCREAM, SEATED, TALK, RISE }
 
@@ -41,6 +48,10 @@ const DEATH_FADE_S := 0.5  # depois do último quadro de death, some (decisão 1
 ## frente do corpo, para a queda (death) aparecer.
 const DEAD_GAP_PX := 44.0
 const STAND_OFF_SPEED := 36.0
+## Aviso de alerta (T-100): anel curto no infectado.
+const ALERT_RING_PX := 22.0
+const ALERT_SUSPECT_COLOR := Color(1.0, 0.78, 0.3, 0.85)
+const ALERT_CHASE_COLOR := Color(1.0, 0.3, 0.22, 0.95)
 const SPEEDS := {&"common": [14.0, 32.0, 44.0], &"runner": [0.0, 96.0, 104.0]}
 const WOUNDED := &"ferido"
 ## Estados do ferido antes de acordar (parado, sem percepção).
@@ -100,6 +111,9 @@ var awake := true
 ## T-099: estado de repouso (mapa da campanha: "vagando" = WANDER, "parado" = IDLE); -1 = o do tipo
 ## (corredor parado, os outros vagando). Vale ao restaurar e ao desistir da perseguição.
 var rest_state := -1
+## T-100: visão em cone (infectados do mapa da campanha); falso: percepção da sala de teste.
+var sight_cone := false
+var _suspect_t := 0.0  # investigando: tempo vendo o jogador (CONFIRM_S: persegue)
 
 
 func _ready() -> void:
@@ -232,6 +246,7 @@ func hear(origin: Vector2, radius: float, source: Node) -> void:
 		if source != null and source.is_in_group(&"player"):
 			target_point = origin
 		return
+	var was_calm := not is_alert()
 	target_point = origin
 	lost_track = false
 	if kind == &"runner" and not screamed and not in_turn:
@@ -239,6 +254,9 @@ func hear(origin: Vector2, radius: float, source: Node) -> void:
 	elif state != State.SCREAM:
 		state = State.INVESTIGATE
 		_timer = 0.0
+		_suspect_t = 0.0
+	if was_calm and not in_turn:
+		notify_alert(&"heard")
 
 
 ## Começa a perseguir o jogador (viu ou foi puxado para a luta).
@@ -430,6 +448,9 @@ func _perceive(player: Node2D, delta: float) -> void:
 		return
 	if state == State.SCREAM:
 		return
+	if sight_cone:
+		_perceive_sight(player, dist, los, delta)
+		return
 	var lit: bool = player.flashlight_lights(global_position)
 	if Perception.notices(dist, player.flashlight_on, lit, los, room.night):
 		target_point = player.global_position
@@ -438,6 +459,41 @@ func _perceive(player: Node2D, delta: float) -> void:
 			_start_scream()
 		else:
 			chase(player.global_position)
+
+
+## T-100: visão em cone. Calmo e vendo: alerta, vai ao ponto onde viu (investigar). Investigando
+## e vendo por CONFIRM_S (ou colado nele): persegue. Corredor: grita ao ver, como antes.
+func _perceive_sight(player: Node2D, dist: float, los: bool, delta: float) -> void:
+	var crouch := bool(player.get(&"crouching"))
+	var dark: bool = room.night and not room.player_lit()
+	if not Perception.sees(global_position, look, player.global_position, los, dark, crouch):
+		return
+	target_point = player.global_position
+	if kind == &"runner" and not screamed:
+		play_action(&"alert")
+		_start_scream()
+		notify_alert(&"chase")
+		return
+	if state == State.INVESTIGATE:
+		_suspect_t += delta
+		if _suspect_t >= Perception.CONFIRM_S or dist <= Perception.close_radius(crouch):
+			chase(player.global_position)
+			notify_alert(&"chase")
+		return
+	play_action(&"alert")
+	state = State.INVESTIGATE
+	_timer = 0.0
+	_suspect_t = 0.0
+	lost_track = false
+	notify_alert(&"seen")
+
+
+## Aviso de que viu/ouviu: anel curto no infectado (âmbar ou vermelho) e o sinal alerted.
+func notify_alert(reason: StringName) -> void:
+	if is_inside_tree():
+		NoiseEmitter.spawn_ring(self, global_position, ALERT_RING_PX,
+			ALERT_CHASE_COLOR if reason == &"chase" else ALERT_SUSPECT_COLOR)
+	alerted.emit(self, reason)
 
 
 func _act(delta: float) -> void:
@@ -548,6 +604,7 @@ static func stand_off_dir(away: Vector2) -> Vector2:
 func _give_up() -> void:
 	_lose_t = 0.0
 	_timer = 0.0
+	_suspect_t = 0.0
 	home = global_position
 	state = idle_state()
 

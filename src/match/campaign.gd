@@ -27,6 +27,8 @@ extends TestRoom
 ## T-077 (decisão 44): portas para interiores (contrato no topo de world_map.gd): ao pisar na
 ## célula da porta (check_doors), pilha de retorno (return_stack, no save em world.pilha), fade
 ## curto e viagem como a da trilha; interior com fundo preto, luz própria, sem chuva/neblina.
+## T-100: furtividade (agachar no Player, visão em cone no Infected) e falas do primeiro grupo
+## (GroupLines, marco "grupo"; estado em mapas.<id>.grupo).
 
 ## Pediu para dormir (cama) / seguir a trilha (T-062 liga o efeito).
 signal sleep_requested
@@ -79,6 +81,8 @@ var door_front := Vector2.ZERO
 var door_trip: Dictionary = {}
 ## T-085: inimigos do mapa e encontro do ferido.
 var foes: CampaignEnemies = null
+## T-100: falas do primeiro grupo de infectados (nulo se o mapa não tem o marco "grupo").
+var group: GroupLines = null
 
 const SCENE := "res://src/core/campanha.tscn"
 const TEXTS_FMT := "res://data/i18n/%s_pt_BR.json"
@@ -117,6 +121,8 @@ func _ready() -> void:
 	add_child(layer)
 	if ui == null and get_parent():
 		ui = get_parent().get_node_or_null(^"GameUi")
+	if ui != null and is_inside_tree():
+		CrouchButton.attach(self)  # T-100: AGACHAR no toque
 	add_fog()
 	set_phase(StringName(map.phase) if map.phase != "" else PHASE_NIGHT)
 	update_doc_counter()
@@ -357,6 +363,8 @@ func _process(delta: float) -> void:
 	player.locked = is_reading() or (flow != null and flow.locks_player()) or (events != null and events.locks_player())
 	if foes != null:
 		foes.tick(delta)
+	if group != null:
+		group.tick()
 	check_dark()
 	check_doors()
 
@@ -554,6 +562,8 @@ func world_state() -> Dictionary:
 		map_states[map_id()]["eventos"] = events.state()
 	if foes != null:
 		map_states[map_id()]["inimigos"] = foes.state()
+	if group != null:
+		map_states[map_id()]["grupo"] = group.state()
 	s["mapas"] = map_states.duplicate(true)
 	s["pilha"] = return_stack.duplicate(true)
 	return s
@@ -577,6 +587,8 @@ func apply_world_state(s: Dictionary) -> void:
 		events.apply_state(map_states.get(map_id(), {}).get("eventos", []))
 	if foes != null:
 		foes.apply_state(map_states.get(map_id(), {}).get("inimigos", {}))
+	if group != null:
+		group.apply_state(map_states.get(map_id(), {}).get("grupo", {}))
 	if map != null and map.phase != "":
 		set_phase(StringName(map.phase))
 	elif s.has("fase"):
@@ -626,7 +638,13 @@ func add_foes() -> void:
 	foes.cell = map.cell
 	add_child(foes)
 	foes.bind(self)
-	foes.spawn(CampaignEnemies.read_list(map_path), $Actors)
+	var list := CampaignEnemies.read_list(map_path)
+	foes.spawn(list, $Actors)
+	group = GroupLines.from_map(map, list)
+	if group != null:
+		group.name = "GroupLines"
+		group.world = self
+		add_child(group)
 
 
 ## T-073: eventos por marco (só se o mapa tem gatilhos).
