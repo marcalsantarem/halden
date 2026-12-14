@@ -490,6 +490,7 @@ func use_door(d: Dictionary) -> Dictionary:
 	if dest == "":
 		return {}
 	door_trip = {"volta": back["pos"]} if back.has("pos") else {"porta": true}
+	Audio.play("porta_abrir")  # T-110
 	if flow != null:
 		flow.start_travel(dest, entry, PrologueFlow.DOOR_FADE_S)
 	else:
@@ -551,6 +552,9 @@ func run_interaction(obj: Interactable) -> Dictionary:
 		persist_pickup()  # T-107 (K3)
 	if r.event == Interactions.EVENT_SAVE:
 		_save_here(obj, r)
+	var sound := MatchAudio.interaction_sound(obj.kind, fresh and obj.used, r, obj.line_key)
+	if sound != "":
+		Audio.play(sound, MatchAudio.pos_of(obj))  # T-110
 	if r.document != &"":
 		_show_document(r.document)
 	if not (r.lines as Array).is_empty():

@@ -70,6 +70,7 @@ func _ready() -> void:
 	overlay.setup(self)
 	hud.set_process_unhandled_input(false)  # teclas de depuração 0–9/Tab/clique desligadas
 	set_debug(debug_overlay)
+	MatchAudio.attach(self)  # T-110: sons da partida
 
 
 ## Apresentação iso: câmera, paredes em blocos, profundidade (z) e vista dos atores.
@@ -240,6 +241,14 @@ func explore_shoot_dir(dir: Vector2) -> StringName:
 
 
 func _explore_shoot(t: Infected) -> StringName:
+	var r := _explore_shoot_result(t)
+	var sound := MatchAudio.explore_shot_sound(r)
+	if sound != "":
+		Audio.play(sound, MatchAudio.pos_of(player))
+	return r
+
+
+func _explore_shoot_result(t: Infected) -> StringName:
 	if turn.active or player.hp <= 0:
 		return &""
 	if t and player.global_position.distance_to(t.global_position) <= Perception.join_px:

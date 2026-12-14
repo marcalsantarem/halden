@@ -14,6 +14,7 @@ config/icon="res://assets/icones/icone_512.png"
 [autoload]
 
 Display="*res://src/core/display.gd"
+Audio="*res://src/core/audio.gd"
 
 [display]
 

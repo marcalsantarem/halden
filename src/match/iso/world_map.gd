@@ -81,6 +81,8 @@ var cell := 16.0
 var world_rect := Rect2()
 ## {"peca", "pos": Vector2 (canto da célula no mundo)}
 var floor_cells: Array = []
+## T-110: célula (Vector2i) -> peça de chão (som dos passos).
+var floor_grid: Dictionary = {}
 ## {"peca", "pos", "box": Rect2 (mundo), "solid", "layer", "predio", "front", "on_top",
 ##  "sort_box": caixa usada na ordem (a da peça de baixo, para itens "sobre"),
 ##  "elev": z da base (px), "roof": telhado/peça alta do prédio (some com o jogador dentro/atrás)}
@@ -270,6 +272,12 @@ func _build_floor(areas: Array, kit: IsoKit) -> void:
 	keys.sort_custom(func(p: Vector2i, q: Vector2i): return p.x + p.y < q.x + q.y or (p.x + p.y == q.x + q.y and p.x < q.x))
 	for k: Vector2i in keys:
 		floor_cells.append({"peca": grid[k], "pos": Vector2(k) * cell})
+	floor_grid = grid
+
+
+## T-110: peça de chão no ponto do mundo ("" fora do chão pintado).
+func floor_at(pos: Vector2) -> String:
+	return String(floor_grid.get(Vector2i(floori(pos.x / cell), floori(pos.y / cell)), ""))
 
 
 ## Índice fixo de variação do chão para a célula (x, y) entre n peças.
