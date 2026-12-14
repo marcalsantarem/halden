@@ -108,7 +108,7 @@
 | T-102 | GDD do M6 (tam. P) | M6 | AG04 | feita |
 | T-104 | Recursos do Ato I (decisão 61): ~36 balas e 3 curativos + 1 kit no total, espalhados nas ruas, casas e igreja (tam. P) | M6 | AG07 | feita |
 | T-105 | Salvar à mão (decisão 61): interação `salvar` que grava o save/checkpoint com fala de confirmação; um ponto na igreja (tam. P) | M6 | AG01 | feita |
-| T-103 | Validação enxuta do M6 (decisão 54) (tam. P; última) | M6 | AG03 | a fazer |
+| T-103 | Validação enxuta do M6 (decisão 54) (tam. P; última) | M6 | AG03 | em andamento |
 
 ## Fora de marco
 | T-037 | Tela deslocada no iPhone com o app instalado (PWA): faixa em cima e botões cortados (tam. P) | Fora de marco | AG07 | feita (confirmar no iPhone) |
