@@ -113,6 +113,19 @@
 | T-108 | Correção do qa-M6 (K4): chegada no andar de cima longe do topo da escada nos sobrados (tam. P) | M6 | AG07 | feita |
 | T-103 | Validação enxuta do M6 (decisão 54) (tam. P; última) | M6 | AG03 | feita |
 
+## M7 — Polimento (v0.7.0)
+| T-109 | Áudio por script: passos, tiros, recarga, golpes, infectados (gemido, alerta, ataque, morte), portas, itens, UI, ambiente (vento, chuva, noite) e trilha simples (tam. G) | M7 | AG08 | em andamento |
+| T-110 | Sistema de áudio: autoload com barramentos (Master, Efeitos, Ambiente, Música), sons ligados aos eventos do jogo, volume salvo (tam. M) | M7 | AG01 | em andamento |
+| T-111 | Menus: título, opções (volume, tamanho do texto, idioma), pausa e créditos (tam. M) | M7 | AG02 | em andamento |
+| T-112 | Tela "FIM DO ATO I" mantendo o save para o Ato II (decisão 62) (tam. P) | M7 | AG02 | a fazer |
+| T-113 | Tradução para inglês de textos e UI (tam. M) | M7 | AG06 | a fazer |
+| T-114 | Celular: desempenho no mapa das ruas, PWA, revisão do toque (tam. M) | M7 | AG07 | a fazer |
+| T-115 | Equilíbrio: dano, vida, munição e dificuldade com a simulação (tam. M) | M7 | AG04 | a fazer |
+| T-116 | Animação de agachar (tam. P) | M7 | AG08 | a fazer |
+| T-117 | Limpeza: fala `igreja_ver` e "fôlego" no doc de combate (tam. P) | M7 | AG06 + AG04 | a fazer |
+| T-118 | GDD do M7 (tam. P) | M7 | AG04 | a fazer |
+| T-119 | Validação enxuta do M7 (decisão 54) (tam. P; última) | M7 | AG03 | a fazer |
+
 ## Fora de marco
 | T-037 | Tela deslocada no iPhone com o app instalado (PWA): faixa em cima e botões cortados (tam. P) | Fora de marco | AG07 | feita (confirmar no iPhone) |
 | T-031 | Jogo instalável como PWA no celular: tela cheia, paisagem, offline, ícones (pedido do dono) (tam. P) | Fora de marco | AG07 | feita |
