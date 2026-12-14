@@ -1,0 +1,47 @@
+{
+  "abertura": {
+    "hora": "3 AM — ASHFORD ROAD",
+    "linhas": [
+      "Rain since the hills. On the radio, only closed roads.",
+      "Then the road ends in a heap of mud and rock.",
+      "Just before it, a diner and a motel. All dark."
+    ]
+  },
+  "falas": {
+    "inicio": ["Great. Road's closed.", "That diner... maybe there's a phone."],
+    "sem_lanterna": ["Too dark. I need a flashlight."],
+    "porta_luvas": ["A flashlight. At least there's that."],
+    "porta_luvas_vazio": ["Just old receipts and a wet map."],
+    "radio": ["\"...water shortage in Ashford. The town asks...\"", "Static. Only static."],
+    "telefone": ["Dead.", "And no signal on my phone. Can't even tell Nora."],
+    "caixa_aberto": ["The register's open. Nobody took the money."],
+    "pratos": ["Half-eaten food. They left in a hurry."],
+    "porta_trancada": ["Locked."],
+    "cama": ["I'm not going anywhere in this rain.", "A few hours of sleep. That's all.", "Nora will understand. She'll have to."],
+    "acordar": ["Noon. The rain stopped.", "I already missed Nora's party.", "The road's still closed. There has to be another way."],
+    "placa_trilha": ["\"Service trail — Ashford 9 km.\"", "Better than waiting here."],
+    "trilha_bloqueada": ["Not now. Too dark, too much rain."]
+  },
+  "documentos": {
+    "aviso_agua": {
+      "titulo": "PUBLIC NOTICE",
+      "local": "Diner door",
+      "texto": "Town of Ashford — Water Service.\n\nDue to maintenance at the treatment plant, boil water before drinking until further notice.\n\nChanges in color or taste are temporary and pose no risk. Complaints by official phone line only."
+    },
+    "bilhete_caixa": {
+      "titulo": "NOTE BY THE REGISTER",
+      "local": "Diner counter",
+      "texto": "Dee,\n\nTook Walt to the hospital. High fever, and yesterday he broke the kitchen door for no reason. Wouldn't look at us. Didn't seem like him.\n\nLock up and go home. If Elena calls from the hospital, write down what she says.\n\n— R."
+    },
+    "livro_motel": {
+      "titulo": "GUEST BOOK",
+      "local": "Motel front desk",
+      "texto": "Room 3 — D. Marsh — 2 nights — paid\nRoom 5 — Corwin family — 1 night — left before breakfast\nRoom 6 — Halden technician — company account\n\nLast line, crooked writing:\nEveryone's leaving by the highway. Police said to close. Back when this is over."
+    },
+    "panfleto_halden": {
+      "titulo": "FLYER",
+      "local": "Diner table",
+      "texto": "HALDEN BIOTECHNOLOGIES\nCaring for Ashford for eight years.\n\nSeeking healthy adult volunteers for a clinical study.\nPaid in cash. Free medical follow-up.\n\nSign up at the research unit, south exit of town."
+    }
+  }
+}

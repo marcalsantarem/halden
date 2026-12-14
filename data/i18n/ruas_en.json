@@ -1,0 +1,83 @@
+{
+  "falas": {
+    "ruas_entrada": ["Rua das Tílias. Houses, yards, nobody.", "It's getting dark fast."],
+    "carro_policia_ver": ["Patrol car. Driver's door open.", "Siren off. Radio dead."],
+    "carro_policia_pistola": ["A pistol in the glove box.", "I've never held a real one."],
+    "carro_policia_balas": ["Not much ammo. Every shot counts."],
+    "curativo_achado": ["A bandage. I'll keep it."],
+    "kit_sacristia": ["A first aid kit.", "Left for whoever came after."],
+    "infectados_grupo_ver": ["People in the middle of the street. Still.", "They're not people. Not anymore."],
+    "infectados_grupo_depois": ["They were neighbors. They had names.", "Noise draws the others."],
+    "casa_aberta": ["Door unlocked. They ran."],
+    "casa_barricada": ["Boards on the windows. Someone stayed."],
+    "casa_silencio": ["No one answers."],
+    "agua_galoes": ["Jugs of water. Boiled, says the label."],
+    "igreja_ver": ["The church. There's still light."],
+    "igreja_porta": ["Open. I'll lock it from inside."],
+    "igreja_dentro": ["Pews, candles, blankets.", "People slept here. They're gone."],
+    "primeira_noite_1": ["First night in Ashford."],
+    "primeira_noite_2": ["Nora's birthday was today.", "She waited for me. Again."],
+    "primeira_noite_3": ["I'm getting out of here, Nora. I promise."]
+  },
+  "documentos": {
+    "aviso_bairro": {
+      "titulo": "EVACUATION NOTICE",
+      "local": "Post on Rua das Tílias",
+      "texto": "Town of Ashford — Civil Defense.\n\nVale Norte district: bus at the square at 2 PM. Last departure.\n\nOne suitcase per person. No animals.\n\nIf someone at home is sick, tell the police. Do not transport them yourself.\n\nDo not use tap water."
+    },
+    "reclamacao_agua": {
+      "titulo": "LETTER",
+      "local": "Kitchen table, Strand house",
+      "texto": "To the Water Service,\n\nThird letter in three weeks.\n\nThe water smells of iron and foams in the glass. My son had a fever for two days. So did the neighbor.\n\nYou say it's maintenance. Maintenance of what?\n\nWe want the lab report.\n\n— Iris Strand, Rua do Moinho, 12"
+    },
+    "resposta_agua": {
+      "titulo": "REPLY",
+      "local": "Drawer, Strand house",
+      "texto": "Town of Ashford — Water Service.\n\nMrs. Strand,\n\nTests of the water supply are within standards.\n\nChanges in color and odor are temporary and result from work at the north intake, carried out in partnership with the neighboring protection area.\n\nWe recommend boiling water as a precaution.\n\nSincerely,\nCustomer Service"
+    },
+    "agenda_holm": {
+      "titulo": "DIARY",
+      "local": "Living room desk, Mr. Holm's house",
+      "texto": "Day 3 — water tastes like coins. Boiled it.\nDay 9 — called the Water Service. Hold music.\nDay 14 — Mrs. Aldin says the boys can't sleep. Itching.\nDay 20 — meeting at the church. Nobody from the town came.\nDay 25 — bus tomorrow. Not going. This is my house.\n\nMedicine at 8 AM and 8 PM."
+    },
+    "prancheta_viatura": {
+      "titulo": "CLIPBOARD",
+      "local": "Patrol car seat",
+      "texto": "Unit 4 — afternoon shift.\n\n2:00 PM — escort bus, Vale Norte. Chief Reed's orders: no one left behind.\n3:40 PM — bus left with 31. Houses missing.\n4:55 PM — call: fight on Rua do Moinho. Resident bitten.\n5:10 PM — on my way.\n\n(no further entries)"
+    },
+    "bilhete_igreja": {
+      "titulo": "NOTE",
+      "local": "Church door",
+      "texto": "For those who couldn't leave:\n\nThe church is open. Blankets, candles and sealed water in the back.\n\nCome in before dark. Lock the side door.\n\nDon't open for anyone who doesn't talk.\n\nWent to get the Varga family. Back soon.\n\n— Abel, caretaker"
+    }
+  },
+  "placas": {
+    "rua_tilias": "Rua das Tílias",
+    "rua_moinho": "Rua do Moinho",
+    "rua_igreja": "Rua da Igreja",
+    "travessa_fonte": "Travessa da Fonte",
+    "rua_alta": "Rua Alta",
+    "bairro": "Bairro Vale Norte",
+    "evacuacao_rota": "Evacuation — Head to the square",
+    "evacuacao_onibus": "Boarding point — Bus 2 PM",
+    "agua_impropria": "Unsafe water — Do not drink",
+    "escola": "Municipal School — Closed",
+    "igreja": "Igreja da Colina — Doors open",
+    "casa_aldin": "Aldin Family",
+    "casa_holm": "E. Holm",
+    "casa_varga": "Varga",
+    "casa_fenwick": "Lise and Tom Fenwick",
+    "casa_quill": "M. Quill",
+    "casa_dunn": "Dunn",
+    "casa_strand": "Strand — Rua do Moinho, 12"
+  },
+  "casas": {
+    "aldin": {"quem": "Aldin family: a couple and two boys", "traco": "Bikes and a swing in the yard; drawings on the fridge"},
+    "holm": {"quem": "Mr. Edgar Holm, widower, alone; refused to leave", "traco": "Rocking chair on the porch; medicine boxes and jugs of boiled water lined up"},
+    "varga": {"quem": "Varga family: father, mother and bedridden grandmother; they stayed", "traco": "Barricaded house: boards on the windows, furniture against the door"},
+    "fenwick": {"quem": "Lise and Tom Fenwick, young couple with a baby", "traco": "Moving boxes still sealed; crib set up"},
+    "quill": {"quem": "Marta Quill, schoolteacher", "traco": "Stacks of notebooks and school maps; potted plants everywhere"},
+    "dunn": {"quem": "Officer Dunn, of Unit 4 (the patrol car on the street)", "traco": "Uniform on the clothesline; empty doghouse, loose chain"},
+    "strand": {"quem": "Iris Strand and her son; complained about the water", "traco": "Homemade filter in the sink; stack of bottles and letters on the table"}
+  }
+}
