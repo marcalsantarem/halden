@@ -82,6 +82,8 @@ PROTAGONIST_ANIMS = [
     ("use", [150, 250], False),
     ("hit", [80, 160], False),
     ("death", [120, 120, 160, 1000], False),
+    ("crouch", [300] * 4, True),  # T-116: agachado parado
+    ("crouch_walk", [180] * 4, True),  # T-116: agachado andando
 ]
 INFECTED_ANIMS = [
     ("idle", [340] * 4, True),
@@ -341,6 +343,21 @@ def protagonist_pose(anim, i):
                   feet=((7.5 * c, 4.0 * max(0.0, s)), (-7.5 * c, 4.0 * max(0.0, -s))),
                   lh=(-8.0, 1.0 - 6.5 * c, 26.0 + 1.5 * max(0.0, -c)), lpole=(-0.3, -1.0, -0.3),
                   rh=(7.6, 5.5 + 2.5 * c, 28.5 + 1.0 * max(0.0, c)))
+    if anim in ("crouch", "crouch_walk"):  # T-116: joelhos dobrados, tronco à frente
+        if anim == "crouch":
+            b = [0.0, -0.3, -0.6, -0.3][i]
+            feet = ((3.0, 0.0, -0.6), (-2.5, 0.0, 0.6))
+            sw = 0.0
+        else:
+            ph = i * math.pi / 2
+            c, s = math.cos(ph), math.sin(ph)
+            b = -0.5 * abs(c)
+            feet = ((0.5 + 3.5 * c, 1.2 * max(0.0, s), -0.6),
+                    (-0.5 - 3.5 * c, 1.2 * max(0.0, -s), 0.6))
+            sw = c
+        return P0(bob=-6.0 + b, lean=24, twist=-3 * sw, nod=-14, feet=feet,
+                  lh=(-7.2, 3.5 - 2.0 * sw, 22.5 + b * 0.3), lpole=(-0.4, -1.0, 0.0),
+                  rh=(7.0, 8.0 + 0.5 * sw, 25.5 + b * 0.4))
     stance = ((2.5, 0.0, -0.8), (-2.5, 0.0, 0.8))
     aim_r, aim_l = (2.2, 11.0, 31.5), (0.6, 9.8, 29.6)
     aimp = dict(lean=4, twist=10, feet=stance, rh=aim_r, rpole=(1.0, -0.3, -1.0), ritem="pistol",

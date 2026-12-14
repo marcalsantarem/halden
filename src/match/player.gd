@@ -11,7 +11,7 @@ extends CharacterBody2D
 
 const WALK_SPEED := 72.0
 const CROUCH_SPEED := 38.0
-## Agachado: sprite achatado a partir do pé (até haver animação própria).
+## Agachado sem animação própria na folha (T-116: crouch/crouch_walk): sprite achatado do pé.
 const CROUCH_SCALE := Vector2(1.0, 0.82)
 const CROUCH_ACTION := &"crouch"
 const CROUCH_KEY := KEY_C
@@ -330,12 +330,21 @@ func play_action(anim: StringName) -> float:
 
 
 ## Animação base: andando walk (correndo run); parado e mirando com a pistola aim; senão idle.
+## Agachado (T-116): crouch_walk andando, crouch parado (mirar fica em pé, aim).
 func base_anim(speed: float) -> String:
+	var low := crouching and has_crouch_anim()
 	if speed > 4.0 and hp > 0:
+		if low and not running:
+			return "crouch_walk"
 		return "run" if running and SpriteSheet.has_anim(sprite, "run") else "walk"
 	if is_aiming() and equipped == &"pistol" and SpriteSheet.has_anim(sprite, "aim"):
 		return "aim"
-	return "idle"
+	return "crouch" if low else "idle"
+
+
+## A folha traz agachado parado e andando (T-116); sem elas, o sprite achata (CROUCH_SCALE).
+func has_crouch_anim() -> bool:
+	return SpriteSheet.has_anim(sprite, "crouch") and SpriteSheet.has_anim(sprite, "crouch_walk")
 
 
 ## Ação de uma vez até o fim (segue a direção); depois a base, no ritmo da velocidade.
@@ -354,6 +363,8 @@ func update_animation(speed: float) -> void:
 			sprite.speed_scale = clampf(speed / WALK_SPEED, 0.4, 2.0)
 		"run":
 			sprite.speed_scale = clampf(speed / RUN_SPEED, 0.6, 1.6)
+		"crouch_walk":
+			sprite.speed_scale = clampf(speed / CROUCH_SPEED, 0.4, 2.0)
 		_:
 			sprite.speed_scale = 1.0
 
@@ -396,7 +407,7 @@ func set_crouch(on: bool) -> bool:
 	if crouching != on:
 		crouching = on
 		if sprite:
-			sprite.scale = CROUCH_SCALE if on else Vector2.ONE
+			sprite.scale = CROUCH_SCALE if on and not has_crouch_anim() else Vector2.ONE
 		crouch_changed.emit(on)
 	return crouching
 
