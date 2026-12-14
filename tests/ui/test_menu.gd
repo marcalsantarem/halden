@@ -98,3 +98,144 @@ func test_tap_and_click_choose() -> void:
 	assert_true(m.press_at((r[&"test_room"] as Rect2).get_center()))
 	assert_eq(m.pending_scene, MainMenu.SCENE_TEST_ROOM)
 	m.free()
+
+
+# --- T-106: REINICIAR SAVE ---
+
+const TEST_SAVE := "user://test_menu_reset.save"
+
+
+func _menu_with_save() -> MainMenu:
+	SaveState.write_file(TEST_SAVE, {"version": SaveState.VERSION, "mapa": "ruas", "world": {"bau": {"balas": 12}}})
+	var m := _menu()
+	m.save_path = TEST_SAVE
+	m.refresh_save()
+	return m
+
+
+func test_reset_texts() -> void:
+	assert_eq(UiText.t("menu.reset"), "REINICIAR SAVE")
+	assert_eq(UiText.t("menu.reset_ask"), "APAGAR O PROGRESSO?")
+	assert_eq(UiText.t("menu.yes"), "SIM")
+	assert_eq(UiText.t("menu.no"), "NÃO")
+	for k in ["menu.reset", "menu.reset_ask", "menu.reset_sub", "menu.yes", "menu.no"]:
+		assert_false(UiText.t(k).contains("…"), "%s sem reticências" % k)
+		for ch in UiText.t(k):
+			assert_true(PixelFont.has_glyph(ch), "%s: sem desenho para '%s'" % [k, ch])
+
+
+func test_reset_hidden_without_save() -> void:
+	SaveState.delete_file(TEST_SAVE)
+	var m := _menu()
+	m.save_path = TEST_SAVE
+	m.refresh_save()
+	assert_false(m.has_save)
+	assert_eq(m.options(), MainMenu.OPTIONS, "sem save: só os dois botões")
+	var r := MainMenu.button_rects(Vector2(384, 216))
+	assert_eq(m.option_at((r[MainMenu.RESET] as Rect2).get_center()), &"", "botão some")
+	assert_false(m.choose(MainMenu.RESET))
+	assert_false(m.confirming, "sem save não pergunta")
+	m.free()
+
+
+func test_reset_shown_with_save() -> void:
+	var m := _menu_with_save()
+	assert_true(m.has_save)
+	assert_eq(m.options().size(), 3)
+	assert_eq(m.options()[2], MainMenu.RESET)
+	m.move_selection(-1)
+	assert_eq(m.options()[m.selected], MainMenu.RESET, "teclado chega nele")
+	m.free()
+	SaveState.delete_file(TEST_SAVE)
+
+
+func test_reset_no_keeps_save() -> void:
+	var m := _menu_with_save()
+	assert_false(m.choose(MainMenu.RESET), "não troca de cena")
+	assert_true(m.confirming, "pergunta antes")
+	assert_false(m.confirm_yes, "NÃO de partida")
+	assert_false(m.answer_reset(false))
+	assert_false(m.confirming)
+	assert_true(FileAccess.file_exists(TEST_SAVE), "NÃO mantém o save")
+	assert_true(m.has_save)
+	m.free()
+	SaveState.delete_file(TEST_SAVE)
+
+
+func test_reset_yes_deletes_and_refreshes() -> void:
+	var m := _menu_with_save()
+	m.selected = 2
+	m.choose(MainMenu.RESET)
+	assert_true(m.answer_reset(true))
+	assert_false(FileAccess.file_exists(TEST_SAVE), "save (com o baú) apagado")
+	assert_false(CampaignWorld.has_save(TEST_SAVE))
+	assert_false(m.has_save)
+	assert_eq(m.options(), MainMenu.OPTIONS, "o botão some")
+	assert_true(m.selected < m.options().size(), "foco válido")
+	m.free()
+
+
+func test_reset_keyboard_flow() -> void:
+	var m := _menu_with_save()
+	m.selected = 2
+	m.choose(m.options()[m.selected])
+	assert_true(m.confirming)
+	var right := InputEventAction.new()
+	right.action = &"ui_right"
+	right.pressed = true
+	assert_true(m._confirm_key(right))
+	assert_true(m.confirm_yes, "seta troca para SIM")
+	var esc := InputEventAction.new()
+	esc.action = &"ui_cancel"
+	esc.pressed = true
+	assert_true(m._confirm_key(esc))
+	assert_false(m.confirming, "Esc nega")
+	assert_true(m.has_save)
+	m.choose(MainMenu.RESET)
+	m._confirm_key(right)
+	var ok := InputEventAction.new()
+	ok.action = &"ui_accept"
+	ok.pressed = true
+	assert_true(m._confirm_key(ok))
+	assert_false(m.has_save, "Enter no SIM apaga")
+	m.free()
+	SaveState.delete_file(TEST_SAVE)
+
+
+func test_reset_tap_flow() -> void:
+	for size in [Vector2(384, 216), Vector2(320, 216)]:
+		var m := _menu_with_save()
+		var r := MainMenu.button_rects(size)
+		var c := MainMenu.confirm_rects(size)
+		m.size_override = size
+		assert_true(m.press_at((r[MainMenu.RESET] as Rect2).get_center()), "toque no botão")
+		assert_true(m.confirming)
+		assert_true(m.press_at(Vector2(1, 1)), "toque fora da caixa é engolido")
+		assert_true(m.confirming, "e não responde")
+		assert_true(m.press_at((c[MainMenu.NO] as Rect2).get_center()))
+		assert_true(m.has_save, "NÃO mantém")
+		m.press_at((r[MainMenu.RESET] as Rect2).get_center())
+		assert_true(m.press_at((c[MainMenu.YES] as Rect2).get_center()))
+		assert_false(m.has_save, "SIM apaga (%s)" % size)
+		assert_eq(m.pending_scene, "", "não troca de cena")
+		m.free()
+	SaveState.delete_file(TEST_SAVE)
+
+
+func test_reset_layout() -> void:
+	for size in [Vector2(384, 216), Vector2(468, 216), Vector2(320, 216)]:
+		for safe in [Vector4.ZERO, Vector4(24, 0, 24, 11)]:
+			var r := MainMenu.button_rects(size, safe)
+			var b: Rect2 = r[MainMenu.RESET]
+			var usable := Rect2(safe.x, safe.y, size.x - safe.x - safe.z, size.y - safe.y - safe.w)
+			assert_true(usable.encloses(b), "dentro da área segura %s %s" % [size, safe])
+			assert_false(b.intersects(r[&"test_room"]) or b.intersects(r[&"campaign"]), "não cobre os outros")
+			assert_true(b.end.y <= size.y - safe.w - 16.0, "não cobre a dica")
+			assert_true(PixelFont.measure(UiText.t("menu.reset")) <= b.size.x - 8, "rótulo cabe")
+			var c := MainMenu.confirm_rects(size, safe)
+			var box: Rect2 = c[&"box"]
+			assert_true(usable.encloses(box), "caixa dentro")
+			for o in [MainMenu.YES, MainMenu.NO]:
+				assert_true(box.encloses(c[o]), "botão na caixa")
+				assert_true((c[o] as Rect2).size.y >= 32, "grande para o polegar")
+			assert_false((c[MainMenu.YES] as Rect2).intersects(c[MainMenu.NO]))

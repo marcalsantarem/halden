@@ -4,6 +4,9 @@ extends Control
 ## sistemas) e CAMPANHA (o mundo do M3). Toque, clique, teclado (setas/WASD + Enter/Espaço) e
 ## controle (direcional + A). Sem a cena da campanha no projeto, o botão mostra EM BREVE e não
 ## faz nada.
+## T-106: com save da campanha, um terceiro botão menor, REINICIAR SAVE, embaixo; pede
+## confirmação (APAGAR O PROGRESSO? SIM / NÃO; NÃO de partida, Esc também nega) e apaga o
+## arquivo do save (baú e estado do mundo vão nele). Sem save, o botão some.
 
 const SCENE_TEST_ROOM := "res://src/core/sala_teste.tscn"
 const SCENE_CAMPAIGN := "res://src/core/campanha.tscn"
@@ -17,6 +20,13 @@ const BTN_MAX := Vector2(150, 52)
 const BTN_GAP := 16.0
 const SIDE_PAD := 12.0
 const SOON_FLASH_S := 1.2
+const RESET := &"reset"
+const RESET_W := 150.0
+const RESET_H := 26.0
+const ASK_W := 220.0
+const ASK_H := 96.0
+const YES := &"yes"
+const NO := &"no"
 
 var campaign_scene := SCENE_CAMPAIGN  # trocável nos testes
 var selected := 0
@@ -25,6 +35,11 @@ var safe := Vector4.ZERO
 var touch_mode := false
 var soon_t := 0.0
 var _last_win := Vector2.ZERO
+var save_path := PrologueFlow.SAVE_PATH  # trocável nos testes
+var has_save := false
+var confirming := false
+var confirm_yes := false  # foco na confirmação (NÃO de partida)
+var size_override := Vector2.ZERO  # testes fora da árvore
 
 @onready var rotate_overlay: Control = get_node_or_null(^"Rotate")
 
@@ -35,6 +50,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	touch_mode = DisplayServer.is_touchscreen_available()
 	UiText.load_locale()
+	refresh_save()
 	get_tree().paused = false
 	_on_resize()
 
@@ -50,6 +66,20 @@ func campaign_available() -> bool:
 	return ResourceLoader.exists(campaign_scene)
 
 
+## Relê se há save da campanha (mesma regra do CONTINUAR da campanha).
+func refresh_save() -> void:
+	has_save = CampaignWorld.has_save(save_path)
+	selected = mini(selected, options().size() - 1)
+
+
+## Botões do menu na ordem do teclado: REINICIAR SAVE só com save.
+func options() -> Array[StringName]:
+	var out := OPTIONS.duplicate()
+	if has_save:
+		out.append(RESET)
+	return out
+
+
 func scene_for(option: StringName) -> String:
 	if option == &"test_room":
 		return SCENE_TEST_ROOM
@@ -62,6 +92,11 @@ func scene_for(option: StringName) -> String:
 func choose(option: StringName) -> bool:
 	if pending_scene != "":
 		return false
+	if option == RESET:
+		if has_save:
+			confirming = true
+			confirm_yes = false
+		return false
 	var path := scene_for(option)
 	if path == "":
 		soon_t = SOON_FLASH_S
@@ -73,7 +108,21 @@ func choose(option: StringName) -> bool:
 
 
 func move_selection(step: int) -> void:
-	selected = posmod(selected + step, OPTIONS.size())
+	selected = posmod(selected + step, options().size())
+
+
+## Resposta da confirmação: SIM apaga o save (mesma função do fim do prólogo) e o menu se
+## atualiza; NÃO só fecha. Retorna se apagou.
+func answer_reset(yes: bool) -> bool:
+	if not confirming:
+		return false
+	confirming = false
+	if not yes:
+		return false
+	SaveState.delete_file(save_path)
+	refresh_save()
+	selected = OPTIONS.find(&"campaign")
+	return true
 
 
 ## Retângulos dos botões (px da tela), lado a lado e centralizados dentro da área segura.
@@ -86,15 +135,46 @@ static func button_rects(size: Vector2, p_safe := Vector4.ZERO) -> Dictionary:
 	var h := minf(BTN_MAX.y, (bottom - top) * 0.3)
 	var cx := (left + right) / 2.0
 	var y := roundf(top + (bottom - top) * 0.52 - h / 2.0)
+	var rw := minf(RESET_W, right - left)
+	var ry := roundf(y + h + (bottom - y - h - RESET_H - 20.0) / 2.0)  # entre os botões e a dica
 	return {
 		&"test_room": Rect2(roundf(cx - BTN_GAP / 2.0 - w), y, roundf(w), roundf(h)),
 		&"campaign": Rect2(roundf(cx + BTN_GAP / 2.0), y, roundf(w), roundf(h)),
+		RESET: Rect2(roundf(cx - rw / 2.0), ry, roundf(rw), RESET_H),
+	}
+
+
+## Caixa da confirmação e os botões SIM (esquerda) / NÃO (direita), centrados na área segura.
+static func confirm_rects(size: Vector2, p_safe := Vector4.ZERO) -> Dictionary:
+	var left := p_safe.x + SIDE_PAD
+	var right := size.x - p_safe.z - SIDE_PAD
+	var top := p_safe.y
+	var bottom := size.y - p_safe.w
+	var bw := minf(ASK_W, right - left)
+	var bh := minf(ASK_H, bottom - top - 8.0)
+	var box := Rect2(roundf((left + right - bw) / 2.0), roundf((top + bottom - bh) / 2.0), roundf(bw), roundf(bh))
+	var w := minf(80.0, (box.size.x - 3.0 * BTN_GAP) / 2.0)
+	var h := 32.0
+	var y := box.end.y - h - 10.0
+	var cx := box.get_center().x
+	return {
+		&"box": box,
+		YES: Rect2(roundf(cx - BTN_GAP / 2.0 - w), y, roundf(w), h),
+		NO: Rect2(roundf(cx + BTN_GAP / 2.0), y, roundf(w), h),
 	}
 
 
 func option_at(pos: Vector2) -> StringName:
 	var rects := button_rects(_size(), safe)
-	for o in rects:
+	for o in options():
+		if (rects[o] as Rect2).grow(2).has_point(pos):
+			return o
+	return &""
+
+
+func confirm_at(pos: Vector2) -> StringName:
+	var rects := confirm_rects(_size(), safe)
+	for o in [YES, NO]:
 		if (rects[o] as Rect2).grow(2).has_point(pos):
 			return o
 	return &""
@@ -102,10 +182,16 @@ func option_at(pos: Vector2) -> StringName:
 
 ## Toque/clique no ponto: escolhe o botão tocado. Retorna se acertou um botão.
 func press_at(pos: Vector2) -> bool:
+	if confirming:
+		var c := confirm_at(pos)
+		if c == &"":
+			return true  # toque fora da caixa não faz nada, mas é do menu
+		answer_reset(c == YES)
+		return true
 	var o := option_at(pos)
 	if o == &"":
 		return false
-	selected = OPTIONS.find(o)
+	selected = options().find(o)
 	choose(o)
 	return true
 
@@ -120,12 +206,19 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton:
 		handled = event.pressed and event.button_index == MOUSE_BUTTON_LEFT and press_at(event.position)
 	elif event is InputEventMouseMotion:
-		var o := option_at(event.position)
-		if o != &"":
-			selected = OPTIONS.find(o)
+		if confirming:
+			var c := confirm_at(event.position)
+			if c != &"":
+				confirm_yes = c == YES
+		else:
+			var o := option_at(event.position)
+			if o != &"":
+				selected = options().find(o)
 		handled = false
 	elif event.is_echo():
 		handled = false
+	elif confirming:
+		handled = _confirm_key(event)
 	elif event.is_action_pressed(&"ui_left") or event.is_action_pressed(&"move_left") \
 			or event.is_action_pressed(&"ui_up") or event.is_action_pressed(&"move_up"):
 		touch_mode = false
@@ -137,11 +230,27 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"ui_accept") or event.is_action_pressed(&"confirm") \
 			or event.is_action_pressed(&"interact"):
 		touch_mode = false
-		choose(OPTIONS[selected])
+		choose(options()[selected])
 	else:
 		handled = false
 	if handled:
 		get_viewport().set_input_as_handled()
+
+
+## Teclado/controle na confirmação: esquerda/direita trocam SIM/NÃO, Enter responde, Esc nega.
+func _confirm_key(event: InputEvent) -> bool:
+	touch_mode = false
+	if event.is_action_pressed(&"ui_left") or event.is_action_pressed(&"move_left") \
+			or event.is_action_pressed(&"ui_right") or event.is_action_pressed(&"move_right"):
+		confirm_yes = not confirm_yes
+	elif event.is_action_pressed(&"ui_cancel"):
+		answer_reset(false)
+	elif event.is_action_pressed(&"ui_accept") or event.is_action_pressed(&"confirm") \
+			or event.is_action_pressed(&"interact"):
+		answer_reset(confirm_yes)
+	else:
+		return false
+	return true
 
 
 func _on_resize() -> void:
@@ -156,6 +265,8 @@ func _on_resize() -> void:
 
 
 func _size() -> Vector2:
+	if size_override != Vector2.ZERO:
+		return size_override
 	return get_viewport_rect().size if is_inside_tree() else Vector2(384, 216)
 
 
@@ -166,13 +277,41 @@ func _draw() -> void:
 	var rects := button_rects(s, safe)
 	var title_y := maxf(safe.y + 8.0, (rects[OPTIONS[0]] as Rect2).position.y - 58.0)
 	PixelFont.draw_centered(self, cx, title_y, UiText.t("menu.title"), TITLE_COLOR, 4)
-	for i in OPTIONS.size():
-		_draw_button(OPTIONS[i], rects[OPTIONS[i]], i == selected and not touch_mode)
+	var opts := options()
+	for i in opts.size():
+		_draw_button(opts[i], rects[opts[i]], i == selected and not touch_mode and not confirming)
 	var hint := UiText.t("menu.hint_touch") if touch_mode else UiText.t("menu.hint_pc")
 	PixelFont.draw_centered(self, cx, s.y - safe.w - 14.0, hint, DIM)
+	if confirming:
+		_draw_confirm(s)
+
+
+func _draw_confirm(s: Vector2) -> void:
+	draw_rect(Rect2(Vector2.ZERO, s), Color(BG, 0.85))
+	var r := confirm_rects(s, safe)
+	var box: Rect2 = r[&"box"]
+	draw_rect(box, Color(0.07, 0.07, 0.08))
+	draw_rect(box, TITLE_COLOR, false, 1.0)
+	var cx := box.get_center().x
+	var ask := UiText.t("menu.reset_ask")
+	var sc := 2 if PixelFont.measure(ask, 2) <= box.size.x - 12.0 else 1
+	PixelFont.draw_centered(self, cx, box.position.y + 10.0, ask, TEXT, sc)
+	PixelFont.draw_centered(self, cx, box.position.y + 14.0 + PixelFont.LINE_H * sc, UiText.t("menu.reset_sub"), DIM)
+	for o in [YES, NO]:
+		var b: Rect2 = r[o]
+		var focused: bool = (o == YES) == confirm_yes and not touch_mode
+		draw_rect(b, Color(0.12, 0.11, 0.1) if focused else Color(0.07, 0.07, 0.08))
+		draw_rect(b, TEXT if focused else Color(TEXT, 0.55), false, 2.0 if focused else 1.0)
+		var label := UiText.t("menu.yes" if o == YES else "menu.no")
+		PixelFont.draw_centered(self, b.get_center().x, b.get_center().y - 9.0, label, TEXT, 2)
 
 
 func _draw_button(option: StringName, r: Rect2, focused: bool) -> void:
+	if option == RESET:
+		draw_rect(r, Color(0.12, 0.11, 0.1) if focused else Color(0.07, 0.07, 0.08))
+		draw_rect(r, TITLE_COLOR if focused else Color(TITLE_COLOR, 0.6), false, 2.0 if focused else 1.0)
+		PixelFont.draw_centered(self, r.get_center().x, r.get_center().y - 4.5, UiText.t("menu.reset"), TEXT)
+		return
 	var on := scene_for(option) != ""
 	draw_rect(r, Color(0.12, 0.11, 0.1) if focused else Color(0.07, 0.07, 0.08))
 	var edge := TEXT if focused else Color(TEXT, 0.55)
