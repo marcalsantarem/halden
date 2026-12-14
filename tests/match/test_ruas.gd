@@ -229,3 +229,46 @@ func test_ruas_reach_and_bypass() -> void:
 	for id in ["carro_policia", "porta_igreja", "bilhete_igreja"] + FAMILIES.map(func(f): return BACK_DOORS.get(f, "porta_" + f)):
 		var c: Variant = by[id]["celula"] if by[id].has("celula") else [by[id]["cell"].x, by[id]["cell"].y]
 		assert_true(_stand(safe, _center(c), start) != Vector2.INF, "contorna os infectados até " + id)
+
+
+## T-104 (decisão 61): recursos do Ato I somando todos os mapas = meta de combate_ato1.json
+## "supply_act1" (36 balas, 3 curativos, 1 kit). Nas ruas, nada antes do 1º grupo além da
+## pistola: todo outro item fica mais longe da chegada, andando, que a viatura.
+func test_ruas_supply_act1() -> void:
+	var ammo := 0
+	var bandages := 0
+	var kits := 0
+	var dir := DirAccess.open(WorldMap.DIR)
+	for f: String in dir.get_files():
+		if not f.ends_with(".json") or f.begins_with("teste_"):
+			continue
+		var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(WorldMap.DIR + f))
+		for d: Dictionary in raw.get("interacoes", []):
+			if String(d.get("tipo", "")) != "item":
+				continue
+			match String(d.get("item", "")):
+				"pistola":
+					ammo += int(d.get("balas", Interactions.PISTOL_AMMO))
+				"balas":
+					ammo += int(d.get("balas", Interactions.AMMO_PICKUP))
+				"curativo":
+					bandages += 1
+				"kit":
+					kits += 1
+	var supply: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/combate_ato1.json"))["supply_act1"]
+	assert_eq(ammo, int(supply["ammo"]), "balas no Ato I")
+	assert_eq(bandages, int(supply["bandage"]), "curativos no Ato I")
+	assert_eq(kits, int(supply["medkit"]), "kits no Ato I")
+	var m := _map()
+	var nav := _nav(m)
+	var start := m.entry_point("posto")
+	var by := _by_id(m)
+	var car_len := _path_len(nav, start, _stand(nav, _center(by["carro_policia"]["celula"]), start))
+	var n := 0
+	for d in m.interactions:
+		if String(d.get("tipo", "")) != "item" or d["id"] == "carro_policia":
+			continue
+		n += 1
+		var p := _stand(nav, _center(d["celula"]), start)
+		assert_true(_path_len(nav, start, p) > car_len, "depois da viatura: " + String(d["id"]))
+	assert_true(n >= 3, "pátios com munição (%d)" % n)

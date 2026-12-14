@@ -200,6 +200,22 @@ func test_igreja_map_data() -> void:
 			on_piece = on_piece or (p["box"] as Rect2).grow(1.0).has_point(c)
 	assert_true(on_piece, "interação sobre a peça do baú")
 	assert_eq(m.room_at(_center(bau["celula"])), "sacristia", "baú na sacristia")
+	# T-104 (decisão 61): kit e balas na sacristia; salvar à mão diante do altar (tipo da T-105).
+	var kit_it: Dictionary = by.get("armario_sacristia", {})
+	assert_eq([kit_it.get("tipo"), kit_it.get("item")], ["item", "kit"])
+	assert_false(inter.lines(String(kit_it.get("fala", ""))).is_empty(), "fala do kit")
+	var ammo: Dictionary = by.get("mesa_sacristia", {})
+	assert_eq([ammo.get("tipo"), ammo.get("item"), ammo.get("balas")], ["item", "balas", 4.0])
+	for d: Dictionary in [kit_it, ammo]:
+		assert_eq(m.room_at(_center(d["celula"])), "sacristia", "na sacristia: " + String(d["id"]))
+	var save: Dictionary = by.get("salvar_igreja", {})
+	assert_eq(save.get("tipo"), "salvar")
+	assert_eq(m.room_at(_center(save["celula"])), "presbiterio", "salvar no presbitério")
+	var altar := Vector2.INF
+	for p in m.pieces:
+		if String(p["peca"]).begins_with("altar_x"):
+			altar = (p["box"] as Rect2).get_center()
+	assert_true(altar.distance_to(_center(save["celula"])) < 3 * 16.0, "salvar perto do altar")
 	# Fim do Ato I: colchonete = trilha para o fim, com as falas da primeira noite.
 	var bed: Dictionary = by.get("dormir_igreja", {})
 	assert_eq([bed.get("tipo"), bed.get("destino"), bed.get("fala")], ["trilha", CampaignWorld.END, END_LINES])

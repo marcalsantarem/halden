@@ -159,6 +159,7 @@
   "interacoes": [
     {"id": "reclamacao_agua", "celula": [3, 2], "tipo": "documento", "documento": "reclamacao_agua"},
     {"id": "resposta_agua", "celula": [8, 5], "tipo": "documento", "documento": "resposta_agua"},
+    {"id": "remedios_strand", "celula": [12, 2], "tipo": "item", "item": "curativo", "fala": "curativo_achado"},
     {"id": "saida", "celula": [3, 9], "tipo": "porta", "destino": "ruas", "entrada": "casa_strand"}
   ]
 }

@@ -219,7 +219,7 @@ func test_casas_4_7_maps_data() -> void:
 			for p in (maps[id] as WorldMap).pieces:
 				found = found or String(p["peca"]).begins_with(k)
 			assert_true(found, "%s: %s" % [id, k])
-	# Documentos da água nos Strand; itens raros (decisão 59): no máximo um por casa, só balas no Dunn.
+	# Documentos da água nos Strand; itens (decisões 59 e 61): no máximo um por casa.
 	var docs := {}
 	var items := {}
 	for id: String in HOUSES:
@@ -236,7 +236,11 @@ func test_casas_4_7_maps_data() -> void:
 					assert_true([String(Interactions.ITEM_BANDAGE), String(Interactions.ITEM_AMMO)].has(String(d.get("item"))), "curativo ou balas")
 					assert_true(int(d.get("balas", 0)) <= 3, "pouco")
 		assert_true(n <= 1, id + ": no máximo um item")
-	assert_eq(items.keys(), ["casa_dunn"], "só o Dunn tem item")
+	# T-104 (decisão 61): balas no Fenwick (cima), Quill e Dunn; curativo nos Strand.
+	var got := {}
+	for id: String in items:
+		got[id] = String((items[id] as Dictionary).get("item"))
+	assert_eq(got, {"casa_fenwick": "balas", "casa_strand": "curativo", "casa_quill": "balas", "casa_dunn": "balas"})
 	assert_eq(docs.get("reclamacao_agua"), "casa_strand", "carta na mesa dos Strand")
 	assert_eq(docs.get("resposta_agua"), "casa_strand", "resposta na cômoda dos Strand")
 	assert_eq(CampaignWorld.documents_total(), 16, "documentos já contados nos textos das ruas")
@@ -295,6 +299,9 @@ func test_walk_houses_4_7() -> void:
 	var nav := _nav_of(world.map)
 	_visit(world, nav, "reclamacao_agua")
 	_visit(world, nav, "resposta_agua")
+	var bandages: int = world.player.bandages
+	_visit(world, nav, "remedios_strand")
+	assert_eq(world.player.bandages, bandages + 1, "T-104: curativo nos remédios do menino")
 	assert_true(world.interactions.docs_read.has(&"reclamacao_agua"), "leu a carta")
 	assert_true(world.interactions.docs_read.has(&"resposta_agua"), "leu a resposta")
 	main = _through_door(main, "ruas")

@@ -184,6 +184,9 @@
   ],
   "interacoes": [
     {"id": "bau_igreja", "celula": [14, 4], "tipo": "bau"},
+    {"id": "armario_sacristia", "celula": [13, 0], "tipo": "item", "item": "kit", "fala": "kit_sacristia"},
+    {"id": "mesa_sacristia", "celula": [15, 0], "tipo": "item", "item": "balas", "balas": 4, "fala": "carro_policia_balas"},
+    {"id": "salvar_igreja", "celula": [6, 1], "tipo": "salvar"},
     {"id": "dormir_igreja", "celula": [13, 8], "tipo": "trilha", "fala": "primeira_noite_1+primeira_noite_2+primeira_noite_3", "destino": "fim"},
     {"id": "saida", "celula": [6, 19], "tipo": "porta", "destino": "ruas", "entrada": "igreja"}
   ]

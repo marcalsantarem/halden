@@ -234,6 +234,7 @@ def ruas():
     m.put('vasos_flores_x', 44, 21)
     m.put('arbusto_jardim', 46, 18)
     m.put('cortador_grama_x', 48, 23)
+    it('cortador_holm', (48, 23), 'item', item='balas', balas=3, fala='carro_policia_balas')  # T-104
     for k, (i, j) in enumerate(((2, 3), (8, 2), (18, 4), (26, 3), (30, 8), (44, 4), (50, 2), (52, 10), (28, 18), (52, 20))):
         m.put(('arvore_c', 'arvore_a', 'pinheiro_b', 'arvore_d')[k % 4], i, j)
     for k, (i, j) in enumerate(((24, 22), (30, 24), (46, 25), (1, 18))):
@@ -324,6 +325,7 @@ def ruas():
     m.put('galoes_agua_x', 33, 47)
     m.put('mesa_jardim', 38, 46)
     m.put('churrasqueira_tijolo_x', 42, 48)
+    it('churrasqueira_strand', (42, 48), 'item', item='balas', balas=3, fala='carro_policia_balas')  # T-104
     B.cerca_x('cerca_ripas_x', yb, 26, 50, {34: 'cerca_ripas_portao_x'}, fim='cerca_ripas_fim_x')
     B.cerca_y('cerca_ripas_y', 26, yb, MOI - 2)
     B.cerca_y('cerca_ripas_y', 50, yb, MOI - 2)
@@ -343,6 +345,7 @@ def ruas():
     for nome, i, j in (('caixas_pilha', 78, 60), ('caixa_papelao', 80, 61), ('caixas_pilha', 81, 63),
                        ('caixa_papelao', 77, 64)):
         m.put(nome, i, j)
+    it('caixas_fenwick', (81, 63), 'item', item='balas', balas=3, fala='carro_policia_balas')  # T-104
     m.put('caixa_correio_x', 76, MOI - 1)
     it('correio_fenwick', (76, MOI - 1), 'fala', fala='placa:ruas.casa_fenwick')
     m.put('lixeira_rodas_azul', 83, 60)
@@ -369,6 +372,7 @@ def ruas():
     m.ground('chao_caminho', 114, 61, 115, MOI)
     m.put('varal_uniforme_x', 108, 46)
     m.put('casinha_cachorro_x', 118, 46)
+    it('casinha_dunn', (118, 46), 'item', item='balas', balas=3, fala='carro_policia_balas')  # T-104
     m.put('lixeira_rodas_cinza', 119, 58)
     m.put('lixeira_rodas_tombada_x', 108, 62)
     m.put('caixa_correio_x', 116, MOI - 1)

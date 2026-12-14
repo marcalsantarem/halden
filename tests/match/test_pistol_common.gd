@@ -338,3 +338,11 @@ func test_campaign_spawns_commons_and_saves_death() -> void:
 	CampaignWorld.pending = {}
 	p.free()
 	main.free()
+
+
+func test_medkit_item_adds_to_player() -> void:
+	_run(func():
+		var p := room.player
+		var before: int = p.medkits
+		Interactions.give_item(&"kit", p)
+		assert_eq(p.medkits, before + 1, "T-104: kit soma em medkits"))

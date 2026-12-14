@@ -119,6 +119,7 @@ def aldin():
     m.put('bau_brinquedos_x', 13, 9)
     m.put('decal_brinquedos_quarto', 11, 9)
     m.lights.append({'tipo': 'lampada', 'celula': [5, 8]})
+    m.it('gaveta_aldin', (9, 0), 'item', item='balas', balas=3, fala='carro_policia_balas')  # T-104
     m.entries.append({'id': 'porta', 'celula': [6.5, H - 2.5], 'dir': 'n', 'fala': 'casa_aberta'})
     m.door_out('saida', (6, H - 1), 'ruas', 'casa_aldin')
     return m.data('Casa dos Aldin por dentro (T-097; decisões 44 e 56): casa azul térrea; cozinha com os desenhos '
@@ -229,6 +230,7 @@ def holm_cima():
     m.put('decal_papeis', 9, 7)
     m.put('decal_tapete_oval', 2, 9)
     m.put('decal_sujeira', 8, 2)
+    m.it('armario_holm', (2, 0), 'item', item='curativo', fala='curativo_achado')  # T-104: armário da pia
     return m.data('Casa do Sr. Holm, andar de cima (T-097): banheiro, corredor com o vão da escada, o quarto dele '
                   '(cama de casal, retratos, guarda-roupa) e o quarto de costura da esposa. '
                   'Gerado por scripts/mundo/gerar_casas.py (T-097).', EXTRA)
@@ -452,6 +454,7 @@ def fenwick_cima():
     m.put('decal_brinquedos_quarto', 10, 8)
     m.put('caixa_papelao', 8, 10)
     m.put('quadros_familia_x', 10, J, fora_de=back)
+    m.it('guarda_roupa_fenwick', (3, J), 'item', item='balas', balas=3, fala='carro_policia_balas')  # T-104
     return m.data('Casa dos Fenwick, andar de cima (T-098): banheiro, corredor com o vão da escada, quarto do '
                   'casal (colchão no chão, cama ainda não montada, caixas) e o quarto do bebê (berço montado, '
                   'trocador, poltrona). Gerado por scripts/mundo/gerar_casas.py (T-098).', EXTRA_98)
@@ -514,6 +517,7 @@ def quill():
     m.put('planta_costela', 11, 9)
     m.put('decal_papeis', 8, 6)
     m.lights.append({'tipo': 'lampada', 'celula': [5, 7]})
+    m.it('gaveta_quill', (8, 0), 'item', item='balas', balas=2, fala='carro_policia_balas')  # T-104
     m.entries.append({'id': 'porta', 'celula': [3.5, H - 2.5], 'dir': 'n', 'fala': 'casa_silencio'})
     m.door_out('saida', (3, H - 1), 'ruas', 'casa_quill')
     return m.data('Casa da professora Marta Quill por dentro (T-098; decisões 44 e 56): chalé todo em lambri; '
@@ -651,6 +655,7 @@ def strand():
     m.lights.append({'tipo': 'lampada', 'celula': [4, 7]})
     m.it('reclamacao_agua', (3, 2), 'documento', documento='reclamacao_agua')
     m.it('resposta_agua', (8, J), 'documento', documento='resposta_agua')
+    m.it('remedios_strand', (12, 2), 'item', item='curativo', fala='curativo_achado')  # T-104
     m.entries.append({'id': 'porta', 'celula': [3.5, H - 2.5], 'dir': 'n', 'fala': 'casa_silencio'})
     m.door_out('saida', (3, H - 1), 'ruas', 'casa_strand')
     return m.data('Casa dos Strand por dentro (T-098; decisões 44 e 56): térrea de reboco; cozinha com o filtro '

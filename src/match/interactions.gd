@@ -59,6 +59,7 @@ const LINE_BED := "cama"
 const ITEM_CROWBAR := &"pe_de_cabra"
 ## T-086: curativo da gaveta do caixa do posto (decisão 50): +1 em player.bandages.
 const ITEM_BANDAGE := &"curativo"
+const ITEM_MEDKIT := &"kit"  # T-104: kit de primeiros socorros (soma em player.medkits)
 const WEAPON_CROWBAR := &"crowbar"
 ## T-099: pistola do carro de polícia e munição avulsa.
 const ITEM_PISTOL := &"pistola"
@@ -216,6 +217,8 @@ static func give_item(item: StringName, player: Node, amount := -1) -> void:
 		player.set_flashlight(true)
 	elif item == ITEM_BANDAGE:
 		player.bandages += 1
+	elif item == ITEM_MEDKIT:
+		player.medkits += 1
 	elif item == ITEM_PISTOL:
 		player.add_weapon(WEAPON_PISTOL)
 		player.equip(WEAPON_PISTOL)

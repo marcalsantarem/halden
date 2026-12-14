@@ -138,6 +138,7 @@
   "solidos": [],
   "luzes": [],
   "interacoes": [
-    {"id": "escada", "celula": [5, 2], "tipo": "porta", "destino": "casa_holm", "entrada": "escada"}
+    {"id": "escada", "celula": [5, 2], "tipo": "porta", "destino": "casa_holm", "entrada": "escada"},
+    {"id": "armario_holm", "celula": [2, 0], "tipo": "item", "item": "curativo", "fala": "curativo_achado"}
   ]
 }

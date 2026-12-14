@@ -143,6 +143,7 @@
   "solidos": [],
   "luzes": [],
   "interacoes": [
-    {"id": "escada", "celula": [6, 2], "tipo": "porta", "destino": "casa_fenwick", "entrada": "escada"}
+    {"id": "escada", "celula": [6, 2], "tipo": "porta", "destino": "casa_fenwick", "entrada": "escada"},
+    {"id": "guarda_roupa_fenwick", "celula": [3, 5], "tipo": "item", "item": "balas", "balas": 3, "fala": "carro_policia_balas"}
   ]
 }

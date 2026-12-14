@@ -4,6 +4,8 @@
     "carro_policia_ver": ["Viatura. Porta do motorista aberta.", "Sirene apagada. Rádio mudo."],
     "carro_policia_pistola": ["Uma pistola no porta-luvas.", "Nunca segurei uma de verdade."],
     "carro_policia_balas": ["Pouca munição. Cada tiro conta."],
+    "curativo_achado": ["Um curativo. Guardo comigo."],
+    "kit_sacristia": ["Um kit de primeiros socorros.", "Deixaram para quem viesse depois."],
     "infectados_grupo_ver": ["Gente no meio da rua. Parada.", "Não são pessoas. Não mais."],
     "infectados_grupo_depois": ["Eram vizinhos. Tinham nome.", "Barulho atrai os outros."],
     "casa_aberta": ["Porta destrancada. Saíram correndo."],

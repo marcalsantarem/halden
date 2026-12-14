@@ -229,6 +229,7 @@ func test_casas_maps_data() -> void:
 					assert_true([String(Interactions.ITEM_BANDAGE), String(Interactions.ITEM_AMMO)].has(String(d.get("item"))), "curativo ou balas")
 					assert_true(int(d.get("balas", 0)) <= 3, "pouco")
 		assert_true(items <= 1, id + ": no máximo um item")
+		assert_eq(items, 1, id + ": um item (T-104, decisão 61)")
 	assert_eq(docs.get("agenda_holm"), "casa_holm", "agenda do Holm na mesa da sala")
 	assert_eq(CampaignWorld.documents_total(), 16, "agenda já contada nos textos das ruas")
 	# Alcance andando: de cada entrada, todas as interações e portas.
@@ -265,6 +266,9 @@ func test_walk_houses() -> void:
 	assert_true(world.map.interior)
 	assert_eq(_line(world), world.interactions.lines("casa_aberta")[0])
 	_close(world)
+	var reserve0: int = world.player.reserve
+	_visit(world, _nav_of(world.map), "gaveta_aldin")
+	assert_eq(world.player.reserve, reserve0 + 3, "T-104: três balas no criado-mudo")
 	main = _through_door(main, "ruas")
 	world = main.get_node("Campaign")
 	assert_eq(world.map_id(), "ruas")
@@ -286,6 +290,10 @@ func test_walk_houses() -> void:
 	world = main.get_node("Campaign")
 	assert_eq(world.map_id(), "casa_holm_cima")
 	assert_true(world.player.position.distance_to(world.map.entry_point("escada")) < 1.0, "chega no topo da escada")
+	var bandages: int = world.player.bandages
+	r = _visit(world, _nav_of(world.map), "armario_holm")
+	assert_eq(r.get("lines"), world.interactions.lines("curativo_achado"))
+	assert_eq(world.player.bandages, bandages + 1, "T-104: curativo no banheiro")
 	main = _through_door(main, "casa_holm")
 	world = main.get_node("Campaign")
 	assert_eq(world.map_id(), "casa_holm")

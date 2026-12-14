@@ -165,6 +165,7 @@
     {"tipo": "lampada", "celula": [5, 8]}
   ],
   "interacoes": [
+    {"id": "gaveta_aldin", "celula": [9, 0], "tipo": "item", "item": "balas", "balas": 3, "fala": "carro_policia_balas"},
     {"id": "saida", "celula": [6, 10], "tipo": "porta", "destino": "ruas", "entrada": "casa_aldin"}
   ]
 }

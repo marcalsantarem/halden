@@ -142,6 +142,7 @@
     {"tipo": "lampada", "celula": [5, 7]}
   ],
   "interacoes": [
+    {"id": "gaveta_quill", "celula": [8, 0], "tipo": "item", "item": "balas", "balas": 2, "fala": "carro_policia_balas"},
     {"id": "saida", "celula": [3, 9], "tipo": "porta", "destino": "ruas", "entrada": "casa_quill"}
   ]
 }
