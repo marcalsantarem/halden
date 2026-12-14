@@ -125,7 +125,7 @@
 | T-117 | Limpeza: fala `igreja_ver` e "fôlego" no doc de combate (tam. P) | M7 | AG06 + AG04 | feita |
 | T-118 | GDD do M7 (tam. P) | M7 | AG04 | feita |
 | T-119 | Validação enxuta do M7 (decisão 54) (tam. P; última) | M7 | AG03 | feita |
-| T-120 | Brilho em itens e pontos de interesse (estilo clássico) (tam. P) | M7 | AG01 | em andamento |
+| T-120 | Brilho em itens e pontos de interesse (estilo clássico) (tam. P) | M7 | AG01 | feita |
 
 ## Fora de marco
 | T-037 | Tela deslocada no iPhone com o app instalado (PWA): faixa em cima e botões cortados (tam. P) | Fora de marco | AG07 | feita (confirmar no iPhone) |

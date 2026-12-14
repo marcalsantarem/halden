@@ -11,8 +11,14 @@ extends Node2D
 ## T-105: "salvar" grava o save e o checkpoint ali (contrato em interactions.gd).
 ## Fica no centro da célula, no grupo "interactable" (TestRoom.interactable_near acha o mais
 ## perto). Usar só avisa a sala (room.run_interaction); o efeito é da CAMPANHA (Interactions).
+## T-120 (decisão 66): os tipos de GLINT_KINDS ganham um Glint (brilho periódico) no _ready;
+## glints() diz se ainda brilha (item pego, documento lido e "forcar" feito apagam).
 
 const KINDS: Array[StringName] = [&"fala", &"documento", &"item", &"cama", &"trilha", &"forcar", &"bau", &"salvar"]
+## T-120: tipos que brilham (portas, trilhas, camas e falas não).
+const GLINT_KINDS: Array[StringName] = [&"item", &"documento", &"salvar", &"bau", &"forcar"]
+## T-120: tipos cujo brilho some depois de usados (salvar e baú brilham sempre).
+const GLINT_ONCE: Array[StringName] = [&"item", &"documento", &"forcar"]
 
 var id: StringName = &""
 var kind: StringName = &"fala"
@@ -53,6 +59,22 @@ static func from_dict(d: Dictionary, cell_px := 16.0) -> Interactable:
 
 func _ready() -> void:
 	add_to_group(&"interactable")
+	if GLINT_KINDS.has(kind):
+		Glint.attach(self, id)
+
+
+## T-120: ainda brilha? Item pego, documento lido (aqui ou já nas Interactions da sala) e
+## "forcar" feito não; fora do horário (so_dia/so_noite) também não.
+func glints() -> bool:
+	if not GLINT_KINDS.has(kind):
+		return false
+	if GLINT_ONCE.has(kind) and used:
+		return false
+	if kind == &"documento" and document != &"" and room != null:
+		var inter: Variant = room.get(&"interactions")
+		if inter is Interactions and (inter as Interactions).docs_read.has(document):
+			return false
+	return can_interact()
 
 
 ## "so_dia": só de dia (sala com night = false); "so_noite": só à noite.
