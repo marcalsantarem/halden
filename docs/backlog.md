@@ -109,6 +109,8 @@
 | T-104 | Recursos do Ato I (decisão 61): ~36 balas e 3 curativos + 1 kit no total, espalhados nas ruas, casas e igreja (tam. P) | M6 | AG07 | feita |
 | T-105 | Salvar à mão (decisão 61): interação `salvar` que grava o save/checkpoint com fala de confirmação; um ponto na igreja (tam. P) | M6 | AG01 | feita |
 | T-106 | Botão "REINICIAR SAVE" no menu inicial: confirma e apaga o save da campanha (pedido do dono) (tam. P) | M6 | AG02 | feita |
+| T-107 | Correções do qa-M6: fala do 1º grupo antes da emboscada (K1), salvar à mão não sobrescrito pelo autosave (K2), save dentro de casa sem perder itens (K3) (tam. P) | M6 | AG01 | em andamento |
+| T-108 | Correção do qa-M6 (K4): chegada no andar de cima longe do topo da escada nos sobrados (tam. P) | M6 | AG07 | em andamento |
 | T-103 | Validação enxuta do M6 (decisão 54) (tam. P; última) | M6 | AG03 | feita |
 
 ## Fora de marco
