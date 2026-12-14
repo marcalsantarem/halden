@@ -118,7 +118,7 @@
 | T-110 | Sistema de áudio: autoload com barramentos (Master, Efeitos, Ambiente, Música), sons ligados aos eventos do jogo, volume salvo (tam. M) | M7 | AG01 | feita |
 | T-111 | Menus: título, opções (volume, tamanho do texto, idioma), pausa e créditos (tam. M) | M7 | AG02 | feita |
 | T-112 | Tela "FIM DO ATO I" mantendo o save para o Ato II (decisão 62) (tam. P) | M7 | AG02 | feita |
-| T-113 | Tradução para inglês de textos e UI (tam. M) | M7 | AG06 | em andamento |
+| T-113 | Tradução para inglês de textos e UI (tam. M) | M7 | AG06 | feita |
 | T-114 | Celular: desempenho no mapa das ruas, PWA, revisão do toque (tam. M) | M7 | AG07 | feita (conferir no celular) |
 | T-115 | Equilíbrio: dano, vida, munição e dificuldade com a simulação (tam. M) | M7 | AG04 | feita |
 | T-116 | Animação de agachar (tam. P) | M7 | AG08 | feita |

@@ -76,6 +76,7 @@ func _ready() -> void:
 
 ## `abertura` de prologo_pt_BR.json.
 func load_texts(path := Interactions.TEXTS_PATH) -> void:
+	path = UiText.localized_path(path)  # T-113: idioma atual
 	var parsed: Variant = null
 	if FileAccess.file_exists(path):
 		parsed = JSON.parse_string(FileAccess.get_file_as_string(path))

@@ -172,6 +172,7 @@ func load_map(open_ids: Array = []) -> void:
 
 ## Falas e documentos de outro arquivo de textos (mapa) nas Interactions.
 static func add_texts(inter: Interactions, path: String) -> void:
+	path = UiText.localized_path(path)  # T-113: idioma atual
 	if not FileAccess.file_exists(path):
 		push_warning("Campanha: textos ausentes: " + path)
 		return

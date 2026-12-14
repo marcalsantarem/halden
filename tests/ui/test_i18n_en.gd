@@ -71,3 +71,15 @@ func test_switch_locale_and_fallback() -> void:
 	assert_eq(UiText.t("menu.campaign"), "CAMPANHA")
 	assert_eq(UiText.localized_path(DIR + "floresta_pt_BR.json"), DIR + "floresta_pt_BR.json")
 	assert_true(UiSettings.available_locales().has("en"), "seletor oferece o inglês")
+
+
+func test_game_texts_follow_locale() -> void:
+	UiText.load_locale("en")
+	var it := Interactions.load_file()
+	assert_eq(it.lines("inicio")[0], "Great. Road's closed.", "falas em inglês")
+	assert_eq(it.sign_text("placa:ruas.rua_tilias"), "Linden Street", "placas em inglês")
+	assert_false(ReadingState.load_docs().is_empty(), "documentos carregam em inglês")
+	UiText.load_locale(UiText.DEFAULT_LOCALE)
+	var pt := Interactions.load_file()
+	assert_eq(pt.lines("inicio")[0], "Ótimo. Estrada fechada.")
+	assert_eq(pt.sign_text("placa:ruas.rua_tilias"), "Rua das Tílias")

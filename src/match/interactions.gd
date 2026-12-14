@@ -93,6 +93,7 @@ var chest: Dictionary = {}
 
 
 static func load_file(path := TEXTS_PATH) -> Interactions:
+	path = UiText.localized_path(path)  # T-113: idioma atual
 	var it := Interactions.new()
 	var parsed: Variant = null
 	if FileAccess.file_exists(path):
@@ -125,7 +126,7 @@ func sign_text(key: String) -> String:
 		return ""
 	var file := rest.left(dot)
 	if not signs.has(file):
-		var path := SIGN_TEXTS_FMT % file
+		var path := UiText.localized_path(SIGN_TEXTS_FMT % file)  # T-113
 		var parsed: Variant = null
 		if FileAccess.file_exists(path):
 			parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
