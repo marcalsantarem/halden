@@ -131,7 +131,7 @@
 
 ## M8 — Demo do Ato I (v1.0.0)
 | T-123 | Créditos com "marcalsantarem" (decisão 67) (tam. P) | M8 | AG02 | feita |
-| T-124 | Limpeza técnica: pistola vem da viatura nos dados; aviso de memória vazada nos testes (tam. P) | M8 | AG07 | em andamento |
+| T-124 | Limpeza técnica: pistola vem da viatura nos dados; aviso de memória vazada nos testes (tam. P) | M8 | AG07 | feita |
 | T-125 | Capturas (6 a 8, PT e EN) e GIF curto do jogo (tam. P) | M8 | AG08 | feita |
 | T-126 | Trailer em vídeo de 30 a 60 s gravado do jogo, com música e texto (tam. M) | M8 | AG08 | a fazer |
 | T-127 | Textos da página de apresentação em PT e EN (tam. P) | M8 | AG06 | feita |

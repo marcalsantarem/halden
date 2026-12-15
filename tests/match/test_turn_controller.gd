@@ -698,7 +698,7 @@ func test_loadouts_act1_starts_empty() -> void:
 	assert_eq([player.bandages, player.medkits, player.mag, player.reserve], [0, 0, 0, 0])
 	assert_eq(player.weapons, [] as Array[StringName], "começa sem arma (decisão 28)")
 	assert_eq(player.equipped, &"")
-	assert_eq(data["supply_act1"]["weapons"], {"crowbar": "forest", "pistol": "station"})
+	assert_eq(data["supply_act1"]["weapons"], {"crowbar": "forest", "pistol": "police_car"})
 	_teardown()
 
 
