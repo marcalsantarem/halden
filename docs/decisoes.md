@@ -74,3 +74,5 @@ Regras do método (`modo_trabalho/`) mantêm a numeração do RuneSling e são c
 | 68 | Aviso de idade da demo | Decidido | Página da demo: "Terror, violência e sangue. Recomendado para maiores de 16 anos." | Dono, 2026-12-15 |
 | 69 | Material de divulgação | Aprovado | Capturas e GIF da T-125 aprovados. | Dono, 2026-12-15 |
 | 70 | Trailer e página da demo | Aprovado | Trailer (PT/EN), capa e página de apresentação (T-126, T-128) aprovados. | Dono, 2026-12-15 |
+| 71 | Plano do Ato II | Decidido | Ato II em 3 marcos: M9 centro e restaurantes; M10 delegacia e farmácia; M11 residências, escola, prefeitura e Sarah. Sarah aparece só no fim do ato; o corredor também só no fim. Infectado agachado e aprendizados ficam para depois. Começa na manhã na igreja, continuando o save do Ato I. | Dono, 2026-12-15 |
+| 72 | Definição do M9 (Centro) | Decidido | Só de dia. Centro com praça e 4 a 5 restaurantes/lojas exploráveis por dentro; uns 15 infectados. Novidades: faca de cozinha (arma branca) e pistas de que o surto começou antes da estrada fechar. Termina com uma pista que leva à delegacia (gancho do M10). | Dono, 2026-12-15 |
