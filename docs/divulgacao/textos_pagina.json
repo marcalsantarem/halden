@@ -1,0 +1,94 @@
+{
+  "pt_BR": {
+    "titulo": "ASHFORD",
+    "frase_efeito": "A estrada acabou. A cidade ainda está acordada.",
+    "selo_demo": "Demo gratuita do Ato I",
+    "descricao_curta": "Uma tempestade fecha a estrada às três da manhã. Do outro lado da mata, uma cidade vazia espera — e não está vazia.",
+    "descricao_longa": [
+      "Jonah Kerr é mecânico. Prometeu à filha que estaria no aniversário dela pela manhã. Com a rodovia fechada pela chuva, pega a estrada de Ashford. Um deslizamento o para diante de uma lanchonete sem luz, com pratos pela metade e ninguém lá dentro.",
+      "Ao meio-dia, a neblina cobre a floresta e o caminho de volta desaparece. A trilha leva a Ashford: carros largados, malas na calçada, portas abertas. Alguém pede ajuda no fundo de um posto. Não é ajuda que ele precisa.",
+      "Ashford é um survival horror isométrico em pixel art. Você não é herói. Explore, junte o pouco que encontrar e decida quando lutar, quando se esconder e quando correr. A noite está chegando."
+    ],
+    "destaques_titulo": "O que você encontra",
+    "destaques": [
+      "Combate por turnos no próprio cenário, sem troca de tela",
+      "Furtividade: agache, apague a lanterna, evite ser visto",
+      "Exploração de casas, ruas e mata, com mapa e inventário",
+      "Documentos e bilhetes que contam o que a cidade viveu",
+      "Em português e inglês"
+    ],
+    "controles_titulo": "Controles",
+    "controles_pc_titulo": "PC",
+    "controles_pc": [
+      "Andar: WASD ou setas · Correr: Shift · Agachar: C",
+      "Mirar: mouse · Atacar: clique esquerdo",
+      "Usar: E ou Espaço · Lanterna: F · Curar: Q · Recarregar: R",
+      "Inventário: I · Mapa: M · Pausa: Esc"
+    ],
+    "controles_toque_titulo": "Celular (paisagem)",
+    "controles_toque": [
+      "Joystick esquerdo: andar (na borda, correr)",
+      "Joystick direito: mirar; empurre além da metade para atacar",
+      "Botões na tela: USAR, AGACHAR, LUZ, CURA, ARMA, RECAR.",
+      "MENU, ITENS e MAPA no canto superior direito"
+    ],
+    "controles_combate": "No combate, cada ação é um botão na tela.",
+    "aviso_titulo": "Aviso de conteúdo",
+    "aviso_conteudo": "Terror, violência e sangue. Recomendado para maiores de 16 anos.",
+    "botao_jogar": "JOGAR",
+    "aviso_som": "Use fones. O som começa no primeiro toque ou clique.",
+    "creditos_titulo": "Créditos",
+    "creditos": [
+      "Um jogo de marcalsantarem",
+      "Feito com agentes de IA Claude",
+      "Feito com Godot"
+    ],
+    "idioma_alternar": "English"
+  },
+  "en": {
+    "titulo": "ASHFORD",
+    "frase_efeito": "The road ends here. The town is still awake.",
+    "selo_demo": "Free Act I demo",
+    "descricao_curta": "A storm closes the road at three in the morning. Past the woods, an empty town waits — and it is not empty.",
+    "descricao_longa": [
+      "Jonah Kerr is a mechanic. He promised his daughter he'd be at her birthday in the morning. With the highway closed by the rain, he takes the Ashford road. A landslide stops him outside a dark diner, plates half-eaten, no one inside.",
+      "By noon, fog covers the forest and the way back is gone. The trail leads to Ashford: abandoned cars, suitcases on the sidewalk, open doors. Someone calls for help at the back of a gas station. Help is not what he finds.",
+      "Ashford is an isometric pixel-art survival horror. You are no hero. Explore, gather what little you find, and decide when to fight, when to hide and when to run. Night is coming."
+    ],
+    "destaques_titulo": "What awaits you",
+    "destaques": [
+      "Turn-based combat right in the scene, no screen change",
+      "Stealth: crouch, turn off the flashlight, stay unseen",
+      "Explore houses, streets and woods, with map and inventory",
+      "Documents and notes that tell what the town went through",
+      "In English and Portuguese"
+    ],
+    "controles_titulo": "Controls",
+    "controles_pc_titulo": "PC",
+    "controles_pc": [
+      "Move: WASD or arrows · Run: Shift · Crouch: C",
+      "Aim: mouse · Attack: left click",
+      "Use: E or Space · Flashlight: F · Heal: Q · Reload: R",
+      "Inventory: I · Map: M · Pause: Esc"
+    ],
+    "controles_toque_titulo": "Mobile (landscape)",
+    "controles_toque": [
+      "Left stick: move (to the edge to run)",
+      "Right stick: aim; push past halfway to attack",
+      "On-screen buttons: USE, CROUCH, LIGHT, HEAL, WEAPON, RELOAD",
+      "MENU, ITEMS and MAP in the top right corner"
+    ],
+    "controles_combate": "In combat, every action is an on-screen button.",
+    "aviso_titulo": "Content warning",
+    "aviso_conteudo": "Horror, violence and blood. Recommended for ages 16 and up.",
+    "botao_jogar": "PLAY",
+    "aviso_som": "Headphones recommended. Sound starts on your first tap or click.",
+    "creditos_titulo": "Credits",
+    "creditos": [
+      "A game by marcalsantarem",
+      "Made with Claude AI agents",
+      "Made with Godot"
+    ],
+    "idioma_alternar": "Português"
+  }
+}

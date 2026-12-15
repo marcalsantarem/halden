@@ -134,7 +134,7 @@
 | T-124 | Limpeza técnica: pistola vem da viatura nos dados; aviso de memória vazada nos testes (tam. P) | M8 | AG07 | em andamento |
 | T-125 | Capturas (6 a 8, PT e EN) e GIF curto do jogo (tam. P) | M8 | AG08 | em andamento |
 | T-126 | Trailer em vídeo de 30 a 60 s gravado do jogo, com música e texto (tam. M) | M8 | AG08 | a fazer |
-| T-127 | Textos da página de apresentação em PT e EN (tam. P) | M8 | AG06 | em andamento |
+| T-127 | Textos da página de apresentação em PT e EN (tam. P) | M8 | AG06 | feita |
 | T-128 | Página de apresentação antes do jogo (PT/EN, capturas, GIF, trailer, JOGAR) no build do Netlify (tam. M) | M8 | AG07 | a fazer |
 | T-129 | GDD do M8 (tam. P) | M8 | AG04 | a fazer |
 | T-130 | Validação enxuta do M8, com a página e o build de produção (tam. P; última) | M8 | AG03 | a fazer |
