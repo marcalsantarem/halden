@@ -21,6 +21,10 @@ const BREATH_S := 5.0
 const SCAN_S := 0.5
 ## Mapas de floresta/estrada de serviço (ambiente "amb_floresta").
 const FOREST_MAPS := ["floresta"]
+## Músicas que a partida liga; ao sair, só estas param (a do título/fim do Ato I fica).
+const MATCH_MUSIC := ["musica_tensao"]
+## Espera antes de soltar os laços: troca de mapa traz outro MatchAudio e mantém o ambiente.
+const RELEASE_S := 0.5
 
 const SURFACE_WOOD := ["assoalho", "deck", "madeira", "carpete", "tapete", "lanchonete", "motel", "igreja"]
 const SURFACE_HARD := ["asfalto", "calcada", "meiofio", "faixa", "concreto", "entrada", "escritorio",
@@ -62,9 +66,14 @@ func _ready() -> void:
 	_scan()
 
 
+## T-121 (L1): não usa Audio.release_loops_unless, que cortava a música do menu tocada nesse meio-tempo.
 func _exit_tree() -> void:
-	Audio.set_music("")
-	Audio.release_loops_unless(GROUP)
+	stop_match_music(Audio)
+	if not Audio.is_inside_tree():
+		return
+	var tree := Audio.get_tree()
+	tree.create_timer(RELEASE_S, true).timeout.connect(func():
+		settle_loops(Audio, not tree.get_nodes_in_group(GROUP).is_empty()))
 
 
 func _process(delta: float) -> void:
@@ -154,6 +163,20 @@ func _on_downed(e: Node2D) -> void:
 
 
 # --- Regras puras (testes) ---------------------------------------------------
+
+## Para a música se for da partida (tensão); outra (ex.: "musica_menu") segue tocando.
+static func stop_match_music(audio: Node) -> void:
+	if MATCH_MUSIC.has(String(audio.get(&"music_id"))):
+		audio.call(&"set_music", "")
+
+
+## Depois da saída: sem partida na árvore (voltou ao menu/fim do Ato I), para o ambiente e a música
+## da partida. Com partida (troca de mapa), mantém o laço.
+static func settle_loops(audio: Node, match_alive: bool) -> void:
+	if match_alive:
+		return
+	audio.call(&"set_ambient", "")
+	stop_match_music(audio)
 
 ## Posição no mundo do nó, mesmo fora da árvore (testes).
 static func pos_of(n: Node2D) -> Vector2:

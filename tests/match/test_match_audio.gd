@@ -108,3 +108,33 @@ func test_used_ids_in_manifest_when_present() -> void:
 		return
 	for id in USED_IDS:
 		assert_true(data.has(id), "id no manifesto: " + id)
+
+
+## T-121 (L1): sair da partida (pausa -> MENU INICIAL ou fim do Ato I) não corta a música do título.
+func test_exit_keeps_title_music() -> void:
+	var a: Node = preload("res://src/core/audio.gd").new()
+	# Pausa -> MENU INICIAL: partida com tensão e ambiente; sai; o menu liga a música; o timer dispara.
+	a.set_ambient("amb_chuva")
+	a.set_music("musica_tensao")
+	MatchAudio.stop_match_music(a)
+	assert_eq(a.music_id, "", "tensão para ao sair")
+	a.set_music("musica_menu")
+	MatchAudio.settle_loops(a, false)
+	assert_eq(a.music_id, "musica_menu", "título segue tocando")
+	assert_eq(a.ambient_id, "", "ambiente da partida para")
+	# Fim do Ato I: a tela final liga musica_menu antes de a partida sair.
+	a.set_ambient("amb_chuva")
+	a.set_music("musica_menu")
+	MatchAudio.stop_match_music(a)
+	MatchAudio.settle_loops(a, false)
+	assert_eq(a.music_id, "musica_menu", "música do fim do Ato I fica")
+	assert_eq(a.ambient_id, "", "ambiente para")
+	# Troca de mapa: outra partida na árvore mantém o ambiente.
+	a.set_ambient("amb_vento")
+	MatchAudio.settle_loops(a, true)
+	assert_eq(a.ambient_id, "amb_vento", "troca de mapa sem corte")
+	# Tensão ainda ligada quando o timer dispara: para.
+	a.set_music("musica_tensao")
+	MatchAudio.settle_loops(a, false)
+	assert_eq(a.music_id, "", "tensão para no menu")
+	a.free()
