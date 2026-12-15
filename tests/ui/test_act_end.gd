@@ -43,7 +43,8 @@ func test_mark_done_keeps_save() -> void:
 	SaveState.delete_file(TEST_SAVE)
 
 
-func test_menu_campaign_with_act_done_shows_end() -> void:
+## T-136: com o Ato I concluído, CAMPANHA abre a partida (Ato II).
+func test_menu_campaign_with_act_done_opens_act2() -> void:
 	SaveState.delete_file(TEST_SAVE)
 	SaveState.write_file(TEST_SAVE, {"version": SaveState.VERSION, "mapa": "igreja"})
 	var m := _menu()
@@ -53,15 +54,9 @@ func test_menu_campaign_with_act_done_shows_end() -> void:
 	ActEnd.mark_done(TEST_SAVE)
 	m.refresh_save()
 	assert_true(m.act_done)
-	assert_false(m.choose(&"campaign"), "não abre a partida")
-	assert_eq(m.pending_scene, "")
-	assert_eq(m.screen, MainMenu.Screen.ACT_END, "tela de fim")
-	m.back_to_main()
-	assert_eq(m.screen, MainMenu.Screen.ACT_END, "toque logo no começo não fecha")
-	m.act_end_t = MainMenu.ACT_END_MIN_S
-	m.size_override = Vector2(384, 216)
-	assert_true(m.press_at(Vector2(10, 10)), "toque em qualquer lugar")
-	assert_eq(m.screen, MainMenu.Screen.MAIN, "volta ao título")
+	assert_true(m.choose(&"campaign"), "abre a partida")
+	assert_eq(m.pending_scene, m.campaign_scene)
+	assert_eq(m.screen, MainMenu.Screen.MAIN)
 	assert_true(FileAccess.file_exists(TEST_SAVE), "save continua")
 	m.free()
 	SaveState.delete_file(TEST_SAVE)

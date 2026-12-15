@@ -39,12 +39,29 @@ extends TestRoom
 ##    abertos) entram no save na hora, sem mudar o ponto de volta (mapa, posição, vida, inimigos).
 ## Morrer → CONTINUAR e CONTINUAR do menu abrem no ponto de volta; se ele é de outro mapa, a cena
 ## recarrega nele (continue_from_checkpoint). Itens pegos nunca se perdem nem reaparecem.
+## T-136 (decisões 71–73): Ato II. Save com ActEnd.FLAG e sem ACT2_FLAG: abre na igreja de manhã
+## (ACT2_CELL, falas ACT2_LINES de centro_pt_BR.json) com o inventário, o baú e o mundo do Ato I e
+## grava o save já com ACT2_FLAG; daí em diante CONTINUA do save. No Ato II (act = 2): textos do
+## centro carregados, o colchonete do fim do Ato I some, o fim de tarde das ruas vira dia
+## (ACT2_AMBIENT) e todo save leva as duas marcas (_write).
 
 const MANUAL_KEY := "ponto"
 ## Na viagem que não grava (keeps_save): o save que continua valendo no mapa novo.
 const KEEP_KEY := "save"
 ## Inventário do jogador que vai para o save ao pegar item (além de player.items).
 const PICKUP_PROPS := ["mag", "reserve", "has_flashlight"]
+
+## T-136: Ato II.
+const ACT2_FLAG := "ato2_iniciado"
+const ACT2_MAP := "igreja"
+## Manhã: no corredor da nave, junto do banco com cobertor ("dormi sentado no banco").
+const ACT2_CELL := Vector2(6.5, 9.5)
+const ACT2_TEXTS := "centro"
+const ACT2_LINES := "igreja_manha_1+igreja_manha_2+igreja_manha_3+igreja_sair"
+## Perfis de ambiente do Ato I trocados no Ato II (só de dia, de manhã; decisão 72).
+const ACT2_AMBIENT := {"fim_tarde": "dia_neblina"}
+## Partes do retrato que valem só para o mapa dele (saem ao abrir o Ato II em outro mapa).
+const MAP_ONLY_KEYS := ["infected", "entrada", "chegando", "volta", "porta", "save", "ponto"]
 
 ## Pediu para dormir (cama) / seguir a trilha (T-062 liga o efeito).
 signal sleep_requested
@@ -99,6 +116,9 @@ var door_trip: Dictionary = {}
 var foes: CampaignEnemies = null
 ## T-100: falas do primeiro grupo de infectados (nulo se o mapa não tem o marco "grupo").
 var group: GroupLines = null
+## T-136: ato da campanha (1 ou 2) e se esta cena abre a manhã do Ato II.
+var act := 1
+var act2_opening := false
 
 const SCENE := "res://src/core/campanha.tscn"
 ## T-105: confirmação do ponto de salvar (data/i18n/ui_pt_BR.json).
@@ -157,10 +177,32 @@ func resolve_start() -> void:
 	pending = {}
 	if start_snap.is_empty():
 		start_snap = SaveState.read_file(save_path)
+	if bool(start_snap.get(ActEnd.FLAG, false)):
+		act = 2
+		if not bool(start_snap.get(ACT2_FLAG, false)):
+			act2_opening = true
+			start_snap = act2_snapshot(start_snap)
 	if start_snap.has("mapa"):
 		map_path = WorldMap.path_for(String(start_snap["mapa"]))
 	elif not start_snap.is_empty():
 		map_path = WorldMap.DEFAULT_PATH  # save antigo (T-062): prólogo
+
+
+## T-136: retrato do Ato I virado manhã do Ato II: na igreja, sem o que era só do mapa do save
+## (se o save não era da igreja, a pilha das portas também zera).
+static func act2_snapshot(snap: Dictionary) -> Dictionary:
+	var s := snap.duplicate(true)
+	if String(s.get("mapa", "")) != ACT2_MAP:
+		for k in MAP_ONLY_KEYS:
+			s.erase(k)
+		if s.get("world") is Dictionary:
+			s["world"]["pilha"] = []
+	else:
+		for k in MAP_ONLY_KEYS:
+			if k != "infected":
+				s.erase(k)
+	s["mapa"] = ACT2_MAP
+	return s
 
 
 ## Monta o mapa (com os bloqueios abertos) e junta os textos dele.
@@ -168,6 +210,8 @@ func load_map(open_ids: Array = []) -> void:
 	map = WorldMap.load_file(map_path, kit, open_ids)
 	if map.texts != "":
 		add_texts(interactions, TEXTS_FMT % map.texts)
+	if act >= 2 and map.texts != ACT2_TEXTS:
+		add_texts(interactions, TEXTS_FMT % ACT2_TEXTS)  # T-136: falas da manhã e do centro
 
 
 ## Falas e documentos de outro arquivo de textos (mapa) nas Interactions.
@@ -200,11 +244,30 @@ func start_prologue() -> void:
 	var snap := start_snap
 	if snap.is_empty():
 		flow.start_opening()
+	elif act2_opening:
+		start_act2(snap)
 	else:
 		load_game(snap)
 		var entry := String(snap.get("entrada", ""))
 		var fade := PrologueFlow.DOOR_FADE_S if bool(snap.get("porta", false)) else PrologueFlow.FADE_S
 		flow.start_fade_in(map.entry_line(entry) if bool(snap.get("chegando", false)) else "", fade)
+
+
+## T-136: manhã do dia 28 na igreja: aplica o save do Ato I, põe o jogador junto do banco, grava
+## o save com ACT2_FLAG e clareia com as falas da manhã.
+func start_act2(snap: Dictionary) -> void:
+	load_game(snap)
+	var p := ACT2_CELL * map.cell
+	if player.is_inside_tree():
+		player.global_position = p
+	else:
+		player.position = p
+	player.velocity = Vector2.ZERO
+	set_phase(PHASE_DAY)
+	act2_opening = false
+	save_game(&"ato2")
+	if flow != null:
+		flow.start_fade_in(ACT2_LINES)
 
 
 ## Trilha usada (de dia): outro mapa ou fim provisório.
@@ -229,7 +292,7 @@ func travel(dest: String, entry: String) -> Dictionary:
 	if keep:
 		snap[KEEP_KEY] = checkpoint.duplicate(true)  # T-107: o save manual segue valendo
 	else:
-		SaveState.write_file(save_path, snap)
+		_write(snap)
 	snap["chegando"] = true
 	if not door_trip.is_empty():
 		snap["porta"] = true
@@ -256,7 +319,15 @@ func save_game(id: StringName = &"cama", point := false) -> bool:
 	checkpoint["mapa"] = map_id()
 	if point:
 		checkpoint[MANUAL_KEY] = true
-	return SaveState.write_file(save_path, checkpoint)
+	return _write(checkpoint)
+
+
+## Grava o retrato no arquivo do save; no Ato II, com as marcas dos atos (T-136).
+func _write(snap: Dictionary) -> bool:
+	if act >= 2:
+		snap[ActEnd.FLAG] = true
+		snap[ACT2_FLAG] = true
+	return SaveState.write_file(save_path, snap)
 
 
 ## T-107 (K3): item pego vai para o save na hora (arquivo e checkpoint): inventário, baú,
@@ -288,7 +359,7 @@ func persist_pickup() -> bool:
 		w["used"] = saved["used"].duplicate()
 		w["opened"] = saved["opened"].duplicate()
 	checkpoint["world"] = w
-	return SaveState.write_file(save_path, checkpoint)
+	return _write(checkpoint)
 
 
 ## Morreu → CONTINUAR (T-107): ponto de volta de outro mapa (save na igreja, morte na rua) recarrega
@@ -360,7 +431,10 @@ func set_phase(p: StringName) -> void:
 ## Perfil de ambiente da fase: o do mapa ("luz", T-077) ou o padrão.
 func ambient_name() -> String:
 	var def := String(PHASE_AMBIENT[phase])
-	return String(map.light_profiles.get(String(phase), def)) if map != null else def
+	var prof := String(map.light_profiles.get(String(phase), def)) if map != null else def
+	if act >= 2:
+		prof = String(ACT2_AMBIENT.get(prof, prof))  # T-136: Ato II de manhã
+	return prof
 
 
 func add_fog() -> void:
@@ -393,9 +467,16 @@ func add_interactables() -> void:
 	holder.name = "Interactables"
 	add_child(holder)
 	for d in map.interactions + missing_interactions(map):
+		if act >= 2 and is_act1_end(d):
+			continue  # T-136: o colchonete do fim do Ato I não volta
 		var it := Interactable.from_dict(d, map.cell)
 		it.room = self
 		holder.add_child(it)
+
+
+## Trilha do fim do Ato I (destino "fim").
+static func is_act1_end(d: Dictionary) -> bool:
+	return String(d.get("tipo", "")) == "trilha" and String(d.get("destino", "")) == END
 
 
 ## Cama e trilha que o mapa não traz, nos marcos (T-062).

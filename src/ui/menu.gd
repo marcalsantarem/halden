@@ -11,8 +11,8 @@ extends Control
 ## relâmpago), música `musica_menu`; fileira de baixo com OPÇÕES, CRÉDITOS e REINICIAR SAVE.
 ## Teclado: esquerda/direita andam pelos botões, cima/baixo trocam de fileira; Esc volta das
 ## OPÇÕES e dos CRÉDITOS. Sons de UI via Audio.play_ui (UiSettings).
-## T-112: CAMPANHA com o Ato I concluído (ActEnd.FLAG no save) não abre a partida: mostra a tela
-## "FIM DO ATO I" com "ATO II EM BREVE"; qualquer toque, clique ou tecla volta (depois de ACT_END_MIN_S).
+## T-112: tela "FIM DO ATO I" com "ATO II EM BREVE" (Screen.ACT_END). T-136: CAMPANHA com o Ato I
+## concluído abre a partida (manhã do Ato II, CampaignWorld); a tela não é mais aberta pelo botão.
 
 const SCENE_TEST_ROOM := "res://src/core/sala_teste.tscn"
 const SCENE_CAMPAIGN := "res://src/core/campanha.tscn"
@@ -135,11 +135,6 @@ func choose(option: StringName) -> bool:
 	if option == CREDITS:
 		UiSettings.play_ui(&"ui_confirmar")
 		screen = Screen.CREDITS
-		return false
-	if option == &"campaign" and act_done:
-		UiSettings.play_ui(&"ui_confirmar")
-		screen = Screen.ACT_END
-		act_end_t = 0.0
 		return false
 	var path := scene_for(option)
 	if path == "":
