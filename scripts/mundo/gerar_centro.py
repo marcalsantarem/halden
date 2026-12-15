@@ -20,9 +20,12 @@ Traçado (células; x para leste, y para o sul; fachadas para o sul ou para o le
 Portas dos 5 estabelecimentos e da delegacia (interiores da T-135 / M10). Enquanto o mapa do interior
 (data/mundo/<destino>.json, INTERIORES) não existir, a porta é uma fala de porta trancada com
 "interior": "<destino>"; quando existir, rodar o gerador de novo liga a porta ("tipo": "porta",
-"entrada": "porta") e a volta cai na entrada "<destino>" deste mapa (já criada).
-Arte: o kit ainda não tem as peças do centro (T-133); PECAS concentra as peças atuais usadas no lugar
-delas (trocar ali quando o AG08 entregar).
+"entrada": "porta") e a volta cai na entrada "<destino>" deste mapa (já criada). Os 5 interiores vêm de
+scripts/mundo/gerar_interiores_centro.py (T-135); a delegacia (M10) fica trancada com a fala
+"delegacia_trancada" (a chave é da T-137).
+Arte (T-135): PECAS usa a arte do centro da T-133 (docs/arte-kit-iso.md seção 12: fachadas, letreiros,
+toldos, calçamentos, relógio, ônibus, ponto, placas, semáforo, banca, chafariz); delegacia, correio e
+loja fechada seguem com peças de outros prédios (sem arte própria).
 Ids de interações, entradas, marcos e inimigos são contrato com o jogo e os testes: não renomear.
 """
 import os, sys
@@ -31,7 +34,8 @@ sys.dont_write_bytecode = True
 
 sys.path.insert(0, __file__.rsplit('/', 1)[0] if '/' in __file__ else '.')
 from gerar_interiores import Mapa, dump, ROOT  # noqa: E402
-from gerar_ruas import Bairro, h, ASF, ASF_W, CALC, FUNDO, CHAMINE  # noqa: E402
+import gerar_ruas  # noqa: E402
+from gerar_ruas import Bairro, h, ASF, ASF_W, FUNDO, CHAMINE  # noqa: E402
 
 W, H = 124, 100
 PED, AV = 18, 70  # j0 das ruas ao longo de x (calçada j0..j0+1, meio-fio j0+2, pista j0+3..j0+10, calçada j0+11..j0+12)
@@ -42,37 +46,44 @@ X_END = MER + 3  # as ruas ao longo de x terminam na pista da Rua do Mercado
 PX0, PX1, PY0, PY1 = 40, MER, PED + 13, AV  # Praça do Relógio (com a lanchonete e a mercearia)
 
 GRAMA = ['chao_gramado', 'chao_gramado', 'chao_gramado_b']
-PEDRAS = ['chao_adro', 'chao_adro_b']
+CALC = ['chao_calcada_centro', 'chao_calcada_centro_b']  # calçada larga do centro (T-133)
+gerar_ruas.CALC = CALC  # Bairro.rua_y (gerar_ruas.py) desenha as calçadas com o CALC do módulo
 
 # Interiores futuros (T-135 estabelecimentos; M10 delegacia): loja -> mapa.
 INTERIORES = {'lareira': 'lareira', 'lanchonete_relogio': 'lanchonete_relogio', 'padaria': 'padaria',
               'mercearia': 'mercearia', 'ferragens': 'ferragens', 'delegacia': 'delegacia'}
 
-# Peças do centro que a T-133 (AG08) ainda não entregou: papel -> peça atual usada no lugar.
+# Papel -> peça do kit (T-135: arte da T-133; delegacia, correio e loja fechada sem arte própria).
 PECAS = {
-    'pista_pedra': PEDRAS,  # Rua das Pedras: calçamento de pedra (paralelepípedo)
-    'piso_praca': PEDRAS,  # piso da praça
-    'relogio': 'poste_lampiao',  # relógio da praça parado às 4h10
-    'onibus_x': 'carro_e_x',  # ônibus de evacuação abandonado (2 peças de perua no lugar)
-    'ponto_onibus_x': 'placa_evacuacao_x',  # abrigo/placa do ponto de embarque
-    'placa_rua_x': 'placa_velocidade_x',  # placas de nome de rua do centro
-    'placa_rua_y': 'placa_velocidade_y',
-    'placa_praca_x': 'placa_velocidade_x',  # placa da Praça do Relógio
-    'placa_delegacia_x': 'placa_velocidade_x',  # placa "Delegacia - Avenida Central"
-    'lareira': 'casa_tijolo',  # fachada do Restaurante Lareira
-    'lanchonete': 'lanchonete',  # fachada da Lanchonete do Relógio (a do prólogo)
-    'letreiro_lanchonete_x': 'letreiro_lanchonete_x',
-    'padaria': 'casa_reboco',  # fachada da Padaria Aurora
-    'mercearia': 'loja',  # fachada da Mercearia da Praça (a loja do posto; sem grade meio baixada)
-    'ferragens': 'casa_velha',  # fachada das Ferragens Kell
-    'delegacia': 'manutencao',  # delegacia (porta com cadeado)
+    'pista_pedra': ['chao_paralelepipedo', 'chao_paralelepipedo_b'],  # Rua das Pedras
+    'piso_praca': ['chao_praca', 'chao_praca_b'],  # mosaico da praça
+    'relogio': 'relogio_praca',  # relógio da praça parado às 4h10
+    'onibus_x': 'onibus_x',  # ônibus de evacuação abandonado
+    'ponto_onibus_x': 'ponto_onibus_x',
+    'placa_embarque_x': 'placa_embarque_x',
+    'placa_mercado_y': 'placa_rua_mercado_y',
+    'placa_avenida_x': 'placa_avenida_central_x',
+    'placa_pedras_x': 'placa_rua_pedras_x',
+    'placa_travessa_y': 'placa_travessa_correio_y',
+    'placa_praca_x': 'placa_praca_relogio_x',
+    'placa_delegacia_x': 'placa_delegacia_x',  # placa "Delegacia - Avenida Central"
+    'placa_centro_y': 'placa_centro_y',
+    'lareira': 'lareira',  # fachadas: família parede_<loja>_ext_* (T-133)
+    'lanchonete': 'lanchonete_relogio',
+    'padaria': 'padaria',
+    'mercearia': 'mercearia',
+    'ferragens': 'ferragens',
+    'delegacia': 'manutencao',  # delegacia (porta com cadeado; M10)
     'correio': 'loja',  # correio fechado
     'fechada': 'casa_azul',  # loja fechada da Rua das Pedras
-    'banco_praca_x': 'banco_adro_x',
+    'banco_praca_x': 'banco_praca_x',
+    'banco_jornal_x': 'banco_praca_jornal_x',
     'saco_lixo': 'saco_lixo',
 }
 TELHADO = {'casa_reboco': 'telhado_casa_reboco', 'loja': 'telhado_loja', 'lanchonete': 'telhado_lanchonete',
-           'manutencao': 'telhado_manutencao'}
+           'manutencao': 'telhado_manutencao', 'lareira': 'telhado_centro_sobrado',
+           'padaria': 'telhado_centro_sobrado', 'ferragens': 'telhado_centro_sobrado',
+           'lanchonete_relogio': 'telhado_centro_terrea', 'mercearia': 'telhado_centro_terrea'}
 
 
 def interior_exists(dest):
@@ -123,6 +134,15 @@ class Centro(Bairro):
         m.solids.append([i0, j0, w, d])
         self.predios.append({'id': ident, 'area': [i0, j0, w, d]})
 
+    def fachada(self, loja, ident, i0, i1, fr, letreiro, rasgados=()):
+        """Letreiro (começa na célula letreiro da fachada) e toldos (um por célula de i0 a i1; sem toldo
+        nas ferragens), na linha da fachada fr (T-133)."""
+        self.m.put('letreiro_%s_x' % loja, letreiro, fr, predio=ident)
+        if loja == 'ferragens':
+            return
+        for i in range(i0, i1):
+            self.m.put('toldo_%s%s_x' % (loja, '_rasgado' if i in rasgados else ''), i, fr, predio=ident)
+
     def door(self, ident, cell, fala, dest=None, leste=False):
         """Porta: trancada (fala) até o interior existir; depois, porta de verdade. Volta do interior na
         entrada <dest>, fora da porta (sul ou leste)."""
@@ -170,9 +190,11 @@ def centro():
     C.door('porta_loja_fechada', (12, fr), 'placa:centro.fechado')
     C.marks['loja_fechada'] = [12, fr]
     # Restaurante Lareira: tijolo, chaminé; aviso na porta (documento), letreiro "Só almoço"
-    C.predio('loja_lareira', P['lareira'], 42, fj, 12, 8, {43: 'janela', 45: 'janela', 47: 'porta', 49: 'janela',
-                                                           51: 'janela', 52: 'janela_quebrada'},
-             lado={11: 'janela', 14: 'janela'}, chamine=True)
+    C.predio('loja_lareira', P['lareira'], 42, fj, 12, 8, {43: 'janela', 45: 'vitrine', 46: 'vitrine', 47: 'porta',
+                                                           48: 'vitrine', 49: 'vitrine', 51: 'janela',
+                                                           52: 'janela_quebrada'},
+             lado={11: 'janela', 14: 'janela'})
+    C.fachada('lareira', 'loja_lareira', 44, 51, fr, 45)
     C.door('porta_lareira', (47, fr), 'lareira_ver', INTERIORES['lareira'])
     it('aviso_lareira', (45, fr), 'documento', documento='aviso_lareira')
     it('letreiro_lareira', (51, fr), 'fala', fala='placa:centro.lareira+placa:centro.lareira_horario')
@@ -180,22 +202,26 @@ def centro():
     for i in (43, 49):
         m.put('vasos_flores_x', i, fr + 1)
     # Padaria Aurora: reboco (laje); galões de água na calçada
-    C.predio('loja_padaria', P['padaria'], 60, fj, 10, 8, {61: 'janela', 63: 'porta', 65: 'janela', 67: 'janela'},
+    C.predio('loja_padaria', P['padaria'], 60, fj, 10, 8, {61: 'vitrine', 62: 'vitrine', 63: 'porta', 64: 'vitrine',
+                                                           65: 'tabuas', 67: 'janela'},
              lado={12: 'janela'})
+    C.fachada('padaria', 'loja_padaria', 61, 66, fr, 61)
     C.door('porta_padaria', (63, fr), 'padaria_ver', INTERIORES['padaria'])
     it('letreiro_padaria', (67, fr), 'fala', fala='placa:centro.padaria')
     C.marks['loja_padaria'] = [63, fr]
     m.put('galoes_agua_x', 70, fr - 3)
     m.put('caixas_pilha', 71, fr - 6)
     # Ferragens Kell: sobrado velho, porta arrombada, tábuas
-    C.predio('loja_ferragens', P['ferragens'], 76, fj, 12, 8, {77: 'janela_quebrada', 79: 'porta_aberta', 81: 'janela',
+    C.predio('loja_ferragens', P['ferragens'], 76, fj, 12, 8, {77: 'vitrine_quebrada', 78: 'vitrine',
+                                                               79: 'porta_arrombada', 80: 'vitrine', 81: 'vitrine',
                                                                84: 'tabuas', 86: 'janela'},
              lado={11: 'tabuas', 14: 'janela'})
+    C.fachada('ferragens', 'loja_ferragens', 0, 0, fr, 78)
     C.door('porta_ferragens', (79, fr), 'ferragens_ver', INTERIORES['ferragens'])
     it('letreiro_ferragens', (85, fr), 'fala', fala='placa:centro.ferragens')
     C.marks['loja_ferragens'] = [79, fr]
     m.put('decal_serragem', 79, fr + 1)
-    m.put('decal_cacos', 77, fr + 1)
+    m.put('decal_cacos_vitrine', 77, fr + 1)
     for nome, i, j in (('caixas_pilha', 89, fr - 2), ('lixeira_rodas_cinza', 90, fr - 5), ('saco_lixo', 74, fr - 1),
                        ('saco_lixo', 57, fr - 1), ('lixeira', 56, fr - 4), ('saco_lixo', 20, fr - 2)):
         m.put(nome, i, j)
@@ -208,8 +234,9 @@ def centro():
     pf = pj + 8
     # Lanchonete do Relógio (laje, letreiro de letras soltas); mesas na calçada
     C.predio('loja_lanchonete_relogio', P['lanchonete'], 46, pj, 12, 8,
-             {47: 'janela', 49: 'janela', 51: 'porta', 53: 'janela', 55: 'janela'}, lado={35: 'janela', 38: 'janela'})
-    m.put(P['letreiro_lanchonete_x'], 47, pf - 1, predio='loja_lanchonete_relogio')
+             {47: 'vitrine', 48: 'vitrine', 49: 'vitrine', 50: 'vitrine', 51: 'porta', 52: 'vitrine', 53: 'vitrine',
+              54: 'vitrine', 55: 'janela'}, lado={35: 'janela', 38: 'janela'})
+    C.fachada('lanchonete_relogio', 'loja_lanchonete_relogio', 47, 55, pf, 48, (53,))
     C.door('porta_lanchonete_relogio', (51, pf), 'relogio_lanchonete_ver', INTERIORES['lanchonete_relogio'])
     it('letreiro_lanchonete', (55, pf), 'fala', fala='placa:centro.lanchonete_relogio')
     C.marks['loja_lanchonete_relogio'] = [51, pf]
@@ -217,13 +244,15 @@ def centro():
     m.put('mesa_cadeiras_x', 55, pf + 2)
     # Mercearia da Praça (vitrines; comunicado da Vigilância Sanitária colado na vitrine)
     C.predio('loja_mercearia', P['mercearia'], 78, pj, 12, 8,
-             {79: 'vitrine_cartaz', 81: 'vitrine', 83: 'porta', 85: 'vitrine_quebrada', 87: 'vitrine'},
+             {79: 'vitrine_cartaz', 80: 'grade', 81: 'grade', 82: 'grade', 83: 'porta', 84: 'vitrine',
+              85: 'vitrine_quebrada', 86: 'grade', 87: 'grade'},
              lado={35: 'vitrine', 38: 'vitrine'})
+    C.fachada('mercearia', 'loja_mercearia', 79, 88, pf, 81, (80, 86))
     C.door('porta_mercearia', (83, pf), 'mercearia_ver', INTERIORES['mercearia'])
     it('aviso_vigilancia', (79, pf), 'documento', documento='aviso_vigilancia')
     it('letreiro_mercearia', (87, pf), 'fala', fala='placa:centro.mercearia')
     C.marks['loja_mercearia'] = [83, pf]
-    m.put('decal_cacos', 85, pf + 1)
+    m.put('decal_cacos_vitrine', 85, pf + 1)
     m.put('decal_mercadoria', 86, pf + 2)
     m.put('caixas_pilha', 91, pf - 3)
     # relógio no centro da praça, canteiros e bancos em volta
@@ -235,15 +264,21 @@ def centro():
         m.put('canteiro_x', i, j)
     for i, j in ((RX - 9, RY - 1), (RX + 7, RY - 1)):
         m.put(P['banco_praca_x'], i, j)
-    m.put(P['banco_praca_x'], 60, 63)
+    m.put(P['banco_jornal_x'], 60, 63)
     it('jornal_praca', (61, 64), 'documento', documento='jornal_praca')
     for k, (i, j) in enumerate(((44, 47), (44, 60), (56, 52), (84, 52), (96, 47), (96, 60), (62, 45), (78, 45))):
         m.put(('arvore_a', 'arvore_c')[k % 2], i, j)
     for k, (i, j) in enumerate(((42, 54), (100, 54), (64, 36), (74, 36))):
         m.put(('arbusto_jardim', 'arbusto_a')[k % 2], i, j)
+    m.put('chafariz', 48, 52)  # T-133: chafariz, banca de jornal e semáforos
+    m.put('banca_jornal_x', 68, 43)
+    m.put('decal_jornais', 66, 45)
+    m.put('semaforo_x', MER - 3, AV)
+    m.put('semaforo_y', MER, PED + 15)
     # ponto de embarque dos ônibus (sul da praça), malas e carrinho de bebê
     m.put(P['ponto_onibus_x'], 70, PY1 - 3)
-    it('placa_embarque', (72, PY1 - 2), 'fala', fala='placa:centro.embarque')
+    m.put(P['placa_embarque_x'], 76, PY1 - 1)
+    it('placa_embarque', (78, PY1 - 1), 'fala', fala='placa:centro.embarque')
     for nome, i, j in (('mala_tombada', 64, PY1 - 4), ('carrinho_bebe_x', 66, PY1 - 3), ('mala_aberta_x', 76, PY1 - 4),
                        ('bolsa_viagem', 78, PY1 - 2), ('mala', 62, PY1 - 2), ('decal_roupas', 68, PY1 - 6),
                        ('decal_papeis', 80, PY1 - 6), ('decal_lixo_a', 58, 58)):
@@ -280,7 +315,7 @@ def centro():
              lado={AV - 4: 'janela', AV - 1: 'janela', AV + 2: 'janela', AV + 6: 'porta_cadeado', AV + 10: 'janela',
                    AV + 13: 'janela', AV + 16: 'janela'})
     DY = AV + 6
-    C.door('porta_delegacia', (DEL_X, DY), 'placa:centro.fechado', INTERIORES['delegacia'], leste=True)
+    C.door('porta_delegacia', (DEL_X, DY), 'delegacia_trancada', INTERIORES['delegacia'], leste=True)
     C.marks['delegacia'] = [DEL_X, DY]
     m.ground(CALC, DEL_X, AV - 6, DEL_X + 2, AV + 18, 460, [0.75, 0.25])
     for j in (AV + 1, AV + 9):
@@ -294,10 +329,9 @@ def centro():
     m.put('caixas_doacao', DEL_X + 1, AV - 4)
     # ônibus de evacuação abandonado na frente do ponto de embarque
     m.put(P['onibus_x'], 62, AV + 3)
-    m.put(P['onibus_x'], 69, AV + 3)
     m.put('decal_marcas_pneu_x', 56, AV + 4)
     C.marks['onibus'] = [68, AV + 4]
-    m.put(P['placa_rua_x'], 100, AV)
+    m.put(P['placa_avenida_x'], 100, AV)
     it('placa_avenida', (100, AV), 'fala', fala='placa:centro.avenida_central')
     # carros, barricadas e lixo
     for nome, i, j in (('carro_a_x', 40, AV + 6), ('carro_h_x', 84, AV + 7), ('carro_c_y', MER + 4, 6),
@@ -344,15 +378,16 @@ def centro():
         m.put('poste_rua_y', MER, j)
     m.put('hidrante', 26, PED + 1)
     m.put('hidrante', MER + 12, 76)
-    m.put(P['placa_rua_y'], MER + 1, PED - 4)
+    m.put(P['placa_mercado_y'], MER + 1, PED - 4)
     it('placa_mercado', (MER + 1, PED - 4), 'fala', fala='placa:centro.rua_mercado')
-    m.put(P['placa_rua_x'], 26, PED + 11)
+    m.put(P['placa_pedras_x'], 26, PED + 11)
     it('placa_pedras', (27, PED + 12), 'fala', fala='placa:centro.rua_pedras')
-    m.put(P['placa_rua_y'], TRV, PED + 14)
+    m.put(P['placa_travessa_y'], TRV, PED + 14)
     it('placa_travessa', (TRV, PED + 15), 'fala', fala='placa:centro.travessa_correio')
 
     # chegada (das ruas, pela Rua do Mercado) e volta
     EX, EY = MER + 7, 2
+    m.put(P['placa_centro_y'], MER + 12, 3)
     it('subida_ruas', (MER + 7, 0), 'trilha', fala='placa:ruas.bairro', destino='ruas', entrada='centro')
 
     # infectados comuns (decisão 72: uns 15; lentos de dia): vagando ou parados, de costas para ruas largas
@@ -374,7 +409,7 @@ def centro():
 
     data = {
         'versao': 1,
-        'tarefa': 'T-134',
+        'tarefa': 'T-134',  # arte da T-133 e interiores ligados na T-135
         'descricao': 'Centro de Ashford (M9; decisões 71–74; textos da T-131): manhã do dia 28, só de dia. Praça do '
                      'Relógio (relógio parado, ponto de embarque dos ônibus), Rua do Mercado, Rua das Pedras, Avenida '
                      'Central (ônibus abandonado; no fim, a delegacia fechada e bloqueada, gancho do M10) e Travessa do '

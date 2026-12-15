@@ -855,7 +855,7 @@ Decisões 67, 72, 73 e 74 (M9, só de dia). Mesmo gerador, formato e escala; pe�
   | Loja (`{loja}`) | Altura | Revestimento | Caixilho / toldo | Letreiro (células) |
   |---|---|---|---|---|
   | `lareira` (Restaurante Lareira) | 160, 2 andares | tijolo | madeira escura, porta de madeira e vidro / verde e creme | RESTAURANTE / LAREIRA (5) |
-  | `lanchonete_relogio` (Lanchonete do Relógio) | 96, térrea | creme, barrado azul, friso cromado | alumínio / azul e branco | LANCHONETE / DO RELÓGIO, aceso em âmbar, com relógio (6) |
+  | `lanchonete_relogio` (Lanchonete do Relógio) | 96, térrea | creme, barrado azul, friso cromado | alumínio / azul e branco | LANCHONETE / DO RELÓGIO, apagado (âmbar escuro, decisão 75), com relógio (6) |
   | `padaria` (Padaria Aurora) | 160, 2 andares | reboco amarelo, venezianas verdes | verde / âmbar e creme | PADARIA / AURORA (4) |
   | `mercearia` (Mercearia da Praça) | 96, térrea | tábuas verdes | creme / marrom e creme | MERCEARIA / DA PRAÇA (5) |
   | `ferragens` (Ferragens Kell) | 160, 2 andares | reboco cinza, vergas | grafite / sem toldo | FERRAGENS / KELL (4) |
@@ -879,7 +879,7 @@ Decisões 67, 72, 73 e 74 (M9, só de dia). Mesmo gerador, formato e escala; pe�
 | sobreposicao | `letreiro_lareira` | x/y | 96×124 | (16, 76) | 5×1 | 78 | n | P1 | Letreiro RESTAURANTE / LAREIRA na faixa da fachada (5 células, mesmas células da parede) (elevação 60) |
 | sobreposicao | `toldo_lareira` | x/y | 48×81 | (32, 57) | 1×2 | 59 | n | P1 | Toldo listrado de Restaurante Lareira (módulo de 1 célula; vai na célula da parede e sai 22 px para +A, sanefa a 42 px do chão) (elevação 42) |
 | sobreposicao | `toldo_lareira_rasgado` | x/y | 48×81 | (32, 57) | 1×2 | 59 | n | P2 | Toldo rasgado de Restaurante Lareira (módulo de 1 célula; vai na célula da parede e sai 22 px para +A, sanefa a 42 px do chão) (elevação 42) |
-| sobreposicao | `letreiro_lanchonete_relogio` | x/y | 112×132 | (16, 76) | 6×1 | 78 | n | P1 | Letreiro LANCHONETE / DO RELÓGIO na faixa da fachada (6 células, mesmas células da parede), aceso em âmbar, com relógio às 4h10 (elevação 60) |
+| sobreposicao | `letreiro_lanchonete_relogio` | x/y | 112×132 | (16, 76) | 6×1 | 78 | n | P1 | Letreiro LANCHONETE / DO RELÓGIO na faixa da fachada (6 células, mesmas células da parede), apagado (âmbar escuro, decisão 75), com relógio às 4h10 (elevação 60) |
 | sobreposicao | `toldo_lanchonete_relogio` | x/y | 48×81 | (32, 57) | 1×2 | 59 | n | P1 | Toldo listrado de Lanchonete do Relógio (módulo de 1 célula; vai na célula da parede e sai 22 px para +A, sanefa a 42 px do chão) (elevação 42) |
 | sobreposicao | `toldo_lanchonete_relogio_rasgado` | x/y | 48×81 | (32, 57) | 1×2 | 59 | n | P2 | Toldo rasgado de Lanchonete do Relógio (módulo de 1 célula; vai na célula da parede e sai 22 px para +A, sanefa a 42 px do chão) (elevação 42) |
 | sobreposicao | `letreiro_padaria` | x/y | 80×116 | (16, 76) | 4×1 | 78 | n | P1 | Letreiro PADARIA / AURORA na faixa da fachada (4 células, mesmas células da parede) (elevação 60) |

@@ -1,0 +1,93 @@
+{
+  "versao": 1,
+  "tarefa": "T-135",
+  "descricao": "Padaria Aurora por dentro (T-135; decisões 72–75): forno de lastro, estantes com galões de água no lugar do pão, balcões-vitrine vazios, farinha no chão com pegadas, sacos e a mesa de trabalho; mesa com o diário da Ada. Um infectado parado junto do forno. Gerado por scripts/mundo/gerar_interiores_centro.py (T-135).",
+  "tamanho": [12, 10],
+  "interior": true,
+  "luz": {"noite": "interior_noite", "dia": "interior_dia"},
+  "telhado_some": false,
+  "fase": "dia",
+  "textos": "centro",
+  "jogador": [2.5, 6.5],
+  "entradas": [
+    {"id": "porta", "celula": [2.5, 6.5], "dir": "e", "fala": "padaria_dentro"}
+  ],
+  "comodos": [
+    {"id": "padaria", "area": [0, 0, 12, 10]}
+  ],
+  "chao": [
+    {"area": [0, 0, 12, 10], "peca": "chao_padaria"}
+  ],
+  "objetos": [
+    {"peca": "parede_padaria_int_lisa_x", "celula": [0, 0]},
+    {"peca": "parede_padaria_int_lisa_x", "celula": [1, 0]},
+    {"peca": "parede_padaria_int_lisa_x", "celula": [2, 0]},
+    {"peca": "parede_padaria_int_lisa_x", "celula": [3, 0]},
+    {"peca": "parede_padaria_int_azulejo_x", "celula": [4, 0]},
+    {"peca": "parede_padaria_int_azulejo_x", "celula": [5, 0]},
+    {"peca": "parede_padaria_int_azulejo_x", "celula": [6, 0]},
+    {"peca": "parede_padaria_int_azulejo_x", "celula": [7, 0]},
+    {"peca": "parede_padaria_int_azulejo_x", "celula": [8, 0]},
+    {"peca": "parede_padaria_int_lisa_x", "celula": [9, 0]},
+    {"peca": "parede_padaria_int_porta_x", "celula": [10, 0]},
+    {"peca": "parede_padaria_int_lisa_x", "celula": [11, 0]},
+    {"peca": "parede_padaria_int_lisa_y", "celula": [0, 0]},
+    {"peca": "parede_padaria_int_lisa_y", "celula": [0, 1]},
+    {"peca": "parede_padaria_int_lisa_y", "celula": [0, 2]},
+    {"peca": "parede_padaria_int_lisa_y", "celula": [0, 3]},
+    {"peca": "parede_padaria_int_vitrine_dia_y", "celula": [0, 4]},
+    {"peca": "parede_padaria_int_vitrine_dia_y", "celula": [0, 5]},
+    {"peca": "parede_padaria_int_porta_vidro_y", "celula": [0, 6]},
+    {"peca": "parede_padaria_int_vitrine_dia_y", "celula": [0, 7]},
+    {"peca": "parede_padaria_int_vitrine_dia_y", "celula": [0, 8]},
+    {"peca": "parede_padaria_int_vitrine_dia_y", "celula": [0, 9]},
+    {"peca": "parede_padaria_corte_rodape_x", "celula": [0, 10]},
+    {"peca": "parede_padaria_corte_rodape_x", "celula": [1, 10]},
+    {"peca": "parede_padaria_corte_rodape_x", "celula": [2, 10]},
+    {"peca": "parede_padaria_corte_rodape_x", "celula": [3, 10]},
+    {"peca": "parede_padaria_corte_rodape_x", "celula": [4, 10]},
+    {"peca": "parede_padaria_corte_rodape_x", "celula": [5, 10]},
+    {"peca": "parede_padaria_corte_rodape_x", "celula": [6, 10]},
+    {"peca": "parede_padaria_corte_rodape_x", "celula": [7, 10]},
+    {"peca": "parede_padaria_corte_rodape_x", "celula": [8, 10]},
+    {"peca": "parede_padaria_corte_rodape_x", "celula": [9, 10]},
+    {"peca": "parede_padaria_corte_rodape_x", "celula": [10, 10]},
+    {"peca": "parede_padaria_corte_rodape_x", "celula": [11, 10]},
+    {"peca": "parede_padaria_corte_rodape_y", "celula": [12, 0]},
+    {"peca": "parede_padaria_corte_rodape_y", "celula": [12, 1]},
+    {"peca": "parede_padaria_corte_rodape_y", "celula": [12, 2]},
+    {"peca": "parede_padaria_corte_rodape_y", "celula": [12, 3]},
+    {"peca": "parede_padaria_corte_rodape_y", "celula": [12, 4]},
+    {"peca": "parede_padaria_corte_rodape_y", "celula": [12, 5]},
+    {"peca": "parede_padaria_corte_rodape_y", "celula": [12, 6]},
+    {"peca": "parede_padaria_corte_rodape_y", "celula": [12, 7]},
+    {"peca": "parede_padaria_corte_rodape_y", "celula": [12, 8]},
+    {"peca": "parede_padaria_corte_rodape_y", "celula": [12, 9]},
+    {"peca": "canto_padaria_corte_rodape", "celula": [12, 10]},
+    {"peca": "prateleira_pao_galoes_x", "celula": [0, 0]},
+    {"peca": "prateleira_pao_x", "celula": [2, 0]},
+    {"peca": "forno_padaria_x", "celula": [4, 0]},
+    {"peca": "sacos_farinha", "celula": [8, 0]},
+    {"peca": "sacos_farinha", "celula": [9, 0]},
+    {"peca": "prateleira_pao_galoes_y", "celula": [0, 2]},
+    {"peca": "mesa_farinha", "celula": [8, 3]},
+    {"peca": "vitrine_padaria_x", "celula": [3, 5]},
+    {"peca": "vitrine_padaria_x", "celula": [5, 5]},
+    {"peca": "decal_farinha", "celula": [4, 6]},
+    {"peca": "mesa", "celula": [10, 7]},
+    {"peca": "bilhete", "celula": [10, 7]},
+    {"peca": "cadeira", "celula": [10, 8]},
+    {"peca": "decal_sujeira", "celula": [2, 8]}
+  ],
+  "solidos": [],
+  "luzes": [
+    {"tipo": "lampada", "celula": [6, 5]}
+  ],
+  "interacoes": [
+    {"id": "saida", "celula": [0, 6], "tipo": "porta", "destino": "centro", "entrada": "padaria"},
+    {"id": "diario_padaria", "celula": [10, 7], "tipo": "documento", "documento": "diario_padaria"}
+  ],
+  "inimigos": [
+    {"id": "padaria_1", "tipo": "comum", "celula": [6, 3], "dir": "n", "estado": "parado"}
+  ]
+}

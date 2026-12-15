@@ -11786,10 +11786,10 @@ LOJAS = {
                     desc="sobrado de tijolo, caixilhos de madeira escura, porta de madeira e vidro"),
     "lanchonete_relogio": dict(altura=CENTRO_H1, clad=tinta(("creme", 3), ("creme", 2), 1502), base=("azul", 1),
                                trim=("azul", 1), caixilho=("conc", 3), porta=("conc", 3), cromo=True,
-                               placa=("azul", 0), letra=("ambar", 2), linhas=(("LANCHONETE", 2), ("DO RELÓGIO", 1)),
+                               placa=("azul", 0), letra=("ambar", 0), linhas=(("LANCHONETE", 2), ("DO RELÓGIO", 1)),
                                n_letreiro=6, toldo=(("azul", 1), ("branco", 2)), vitrine="balcao",
                                nome="Lanchonete do Relógio",
-                               desc="térrea creme, barrado azul e friso cromado, platibanda; letreiro aceso em âmbar"),
+                               desc="térrea creme, barrado azul e friso cromado, platibanda; letreiro de néon apagado"),
     "padaria": dict(altura=CENTRO_H2, clad=tinta(("ambar", 2), ("ambar", 1), 1503, 0.04), trim=("branco", 2),
                     caixilho=("verde", 2), porta=("verde", 2), placa=("creme", 3), letra=("marrom", 1),
                     linhas=(("PADARIA", 2), ("AURORA", 1)), n_letreiro=4, toldo=(("ambar", 1), ("creme", 3)),
@@ -12056,7 +12056,7 @@ def letreiro_centro_boxes(loja, orient):
     n = cfg["n_letreiro"] * CELL
     f0, f1 = CENTRO_FAIXA
     tops, _ = linhas_layout(cfg["linhas"], f0, f1)
-    aceso = loja == "lanchonete_relogio"
+    aceso = loja == "lanchonete_relogio"  # letreiro de néon com relógio (T-135: apagado, decisão 75)
     relogio_l = 7  # mostrador à esquerda (só a lanchonete)
 
     def board(k, L, A, z):
@@ -12068,7 +12068,7 @@ def letreiro_centro_boxes(loja, orient):
         cl = n / 2 + (5 if aceso else 0)
         for (t, sc), zt in zip(cfg["linhas"], tops):
             if label_sc(t, L, z, cl if orient == "x" else n - cl, zt, orient, sc):
-                return cfg["letra"] if (not aceso or rnd(int(L), int(z), 1521) > 0.08) else ("ambar", 1)
+                return cfg["letra"]
         if aceso:
             d = math.hypot(u - relogio_l, z - (f0 + f1) / 2)
             if d < 6.5:
@@ -13069,7 +13069,7 @@ def catalog_centro(P, floor, obj):
         texto = " / ".join(t for t, _ in cfg["linhas"])
         obj(f"letreiro_{loja}", 1, n, 1, CENTRO_FAIXA[1], lambda o, l=loja: letreiro_centro_boxes(l, o),
             f"Letreiro {texto} na faixa da fachada ({n} células, mesmas células da parede)"
-            + (", aceso em âmbar, com relógio às 4h10" if loja == "lanchonete_relogio" else ""),
+            + (", néon apagado, com relógio às 4h10" if loja == "lanchonete_relogio" else ""),
             ("x", "y"), camada="sobreposicao", solido=False, elevacao=CENTRO_FAIXA[0])
         if cfg["toldo"]:
             for sfx, ras, d in (("", False, "Toldo listrado"), ("_rasgado", True, "Toldo rasgado")):

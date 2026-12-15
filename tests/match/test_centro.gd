@@ -87,11 +87,33 @@ func test_centro_map_data() -> void:
 		if n.begins_with("carro_") and not n.begins_with("carro_policia"):
 			cars += 1
 		for k in ["carro_policia", "barreira_concreto", "cavalete_policia", "parede_manutencao_ext_porta_cadeado",
-				"letreiro_lanchonete", "mala", "carrinho_bebe", "placa_agua", "placa_evacuacao"]:
+				"letreiro_lanchonete_relogio", "mala", "carrinho_bebe", "placa_agua", "ponto_onibus", "onibus_x",
+				"relogio_praca", "chafariz", "semaforo", "banca_jornal", "toldo_"]:
 			if n.begins_with(k):
 				kinds[k] = true
-	assert_eq(kinds.size(), 9, "delegacia, barricadas, praça e placas: %s" % [kinds.keys()])
-	assert_true(cars >= 8, "carros e ônibus abandonados")
+	assert_eq(kinds.size(), 15, "delegacia, barricadas, praça e placas: %s" % [kinds.keys()])
+	assert_true(cars >= 8, "carros abandonados")
+	# T-135: arte da T-133 no lugar das peças provisórias (fachadas, calçamentos e placas do centro).
+	var names := {}
+	for p in m.pieces:
+		names[String(p["peca"])] = true
+	for s: String in SHOPS:
+		assert_true(names.has("parede_%s_ext_porta_x" % s) or names.has("parede_%s_ext_porta_arrombada_x" % s),
+				"fachada nova: " + s)
+		assert_true(names.has("letreiro_%s_x" % s), "letreiro: " + s)
+	for n in ["placa_rua_mercado_y", "placa_avenida_central_x", "placa_rua_pedras_x", "placa_travessa_correio_y",
+			"placa_praca_relogio_x", "placa_delegacia_x", "placa_embarque_x", "banco_praca_jornal_x"]:
+		assert_true(names.has(n), "peça do centro: " + n)
+	for n in ["placa_velocidade_x", "placa_velocidade_y", "placa_evacuacao_x", "banco_adro_x", "letreiro_lanchonete_x",
+			"canto_casa_tijolo_ext", "canto_casa_reboco_ext", "canto_casa_velha_ext", "canto_lanchonete_ext"]:
+		assert_false(names.has(n), "sem peça provisória: " + n)
+	var floors := {}
+	for a: Dictionary in _raw()["chao"]:
+		for n in a.get("pecas", [a.get("peca", "")]):
+			floors[String(n)] = true
+	for n in ["chao_calcada_centro", "chao_praca", "chao_paralelepipedo"]:
+		assert_true(floors.has(n), "calçamento do centro: " + n)
+	assert_false(floors.has("chao_adro"), "sem o piso provisório da praça")
 	assert_eq(m.buildings.size(), 8, "5 estabelecimentos, delegacia, correio e loja fechada")
 	for s: String in SHOPS:
 		assert_true(m.buildings.has("loja_" + s), "prédio loja_" + s)
@@ -129,7 +151,7 @@ func test_centro_texts() -> void:
 		assert_true(used.has(placa), "placa %s ligada" % placa)
 	for doc: String in STREET_DOCS:
 		assert_true(docs.has(doc), "documento na rua: " + doc)
-	assert_eq(CampaignWorld.documents_total(), 24, "16 do Ato I + 8 do centro (T-131)")
+	assert_eq(CampaignWorld.documents_total(), 24, "16 do Ato I + 8 do centro (T-131; 5 nos interiores, T-135)")
 
 
 ## Portas dos 5 estabelecimentos e da delegacia: trancadas (fala) até o interior existir, com o destino
@@ -138,7 +160,7 @@ func test_centro_doors() -> void:
 	var m := _map()
 	var by := _by_id(m)
 	var all := SHOPS.duplicate()
-	all["delegacia"] = "placa:centro.fechado"
+	all["delegacia"] = "delegacia_trancada"  # T-135: a chave é da T-137
 	for s: String in all:
 		var d: Dictionary = by.get("porta_" + s, {})
 		assert_false(d.is_empty(), "porta de " + s)
