@@ -20,6 +20,8 @@ const SIGHT_CROUCH_SCALE := 0.55  # jogador agachado
 const CLOSE_PX := 22.0  # sente o jogador em volta (fora do cone) até aqui
 const CLOSE_CROUCH_PX := 12.0  # agachado
 const CONFIRM_S := 0.6  # investigando, vendo o jogador por isso: persegue
+## T-137 (roteiro 2.4, decisão 72): de dia (luz de dia, não fim de tarde) os comuns veem menos.
+const DAY_SIGHT_SCALE := 0.75  # 150 → 112,5 px (agachado: 82,5 → ~62)
 
 static var trigger_px := DEFAULT_TRIGGER_PX
 static var join_px := DEFAULT_JOIN_PX
@@ -58,8 +60,10 @@ static func notices(dist: float, flashlight_on: bool, lit_by_flashlight: bool, l
 
 
 ## Alcance da visão em cone: menor no escuro (noite sem luz no jogador) e com ele agachado.
-static func sight_reach(dark: bool, crouching: bool) -> float:
+static func sight_reach(dark: bool, crouching: bool, day_slow := false) -> float:
 	var r := SIGHT_PX
+	if day_slow:
+		r *= DAY_SIGHT_SCALE
 	if dark:
 		r *= SIGHT_DARK_SCALE
 	if crouching:
@@ -74,7 +78,9 @@ static func close_radius(crouching: bool) -> float:
 
 ## Visão em cone (T-100): exige linha de visão (paredes e prédios cortam); vê no cone do olhar
 ## (facing, vetor no mundo) até sight_reach, ou bem perto em qualquer direção.
-static func sees(origin: Vector2, facing: Vector2, point: Vector2, los: bool, dark: bool, crouching: bool) -> bool:
+## day_slow (T-137): alcance do cone × DAY_SIGHT_SCALE; o raio em volta não muda.
+static func sees(origin: Vector2, facing: Vector2, point: Vector2, los: bool, dark: bool, crouching: bool,
+		day_slow := false) -> bool:
 	if not los:
 		return false
 	var d := origin.distance_to(point)
@@ -82,7 +88,7 @@ static func sees(origin: Vector2, facing: Vector2, point: Vector2, los: bool, da
 		return true
 	if facing.length_squared() < 0.0001:
 		return false
-	return in_cone(origin, facing.angle(), point, sight_reach(dark, crouching), SIGHT_HALF_ANGLE)
+	return in_cone(origin, facing.angle(), point, sight_reach(dark, crouching, day_slow), SIGHT_HALF_ANGLE)
 
 
 ## Ouve um barulho de raio radius a dist px da origem.

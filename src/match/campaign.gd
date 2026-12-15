@@ -44,6 +44,12 @@ extends TestRoom
 ## grava o save já com ACT2_FLAG; daí em diante CONTINUA do save. No Ato II (act = 2): textos do
 ## centro carregados, o colchonete do fim do Ato I some, o fim de tarde das ruas vira dia
 ## (ACT2_AMBIENT) e todo save leva as duas marcas (_write).
+## T-137 (decisões 72–74): no Ato II o combate usa CombatData.load_act2 (faca). Interação com
+## "requer": "<marca>" (ex.: a trilha saida_centro das ruas, "ato2_iniciado") só existe com a
+## marca (has_flag); sem ela some do mapa. Fim do M9: usar a interação M9_RADIO (rádio da
+## Ferragens) toca M9_END_LINES, marca M9_FLAG e deixa objective = OBJECTIVE_POLICE (delegacia,
+## Avenida Central), os dois no save (_write); sem tela de fim, o jogo segue. De dia (luz de dia,
+## não fim de tarde) os comuns andam e veem menos (slow_by_day; Infected/Perception).
 
 const MANUAL_KEY := "ponto"
 ## Na viagem que não grava (keeps_save): o save que continua valendo no mapa novo.
@@ -60,6 +66,17 @@ const ACT2_TEXTS := "centro"
 const ACT2_LINES := "igreja_manha_1+igreja_manha_2+igreja_manha_3+igreja_sair"
 ## Perfis de ambiente do Ato I trocados no Ato II (só de dia, de manhã; decisão 72).
 const ACT2_AMBIENT := {"fim_tarde": "dia_neblina"}
+## T-137: fim do M9 (rádio da Ferragens) e objetivo seguinte (gancho do M10).
+const M9_FLAG := "m9_concluido"
+const M9_RADIO := &"radio_ferragens"
+const M9_END_LINES := "radio_achado+radio_delegacia+radio_depois+fim_centro"
+const EVENT_M9_END := &"m9_end"
+const OBJECTIVE_KEY := "objetivo"
+const OBJECTIVE_POLICE := "delegacia"  # delegacia de Ashford, fim da Avenida Central
+## Interação só com a marca (T-137): "requer" do mapa.
+const REQUIRES_KEY := "requer"
+## Perfil de ambiente que não conta como dia para os infectados (Ato I nas ruas).
+const NOT_DAY_AMBIENTS := ["fim_tarde"]
 ## Partes do retrato que valem só para o mapa dele (saem ao abrir o Ato II em outro mapa).
 const MAP_ONLY_KEYS := ["infected", "entrada", "chegando", "volta", "porta", "save", "ponto"]
 
@@ -119,6 +136,9 @@ var group: GroupLines = null
 ## T-136: ato da campanha (1 ou 2) e se esta cena abre a manhã do Ato II.
 var act := 1
 var act2_opening := false
+## T-137: M9 concluído (rádio ouvido) e objetivo atual ("" ou OBJECTIVE_POLICE).
+var m9_done := false
+var objective := ""
 
 const SCENE := "res://src/core/campanha.tscn"
 ## T-105: confirmação do ponto de salvar (data/i18n/ui_pt_BR.json).
@@ -177,6 +197,8 @@ func resolve_start() -> void:
 	pending = {}
 	if start_snap.is_empty():
 		start_snap = SaveState.read_file(save_path)
+	m9_done = bool(start_snap.get(M9_FLAG, false))
+	objective = String(start_snap.get(OBJECTIVE_KEY, ""))
 	if bool(start_snap.get(ActEnd.FLAG, false)):
 		act = 2
 		if not bool(start_snap.get(ACT2_FLAG, false)):
@@ -287,6 +309,7 @@ func travel(dest: String, entry: String) -> Dictionary:
 	snap["mapa"] = dest
 	snap["entrada"] = entry
 	snap.erase("infected")  # são do mapa que fica (T-085)
+	_mark(snap)  # T-137: as marcas seguem também na viagem que não grava
 	if door_trip.has("volta"):
 		snap["volta"] = door_trip["volta"]
 	if keep:
@@ -324,10 +347,28 @@ func save_game(id: StringName = &"cama", point := false) -> bool:
 
 ## Grava o retrato no arquivo do save; no Ato II, com as marcas dos atos (T-136).
 func _write(snap: Dictionary) -> bool:
+	_mark(snap)
+	return SaveState.write_file(save_path, snap)
+
+
+## Marcas dos atos (T-136), do M9 e o objetivo (T-137) no retrato.
+func _mark(snap: Dictionary) -> void:
 	if act >= 2:
 		snap[ActEnd.FLAG] = true
 		snap[ACT2_FLAG] = true
-	return SaveState.write_file(save_path, snap)
+	if m9_done:
+		snap[M9_FLAG] = true
+	if objective != "":
+		snap[OBJECTIVE_KEY] = objective
+
+
+## T-137: a marca vale agora? (ato1_concluido/ato2_iniciado: Ato II; m9_concluido: rádio ouvido).
+func has_flag(flag: String) -> bool:
+	if flag == "":
+		return true
+	if flag == ActEnd.FLAG or flag == ACT2_FLAG:
+		return act >= 2
+	return flag == M9_FLAG and m9_done
 
 
 ## T-107 (K3): item pego vai para o save na hora (arquivo e checkpoint): inventário, baú,
@@ -370,6 +411,7 @@ func continue_from_checkpoint() -> bool:
 	turn.abort()
 	set_frozen(false)
 	pending = checkpoint.duplicate(true)
+	_mark(pending)
 	if change_scene and is_inside_tree():
 		get_tree().change_scene_to_file.call_deferred(SCENE)
 	return true
@@ -428,6 +470,17 @@ func set_phase(p: StringName) -> void:
 		player.set_flashlight(false)
 
 
+## T-137 (roteiro 2.4, decisão 72): dia de verdade (não o fim de tarde do Ato I): comuns mais
+## lentos e menos atentos.
+func slow_by_day() -> bool:
+	return not night and not NOT_DAY_AMBIENTS.has(ambient_name())
+
+
+## T-137: Ato II com os números da faca (combate_ato2.json por cima do Ato I).
+func combat_data() -> Dictionary:
+	return CombatData.load_act2() if act >= 2 else CombatData.load_default()
+
+
 ## Perfil de ambiente da fase: o do mapa ("luz", T-077) ou o padrão.
 func ambient_name() -> String:
 	var def := String(PHASE_AMBIENT[phase])
@@ -469,6 +522,8 @@ func add_interactables() -> void:
 	for d in map.interactions + missing_interactions(map):
 		if act >= 2 and is_act1_end(d):
 			continue  # T-136: o colchonete do fim do Ato I não volta
+		if not has_flag(String(d.get(REQUIRES_KEY, ""))):
+			continue  # T-137: ex. saída para o centro só no Ato II
 		var it := Interactable.from_dict(d, map.cell)
 		it.room = self
 		holder.add_child(it)
@@ -630,7 +685,9 @@ func hint_target() -> Node2D:
 func run_interaction(obj: Interactable) -> Dictionary:
 	var fresh := obj.kind == &"item" and not obj.used
 	var r := interactions.run(obj, player)
-	if fresh and obj.used:
+	if obj.id == M9_RADIO and not m9_done:
+		finish_m9(r)
+	elif fresh and obj.used:
 		persist_pickup()  # T-107 (K3)
 	if r.event == Interactions.EVENT_SAVE:
 		_save_here(obj, r)
@@ -649,6 +706,18 @@ func run_interaction(obj: Interactable) -> Dictionary:
 		trail_target = {"destino": String(d.get("destino", "")), "entrada": String(d.get("entrada", ""))}
 		trail_requested.emit()
 	return r
+
+
+## T-137: fim do M9 (rádio da Ferragens): falas do rádio e de fim_centro, marca no save e
+## objetivo na delegacia. Sem tela de fim: o jogo continua.
+func finish_m9(r: Dictionary) -> void:
+	m9_done = true
+	objective = OBJECTIVE_POLICE
+	var l := interactions.lines(M9_END_LINES)
+	if not l.is_empty():
+		r.lines = l
+	r.event = EVENT_M9_END
+	persist_pickup()  # o rádio usado, a marca e o objetivo vão para o save (sem mudar o ponto de volta)
 
 
 ## T-105: ponto "salvar": fora de luta e vivo, grava save + checkpoint e junta a confirmação

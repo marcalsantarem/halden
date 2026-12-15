@@ -55,6 +55,9 @@ const ALERT_RING_PX := 22.0
 const ALERT_SUSPECT_COLOR := Color(1.0, 0.78, 0.3, 0.85)
 const ALERT_CHASE_COLOR := Color(1.0, 0.3, 0.22, 0.95)
 const SPEEDS := {&"common": [14.0, 32.0, 44.0], &"runner": [0.0, 96.0, 104.0]}
+## T-137 (roteiro 2.4, decisão 72): de dia (room.slow_by_day) o comum anda a 75%
+## (vagar 10,5, investigar 24, perseguir 33 px/s) e vê menos (Perception.DAY_SIGHT_SCALE).
+const DAY_SPEED_SCALE := 0.75
 const WOUNDED := &"ferido"
 ## Estados do ferido antes de acordar (parado, sem percepção).
 const CALM_STATES := [State.SEATED, State.TALK, State.RISE]
@@ -469,7 +472,7 @@ func _perceive(player: Node2D, delta: float) -> void:
 func _perceive_sight(player: Node2D, dist: float, los: bool, delta: float) -> void:
 	var crouch := bool(player.get(&"crouching"))
 	var dark: bool = room.night and not room.player_lit()
-	if not Perception.sees(global_position, look, player.global_position, los, dark, crouch):
+	if not Perception.sees(global_position, look, player.global_position, los, dark, crouch, slowed_by_day()):
 		return
 	target_point = player.global_position
 	if kind == &"runner" and not screamed:
@@ -499,8 +502,21 @@ func notify_alert(reason: StringName) -> void:
 	alerted.emit(self, reason)
 
 
-func _act(delta: float) -> void:
+## T-137: comum num mapa de dia (a sala diz: room.slow_by_day()).
+func slowed_by_day() -> bool:
+	return kind == &"common" and room != null and room.has_method(&"slow_by_day") and room.slow_by_day()
+
+
+## Velocidades [vagar, investigar, perseguir] agora (de dia, o comum mais lento).
+func speeds() -> Array:
 	var sp: Array = SPEEDS.get(kind, SPEEDS[&"common"])
+	if slowed_by_day():
+		return sp.map(func(v): return v * DAY_SPEED_SCALE)
+	return sp
+
+
+func _act(delta: float) -> void:
+	var sp := speeds()
 	match state:
 		State.IDLE:
 			velocity = Vector2.ZERO

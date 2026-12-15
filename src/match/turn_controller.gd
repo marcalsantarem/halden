@@ -32,6 +32,11 @@ extends Node
 ## ou logo depois de um Recuar que saiu do lugar (recuar e fugir) ou de um Empurrão que atordoou
 ## (empurrar e fugir, mesmo contra a parede); nunca agarrado. Empurrão não atordoa quem estava atordoado na rodada anterior (info.resisted): contra
 ## a parede a luta não trava em empurrões sem fim.
+##
+## Golpe de surpresa (T-137, decisões 74; faca.md): no encontro "surprise" do clássico, a 1ª ação
+## do jogador, se for golpe de arma branca com surprise_multiplier (faca) no alvo que abriu o
+## encontro a Perto, usa CombatRules.surprise_damage (×2) e, acertando, não tem contra-ataque
+## (info.surprise). Errou: segue normal (contra-ataque de 25%). Não vale no simplificado.
 
 signal encounter_started(kind: StringName)
 signal turn_changed(whose: StringName)
@@ -77,6 +82,8 @@ var _plans := {}  # infectado -> {intent, seed, dist, ctx}
 var _order: Array = []  # ordem da rodada (jogador e infectados)
 var _hostile := {}  # simples: infectados atacados/iluminados pelo jogador nesta rodada
 var _disengaged := false  # última ação: Recuar que saiu do lugar ou Empurrão que atordoou (dá para fugir)
+## T-137: alvo do golpe de surpresa (o que abriu o encontro "surprise", clássico); some na 1ª ação.
+var surprise_target: Node2D = null
 
 
 func _init() -> void:
@@ -113,8 +120,11 @@ func start(p_kind: StringName, enemies: Array) -> void:
 	_disengaged = false
 	for e in enemies:
 		_join(e)
+	surprise_target = null
 	if kind == &"surprise" and not is_simple():
 		player.aimed = true  # 1º tiro já conta como Mirar
+		if not enemies.is_empty() and enemies[0] is Node2D:
+			surprise_target = enemies[0]  # T-137: golpe de surpresa da faca
 	player.in_turn = true
 	player.running = false
 	if world:
@@ -290,11 +300,13 @@ func do_action(action: StringName, target: Node = null, point := Vector2.ZERO, i
 		info.item = item
 		return info
 	info.ok = true
+	var first_target := surprise_target  # T-137: só a 1ª ação do encontro
+	surprise_target = null
 	var grabber: Node2D = player.grabbed_by if is_instance_valid(player.grabbed_by) else null
 	match action:
 		&"shoot":
 			if CombatRules.is_melee(weapon()):
-				_do_melee(_pick_near(target), info)
+				_do_melee(_pick_near(target), info, first_target)
 			else:
 				_do_shoot(_pick_target(target), info)
 		&"aim":
@@ -416,7 +428,8 @@ func _do_shoot(target: Node2D, info: Dictionary) -> void:
 
 
 ## Arma branca a Perto: mesma chance de acerto do tiro, sem munição; barulho da arma.
-func _do_melee(target: Node2D, info: Dictionary) -> void:
+## surprise_on: alvo do golpe de surpresa (T-137); golpe nele com a faca a Perto vale ×2.
+func _do_melee(target: Node2D, info: Dictionary, surprise_on: Node2D = null) -> void:
 	var w := weapon()
 	info.target = target
 	info.weapon = player.equipped
@@ -430,13 +443,23 @@ func _do_melee(target: Node2D, info: Dictionary) -> void:
 	player.aimed = false
 	target.shot_by_player = true  # atacado: não dá mais para falar com ele
 	_noise(player.global_position, float(w.get("noise_px", 0)), player)
+	var surprise := is_surprise_strike(target, w, b, surprise_on)
 	if info.hit:
-		_melee_hit(target, w, b, info)
+		info.surprise = surprise
+		_melee_hit(target, w, b, info, CombatRules.surprise_damage(w, b) if surprise else -1)
 	_melee_counter(target, w, info)
 
 
-func _melee_hit(target: Node2D, w: Dictionary, b: int, info: Dictionary) -> void:
-	var dmg := CombatRules.damage(w, b)
+## T-137: o golpe é de surpresa? Alvo do encontro "surprise" (clássico), arma com
+## surprise_multiplier > 1 (faca) e a Perto.
+func is_surprise_strike(target: Node, w: Dictionary, b: int, surprise_on: Node) -> bool:
+	return surprise_on != null and target == surprise_on and not is_simple() and b == CombatRules.BAND_NEAR \
+		and CombatRules.is_melee(w) and float(w.get("surprise_multiplier", 1.0)) > 1.0
+
+
+func _melee_hit(target: Node2D, w: Dictionary, b: int, info: Dictionary, dmg := -1) -> void:
+	if dmg < 0:
+		dmg = CombatRules.damage(w, b)
 	info.damage = dmg
 	target.hp -= dmg
 	if target.hp <= 0:
@@ -457,7 +480,7 @@ func _melee_hit(target: Node2D, w: Dictionary, b: int, info: Dictionary) -> void
 func _melee_counter(target: Node2D, w: Dictionary, info: Dictionary) -> void:
 	if info.get("downed", false) or not is_instance_valid(target):
 		return
-	if not CombatRules.roll_counter(w, target.hp > 0, int(target.stunned), rng):
+	if not CombatRules.roll_counter(w, target.hp > 0, int(target.stunned), rng, bool(info.get("surprise", false))):
 		return
 	var dmg := int(target.stats.get("damage", 0))
 	_hurt_player(dmg)
@@ -733,6 +756,7 @@ func _end(result: StringName) -> void:
 	if not active:
 		return
 	active = false
+	surprise_target = null
 	_phase_id += 1
 	for e in participants:
 		if is_instance_valid(e):

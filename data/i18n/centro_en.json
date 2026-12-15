@@ -29,7 +29,8 @@
       "Static. Then it starts again."
     ],
     "radio_depois": ["Recorded. No idea how long ago.", "But they had a radio. And people."],
-    "fim_centro": ["The police station. End of Central Avenue.", "If anyone's still there, I'm going."]
+    "fim_centro": ["The police station. End of Central Avenue.", "If anyone's still there, I'm going."],
+    "delegacia_trancada": ["Police station. The door is locked."]
   },
   "documentos": {
     "aviso_lareira": {

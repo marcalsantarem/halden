@@ -44,6 +44,10 @@ extends RefCounted
 ##   grava o save completo e o checkpoint de derrota ali e junta a confirmação SAVE_DONE_KEY
 ##   (data/i18n/ui_pt_BR.json) às falas. Em luta ou morto não salva (nada acontece).
 ##
+## T-137 faca (decisão 74): {"tipo": "item", "item": "faca", "fala"} (cozinha da Lareira): entra em
+##   player.weapons como &"knife" (números do Ato II: CombatData.load_act2); sem arma em mãos, já
+##   equipa. Como o pé de cabra, não troca a arma em mãos; a troca é livre no HUD.
+##
 ## T-089 placas: "placas" dos textos (objeto chave → texto) viram fala curta pela chave
 ## "placa:<textos>.<placa>" (ex.: "placa:posto.entrada" lê placas.entrada de
 ## data/i18n/posto_pt_BR.json). "+" junta chaves numa leitura só: "placa:posto.posto+posto_avistar"
@@ -61,6 +65,8 @@ const ITEM_CROWBAR := &"pe_de_cabra"
 const ITEM_BANDAGE := &"curativo"
 const ITEM_MEDKIT := &"kit"  # T-104: kit de primeiros socorros (soma em player.medkits)
 const WEAPON_CROWBAR := &"crowbar"
+const ITEM_KNIFE := &"faca"  # T-137
+const WEAPON_KNIFE := &"knife"
 ## T-099: pistola do carro de polícia e munição avulsa.
 const ITEM_PISTOL := &"pistola"
 const ITEM_AMMO := &"balas"
@@ -226,10 +232,11 @@ static func give_item(item: StringName, player: Node, amount := -1) -> void:
 		add_ammo(player, PISTOL_AMMO if amount < 0 else amount, true)
 	elif item == ITEM_AMMO:
 		add_ammo(player, AMMO_PICKUP if amount < 0 else amount, false)
-	elif item == ITEM_CROWBAR:
-		player.add_weapon(WEAPON_CROWBAR)
+	elif item == ITEM_CROWBAR or item == ITEM_KNIFE:
+		var w := WEAPON_CROWBAR if item == ITEM_CROWBAR else WEAPON_KNIFE
+		player.add_weapon(w)
 		if player.equipped == &"":
-			player.equip(WEAPON_CROWBAR)
+			player.equip(w)
 
 
 ## Balas para o jogador: com load, enchem o tambor primeiro (até a capacidade); o resto vai

@@ -29,7 +29,8 @@
       "Estática. Depois começa de novo."
     ],
     "radio_depois": ["Gravada. Não sei há quanto tempo.", "Mas lá tinha rádio. E gente."],
-    "fim_centro": ["A delegacia. Fim da Avenida Central.", "Se alguém ainda está lá, eu vou."]
+    "fim_centro": ["A delegacia. Fim da Avenida Central.", "Se alguém ainda está lá, eu vou."],
+    "delegacia_trancada": ["Delegacia. A porta está trancada."]
   },
   "documentos": {
     "aviso_lareira": {

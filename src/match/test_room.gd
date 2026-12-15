@@ -48,7 +48,7 @@ var nav: NavGrid = null
 
 
 func _ready() -> void:
-	data = CombatData.load_default()
+	data = combat_data()
 	Perception.configure(data.get("encounter", {}))
 	build_nav()
 	$CanvasModulate.color = LightConfig.ambient(LightConfig.get_default(), night)
@@ -71,6 +71,17 @@ func _ready() -> void:
 	hud.set_process_unhandled_input(false)  # teclas de depuração 0–9/Tab/clique desligadas
 	set_debug(debug_overlay)
 	MatchAudio.attach(self)  # T-110: sons da partida
+
+
+## Números do combate da sala (a CAMPANHA troca pelos do Ato II, T-137).
+func combat_data() -> Dictionary:
+	return CombatData.load_default()
+
+
+## T-137 (roteiro 2.4, decisão 72): comuns mais lentos e menos atentos de dia (Infected). Só nos
+## mapas da CAMPANHA (CampaignWorld); a sala de teste segue como antes.
+func slow_by_day() -> bool:
+	return false
 
 
 ## Apresentação iso: câmera, paredes em blocos, profundidade (z) e vista dos atores.
