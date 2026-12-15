@@ -3,10 +3,31 @@ class_name CombatData
 ## Números inteiros no JSON viram int (o parser da Godot devolve float).
 
 const DEFAULT_PATH := "res://data/combate_ato1.json"
+## Ato II (T-132): só o que muda em relação ao Ato I (ex.: weapons.knife). Aplicado por cima.
+const ACT2_PATH := "res://data/combate_ato2.json"
 
 
 static func load_default() -> Dictionary:
 	return load_file(DEFAULT_PATH)
+
+
+## Números do Ato II: Ato I com data/combate_ato2.json aplicado por cima (chave a chave).
+static func load_act2() -> Dictionary:
+	return overlay(load_default(), load_file(ACT2_PATH))
+
+
+## Cópia de base com top aplicado por cima: dicionários se misturam chave a chave; o resto troca.
+## Chaves que começam com "_" (comentários do JSON) são ignoradas.
+static func overlay(base: Dictionary, top: Dictionary) -> Dictionary:
+	var out := base.duplicate(true)
+	for k in top:
+		if String(k).begins_with("_"):
+			continue
+		if typeof(top[k]) == TYPE_DICTIONARY and typeof(out.get(k)) == TYPE_DICTIONARY:
+			out[k] = overlay(out[k], top[k])
+		else:
+			out[k] = top[k] if typeof(top[k]) != TYPE_DICTIONARY else (top[k] as Dictionary).duplicate(true)
+	return out
 
 
 ## Lê um JSON de combate; devolve {} se faltar o arquivo ou o JSON for inválido.

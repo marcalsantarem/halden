@@ -100,6 +100,16 @@ static func damage(weapon: Dictionary, band: int) -> int:
 	return roundi(base)
 
 
+## Dano do golpe de surpresa (encontro "surprise": o 1º golpe em alvo não alerta). Arma branca com
+## surprise_multiplier (faca de cozinha, T-132: ×2 = 30, derruba o comum) multiplica o dano;
+## as outras armas dão o dano normal.
+static func surprise_damage(weapon: Dictionary, band_value: int) -> int:
+	var base := damage(weapon, band_value)
+	if not is_melee(weapon):
+		return base
+	return roundi(base * float(weapon.get("surprise_multiplier", 1.0)))
+
+
 ## Arma branca (sem munição): tem "melee": true no JSON.
 static func is_melee(weapon: Dictionary) -> bool:
 	return bool(weapon.get("melee", false))
@@ -128,10 +138,11 @@ static func counter_chance(weapon: Dictionary) -> int:
 
 ## Sorteia o contra-ataque ao golpe de arma branca: só se o alvo sobreviveu e não está atordoado.
 ## Contra-ataque = o dano normal do infectado, e quem agarra agarra (o jogador se expôs).
+## Golpe de surpresa (alvo não alerta; faca, T-132) não dá contra-ataque.
 static func roll_counter(weapon: Dictionary, target_alive: bool, target_stunned: int,
-		rng: RandomNumberGenerator) -> bool:
+		rng: RandomNumberGenerator, surprise := false) -> bool:
 	var c := counter_chance(weapon)
-	if c <= 0 or not target_alive or target_stunned > 0:
+	if c <= 0 or not target_alive or target_stunned > 0 or surprise:
 		return false
 	return rng.randi_range(1, 100) <= c
 

@@ -317,3 +317,35 @@ func test_crowbar_releases_grab_knife_counters() -> void:
 		assert_false(CombatRules.roll_counter(w["knife"], false, 0, rng), "morto não contra-ataca")
 		assert_false(CombatRules.roll_counter(w["knife"], true, 1, rng), "atordoado não contra-ataca")
 		assert_false(CombatRules.roll_counter(w["crowbar"], true, 0, rng))
+
+
+func test_act2_knife_surprise() -> void:
+	# T-132: Ato II = Ato I com combate_ato2.json por cima; o Ato I não muda.
+	var a1 := CombatData.load_default()
+	var a2 := CombatData.load_act2()
+	assert_false(a1["weapons"]["knife"].has("surprise_multiplier"), "Ato I sem golpe de surpresa")
+	assert_eq(a2["weapons"]["knife"]["surprise_multiplier"], 2)
+	assert_eq(a2["weapons"]["knife"]["damage"], 15)
+	assert_eq(a2["weapons"]["knife"]["noise_px"], 20)
+	assert_eq(a2["weapons"]["knife"]["counter_pct"], 25)
+	assert_eq(a2["weapons"]["crowbar"], a1["weapons"]["crowbar"], "pé de cabra igual")
+	assert_eq(a2["weapons"]["pistol"], a1["weapons"]["pistol"])
+	assert_eq(a2["enemies"], a1["enemies"])
+	assert_false(a2.has("_doc"), "comentário do JSON não entra")
+	var w: Dictionary = a2["weapons"]
+	var near := CombatRules.BAND_NEAR
+	assert_eq(CombatRules.surprise_damage(w["knife"], near), 30, "derruba o comum (30)")
+	assert_eq(CombatRules.surprise_damage(a1["weapons"]["knife"], near), 15, "Ato I: dano normal")
+	assert_eq(CombatRules.surprise_damage(w["crowbar"], near), 10)
+	assert_eq(CombatRules.surprise_damage(w["pistol"], near), CombatRules.damage(w["pistol"], near))
+	assert_eq(CombatRules.surprise_damage(w["knife"], CombatRules.BAND_MID), 0, "faca só a Perto")
+	var rng := _rng()
+	for i in 50:
+		assert_false(CombatRules.roll_counter(w["knife"], true, 0, rng, true), "surpresa sem contra-ataque")
+
+
+func test_data_overlay_keeps_base() -> void:
+	var base := {a = {x = 1, y = 2}, b = 3}
+	var out := CombatData.overlay(base, {a = {y = 5}, c = 4, _note = "x"})
+	assert_eq(out, {a = {x = 1, y = 5}, b = 3, c = 4})
+	assert_eq(base, {a = {x = 1, y = 2}, b = 3}, "base intacta")

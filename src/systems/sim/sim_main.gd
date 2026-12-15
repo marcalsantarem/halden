@@ -116,7 +116,50 @@ func _initialize() -> void:
 	_act(sim, n, M6_SUPPLY, "Ato I do jogo (M6), contorna o grupo e metade, pé de cabra primeiro",
 			{melee_first = true}, ACT1_M6_SNEAK)
 	_act(sim, n, M6_SUPPLY, "Ato I do jogo (M6), contorna o grupo e metade, atira em tudo", {}, ACT1_M6_SNEAK)
+	_knife_act2(n, seed_value)
 	quit(0)
+
+
+## T-132: faca de cozinha do Ato II (data/combate_ato2.json por cima do Ato I). De dia: alvo iluminado.
+## "Surpresa": o jogador chega a Perto de um comum que não está alerta e abre com o golpe de surpresa.
+func _knife_act2(n: int, seed_value: int) -> void:
+	var s2 := CombatSim.new(CombatData.load_act2(), seed_value)
+	var k := {gun = "", melee = "knife"}
+	var bar := {gun = "", melee = "crowbar"}
+	var gun := {loaded = 6, reserve = 6, melee = ""}
+	var mf := {melee_first = true}
+	var sur := {melee_first = true, surprise = true}
+	var three := ["common", "common", "common"]
+	print("\n## Faca de cozinha (Ato II, T-132): arma sozinha, sem curas, de dia\n")
+	_header()
+	for row in [
+		["faca × 1 comum, contato", ["common"], k, mf],
+		["faca × 1 comum, golpe de surpresa", ["common"], k, sur],
+		["pé de cabra × 1 comum", ["common"], bar, mf],
+		["pistola (6 + 6) × 1 comum", ["common"], gun, {}],
+		["faca × 3 comuns, surpresa (os outros colados)", three, k, sur],
+		["faca × 3 comuns, surpresa (os outros a 180 px)", three, k, sur.merged({others_px = 180})],
+		["pé de cabra × 3 comuns", three, bar, mf],
+		["pistola (6 + 6) × 3 comuns", three, gun, {}],
+	]:
+		_row(row[0], s2.batch(n, row[1], row[2], row[3]))
+	print("\n## Faca no Ato II com o que sobra do Ato I (6 + 12 balas, 2 curativos)\n")
+	_header()
+	var kit := {loaded = 6, reserve = 12, bandage = 2}
+	for row in [
+		["3 comuns, pistola + pé de cabra, atira primeiro", three, kit.merged({melee = "crowbar"}), {}],
+		["3 comuns, surpresa com a faca e depois atira", three, kit.merged({melee = "knife"}), {surprise = true}],
+		["1 comum, surpresa com a faca (branca primeiro)", ["common"], kit.merged({melee = "knife"}), sur],
+	]:
+		_row(row[0], s2.batch(n, row[1], row[2], row[3]))
+	var solos := []
+	for i in 5:
+		solos.append({enemies = ["common"], pistol = i == 0})
+	var supply := {ammo = 18, bandage = 2}
+	_act(s2, n, supply, "M9: 5 comuns sozinhos, faca com surpresa", sur, solos)
+	_act(s2, n, supply.merged({weapons = {crowbar = "forest"}}), "M9: 5 comuns sozinhos, pé de cabra primeiro",
+			mf, solos)
+	_act(s2, n, supply, "M9: 5 comuns sozinhos, atira em tudo", {}, solos)
 
 
 func _header() -> void:

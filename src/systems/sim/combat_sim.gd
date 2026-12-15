@@ -36,7 +36,10 @@ func new_player(loaded: int, reserve: int, bandage: int, medkit: int, hp := -1, 
 ## Um encontro. enemies: Array de ids (ex.: ["common", "runner"]). opts: heal_below (50),
 ## spare_stage1 (false), agitation (estágio 1, padrão do JSON), no_calm (sem calma automática),
 ## shoot_grabber (agarrado com bala: atira à queima-roupa em vez de empurrar),
-## melee_first (política "branca primeiro").
+## melee_first (política "branca primeiro"), surprise (T-132: o 1º infectado não está alerta e o
+## jogador chega a Perto sem ser visto; a 1ª ação é um golpe de surpresa com a arma branca:
+## dano × surprise_multiplier, sem contra-ataque; os outros, já alertas, ficam colados nele ou a
+## others_px).
 ## Devolve {result: win/dead/timeout, rounds, hp_lost, shots, heals, swings, counters}. Altera player.
 func run_encounter(player: Dictionary, enemy_ids: Array, opts := {}) -> Dictionary:
 	var enc: Dictionary = data["encounter"]
@@ -45,12 +48,13 @@ func run_encounter(player: Dictionary, enemy_ids: Array, opts := {}) -> Dictiona
 	var calm := not bool(opts.get("no_calm", false))  # posto: o homem perde o controle por roteiro
 	var shoot_grabber := bool(opts.get("shoot_grabber", false))
 	var melee_first := bool(opts.get("melee_first", false))
+	var surprise := bool(opts.get("surprise", false)) and String(player.melee) != ""
 	var enemies: Array = []
 	for i in enemy_ids.size():
 		var e := _stats(String(enemy_ids[i]))
 		enemies.append({
 			uid = i, id = enemy_ids[i], stats = e, hp = int(e["hp"]),
-			dist = minf(float(enc["trigger_px"]) + i * float(enc["spacing_px"]), float(enc["join_px"])),
+			dist = _start_dist(i, surprise, float(opts.get("others_px", -1.0))),
 			stunned = 0, stun_round = -100, turn_round = 0, last_action = &"", shot = false, first_done = false,
 			agitation = int(opts.get("agitation", e.get("agitation_start", 2))),
 		})
@@ -62,6 +66,9 @@ func run_encounter(player: Dictionary, enemy_ids: Array, opts := {}) -> Dictiona
 		# --- Vez do jogador ---
 		var hostile := {}  # uid → true
 		var act := _choose(player, enemies, grabber, heal_below, spare_stage1, shoot_grabber, melee_first)
+		if surprise and r == 0:
+			act = {action = &"attack", weapon = String(player.melee), target = enemies[0], surprise = true}
+		var sneak := bool(act.get("surprise", false))
 		match act.action:
 			&"push":
 				var t: Dictionary = act.target
@@ -101,7 +108,7 @@ func run_encounter(player: Dictionary, enemy_ids: Array, opts := {}) -> Dictiona
 						out.shots += 1
 					if CombatRules.roll_hit(chance, rng):
 						hit_any = true
-						t.hp -= CombatRules.damage(w, b)
+						t.hp -= CombatRules.surprise_damage(w, b) if sneak else CombatRules.damage(w, b)
 						if t.hp <= 0:
 							alive = false
 							break
@@ -114,7 +121,7 @@ func run_encounter(player: Dictionary, enemy_ids: Array, opts := {}) -> Dictiona
 						t.dist += float(w["knockback_px"])
 					if grabber == t.uid and CombatRules.releases_grab(w):
 						grabber = -1
-				if melee and CombatRules.roll_counter(w, alive, t.stunned, rng):
+				if melee and CombatRules.roll_counter(w, alive, t.stunned, rng, sneak):
 					# Faca: o golpeado responde na hora (dano dele; quem agarra agarra).
 					out.counters += 1
 					player.hp -= int(t.stats.get("damage", 0))
@@ -174,6 +181,19 @@ func run_encounter(player: Dictionary, enemy_ids: Array, opts := {}) -> Dictiona
 			break
 	out.hp_lost = maxi(0, hp_start - maxi(player.hp, 0))
 	return out
+
+
+## Distância inicial do i-ésimo infectado. Contato: trigger_px + i × spacing_px. Surpresa: o 1º a
+## CONTACT_PX e os outros colados nele (+ i × spacing_px) ou a others_px (>= 0) em diante.
+func _start_dist(i: int, surprise: bool, others_px: float) -> float:
+	var enc: Dictionary = data["encounter"]
+	var spacing := float(enc["spacing_px"])
+	var d := float(enc["trigger_px"]) + i * spacing
+	if surprise:
+		d = CombatRules.CONTACT_PX + i * spacing
+		if i > 0 and others_px >= 0.0:
+			d = others_px + (i - 1) * spacing
+	return minf(d, float(enc["join_px"]))
 
 
 func _choose(player: Dictionary, enemies: Array, grabber: int, heal_below: int, spare_stage1: bool,

@@ -100,3 +100,36 @@ func test_act1_m6_street_group() -> void:
 			{loaded = 6, reserve = 1, bandage = 1, melee = "crowbar"})
 	assert_true(r.dead_pct <= 25.0, "morte %.1f" % r.dead_pct)
 	assert_true(r.shots <= 7.0)
+
+
+func test_act2_knife_surprise_saves_ammo() -> void:
+	# T-132: golpe de surpresa derruba o comum sozinho quase sempre, sem bala e com pouca vida.
+	var sim := CombatSim.new(CombatData.load_act2(), SEED)
+	var k := {gun = "", melee = "knife"}
+	var s: Dictionary = sim.batch(400, ["common"], k, {melee_first = true, surprise = true})
+	var c: Dictionary = sim.batch(400, ["common"], k, {melee_first = true})
+	assert_true(s.win_pct >= 95.0, "vitória %.1f" % s.win_pct)
+	assert_eq(s.shots, 0.0)
+	assert_true(s.swings < 2.0, "golpes %.2f" % s.swings)
+	assert_true(s.hp_lost < 12.0, "vida perdida %.1f" % s.hp_lost)
+	assert_true(c.hp_lost > s.hp_lost * 2.0, "sem surpresa a faca expõe: %.1f" % c.hp_lost)
+
+
+func test_act2_knife_not_better_than_sneaking_past_group() -> void:
+	# T-132: contra o grupo de 3, a faca não resolve: contornar (0 de vida) segue melhor.
+	var sim := CombatSim.new(CombatData.load_act2(), SEED)
+	var three := ["common", "common", "common"]
+	var r: Dictionary = sim.batch(400, three, {gun = "", melee = "knife"}, {melee_first = true, surprise = true})
+	assert_true(r.dead_pct >= 40.0, "morte %.1f" % r.dead_pct)
+	var kit := {loaded = 6, reserve = 12, bandage = 2}
+	var shoot: Dictionary = sim.batch(400, three, kit.merged({melee = "crowbar"}))
+	var mix: Dictionary = sim.batch(400, three, kit.merged({melee = "knife"}), {surprise = true})
+	assert_true(mix.shots < shoot.shots, "faca poupa bala: %.2f < %.2f" % [mix.shots, shoot.shots])
+	assert_true(mix.hp_lost >= 25.0, "mas cobra vida: %.1f" % mix.hp_lost)
+
+
+func test_surprise_without_melee_is_contact() -> void:
+	var sim := CombatSim.new(CombatData.load_act2(), SEED)
+	var a: Dictionary = sim.batch(50, ["common"], {loaded = 6, reserve = 6, melee = ""}, {surprise = true})
+	assert_eq(a.swings, 0.0)
+	assert_true(a.rounds >= 3.0, "começa a trigger_px: %.2f" % a.rounds)

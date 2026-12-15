@@ -1,0 +1,14 @@
+{
+  "_doc": "Ato II (T-132): só o que muda em relação a combate_ato1.json; aplicado por cima (CombatData.load_act2). Porquês em docs/design/faca.md.",
+  "weapons": {
+    "knife": {
+      "melee": true,
+      "damage": 15,
+      "range_px": 40,
+      "noise_px": 20,
+      "knockback_px": 0,
+      "counter_pct": 25,
+      "surprise_multiplier": 2
+    }
+  }
+}
