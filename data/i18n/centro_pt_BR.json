@@ -1,0 +1,94 @@
+{
+  "falas": {
+    "igreja_manha_1": ["Manhã. Dormi sentado no banco.", "Ninguém bateu na porta."],
+    "igreja_manha_2": ["Ontem foi o aniversário da Nora.", "Ela deve achar que esqueci."],
+    "igreja_manha_3": ["Abel não voltou. Os Varga também não."],
+    "igreja_sair": ["Preciso de um rádio. Ou de gente.", "O centro fica descendo a colina."],
+    "centro_entrada": ["O centro. Toldos, vitrines, bancos.", "De dia parece só uma cidade dormindo."],
+    "praca_ver": ["A praça. Daqui saíram os ônibus.", "Malas, um carrinho de bebê. Ninguém."],
+    "relogio_parado": ["O relógio parou às 4h10."],
+    "infectados_dia": ["Andam devagar com o sol.", "Não quer dizer que não vejam."],
+    "lareira_ver": ["Restaurante Lareira. Porta de vidro rachada."],
+    "lareira_dentro": ["Mesas postas. Pratos com comida seca.", "Saíram no meio do almoço."],
+    "lareira_cozinha": ["A cozinha. Panela no fogão apagado.", "Cheiro de coisa estragada."],
+    "faca_achada": ["Uma faca de cozinha. Boa lâmina.", "Não é uma arma. Agora é."],
+    "relogio_lanchonete_ver": ["Lanchonete do Relógio. Placa acesa."],
+    "relogio_lanchonete_dentro": ["Xícaras no balcão. Café de dias.", "Um caderno aberto ao lado do caixa."],
+    "padaria_ver": ["Padaria Aurora. Vitrine vazia."],
+    "padaria_dentro": ["Farinha no chão. Pegadas nela.", "Galões de água no lugar do pão."],
+    "mercearia_ver": ["Mercearia da Praça. Grade meio baixada."],
+    "mercearia_dentro": ["Prateleiras limpas. Levaram tudo.", "Menos as garrafas da torneira."],
+    "ferragens_ver": ["Ferragens Kell. Porta arrombada."],
+    "ferragens_dentro": ["Sem cadeado, sem corrente, sem tábua.", "Alguém se preparou antes de mim."],
+    "radio_achado": ["Um rádio no escritório. Ainda liga."],
+    "radio_delegacia": [
+      "\"Delegacia de Ashford. Mensagem gravada.\"",
+      "\"Quem estiver na cidade: temos abrigo e gerador.\"",
+      "\"Fim da Avenida Central. Venham de dia.\"",
+      "\"Feridos não entram. Repito, feridos não...\"",
+      "Estática. Depois começa de novo."
+    ],
+    "radio_depois": ["Gravada. Não sei há quanto tempo.", "Mas lá tinha rádio. E gente."],
+    "fim_centro": ["A delegacia. Fim da Avenida Central.", "Se alguém ainda está lá, eu vou."]
+  },
+  "documentos": {
+    "aviso_lareira": {
+      "titulo": "AVISO",
+      "local": "Porta do Restaurante Lareira",
+      "texto": "Prezados clientes,\n\nA partir do dia 9, só servimos almoço.\n\nParte da equipe está de cama. Nada grave, uma virose que anda pela cidade.\n\nPedimos paciência com a demora.\n\nRuth Calder, proprietária"
+    },
+    "bilhete_cozinha": {
+      "titulo": "BILHETE",
+      "local": "Quadro da cozinha, Restaurante Lareira",
+      "texto": "Milo,\n\nNão volte com essa tremedeira. Já são três da equipe em casa.\n\nOntem o Teo mordeu o próprio lábio até sangrar e nem percebeu. Depois não lembrava meu nome.\n\nA faca grande fica aqui na parede. Ninguém leva pra casa.\n\nDia 16. Ruth"
+    },
+    "caderno_lanchonete": {
+      "titulo": "CADERNO DE PEDIDOS",
+      "local": "Balcão, Lanchonete do Relógio",
+      "texto": "Dia 12: 40 marmitas, pedido fixo da unidade sul.\nDia 17: fornecedor de água mineral não entrega mais.\nDia 18: cliente quer café com água de garrafa. Terceiro hoje.\nDia 21: unidade sul cancelou as marmitas. Sem aviso.\nDia 23: dois clientes brigaram por nada. Um mordeu.\n\nFechar mais cedo. Nell"
+    },
+    "diario_padaria": {
+      "titulo": "DIÁRIO",
+      "local": "Mesa dos fundos, Padaria Aurora",
+      "texto": "Dia 8: massa não cresce com a água da torneira. Troquei por galão.\nDia 11: a senhora que compra pão todo dia esqueceu meu nome.\nDia 15: o filho do entregador tem tremor nas mãos. Febre baixa.\nDia 22: o entregador não veio. A mulher dele diz que o menino mordeu o pai.\n\nAmanhã não abro. Ada Brink"
+    },
+    "aviso_vigilancia": {
+      "titulo": "COMUNICADO",
+      "local": "Vitrine da Mercearia da Praça",
+      "texto": "Prefeitura de Ashford, Vigilância Sanitária.\n\nDia 18.\n\nEstabelecimentos do centro devem informar funcionários com febre, tremores, confusão ou irritação fora do comum.\n\nNão há motivo para alarme. Trata-se de quadro sazonal sob controle.\n\nMantenham as portas abertas e o atendimento normal."
+    },
+    "jornal_praca": {
+      "titulo": "GAZETA DE ASHFORD",
+      "local": "Banco da praça",
+      "texto": "Edição do dia 19.\n\nCASOS DE \"FEBRE NERVOSA\" PREOCUPAM MORADORES\n\nO hospital confirma aumento de atendimentos por febre, insônia e agitação. A direção pede calma: \"Não há surto.\"\n\nNa reunião da Câmara, moradores voltaram a reclamar do gosto da água. A prefeitura promete resposta em breve.\n\nPágina 3: festa de outono adiada."
+    },
+    "caderno_ferragens": {
+      "titulo": "LIVRO DE VENDAS",
+      "local": "Caixa, Ferragens Kell",
+      "texto": "Dia 23: 60 cadeados, toda a madeira, dois rolos de arame. Gente pagando o dobro.\nDia 24: acabaram os pregos. Uma senhora chorou no balcão.\nDia 25: a polícia levou as correntes e o gerador. Disseram que é pra delegacia. Não deram recibo.\n\nEstrada ainda aberta. Se piorar, a gente sai.\n\nV. Kell"
+    },
+    "aviso_delegacia": {
+      "titulo": "AVISO DA POLÍCIA",
+      "local": "Escritório, Ferragens Kell",
+      "texto": "Polícia de Ashford.\n\nDia 26.\n\nQuem perder os ônibus: a delegacia é ponto de abrigo. Fim da Avenida Central.\n\nVenham de dia, em grupo. Tragam água lacrada.\n\nFeridos ou mordidos não entram. Sem exceção.\n\nChefe T. Reed"
+    }
+  },
+  "placas": {
+    "centro": "Centro",
+    "praca": "Praça do Relógio",
+    "rua_mercado": "Rua do Mercado",
+    "avenida_central": "Avenida Central",
+    "rua_pedras": "Rua das Pedras",
+    "travessa_correio": "Travessa do Correio",
+    "lareira": "Restaurante Lareira",
+    "lareira_horario": "Só almoço",
+    "lanchonete_relogio": "Lanchonete do Relógio",
+    "padaria": "Padaria Aurora",
+    "mercearia": "Mercearia da Praça",
+    "ferragens": "Ferragens Kell",
+    "fechado": "Fechado",
+    "delegacia_rota": "Delegacia - Avenida Central",
+    "agua_impropria": "Água imprópria - Não beber",
+    "embarque": "Ponto de embarque - Ônibus"
+  }
+}

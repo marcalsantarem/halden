@@ -35,6 +35,9 @@ Fonte da verdade: dono > `docs/roteiro.md` > `docs/decisoes.md` > este arquivo. 
 | Igreja da Colina | Igreja do bairro; abrigo do fim do Ato I (decisão 56) | Ruas (T-093) |
 | Praça (ponto de embarque) | Onde saíram os ônibus da evacuação às 14h | Citada nas ruas (T-093) |
 | Escola Municipal | Escola do bairro; fechada | Placa nas ruas (T-093) |
+| Centro / Praça do Relógio / Rua do Mercado / Avenida Central / Rua das Pedras / Travessa do Correio | Centro comercial (M9); a praça é o ponto de embarque dos ônibus | Proposta T-131 (tabela do centro) |
+| Restaurante Lareira / Lanchonete do Relógio / Padaria Aurora / Mercearia da Praça / Ferragens Kell | Estabelecimentos do centro | Proposta T-131 |
+| Delegacia de Ashford | Abrigo da polícia no fim da Avenida Central; gancho do M10 | Proposta T-131 |
 
 ## Empresa e termos
 | Termo | O que é | Status |
@@ -48,6 +51,10 @@ Fonte da verdade: dono > `docs/roteiro.md` > `docs/decisoes.md` > este arquivo. 
 | Operação de emergência / bloqueio | O que o rádio oficial cita, sem detalhe | Roteiro 7.4 (T-083) |
 | Captação norte / área de proteção vizinha | Obras na captação "em parceria com a área de proteção vizinha" (resposta do Serviço de Água); alusão à Halden sem nomeá-la | Novo (T-093) |
 | Unidade 4 | Viatura da polícia nas ruas; escoltava os ônibus; tem a pistola (decisão 52) | Novo (T-093) |
+| Unidade sul | Cliente de marmitas da lanchonete; alusão à Halden sem nomeá-la | Proposta T-131 |
+| Febre nervosa | Nome popular dos sintomas no jornal (febre, insônia, agitação) | Proposta T-131 |
+| Gazeta de Ashford | Jornal local | Proposta T-131 |
+| Prefeitura de Ashford, Vigilância Sanitária | Assina o comunicado aos comerciantes | Proposta T-131 |
 | Água mineral da Halden | A Halden compra galões no posto (registro de entregas); pista discreta da água, sem explicação | Novo (T-083) |
 
 ## Personagens
@@ -74,7 +81,16 @@ Fonte da verdade: dono > `docs/roteiro.md` > `docs/decisoes.md` > este arquivo. 
 | Abel | Zelador da igreja; deixa o bilhete e sai atrás dos Varga | Novo (T-093), figurante |
 | Família Aldin, Edgar Holm, Varga, Lise e Tom Fenwick, Marta Quill, Dunn, Iris Strand | Moradores das casas das ruas (tabela abaixo) | Novo (T-093), figurantes |
 
+| Ruth Calder | Dona do Restaurante Lareira | Proposta T-131, figurante |
+| Milo | Cozinheiro da Lareira, com tremores | Proposta T-131, figurante |
+| Teo | Ajudante de cozinha da Lareira; mordeu o lábio e esqueceu nomes | Proposta T-131, figurante |
+| Nell Tasker | Dona da Lanchonete do Relógio; assina "Nell" | Proposta T-131, figurante |
+| Ada Brink | Padeira da Padaria Aurora | Proposta T-131, figurante |
+| Victor Kell | Dono das Ferragens Kell; assina "V. Kell" | Proposta T-131, figurante |
+| Família Lomax | Donos da Mercearia da Praça (só citados na arte/placa, sem documento) | Proposta T-131, figurante |
+
 ## Dúvidas para o dono
+6. Aprovar os nomes do centro (T-131, tabela abaixo) antes da arte e do mapa.
 1. ~~Protagonista~~ — Jonah Kerr (decisão 49). Falta aprovar o texto do roteiro 6.1–6.3 (proposta abaixo).
 4. Aprovar o ajuste do roteiro 7.4 (proposta abaixo).
 5. Aprovar o ajuste do roteiro 7.5 (abrigo = igreja; proposta da T-093).
@@ -143,3 +159,35 @@ O passado de Jonah não tem ligação com a Halden.
 
 ### 7.4. A chegada à cidade (ajuste; decisão 50)
 Trocar o parágrafo do revólver por: "Na gaveta do caixa, ele encontra só um curativo. A primeira arma de fogo vem depois." Ajustar também o combate: "O protagonista o empurra ou usa o pé de cabra; pode lutar ou fugir pela loja." O resto do 7.4 fica.
+
+## Centro (T-131, proposta para o dono; M9)
+Chaves em `data/i18n/centro_pt_BR.json` / `centro_en.json`. Só de dia. Sem Sarah; Halden só como "unidade sul"; água só como indício.
+
+**Datas:** os documentos usam "Dia N", como a agenda do Holm. Ônibus no dia 26; estrada fecha no dia 27 (dia do jogo); o Ato II começa na manhã do dia 28. Toda pista do surto tem data anterior ao dia 27.
+
+| PT | EN (decisão 63) | O que é |
+|---|---|---|
+| Centro | Downtown | Placa de entrada |
+| Praça do Relógio | Clock Square | Praça; relógio parado às 4h10; ponto de embarque dos ônibus |
+| Rua do Mercado | Market Street | Rua do centro |
+| Avenida Central | Central Avenue | Rua principal; no fim fica a delegacia (M10) |
+| Rua das Pedras | Stone Street | Rua calçada de pedra |
+| Travessa do Correio | Post Office Lane | Travessa estreita |
+| Restaurante Lareira | The Hearth | Restaurante 1; cozinha com a faca na parede (Ruth Calder) |
+| Lanchonete do Relógio | Clock Diner | Restaurante 2, na praça (Nell Tasker) |
+| Padaria Aurora | Aurora Bakery | Padaria (Ada Brink) |
+| Mercearia da Praça | Square Grocery | Mercearia saqueada (Lomax) |
+| Ferragens Kell | Kell Hardware | Ferragens; escritório com o rádio e o aviso da delegacia (Victor Kell) |
+
+| Documento | Onde | Pista |
+|---|---|---|
+| `aviso_lareira` | Porta da Lareira | Dia 9: equipe doente, "virose" |
+| `bilhete_cozinha` | Cozinha da Lareira (junto da faca) | Dia 16: tremor, automutilação, esquecimento |
+| `caderno_lanchonete` | Balcão da lanchonete | Dias 12 a 23: água mineral some, "unidade sul" cancela, mordida |
+| `diario_padaria` | Padaria | Dias 8 a 22: água da torneira, esquecimento, tremor, mordida |
+| `aviso_vigilancia` | Vitrine da mercearia | Dia 18: prefeitura minimiza |
+| `jornal_praca` | Banco da praça | Dia 19: "febre nervosa", reclamação da água |
+| `caderno_ferragens` | Caixa das ferragens | Dias 23 a 25: pânico; polícia leva gerador para a delegacia; estrada ainda aberta |
+| `aviso_delegacia` | Escritório das ferragens | Gancho M10: abrigo na delegacia, Chefe Reed, dia 26 |
+
+Falas: manhã na igreja (`igreja_manha_1..3`, `igreja_sair`), chegada (`centro_entrada`, `praca_ver`, `relogio_parado`, `infectados_dia`), cada estabelecimento (`*_ver`, `*_dentro`, `lareira_cozinha`, `faca_achada`), final (`radio_achado`, `radio_delegacia`, `radio_depois`, `fim_centro`).

@@ -1,0 +1,94 @@
+{
+  "falas": {
+    "igreja_manha_1": ["Morning. I slept sitting on the pew.", "No one knocked on the door."],
+    "igreja_manha_2": ["Yesterday was Nora's birthday.", "She must think I forgot."],
+    "igreja_manha_3": ["Abel didn't come back. Neither did the Vargas."],
+    "igreja_sair": ["I need a radio. Or people.", "Downtown is down the hill."],
+    "centro_entrada": ["Downtown. Awnings, shop windows, benches.", "By day it looks like a town asleep."],
+    "praca_ver": ["The square. The buses left from here.", "Suitcases, a stroller. Nobody."],
+    "relogio_parado": ["The clock stopped at 4:10."],
+    "infectados_dia": ["They move slow in the sun.", "Doesn't mean they can't see."],
+    "lareira_ver": ["The Hearth. Cracked glass door."],
+    "lareira_dentro": ["Tables set. Plates of dried food.", "They left in the middle of lunch."],
+    "lareira_cozinha": ["The kitchen. A pot on a cold stove.", "Smells like something rotten."],
+    "faca_achada": ["A kitchen knife. Good blade.", "It's not a weapon. Now it is."],
+    "relogio_lanchonete_ver": ["Clock Diner. Sign still lit."],
+    "relogio_lanchonete_dentro": ["Cups on the counter. Days-old coffee.", "A notebook open by the register."],
+    "padaria_ver": ["Aurora Bakery. Empty window."],
+    "padaria_dentro": ["Flour on the floor. Footprints in it.", "Water jugs where the bread should be."],
+    "mercearia_ver": ["Square Grocery. Shutter half down."],
+    "mercearia_dentro": ["Shelves picked clean. They took it all.", "Except the tap water bottles."],
+    "ferragens_ver": ["Kell Hardware. Door forced open."],
+    "ferragens_dentro": ["No locks, no chains, no boards.", "Someone got ready before me."],
+    "radio_achado": ["A radio in the office. Still works."],
+    "radio_delegacia": [
+      "\"Ashford Police Station. Recorded message.\"",
+      "\"Anyone in town: we have shelter and a generator.\"",
+      "\"End of Central Avenue. Come by day.\"",
+      "\"No wounded. Repeat, no wounded...\"",
+      "Static. Then it starts again."
+    ],
+    "radio_depois": ["Recorded. No idea how long ago.", "But they had a radio. And people."],
+    "fim_centro": ["The police station. End of Central Avenue.", "If anyone's still there, I'm going."]
+  },
+  "documentos": {
+    "aviso_lareira": {
+      "titulo": "NOTICE",
+      "local": "Door of The Hearth",
+      "texto": "Dear customers,\n\nStarting day 9, we serve lunch only.\n\nPart of the staff is sick in bed. Nothing serious, a bug going around town.\n\nPlease be patient with the wait.\n\nRuth Calder, owner"
+    },
+    "bilhete_cozinha": {
+      "titulo": "NOTE",
+      "local": "Kitchen board, The Hearth",
+      "texto": "Milo,\n\nDon't come back with those shakes. That's three of the staff at home.\n\nYesterday Teo bit his own lip till it bled and didn't notice. Then he couldn't remember my name.\n\nThe big knife stays here on the wall. Nobody takes it home.\n\nDay 16. Ruth"
+    },
+    "caderno_lanchonete": {
+      "titulo": "ORDER BOOK",
+      "local": "Counter, Clock Diner",
+      "texto": "Day 12: 40 lunch boxes, standing order from the south unit.\nDay 17: bottled water supplier stopped delivering.\nDay 18: customer wants coffee made with bottled water. Third today.\nDay 21: south unit canceled the lunch boxes. No notice.\nDay 23: two customers fought over nothing. One bit.\n\nClose early. Nell"
+    },
+    "diario_padaria": {
+      "titulo": "DIARY",
+      "local": "Back table, Aurora Bakery",
+      "texto": "Day 8: dough won't rise with tap water. Switched to jugs.\nDay 11: the lady who buys bread every day forgot my name.\nDay 15: the delivery man's son has shaking hands. Low fever.\nDay 22: the delivery man didn't come. His wife says the boy bit his father.\n\nNot opening tomorrow. Ada Brink"
+    },
+    "aviso_vigilancia": {
+      "titulo": "NOTICE",
+      "local": "Window of Square Grocery",
+      "texto": "Town of Ashford, Health Inspection.\n\nDay 18.\n\nDowntown businesses must report staff with fever, tremors, confusion or unusual irritability.\n\nThere is no cause for alarm. This is a seasonal condition under control.\n\nKeep doors open and service as usual."
+    },
+    "jornal_praca": {
+      "titulo": "ASHFORD GAZETTE",
+      "local": "Bench in the square",
+      "texto": "Day 19 edition.\n\n\"NERVOUS FEVER\" CASES WORRY RESIDENTS\n\nThe hospital confirms more visits for fever, insomnia and agitation. The board asks for calm: \"There is no outbreak.\"\n\nAt the council meeting, residents again complained about the taste of the water. The town promises an answer soon.\n\nPage 3: autumn fair postponed."
+    },
+    "caderno_ferragens": {
+      "titulo": "SALES BOOK",
+      "local": "Register, Kell Hardware",
+      "texto": "Day 23: 60 padlocks, all the lumber, two rolls of wire. People paying double.\nDay 24: out of nails. A lady cried at the counter.\nDay 25: the police took the chains and the generator. Said it's for the station. No receipt.\n\nRoad still open. If it gets worse, we leave.\n\nV. Kell"
+    },
+    "aviso_delegacia": {
+      "titulo": "POLICE NOTICE",
+      "local": "Office, Kell Hardware",
+      "texto": "Ashford Police.\n\nDay 26.\n\nIf you missed the buses: the police station is a shelter point. End of Central Avenue.\n\nCome by day, in groups. Bring sealed water.\n\nNo wounded or bitten allowed in. No exceptions.\n\nChief T. Reed"
+    }
+  },
+  "placas": {
+    "centro": "Downtown",
+    "praca": "Clock Square",
+    "rua_mercado": "Market Street",
+    "avenida_central": "Central Avenue",
+    "rua_pedras": "Stone Street",
+    "travessa_correio": "Post Office Lane",
+    "lareira": "The Hearth",
+    "lareira_horario": "Lunch only",
+    "lanchonete_relogio": "Clock Diner",
+    "padaria": "Aurora Bakery",
+    "mercearia": "Square Grocery",
+    "ferragens": "Kell Hardware",
+    "fechado": "Closed",
+    "delegacia_rota": "Police Station - Central Avenue",
+    "agua_impropria": "Unsafe water - Do not drink",
+    "embarque": "Boarding point - Buses"
+  }
+}
