@@ -13,7 +13,7 @@
 |---|---|
 | Instalar Godot + templates | `scripts/setup_godot.sh` |
 | Testes (sem tela) | `scripts/test.sh` |
-| Build web | `scripts/build_web.sh` → `build/web/index.html` |
+| Build web | `scripts/build_web.sh` → `build/web/` (página na raiz, jogo em `build/web/jogar/`) |
 | Rodar a cena inicial sem tela | `godot --headless --path . --quit-after 30` |
 
 ## Projeto
@@ -37,11 +37,20 @@ Visão única: isométrica (decisão 30). A visão 2D saiu (cena, desenho 2D de 
 - **Runner próprio** (`tests/runner.gd`): sem dependência de addon, roda direto com `--headless -s` e cabe no que o projeto precisa hoje.
 - Arquivos `tests/**/test_*.gd` estendem `res://tests/test_case.gd` e definem métodos `test_*()`; asserções: `assert_true`, `assert_false`, `assert_eq`, `assert_not_null`.
 - Erros de execução dentro de um teste também contam como falha (Logger do motor). Saída: contagem total, passaram, falharam; código 1 se algo falhar ou se não houver testes.
+- **Memória vazada (T-124):** o aviso "ObjectDB instances were leaked at exit" faz `scripts/test.sh` falhar. Investigado em 2026-12-15 (Godot 4.7.2): não reproduz no estado atual, em cópia sem `.godot`, nos commits anteriores ao M7 (T-121/T-122), com `--verbose` nem com teste falhando por asserção; ao sair, só restam os autoloads sob `root`, que o motor libera. Causa provável do aviso visto antes: teste interrompido por erro de execução no meio, deixando nós criados com `.new()`/`instantiate()` fora da árvore sem `free()`. Regra: todo teste libera o que cria (`free()` no fim ou nó filho de algo que é liberado). Para achar a origem: rodar com `--verbose` (lista os objetos vazados) ou medir `Performance.OBJECT_COUNT`/`OBJECT_ORPHAN_NODE_COUNT` antes e depois de cada teste num runner de diagnóstico, e `Node.print_orphan_nodes()` no fim.
 
 ## Build web e publicação
 - Preset `Web` em `export_presets.cfg`: variante **sem threads** (não exige SharedArrayBuffer; funciona no Safari/iOS e em qualquer hospedagem). Compressão de textura para desktop e celular.
 - CI: `.github/workflows/web.yml` — em push na `dev` ou na `main`: instala a Godot, roda testes e exporta web. `dev` publica em `dev--halden-game.netlify.app` (alias `dev`); `main` publica em produção, `halden-game.netlify.app` (decisão 19). Sem os secrets, a publicação é pulada com aviso.
-- `netlify.toml`: cabeçalhos COOP/COEP (prontos para threads), `no-cache` no `index.html`. Desativar os builds automáticos do Netlify no painel: o build é feito no GitHub Actions.
+- `netlify.toml`: cabeçalhos COOP/COEP (prontos para threads), `no-cache` em `/`, `index.html`, `/jogar/` e `/jogar/index.html`. Desativar os builds automáticos do Netlify no painel: o build é feito no GitHub Actions.
+
+### Página de apresentação — T-128
+- URLs: `/` (e `/index.html`) = página estática; `/jogar/` = jogo (export da Godot, `export_path` = `build/web/jogar/index.html`); `/midia/` = capturas, GIF e trailer.
+- Fontes em `web/` (com `.gdignore`): `web/pagina/index.html`, `pagina.css`, `pagina.js` e `web/index.service.worker.js`. Sem frameworks nem CDN.
+- `build_web.sh` copia a página e a mídia de `docs/divulgacao/` (trailer opcional: sem `trailer/ashford_trailer.mp4` a seção some; `_en.mp4` e `capa.png` opcionais) e gera `dados.js` com os textos (`docs/divulgacao/textos_pagina.json`, confere chaves PT=EN e as usadas no HTML), a fonte pixel lida de `src/ui/pixel_font.gd` e a lista de mídia. Grava `build/.gdignore` (a Godot não importa o build).
+- Idioma: padrão pelo do navegador (pt → PT, senão EN); a escolha fica em `localStorage["ashford_idioma"]` (`pt_BR`/`en`), gravada também ao clicar JOGAR. O jogo, sem idioma salvo nas OPÇÕES, usa esse valor (`UiSettings._web_locale`, só no navegador).
+- Checagem: `node scripts/check_pagina.js build/web [--capturas <pasta>]` (Playwright/Chromium, servidor próprio): PT, EN, troca e memória do idioma, mídia, trailer, celular retrato/paisagem sem rolagem lateral e JOGAR visível, JOGAR abre o jogo e ele carrega, app instalado vai ao jogo, manifesto. Roda no fim do `build_web.sh` se houver Node com Playwright; sem ele (CI atual), pula com aviso.
+- **Quem instalou com o jogo na raiz:** o manifesto (agora em `/jogar/`) mantém `id` `/index.html`, com `start_url` `./index.html` (= `/jogar/index.html`) e `scope` `/`: é o mesmo app, e o Chrome atualiza o início. A página, aberta como app (`display-mode` standalone/fullscreen ou `navigator.standalone` do iOS), vai direto para `jogar/index.html` (`?pagina` desliga). O antigo worker da raiz (que guardava o jogo em `/index.html`) é substituído por `web/index.service.worker.js`: sem `fetch`, apaga o cache da raiz, se desregistra e recarrega as abas; assume só com o `update` da tela de carga do jogo antigo ou com nenhuma aba aberta (nunca no meio da partida). Saves e ajustes (`user://`, IndexedDB da origem) continuam.
 
 ## PWA (instalar no celular) — T-031
 - Preset `Web` com `progressive_web_app/enabled=true`: `display=fullscreen`, `orientation=landscape`, fundo `#0b0b0e`. O export gera `index.manifest.json`, `index.service.worker.js`, `index.offline.html` (página padrão da Godot, só aparece sem rede antes do 1º cache completo) e os ícones `index.144x144/180x180/512x512.png`.
@@ -50,7 +59,7 @@ Visão única: isométrica (decisão 30). A visão 2D saiu (cena, desenho 2D de 
 - **Offline:** o service worker guarda `index.html/js`, worklets e ícones na instalação e `index.wasm/pck` na 1ª carga controlada por ele; dali em diante o jogo abre sem rede.
 - **Atualização após deploy:** cada export gera um `CACHE_VERSION` novo no service worker (data do export). O navegador revalida o worker (cabeçalhos `no-cache`), instala o novo, e ele fica "aguardando"; ao ativar, apaga os caches antigos. Por padrão da Godot só ativaria com todas as abas/janelas do jogo fechadas; o script do `head_include` manda `update` ao worker novo enquanto a página ainda está na tela de carga (`#status` da Godot presente): aguardando na abertura **ou achado durante a carga** (T-114, `updatefound`); ele assume e recarrega. Achado com o jogo já rodando, fica para a próxima abertura. Ao voltar para o app (`visibilitychange`), procura build novo de novo. Na prática: se o worker novo chega antes do fim da carga, **a própria abertura já roda o build novo**; senão, a seguinte. Nunca troca de versão no meio da partida.
 - **Manifesto (T-114):** a Godot não expõe tudo no preset; o `build_web.sh` completa o `index.manifest.json` com `id`, `short_name`, `scope`, `lang`, ícone de 192 px (`index.192x192.png`, cópia de `assets/icones/icone_192.png`) e `purpose` nos ícones.
-- **Netlify:** `build_web.sh` grava `build/web/_headers` com `Cache-Control: no-cache` no service worker, manifest (`application/manifest+json`), `index.js/pck/wasm` e página offline (revalida por ETag); `index.html` e `/` já estão no `netlify.toml`.
+- **Netlify:** `build_web.sh` grava `build/web/_headers` com `Cache-Control: no-cache` nos service workers (raiz e `/jogar/`), manifest (`application/manifest+json`), `/jogar/index.js/pck/wasm`, página offline e arquivos da página (revalida por ETag); `/`, `index.html` e `/jogar/` estão no `netlify.toml`. Desde a T-128 os arquivos do jogo ficam em `/jogar/`.
 - Verificado no Chromium (Playwright): manifest sem erros, sem erros de instalabilidade, worker ativo, jogo abre offline, deploy simulado troca o cache.
 
 ### Tela no iPhone instalado (área segura) — T-037
@@ -59,7 +68,7 @@ Visão única: isométrica (decisão 30). A visão 2D saiu (cena, desenho 2D de 
 - Verificado no Chromium (Playwright, `Emulation.setSafeAreaInsetsOverride`): iPhone 14 Pro deitado (Safari e standalone 852×393), em pé e girando em pé→deitado; Pixel 7 e desktop. Canvas = área segura, botões inteiros. **Não verificável sem iPhone real:** WebKit de verdade no modo standalone (status bar, rotação, `innerHeight`).
 
 ### Desempenho no celular — T-114
-- Medição: `src/core/bench.gd` (liga só se pedido). Navegador: `index.html?bench=ruas&andar=1` (opcional `&entrada=<id>`, `&perfil=1` custo por script, `&sem=luz,sombra,tiles,fog,infectados,ui` para experimentos). Linha de comando: `godot --path . -- --bench=ruas --andar`. Abre a campanha direto no mapa e publica a cada segundo em `window.ashfordBenchLog` e no console (`BENCH {...}`): FPS, pior quadro, tempos, chamadas de desenho, objetos e nós.
+- Medição: `src/core/bench.gd` (liga só se pedido). Navegador: `jogar/index.html?bench=ruas&andar=1` (opcional `&entrada=<id>`, `&perfil=1` custo por script, `&sem=luz,sombra,tiles,fog,infectados,ui` para experimentos). Linha de comando: `godot --path . -- --bench=ruas --andar`. Abre a campanha direto no mapa e publica a cada segundo em `window.ashfordBenchLog` e no console (`BENCH {...}`): FPS, pior quadro, tempos, chamadas de desenho, objetos e nós.
 - `IsoTiles` (mapa por dados): índice das peças por área da tela (o quadro só olha as peças perto do foco, do prédio dele e as que ainda não voltaram ao alfa 1); peças agrupadas em blocos de 512 px que somem inteiros fora da tela; texturas das peças juntadas em páginas de atlas 2048 px na montagem (faixas vizinhas desenham em lote).
 - Ruas, Chromium headless (SwiftShader, sem GPU), 844×390 @2x, andando: antes 16,5 FPS, processo 25 ms, 374 chamadas de desenho, `iso_tiles._process` 1,39 ms; depois ~18,5 FPS, processo ~12–14 ms, ~165 chamadas, `iso_tiles._process` 0,06 ms. O FPS absoluto é limitado pela renderização por software do ambiente (a casa pequena `casa_aldin` dá ~19,5 FPS; tudo desligado ~33): as ruas ficaram no nível de um mapa pequeno. **Não verificado em celular real.**
 

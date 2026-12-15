@@ -52,8 +52,20 @@ static func set_large_text(on: bool) -> void:
 
 ## Idioma salvo; se não houver o arquivo de textos dele, o padrão.
 static func locale() -> String:
-	var l := String(get_value(SECTION, KEY_LOCALE, UiText.DEFAULT_LOCALE))
+	var l := String(get_value(SECTION, KEY_LOCALE, ""))
+	if l.is_empty():
+		l = _web_locale()
 	return l if available_locales().has(l) else UiText.DEFAULT_LOCALE
+
+
+## T-128: sem idioma salvo, no navegador vale o escolhido na página de apresentação
+## (localStorage "ashford_idioma", mesma origem). Fora do navegador, "".
+static func _web_locale() -> String:
+	if not OS.has_feature("web"):
+		return ""
+	var v: Variant = JavaScriptBridge.eval(
+		"(function(){try{return localStorage.getItem('ashford_idioma')||''}catch(e){return ''}})()", true)
+	return String(v) if v is String else ""
 
 
 static func set_locale(l: String) -> void:

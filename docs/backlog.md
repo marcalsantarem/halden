@@ -129,6 +129,16 @@
 | T-121 | Corrigir L1: música do título cortada ao sair da partida (tam. P) | M7 | AG01 | feita |
 | T-122 | Corrigir L2: arrasto sobre infectado abre a luta no toque (tam. P) | M7 | AG07 | feita |
 
+## M8 — Demo do Ato I (v1.0.0)
+| T-123 | Créditos com "marcalsantarem" (decisão 67) (tam. P) | M8 | AG02 | feita |
+| T-124 | Limpeza técnica: pistola vem da viatura nos dados; aviso de memória vazada nos testes (tam. P) | M8 | AG07 | feita |
+| T-125 | Capturas (6 a 8, PT e EN) e GIF curto do jogo (tam. P) | M8 | AG08 | feita |
+| T-126 | Trailer em vídeo de 30 a 60 s gravado do jogo, com música e texto (tam. M) | M8 | AG08 | feita |
+| T-127 | Textos da página de apresentação em PT e EN (tam. P) | M8 | AG06 | feita |
+| T-128 | Página de apresentação antes do jogo (PT/EN, capturas, GIF, trailer, JOGAR) no build do Netlify (tam. M) | M8 | AG07 | feita |
+| T-129 | GDD do M8 (tam. P) | M8 | AG04 | feita |
+| T-130 | Validação enxuta do M8, com a página e o build de produção (tam. P; última) | M8 | AG03 | feita |
+
 ## Fora de marco
 | T-037 | Tela deslocada no iPhone com o app instalado (PWA): faixa em cima e botões cortados (tam. P) | Fora de marco | AG07 | feita (confirmar no iPhone) |
 | T-031 | Jogo instalável como PWA no celular: tela cheia, paisagem, offline, ícones (pedido do dono) (tam. P) | Fora de marco | AG07 | feita |

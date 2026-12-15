@@ -1,8 +1,8 @@
 # ASHFORD
 ## Game Design Document (GDD)
-**Versão:** 1.4 — 14/12/2026 (M7: áudio por script, menus, tela "FIM DO ATO I", inglês, celular, equilíbrio, agachar; decisões 61 a 65)  
-**Versão anterior:** 1.3 — 14/12/2026 (M6: primeiras ruas, pistola, furtividade, inventário, baú, mapa, igreja e fim do Ato I; decisões 52 e 55 a 60)  
-**Status:** Pré-produção  
+**Versão:** 1.5 — 15/12/2026 (M8: demo do Ato I v1.0.0 publicada no Netlify, página de apresentação PT/EN, material de divulgação, aviso de 16 anos, créditos; decisões 67 a 70)  
+**Versão anterior:** 1.4 — 14/12/2026 (M7: áudio por script, menus, tela "FIM DO ATO I", inglês, celular, equilíbrio, agachar; decisões 61 a 65)  
+**Status:** Ato I publicado como demo v1.0.0 (M8); Atos II a V em pré-produção  
 **Documento irmão:** `roteiro.md` (história, lore e personagens)
 
 ---
@@ -27,8 +27,9 @@ Ashford é um survival horror visto de cima, em pixel art isométrica (decisão 
 | Motor | Godot 4 |
 | Equipe | 1 pessoa |
 | Prazo | 6 a 12 meses para a primeira versão jogável |
-| Primeira versão | Ato I completo (cerca de 40 minutos) |
+| Primeira versão | Ato I completo (cerca de 40 minutos): demo v1.0.0, publicada no M8 (seção 11.1) |
 | Modelo | Ato I gratuito como demo; jogo completo pago |
+| Classificação | Recomendado para maiores de 16 anos (terror, violência e sangue; decisão 68) |
 
 ## 1.3. Pilares de gameplay
 
@@ -231,7 +232,7 @@ Números dos Atos II a IV: propostas em `docs/design/equilibrio-m2.md`, a valida
 
 # 7. Level design do Ato I
 
-Duração estimada: 40 minutos. O Ato I vai das 3h da madrugada ao anoitecer do primeiro dia.
+Duração estimada: 40 minutos. O Ato I vai das 3h da madrugada ao anoitecer do primeiro dia. **Status:** completo e publicado como demo gratuita v1.0.0 (M8, decisão 67; 11.1).
 
 | Trecho | Marco | Hora no jogo | Tempo de jogo | O que acontece | Mecânica ensinada | Inimigos |
 |---|---|---|---|---|---|---|
@@ -316,9 +317,9 @@ Duração estimada: 40 minutos. O Ato I vai das 3h da madrugada ao anoitecer do 
 - **Título:** ASHFORD · ATO I, fundo animado por script (chuva, névoa, bairro com a igreja, relâmpago) e `musica_menu`. Botões: SALA DE TESTE, CAMPANHA, OPÇÕES, CRÉDITOS e REINICIAR SAVE (pede confirmação).
 - **OPÇÕES** (no título e na pausa): volume geral, efeitos, ambiente e música; tamanho do texto (normal ou grande, vale na leitura e no HUD); idioma.
 - **PAUSA** (Esc, Start ou botão MENU; 3): CONTINUAR, OPÇÕES, MENU INICIAL (avisa que a partida volta ao último save). Não abre lendo, com tela aberta ou morto.
-- **CRÉDITOS:** lista simples (direção do dono, time de agentes de IA, arte e som por script, fonte própria, Godot).
+- **CRÉDITOS:** lista simples: "marcalsantarem" (dono, sem e-mail; decisão 67, T-123), time de agentes de IA (Claude), arte e som por script, fonte própria, Godot. Os mesmos créditos curtos aparecem na página da demo (11.1).
 - **FIM DO ATO I:** tela com "PROGRESSO GUARDADO PARA O ATO II"; volta ao título (4.9).
-- **Idiomas:** português e inglês para UI, falas e documentos; chave faltando cai no português. No inglês, nomes de lugares (ruas, posto, bairro, igreja) são traduzidos; nomes de pessoas e o nome da cidade ficam (decisão 63).
+- **Idiomas:** português e inglês para UI, falas e documentos; chave faltando cai no português. No inglês, nomes de lugares (ruas, posto, bairro, igreja) são traduzidos; nomes de pessoas e o nome da cidade ficam (decisão 63). Exceção: o letreiro da igreja (arte do cenário) fica em português nas duas línguas (decisão 67).
 
 ---
 
@@ -384,6 +385,17 @@ Duração estimada: 40 minutos. O Ato I vai das 3h da madrugada ao anoitecer do 
 - **Jogo completo pago**, com compra única. Preço a definir.
 - Sem anúncios e sem compras dentro do jogo.
 
+## 11.1. Demo do Ato I — v1.0.0 (M8, decisões 67 a 70)
+
+- **Publicação:** no site atual do Netlify; produção sai da `main` (`halden-game.netlify.app`), a `dev` publica no alias `dev--` (`docs/tecnico.md`). Sem playtest antes de publicar (decisão 67).
+- **Endereços:** `/` = página de apresentação estática; `/jogar/` = o jogo (export Godot); `/midia/` = capturas, GIF e trailer.
+- **PWA:** continua instalável (10.4). O app instalado abre direto em `/jogar/`, sem passar pela página; quem instalou quando o jogo ficava na raiz segue com o mesmo app, saves e ajustes (`docs/tecnico.md`, T-128).
+- **Página (T-127, T-128):** PT e EN (padrão pelo idioma do navegador; escolha guardada e passada ao jogo, que a usa se não houver idioma salvo nas OPÇÕES). Conteúdo: título ASHFORD, frase de efeito, selo "Demo gratuita do Ato I", GIF, capturas, trailer, descrição, destaques, controles (PC e toque), aviso de conteúdo, créditos e botão JOGAR. Estilo do jogo (escuro, fonte pixel, vermelho), sem frameworks nem CDN; celular em retrato e paisagem. Textos em `docs/divulgacao/textos_pagina.json`.
+- **Aviso de idade (decisão 68):** "Terror, violência e sangue. Recomendado para maiores de 16 anos." (EN: "Horror, violence and blood. Recommended for ages 16 and up.").
+- **Material (decisões 69 e 70; `docs/divulgacao/LEIAME.md`):** 8 capturas 1920×1080 (a luta em PT e EN), GIF de 3,8 s da lanterna com um infectado, trailer de 42 s em PT e EN gravado do jogo, com capa. Tudo do jogo de verdade, quadro ampliado sem filtro.
+- **Créditos:** "marcalsantarem", sem e-mail (decisão 67).
+- **Limpeza técnica (T-124):** o dado da pistola passou a dizer viatura (`"police_car"`); o aviso de memória vazada nos testes foi investigado e não se reproduz (`docs/tecnico.md`).
+
 ---
 
 # 12. Cronograma (1 pessoa)
@@ -395,7 +407,7 @@ Duração estimada: 40 minutos. O Ato I vai das 3h da madrugada ao anoitecer do 
 | 3 | Ato I parte 1 | Estrada, lanchonete, motel e floresta jogáveis |
 | 4 | Ato I parte 2 | Posto, primeiras ruas e abrigo; combate completo |
 | 5 | Polimento do Ato I | Celular, áudio, menus, salvamento e playtests (M7 feito, sem playtest guiado; decisão 62) |
-| 6 | Lançamento da demo | Ato I gratuito publicado no itch.io e na Steam |
+| 6 | Lançamento da demo | Ato I gratuito publicado no navegador (Netlify, demo v1.0.0, M8; 11.1); itch.io e Steam depois |
 | 7 em diante | Atos II a V | Um ato a cada 1 a 2 meses, conforme o retorno da demo |
 
 ---
@@ -430,7 +442,9 @@ Duração estimada: 40 minutos. O Ato I vai das 3h da madrugada ao anoitecer do 
 - [ ] Corredor fica para o Ato II (decisão 56); infectado agachado sem ato definido.
 - [x] Animação própria de agachar: feita na T-116 e aprovada (decisão 64).
 - [x] "Fôlego" no doc de combate: limpo na T-117 (decisão 39).
-- [ ] `supply_act1.weapons.pistol` em `data/combate_ato1.json` ainda diz `"station"`; a pistola é da viatura das ruas (decisão 52). O teste do AG01 confere o valor.
+- [x] `supply_act1.weapons.pistol` em `data/combate_ato1.json` dizia `"station"`: resolvida na T-124, agora `"police_car"` (viatura das ruas, decisão 52).
+- [ ] Aviso "ObjectDB instances were leaked" nos testes (T-124): não reproduzido; fica a regra de liberar o que o teste cria e o roteiro de diagnóstico em `docs/tecnico.md`, caso volte.
+- [ ] Checagem da página da demo (`scripts/check_pagina.js`, Playwright) fica fora do CI: o CI atual não tem Node com Playwright e pula com aviso; roda só no build local.
 - [ ] Aprendizado "Empurrão com o ombro" passa a +1 rodada (o comum já fica 2, decisão 65); ainda não existe no jogo.
-- [ ] Celular (T-114): desempenho e app instalado no iPhone ainda não conferidos em aparelho real.
+- [ ] Celular (T-114, M8): desempenho, app instalado no iPhone e página da demo ainda não conferidos em aparelho real.
 - [ ] Mapa de região encontrado no cenário e marcas de portas trancadas e objetivos (4.10).
