@@ -140,8 +140,8 @@
 | T-130 | Validação enxuta do M8, com a página e o build de produção (tam. P; última) | M8 | AG03 | feita |
 
 ## M9 — Centro (v1.1.0)
-| T-131 | Textos do centro: nomes da praça, ruas, 4 a 5 restaurantes/lojas, falas, documentos com pistas do surto antigo e a pista da delegacia, em PT e EN (tam. M) | M9 | AG06 | a fazer |
-| T-132 | Regras da faca de cozinha (dano, rapidez, silêncio) com simulação (tam. P) | M9 | AG04 | a fazer |
+| T-131 | Textos do centro: nomes da praça, ruas, 4 a 5 restaurantes/lojas, falas, documentos com pistas do surto antigo e a pista da delegacia, em PT e EN (tam. M) | M9 | AG06 | em andamento |
+| T-132 | Regras da faca de cozinha (dano, rapidez, silêncio) com simulação (tam. P) | M9 | AG04 | em andamento |
 | T-133 | Arte do centro: fachadas, praça, interiores dos restaurantes/lojas e a faca (tam. G) | M9 | AG08 | a fazer |
 | T-134 | Mapa do centro (praça, ~15 infectados de dia), ligado às ruas do M6 (tam. G) | M9 | AG07 | a fazer |
 | T-135 | Interiores dos 4 a 5 restaurantes/lojas (tam. M) | M9 | AG07 | a fazer |
