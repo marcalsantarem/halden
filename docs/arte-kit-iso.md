@@ -167,7 +167,7 @@ P1 = o cenário precisa; P2 = variedade. Células e âncora da versão `_x` (a `
 
 ## 4. Como rodar
 
-`python3 -I scripts/art/iso/gerar_cenario_iso.py [--saida <pasta>] [--paleta <pasta>] [--previa <pasta>] [--posto "NOME"] [--igreja "L1|L2"] [--placa-halden "L1|L2"]`
+`python3 -I scripts/art/iso/gerar_cenario_iso.py [--saida <pasta>] [--paleta <pasta>] [--previa <pasta>] [--posto "NOME"] [--igreja "L1|L2"] [--placa-halden "L1|L2"] [--icones <pasta>]` (T-133: `--icones` grava o ícone da faca, padrão `assets/ui/itens/`)
 
 - Determinístico (mesma entrada, mesma saída); ~9 s sem prévias, ~20 s com prévias.
 - `--previa`: `interacao` (objetos de interação da T-060: lanchonete, recepção e placa da trilha), `parada_fachada` (motel de 2 andares + lanchonete + estacionamento + estrada, ×1 e ×2, recortes ×3), `parada_corte` (sem telhados, fachadas, passarela e escada: interiores), `deslizamento` (estrada bloqueada com carros, cones, cavalete e guard-rail), sempre com o protagonista para escala, e `folha_pecas_x2.png`.
@@ -844,3 +844,106 @@ Paredes (não listadas uma a uma): 7 casas × (11 tipos × x/y + 4 cortadas × x
 | objeto | `mesa_sacristia` | x/y | 48×51 | (16, 27) | 2×1 | 33 | s | P1 | Sacristia: mesa com cálice, livro, velas e jarra |
 | objeto | `bau_igreja` | x/y | 48×37 | (16, 13) | 2×1 | 16 | s | P1 | Baú de madeira com cintas de ferro (baú da T-101), fechado |
 | objeto | `bau_igreja_aberto` | x/y | 48×48 | (16, 24) | 2×1 | 26 | s | P1 | Baú da igreja aberto (tampa erguida, manta dentro) |
+
+
+## 12. Centro (T-133)
+
+Decisões 67, 72, 73 e 74 (M9, só de dia). Mesmo gerador, formato e escala; peças novas têm `"tarefa": "T-133"` no manifesto (408 peças com as orientações). Nenhuma peça existente mudou (PNG e manifesto idênticos). **Paleta sem cores novas** (41); sem vermelho. Textos em pt-BR, dos nomes aprovados (decisão 73, `data/i18n/centro_pt_BR.json`): letreiros das 5 lojas, `PLACAS_CENTRO`, `TEXTO_EMBARQUE`, `TEXTO_DELEGACIA`, `CENTRO`, `EVACUAÇÃO` e `ASHFORD` no ônibus, `ÔNIBUS` no ponto, `AVISO` na vitrine. Relógio da praça, do letreiro da lanchonete e da parede parados às 4h10 (`RELOGIO_HORA`).
+
+- **5 fachadas** (`LOJAS` no gerador), família `parede_{loja}_ext_{tipo}` (x/y) + `canto_{loja}_ext`, na convenção das paredes de fora (bloco na borda de trás da célula; fachada na linha da frente, lateral na coluna da direita). Sem degrau para fora (a caixa fica na espessura da parede).
+
+  | Loja (`{loja}`) | Altura | Revestimento | Caixilho / toldo | Letreiro (células) |
+  |---|---|---|---|---|
+  | `lareira` (Restaurante Lareira) | 160, 2 andares | tijolo | madeira escura, porta de madeira e vidro / verde e creme | RESTAURANTE / LAREIRA (5) |
+  | `lanchonete_relogio` (Lanchonete do Relógio) | 96, térrea | creme, barrado azul, friso cromado | alumínio / azul e branco | LANCHONETE / DO RELÓGIO, aceso em âmbar, com relógio (6) |
+  | `padaria` (Padaria Aurora) | 160, 2 andares | reboco amarelo, venezianas verdes | verde / âmbar e creme | PADARIA / AURORA (4) |
+  | `mercearia` (Mercearia da Praça) | 96, térrea | tábuas verdes | creme / marrom e creme | MERCEARIA / DA PRAÇA (5) |
+  | `ferragens` (Ferragens Kell) | 160, 2 andares | reboco cinza, vergas | grafite / sem toldo | FERRAGENS / KELL (4) |
+
+  Tipos: `lisa`, `vitrine` (contínua de célula em célula; o que se vê dentro muda por loja), `vitrine_quebrada`, `vitrine_cartaz` (AVISO colado: `aviso_vigilancia`), `porta` (vidro), `porta_aberta`, `porta_arrombada` (ferragens), `porta_fundos`, `janela`, `janela_quebrada`, `tabuas`, `grade` (grade de enrolar meio baixada: mercearia) e `grade_fechada`. Nos sobrados o andar de cima recebe janela (lisa/tábuas mantêm). Portas não são sólidas.
+- **Letreiro** `letreiro_{loja}` (x/y, camada `sobreposicao`, elevação 60): vai na célula da parede onde começa, cobre `n` células da faixa (z 60–78). **Toldo** `toldo_{loja}` e `toldo_{loja}_rasgado` (x/y, 1 × 2, elevação 42): um por célula da fachada, sai 22 px para +A, abaixo do letreiro.
+- **Lajes:** `telhado_centro_terrea(_b)` (elevação 84) e `telhado_centro_sobrado(_b)` (elevação 148), uma por célula, abaixo da platibanda.
+- **Rua e praça:** `chao_calcada_centro(_b)` (calçada larga), `chao_praca(_b)` (mosaico de pedrinhas), `chao_paralelepipedo(_b)` (Rua das Pedras); reusa asfalto, meio-fio, `chao_faixa_pedestre_x/_y`, `poste_rua`, `hidrante`, carros e viatura, `mala_tombada`, `bolsa_viagem`, `carrinho_bebe`, `saco_lixo`, `lixeira_tombada`, `decal_papeis`.
+- **Interiores:** cada loja tem `parede_{loja}_int_{lisa,porta,porta_aberta,janela_dia,tabuas,vitrine_dia,porta_vidro,azulejo,azulejo_porta,azulejo_porta_aberta,azulejo_janela_dia}`, `parede_{loja}_corte_{meia,rodape}(_porta)` e `canto_{loja}_corte_{meia,rodape}` (mesmas funções das casas da T-095; sem `janela_noite`: só de dia). A frente da loja por dentro é `vitrine_dia` + `porta_vidro`. Pisos: `chao_restaurante`, `chao_padaria`, `chao_mercearia`; reusa `chao_cozinha`, `chao_lanchonete`, `chao_concreto`, `chao_escritorio`.
+  - Lareira: `mesa_posta`, `mesa_posta_b`, `faca_parede` (a faca, interagível) / `faca_parede_vazia` (depois de pegar), `quadro_cozinha` (bilhete_cozinha); reusa `fogao` (panela), `bancada_inox`, `pia_cozinha`, `chapa`, `geladeira`, `prateleira_cozinha`, `pratos_sujos`, `lareira_tijolo`.
+  - Lanchonete do Relógio: `xicaras_balcao`, `caderno_balcao` (caderno_lanchonete), `relogio_parede`; reusa `balcao`, `banquinho`, `cabine`, `caixa_registradora`, `maquina_cafe`, `vitrine_tortas`, `menu_parede`, `jukebox`, `telefone_parede`.
+  - Padaria: `forno_padaria`, `prateleira_pao`, `prateleira_pao_galoes`, `vitrine_padaria`, `mesa_farinha`, `sacos_farinha`, `decal_farinha` (com pegadas); diário: `mesa` + `bilhete`.
+  - Mercearia: `gondola_garrafas` (só água da torneira), `caixote_frutas`, `balanca` (sobre `balcao_loja`); reusa `gondola_saqueada`, `gondola_tombada`, `balcao_loja`, `caixa_loja`, `decal_mercadoria`.
+  - Ferragens: `prateleira_ferragens(_vazia)`, `painel_ferramentas` (contorno do que levaram), `carretel`, `latas_tinta`; escritório reusa `mesa_escritorio`, `radio_comunicacao` (o rádio da delegacia), `cadeira_escritorio`, `arquivo_aberto`, `quadro_avisos` (aviso_delegacia).
+- **Faca de cozinha (item):** `faca_chao` (x/y), `faca_parede`; ícone de inventário `assets/ui/itens/faca_cozinha_16.png` e `faca_cozinha_32.png` (fundo transparente, contorno; `--icones <pasta>`). O desenho do HUD (`LoadoutUi.ICONS`) não mudou.
+- **Prévias** (`--previa`): `centro_praca` (5 fachadas, rua, ônibus, praça), `centro_praca_sem_telhado`, `int_lareira`, `int_lojas_a` (lanchonete e padaria), `int_lojas_b` (mercearia e ferragens com escritório), `folha_centro_x2.png`, `folha_paredes_centro_x2.png`, `icone_faca_x8.png`. Cópias em `docs/arte/m9/`.
+- **Não feito aqui:** mapa (T-134) e interiores como mapas (T-135).
+
+| Camada | Peça | Or. | Tamanho | Âncora | Células | Altura | Sól. | Prior. | Descrição |
+|---|---|---|---|---|---|---|---|---|---|
+| sobreposicao | `letreiro_lareira` | x/y | 96×124 | (16, 76) | 5×1 | 78 | n | P1 | Letreiro RESTAURANTE / LAREIRA na faixa da fachada (5 células, mesmas células da parede) (elevação 60) |
+| sobreposicao | `toldo_lareira` | x/y | 48×81 | (32, 57) | 1×2 | 59 | n | P1 | Toldo listrado de Restaurante Lareira (módulo de 1 célula; vai na célula da parede e sai 22 px para +A, sanefa a 42 px do chão) (elevação 42) |
+| sobreposicao | `toldo_lareira_rasgado` | x/y | 48×81 | (32, 57) | 1×2 | 59 | n | P2 | Toldo rasgado de Restaurante Lareira (módulo de 1 célula; vai na célula da parede e sai 22 px para +A, sanefa a 42 px do chão) (elevação 42) |
+| sobreposicao | `letreiro_lanchonete_relogio` | x/y | 112×132 | (16, 76) | 6×1 | 78 | n | P1 | Letreiro LANCHONETE / DO RELÓGIO na faixa da fachada (6 células, mesmas células da parede), aceso em âmbar, com relógio às 4h10 (elevação 60) |
+| sobreposicao | `toldo_lanchonete_relogio` | x/y | 48×81 | (32, 57) | 1×2 | 59 | n | P1 | Toldo listrado de Lanchonete do Relógio (módulo de 1 célula; vai na célula da parede e sai 22 px para +A, sanefa a 42 px do chão) (elevação 42) |
+| sobreposicao | `toldo_lanchonete_relogio_rasgado` | x/y | 48×81 | (32, 57) | 1×2 | 59 | n | P2 | Toldo rasgado de Lanchonete do Relógio (módulo de 1 célula; vai na célula da parede e sai 22 px para +A, sanefa a 42 px do chão) (elevação 42) |
+| sobreposicao | `letreiro_padaria` | x/y | 80×116 | (16, 76) | 4×1 | 78 | n | P1 | Letreiro PADARIA / AURORA na faixa da fachada (4 células, mesmas células da parede) (elevação 60) |
+| sobreposicao | `toldo_padaria` | x/y | 48×81 | (32, 57) | 1×2 | 59 | n | P1 | Toldo listrado de Padaria Aurora (módulo de 1 célula; vai na célula da parede e sai 22 px para +A, sanefa a 42 px do chão) (elevação 42) |
+| sobreposicao | `toldo_padaria_rasgado` | x/y | 48×81 | (32, 57) | 1×2 | 59 | n | P2 | Toldo rasgado de Padaria Aurora (módulo de 1 célula; vai na célula da parede e sai 22 px para +A, sanefa a 42 px do chão) (elevação 42) |
+| sobreposicao | `letreiro_mercearia` | x/y | 96×124 | (16, 76) | 5×1 | 78 | n | P1 | Letreiro MERCEARIA / DA PRAÇA na faixa da fachada (5 células, mesmas células da parede) (elevação 60) |
+| sobreposicao | `toldo_mercearia` | x/y | 48×81 | (32, 57) | 1×2 | 59 | n | P1 | Toldo listrado de Mercearia da Praça (módulo de 1 célula; vai na célula da parede e sai 22 px para +A, sanefa a 42 px do chão) (elevação 42) |
+| sobreposicao | `toldo_mercearia_rasgado` | x/y | 48×81 | (32, 57) | 1×2 | 59 | n | P2 | Toldo rasgado de Mercearia da Praça (módulo de 1 célula; vai na célula da parede e sai 22 px para +A, sanefa a 42 px do chão) (elevação 42) |
+| sobreposicao | `letreiro_ferragens` | x/y | 80×116 | (16, 76) | 4×1 | 78 | n | P1 | Letreiro FERRAGENS / KELL na faixa da fachada (4 células, mesmas células da parede) (elevação 60) |
+| telhado | `telhado_centro_terrea` | - | 32×104 | (16, 88) | 1×1 | 88 | n | P1 | Laje das lojas térreas (manta e brita), abaixo da platibanda (elevação 84) |
+| telhado | `telhado_centro_terrea_b` | - | 32×104 | (16, 88) | 1×1 | 88 | n | P2 | Laje das lojas térreas com poça e lixo (elevação 84) |
+| telhado | `telhado_centro_sobrado` | - | 32×168 | (16, 152) | 1×1 | 152 | n | P1 | Laje das sobrados (manta e brita), abaixo da platibanda (elevação 148) |
+| telhado | `telhado_centro_sobrado_b` | - | 32×168 | (16, 152) | 1×1 | 152 | n | P2 | Laje das sobrados com poça e lixo (elevação 148) |
+| chao | `chao_calcada_centro` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Calçada larga de blocos de concreto (centro) |
+| chao | `chao_calcada_centro_b` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Calçada de blocos gasta, bloco solto e mato |
+| chao | `chao_praca` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Mosaico de pedrinhas da praça (ondas creme e grafite) |
+| chao | `chao_praca_b` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Mosaico da praça com terra e folhas |
+| chao | `chao_paralelepipedo` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Paralelepípedo de granito (Rua das Pedras) |
+| chao | `chao_paralelepipedo_b` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Paralelepípedo com mato nas juntas |
+| chao | `chao_restaurante` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Assoalho de tábuas estreitas avermelhadas (salão do restaurante) |
+| chao | `chao_padaria` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Ladrilho miúdo creme e âmbar (padaria) |
+| chao | `chao_mercearia` | - | 32×16 | (16, 0) | 1×1 | 0 | n | P1 | Vinílico creme e cinza gasto (mercearia) |
+| decoracao | `decal_farinha` | - | 96×48 | (48, 0) | 3×3 | 0 | n | P1 | Farinha no chão com pegadas (padaria) |
+| decoracao | `decal_cacos_vitrine` | - | 64×32 | (32, 0) | 2×2 | 0 | n | P1 | Cacos de vitrine na calçada (na frente da vitrine_quebrada) |
+| decoracao | `decal_jornais` | - | 64×32 | (32, 0) | 2×2 | 0 | n | P1 | Jornais espalhados (banca, praça) |
+| objeto | `relogio_praca` | - | 64×140 | (32, 108) | 2×2 | 122 | s | P1 | Relógio de rua da praça, parado às 4h10 (2 mostradores) |
+| objeto | `chafariz` | - | 128×77 | (64, 13) | 4×4 | 42 | s | P1 | Chafariz de pedra com água parada e folhas (4 x 4) |
+| objeto | `canteiro_praca` | - | 96×60 | (48, 12) | 3×3 | 31 | s | P1 | Canteiro de granito com arbusto podado (3 x 3) |
+| objeto | `canteiro_praca_flores` | - | 96×55 | (48, 7) | 3×3 | 15 | s | P2 | Canteiro de granito com flores secas |
+| objeto | `banco_praca` | x/y | 64×58 | (16, 26) | 3×1 | 28 | s | P1 | Banco de praça de ripas e ferro verde (encosto em -A) |
+| objeto | `banco_praca_jornal` | x/y | 64×58 | (16, 26) | 3×1 | 28 | s | P1 | Banco de praça com o jornal (documento jornal_praca) |
+| objeto | `ponto_onibus` | x/y | 96×110 | (32, 62) | 4×2 | 62 | s | P1 | Ponto de ônibus (4 x 2): vidro no fundo (-A), banco, ÔNIBUS |
+| objeto | `onibus` | x/y | 320×239 | (64, 79) | 16×4 | 86 | s | P1 | Ônibus de evacuação abandonado (16 x 4): EVACUAÇÃO no letreiro, porta da frente aberta (+A, perto de +L), pneu murcho |
+| objeto | `semaforo` | x/y | 64×124 | (48, 92) | 1×3 | 98 | s | P1 | Semáforo apagado: coluna na calçada, braço para +A sobre a rua |
+| objeto | `banca_jornal` | x/y | 80×89 | (32, 49) | 3×2 | 49 | s | P1 | Banca de jornal de chapa verde, grade meio baixada, revistas (+A) |
+| objeto | `sacos_lixo` | - | 64×39 | (32, 7) | 2×2 | 20 | n | P1 | Pilha de sacos de lixo, um rasgado |
+| objeto | `placa_rua_mercado` | x/y | 63×97 | (33, 81) | 1×1 | 76 | s | P1 | Placa de rua RUA DO MERCADO (PLACAS_CENTRO) |
+| objeto | `placa_avenida_central` | x/y | 67×98 | (35, 82) | 1×1 | 76 | s | P1 | Placa de rua AVENIDA CENTRAL (PLACAS_CENTRO) |
+| objeto | `placa_rua_pedras` | x/y | 63×97 | (33, 81) | 1×1 | 76 | s | P1 | Placa de rua RUA DAS PEDRAS (PLACAS_CENTRO) |
+| objeto | `placa_travessa_correio` | x/y | 83×102 | (43, 86) | 1×1 | 76 | s | P1 | Placa de rua TRAVESSA DO CORREIO (PLACAS_CENTRO) |
+| objeto | `placa_praca_relogio` | x/y | 71×99 | (37, 83) | 1×1 | 76 | s | P1 | Placa de rua PRAÇA DO RELÓGIO (PLACAS_CENTRO) |
+| objeto | `placa_embarque` | x/y | 96×101 | (16, 53) | 5×1 | 58 | s | P1 | Placa PONTO DE EMBARQUE / ÔNIBUS (onde saíram os ônibus) |
+| objeto | `placa_delegacia` | x/y | 96×101 | (16, 53) | 5×1 | 58 | s | P1 | Placa DELEGACIA / AVENIDA CENTRAL (gancho do M10) |
+| objeto | `placa_centro` | x/y | 64×85 | (16, 53) | 3×1 | 58 | s | P1 | Placa de entrada CENTRO |
+| objeto | `mesa_posta` | - | 96×62 | (48, 14) | 3×3 | 28 | s | P1 | Lareira: mesa posta com toalha, 4 cadeiras, pratos de comida seca |
+| objeto | `mesa_posta_b` | x/y | 64×51 | (32, 19) | 2×2 | 28 | s | P1 | Lareira: mesa posta de 2 lugares |
+| objeto | `faca_parede` | x/y | 32×59 | (16, 43) | 1×1 | 46 | n | P1 | Lareira: barra magnética na parede da cozinha com a FACA DE COZINHA (item, decisão 74), concha e espátula; vai na célula da parede (elevação 22) |
+| objeto | `faca_parede_vazia` | x/y | 32×59 | (16, 43) | 1×1 | 46 | n | P1 | A mesma barra depois de pegar a faca (marca na parede) (elevação 22) |
+| objeto | `quadro_cozinha` | x/y | 32×65 | (16, 49) | 1×1 | 52 | n | P1 | Lareira: quadro de cortiça com comandas e o bilhete (documento bilhete_cozinha); vai na célula da parede, ao lado da faca (elevação 32) |
+| objeto | `xicaras_balcao` | - | 32×44 | (16, 28) | 1×1 | 32 | n | P1 | Lanchonete: xícaras com café seco, sobre o balcão (elevação 28) |
+| objeto | `caderno_balcao` | - | 32×43 | (16, 27) | 1×1 | 30 | n | P1 | Lanchonete: caderno aberto ao lado do caixa (documento caderno_lanchonete), sobre o balcão (elevação 28) |
+| objeto | `relogio_parede` | x/y | 32×77 | (16, 61) | 1×1 | 63 | n | P1 | Lanchonete: relógio de parede parado às 4h10 (na parede) (elevação 49) |
+| objeto | `forno_padaria` | x/y | 80×95 | (32, 55) | 3×2 | 76 | s | P1 | Padaria: forno de lastro com 2 portas e chaminé até o teto |
+| objeto | `prateleira_pao` | x/y | 48×84 | (16, 60) | 2×1 | 62 | s | P1 | Padaria: estante de cestos quase vazia (encostar na parede) |
+| objeto | `prateleira_pao_galoes` | x/y | 48×84 | (16, 60) | 2×1 | 62 | s | P1 | Padaria: estante com galões de água no lugar do pão |
+| objeto | `vitrine_padaria` | x/y | 48×53 | (16, 29) | 2×1 | 30 | s | P1 | Padaria: balcão-vitrine vazio (farelo) |
+| objeto | `mesa_farinha` | - | 64×54 | (32, 22) | 2×2 | 27 | s | P1 | Padaria: mesa de trabalho com farinha, rolo e massa seca |
+| objeto | `sacos_farinha` | - | 32×36 | (16, 20) | 1×1 | 23 | s | P1 | Padaria: sacos de farinha empilhados |
+| objeto | `gondola_garrafas` | x/y | 64×78 | (16, 46) | 3×1 | 46 | s | P1 | Mercearia: gôndola saqueada, só garrafas de água da torneira (rótulo azul) |
+| objeto | `caixote_frutas` | x/y | 48×39 | (16, 15) | 2×1 | 16 | s | P1 | Mercearia: banca de caixotes, frutas podres |
+| objeto | `balanca` | - | 32×50 | (16, 34) | 1×1 | 37 | n | P1 | Mercearia: balança de prato sobre o balcão (elevação 28) |
+| objeto | `prateleira_ferragens` | x/y | 48×86 | (16, 62) | 2×1 | 64 | s | P1 | Ferragens: estante de aço com tintas, caixas e corda |
+| objeto | `prateleira_ferragens_vazia` | x/y | 48×86 | (16, 62) | 2×1 | 64 | s | P1 | Ferragens: estante saqueada |
+| objeto | `painel_ferramentas` | x/y | 48×84 | (16, 60) | 2×1 | 62 | n | P1 | Ferragens: painel perfurado com o contorno das ferramentas que levaram (cadeado, corrente); na parede (elevação 18) |
+| objeto | `carretel` | - | 32×48 | (16, 32) | 1×1 | 34 | s | P1 | Ferragens: suporte de carretéis vazios (corrente e cabo acabaram) |
+| objeto | `latas_tinta` | - | 32×25 | (16, 9) | 1×1 | 14 | n | P2 | Ferragens: latas de tinta empilhadas |
+| objeto | `faca_chao` | x/y | 32×16 | (16, 0) | 1×1 | 2 | n | P1 | Faca de cozinha no chão (item; ao longo de L) |
