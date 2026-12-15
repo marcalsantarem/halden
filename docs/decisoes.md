@@ -73,3 +73,4 @@ Regras do método (`modo_trabalho/`) mantêm a numeração do RuneSling e são c
 | 67 | Definição do M8 (Demo do Ato I) | Decidido | Publicada no site atual (Netlify, produção = `main`). O endereço abre uma página de apresentação em PT e EN (título, capturas, GIF, trailer, botão JOGAR). Material: capturas, GIF curto e trailer de 30 a 60 s. Créditos com "marcalsantarem", sem e-mail. Letreiro da igreja fica em português. Limpeza técnica: dado da pistola (viatura) e aviso de memória vazada. Sem playtest. | Dono, 2026-12-15 |
 | 68 | Aviso de idade da demo | Decidido | Página da demo: "Terror, violência e sangue. Recomendado para maiores de 16 anos." | Dono, 2026-12-15 |
 | 69 | Material de divulgação | Aprovado | Capturas e GIF da T-125 aprovados. | Dono, 2026-12-15 |
+| 70 | Trailer e página da demo | Aprovado | Trailer (PT/EN), capa e página de apresentação (T-126, T-128) aprovados. | Dono, 2026-12-15 |
