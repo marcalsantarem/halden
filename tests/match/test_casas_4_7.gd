@@ -251,7 +251,7 @@ func test_casas_4_7_maps_data() -> void:
 	assert_eq(got, {"casa_fenwick": "balas", "casa_strand": "curativo", "casa_quill": "balas", "casa_dunn": "balas"})
 	assert_eq(docs.get("reclamacao_agua"), "casa_strand", "carta na mesa dos Strand")
 	assert_eq(docs.get("resposta_agua"), "casa_strand", "resposta na cômoda dos Strand")
-	assert_eq(CampaignWorld.documents_total(), 16, "documentos já contados nos textos das ruas")
+	assert_eq(CampaignWorld.documents_total(), 24, "documentos já contados nos textos das ruas")
 	# Alcance andando: de cada entrada, todas as interações e portas.
 	for id: String in MAPS:
 		var m: WorldMap = maps[id]

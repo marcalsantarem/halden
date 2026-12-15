@@ -21,6 +21,8 @@ Portas das casas e da igreja (interiores da T-097/T-098). Enquanto o mapa do int
 (data/mundo/<destino>.json, INTERIORES) não existir, a porta é uma fala de porta trancada com
 "interior": "<destino>"; quando existir, rodar o gerador de novo liga a porta ("tipo": "porta",
 "entrada": "porta") e a volta cai na entrada "<destino>" do mapa das ruas (já criada).
+T-134 (M9): trilha "saida_centro" no fim sul da Rua Alta leva ao centro (data/mundo/centro.json, entrada
+"ruas"); a volta chega na entrada "centro".
 Ids de interações, entradas, marcos e inimigos são contrato com o jogo e os testes: não renomear.
 """
 import os, sys
@@ -440,6 +442,11 @@ def ruas():
         m.put('barreira_concreto_tombada_x' if i == ALT + 7 else 'barreira_concreto_x', i, H - 2)
     m.put('cone', ALT + 5, 3)
     m.put('cone', ALT + 9, H - 4)
+    # T-134 (M9): descida para o centro pelo fim da Rua Alta (calçada leste, ao lado da barreira tombada);
+    # a volta do centro chega ali ("centro"). "requer": só no Ato II (a campanha decide; decisão 72).
+    m.put('placa_velocidade_x', ALT + 11, H - 4)
+    it('saida_centro', (ALT + 12, H - 1), 'trilha', fala='placa:centro.centro', destino='centro', entrada='ruas',
+       requer='ato2_iniciado')
     for nome, i, j in (('carro_e_x', 52, MOI + 4), ('barreira_plastico_x', 50, MOI + 9), ('cavalete_policia_tombado_x', 47, MOI + 4),
                        ('barreira_plastico_tombada_x', 60, MOI + 9), ('cone', 55, MOI + 8), ('lixeira_tombada_x', 46, MOI + 6),
                        ('cavalete_x', 104, MOI + 4), ('barreira_plastico_x', 107, MOI + 8)):
@@ -491,7 +498,8 @@ def ruas():
         'textos': 'ruas',
         'jogador': [1.5, TIL + 6.5],
         'telhado_some': False,
-        'entradas': [{'id': 'posto', 'celula': [1.5, TIL + 6.5], 'dir': 'e', 'fala': 'ruas_entrada'}] + B.entries,
+        'entradas': [{'id': 'posto', 'celula': [1.5, TIL + 6.5], 'dir': 'e', 'fala': 'ruas_entrada'},
+                     {'id': 'centro', 'celula': [ALT + 12.5, H - 3.5], 'dir': 'n'}] + B.entries,
         'chao': m.floor,
         'paredes': B.walls,
         'objetos': m.objs,

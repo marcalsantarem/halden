@@ -239,7 +239,7 @@ func test_casas_maps_data() -> void:
 		assert_true(items <= 1, id + ": no máximo um item")
 		assert_eq(items, 1, id + ": um item (T-104, decisão 61)")
 	assert_eq(docs.get("agenda_holm"), "casa_holm", "agenda do Holm na mesa da sala")
-	assert_eq(CampaignWorld.documents_total(), 16, "agenda já contada nos textos das ruas")
+	assert_eq(CampaignWorld.documents_total(), 24, "agenda já contada nos textos das ruas")
 	# Alcance andando: de cada entrada, todas as interações e portas.
 	for id: String in MAPS:
 		var m: WorldMap = maps[id]

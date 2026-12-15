@@ -10,6 +10,7 @@
   "telhado_some": false,
   "entradas": [
     {"id": "posto", "celula": [1.5, 36.5], "dir": "e", "fala": "ruas_entrada"},
+    {"id": "centro", "celula": [134.5, 84.5], "dir": "n"},
     {"id": "casa_aldin", "celula": [10.5, 21.5], "dir": "s"},
     {"id": "casa_holm", "celula": [38.5, 21.5], "dir": "s"},
     {"id": "igreja", "celula": [88.5, 22.5], "dir": "s"},
@@ -1011,6 +1012,7 @@
     {"peca": "barreira_concreto_tombada_x", "celula": [129, 86]},
     {"peca": "cone", "celula": [127, 3]},
     {"peca": "cone", "celula": [131, 84]},
+    {"peca": "placa_velocidade_x", "celula": [133, 84]},
     {"peca": "carro_e_x", "celula": [52, 73]},
     {"peca": "barreira_plastico_x", "celula": [50, 78]},
     {"peca": "cavalete_policia_tombado_x", "celula": [47, 73]},
@@ -1103,7 +1105,8 @@
     {"id": "placa_escola", "celula": [134, 15], "tipo": "fala", "fala": "placa:ruas.escola"},
     {"id": "aviso_bairro", "celula": [30, 32], "tipo": "documento", "documento": "aviso_bairro"},
     {"id": "carro_policia", "celula": [24, 38], "tipo": "item", "item": "pistola", "fala": "carro_policia_ver+carro_policia_pistola+carro_policia_balas", "fala_depois": "carro_policia_ver"},
-    {"id": "prancheta_viatura", "celula": [29, 34], "tipo": "documento", "documento": "prancheta_viatura"}
+    {"id": "prancheta_viatura", "celula": [29, 34], "tipo": "documento", "documento": "prancheta_viatura"},
+    {"id": "saida_centro", "celula": [134, 87], "tipo": "trilha", "fala": "placa:centro.centro", "destino": "centro", "entrada": "ruas", "requer": "ato2_iniciado"}
   ],
   "inimigos": [
     {"id": "comum_1", "tipo": "comum", "celula": [58, 35], "dir": "w", "estado": "parado"},

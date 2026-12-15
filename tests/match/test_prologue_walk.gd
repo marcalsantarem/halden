@@ -142,7 +142,7 @@ func _visit_all(world: CampaignWorld, ids: Array) -> void:
 				assert_eq(world.ui.reading.mode, ReadingState.Mode.DOCUMENT, id)
 				assert_eq(world.ui.reading.doc_id, it.document)
 				assert_eq(world.ui.reading.docs_read, inter.docs_read.size())
-				assert_eq(world.ui.reading.docs_total, 16)  # T-086: + 3 do posto; T-096: + 6 das ruas
+				assert_eq(world.ui.reading.docs_total, 24)  # T-086: + 3 do posto; T-096: + 6 das ruas; T-134: + 8 do centro
 			&"cama":
 				assert_eq(r.event, &"sleep")
 				assert_eq(_plain(world.ui.reading.lines), _plain(inter.lines("cama")))
@@ -224,7 +224,7 @@ func test_full_prologue_walk() -> void:
 	for id in ["pe_de_cabra", "anotacao_trabalhador"]:
 		assert_eq(all.get(id), "manutencao", "interação " + id)
 	# Contador de documentos já com o total.
-	assert_eq(world.ui.reading.docs_total, 16, "DOCUMENTOS 0/16 (T-086, T-096)")
+	assert_eq(world.ui.reading.docs_total, 24, "DOCUMENTOS 0/24 (T-086, T-096, T-134)")
 	assert_eq(world.ui.reading.docs_read, 0)
 
 	# Abertura e fala de início.

@@ -234,7 +234,7 @@ func test_forest_exit_leads_to_ashford() -> void:
 
 
 func test_documents_total() -> void:
-	assert_eq(CampaignWorld.documents_total(), 16, "prólogo 4 + floresta 3 + posto 3 + ruas 6 (T-096)")
+	assert_eq(CampaignWorld.documents_total(), 24, "prólogo 4 + floresta 3 + posto 3 + ruas 6 (T-096) + centro 8 (T-134)")
 
 
 ## Floresta (estrada de serviço) → entrada → loja → gerente → loja → fundos → ruas (T-096).
@@ -276,7 +276,7 @@ func test_walk_forest_to_back_door() -> void:
 	for id in ["carros_abandonados", "malas", "barreira_tombada", "aviso_evacuacao", "cidade_vazia", "placa_posto"]:
 		_visit(world, nav, id)
 	assert_true(world.interactions.docs_read.has(&"aviso_evacuacao"))
-	assert_eq(world.ui.reading.docs_total, 16, "DOCUMENTOS n/16")
+	assert_eq(world.ui.reading.docs_total, 24, "DOCUMENTOS n/24 (centro T-134)")
 	main = _through_door(main, "posto_loja")
 	world = main.get_node("Campaign")
 

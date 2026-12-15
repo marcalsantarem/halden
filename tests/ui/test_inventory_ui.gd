@@ -193,7 +193,7 @@ func test_documents_list_reads_and_returns() -> void:
 	ui.set_documents_read(2, 16)
 	ui.open_inventory()
 	var docs := _row(&"docs")
-	assert_eq(ui.screens.rows()[docs].count, "2/16", "contador n/16")
+	assert_eq(ui.screens.rows()[docs].count, "2/24", "contador n/total da campanha (centro T-134)")
 	assert_true(ui.screens.activate(docs))
 	assert_true(ui.screens.docs_open)
 	var rs := ui.screens.rows()
