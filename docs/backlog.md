@@ -137,7 +137,7 @@
 | T-127 | Textos da página de apresentação em PT e EN (tam. P) | M8 | AG06 | feita |
 | T-128 | Página de apresentação antes do jogo (PT/EN, capturas, GIF, trailer, JOGAR) no build do Netlify (tam. M) | M8 | AG07 | feita |
 | T-129 | GDD do M8 (tam. P) | M8 | AG04 | feita |
-| T-130 | Validação enxuta do M8, com a página e o build de produção (tam. P; última) | M8 | AG03 | em andamento |
+| T-130 | Validação enxuta do M8, com a página e o build de produção (tam. P; última) | M8 | AG03 | feita |
 
 ## Fora de marco
 | T-037 | Tela deslocada no iPhone com o app instalado (PWA): faixa em cima e botões cortados (tam. P) | Fora de marco | AG07 | feita (confirmar no iPhone) |
