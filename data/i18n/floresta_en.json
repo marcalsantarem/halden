@@ -1,0 +1,47 @@
+{
+  "falas": {
+    "entrar_trilha": ["Nine kilometers. I can make it before dark.", "No birds. Not one."],
+    "equipamentos": ["Chainsaw, helmet, thermos.", "They dropped everything mid-job."],
+    "marcas_pneu": ["Tire tracks. Something heavy.", "Deep. It came through loaded."],
+    "cervo_morto": ["A deer. Not a scratch on it.", "The dirt all around is torn up.", "Like it thrashed for hours."],
+    "som_mata_1": ["A branch snapped. Close."],
+    "som_mata_2": ["...was that a footstep?"],
+    "som_mata_3": ["Quiet. Too quiet."],
+    "som_mata_4": ["Something's out there."],
+    "cerca_halden": ["New fence. Wire on top.", "This isn't the lumber company's."],
+    "placa_halden": ["Halden. All the way out here."],
+    "casa_manutencao_trancada": ["Locked. New padlock."],
+    "casa_manutencao_aberta": ["Open. Smells of oil and mold."],
+    "pe_de_cabra": ["A crowbar. Could be useful."],
+    "cadeado_sem_ferramenta": ["Padlock. I need something to force it."],
+    "forcar_cadeado": ["It gave.", "Too loud. Better keep moving."],
+    "deslizamento_antes": ["What was that crack?"],
+    "deslizamento_depois": ["The trail... it's gone.", "No way back."],
+    "estrada_servico": ["A service road.", "The gates are open. All of them."],
+    "fim_trecho": ["This should lead to Ashford."]
+  },
+  "documentos": {
+    "ordem_servico": {
+      "titulo": "WORK ORDER Nº 0412",
+      "local": "Clipboard by the equipment",
+      "texto": "Kessler Lumber — Cutting front, plot 7.\n\nCutting SUSPENDED at the request of the neighboring owner.\n\nPull out machines and fuel by Friday. Do not enter the fenced strip. Do not use the creek water.\n\nQuestions, foreman only.\n\n— Supervision"
+    },
+    "aviso_cerca": {
+      "titulo": "WARNING",
+      "local": "Halden fence",
+      "texto": "PRIVATE PROPERTY\nHALDEN BIOTECHNOLOGIES\n\nWater intake protection area.\nNo entry for unauthorized persons.\n\nArea under surveillance. If the fence is damaged, notify site security."
+    },
+    "anotacao_trabalhador": {
+      "titulo": "NOTE",
+      "local": "Maintenance shed",
+      "texto": "Hollis didn't come back from plot 7. We found his thermos by the fence.\n\nBrann's dog won't go past the creek bend. Just growls at the woods.\n\nTruck with no plates before dawn, lights off. Two nights in a row.\n\nTalking to the foreman tomorrow. Not drinking from the water tank anymore."
+    }
+  },
+  "placas": {
+    "talhao": "Kessler Lumber — Plot 7",
+    "halden": "Halden — Private property",
+    "captacao": "Water intake — No entry",
+    "manutencao": "Maintenance shed",
+    "estrada_servico": "Service road — Authorized use only"
+  }
+}

@@ -88,7 +88,8 @@ func _base(s: AnimatedSprite2D) -> String:
 
 func test_sheets_have_all_animations() -> void:
 	var p := _player()
-	for a in ["idle", "walk", "run", "aim", "shoot", "reload", "melee", "push", "use", "hit", "death"]:
+	for a in ["idle", "walk", "run", "aim", "shoot", "reload", "melee", "push", "use", "hit", "death", "crouch",
+			"crouch_walk"]:
 		assert_true(SpriteSheet.has_anim(p.sprite, a), "protagonista: %s" % a)
 	var e := _infected()
 	for a in ["idle", "walk", "alert", "attack", "grab", "hit", "stun", "death"]:
@@ -114,6 +115,29 @@ func test_player_base_run_and_aim() -> void:
 	p.equip(&"knife")
 	p.update_animation(0.0)
 	assert_eq(String(p.sprite.animation), "idle_s", "faca em mãos: sem pose de pistola")
+	_teardown()
+
+
+## T-116: agachado troca para crouch (parado) e crouch_walk (andando), nas 8 direções.
+func test_player_crouch_anims() -> void:
+	var p := _player()
+	assert_true(p.has_crouch_anim(), "folha com crouch e crouch_walk")
+	p.set_crouch(true)
+	p.update_animation(0.0)
+	assert_eq(String(p.sprite.animation), "crouch_s", "agachado parado: crouch")
+	assert_eq(p.sprite.scale, Vector2.ONE, "sem achatar")
+	p.update_animation(Player.CROUCH_SPEED)
+	assert_eq(String(p.sprite.animation), "crouch_walk_s", "agachado andando: crouch_walk")
+	assert_true(absf(p.sprite.speed_scale - 1.0) < 0.01, "crouch_walk no ritmo exportado")
+	p.dir8 = 4
+	p.update_animation(Player.CROUCH_SPEED)
+	assert_eq(String(p.sprite.animation), "crouch_walk_e")
+	assert_true(p.sprite.flip_h, "w = e espelhado")
+	p.set_crouch(false)
+	p.update_animation(Player.WALK_SPEED)
+	assert_eq(String(p.sprite.animation), "walk_e", "levantou: walk")
+	p.update_animation(0.0)
+	assert_eq(String(p.sprite.animation), "idle_e")
 	_teardown()
 
 

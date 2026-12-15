@@ -14,6 +14,11 @@ const KNOB_R := 7.0
 const RUN_AT := 0.9  # joystick esquerdo além disso: correr
 const RETREAT_MIN := 0.3  # soltar abaixo disso cancela o recuar
 const SHOOT_AT := 0.5  # joystick direito além disso (exploração): atira uma vez
+## T-114: toque no mundo (infectado, objeto) só vale como toque curto: arrastar além disso vira
+## joystick (o polegar que vai andar não abre luta nem porta). Perto de um botão sem acertá-lo,
+## o toque é engolido (não vira joystick nem tiro sem querer).
+const TAP_SLOP := 6.0
+const BUTTON_DEADZONE := 8.0
 const MOVE_ACTIONS := [&"move_left", &"move_right", &"move_up", &"move_down"]
 
 ## No turno clássico, ATIRAR/ATACAR e USAR ficam na tela mesmo indisponíveis, com o motivo (H4).
@@ -30,6 +35,9 @@ var left := {active = false, index = -1, origin = Vector2.ZERO, vec = Vector2.ZE
 ## fired: já atirou neste empurrão (rearma ao voltar abaixo de SHOOT_AT).
 var right := {active = false, index = -1, origin = Vector2.ZERO, vec = Vector2.ZERO, turn = false, fired = false}
 var pressed := {}  # índice do toque -> id do botão
+## T-114: toque no mundo esperando soltar (índice, posição); arrastou: vira joystick.
+var tap := {index = -1, pos = Vector2.ZERO}
+var _swallowed := {}  # índices de toques engolidos perto dos botões
 var _driving := false  # este nó está apertando as ações de andar
 
 
@@ -44,7 +52,7 @@ func visible_buttons() -> Dictionary:
 	var out := {}
 	if ui == null or not ui.is_bound() or not ui.touch_mode or ui.is_dead():
 		return out
-	var size_v := get_viewport_rect().size
+	var size_v := _screen_size()
 	if ui.in_turn():
 		if not ui.players_turn() or ui.input_locked():
 			return out
@@ -84,11 +92,16 @@ static func screen_button_rects(size_v: Vector2, safe := Vector4.ZERO) -> Dictio
 	return {&"map": Rect2(x, y, w, h), &"inventory": Rect2(x - w - CombatUiLogic.BTN_GAP, y, w, h)}
 
 
+## Tamanho da tela; fora da árvore (testes), o da resolução base.
+func _screen_size() -> Vector2:
+	return get_viewport_rect().size if is_inside_tree() else Vector2(384, 216)
+
+
 ## Botões da tela de morte (CONTINUAR/RECOMEÇAR) -> Rect2.
 func death_buttons() -> Dictionary:
 	if ui == null or not ui.is_dead():
 		return {}
-	return LoadoutUi.death_rects(get_viewport_rect().size, ui.death_options())
+	return LoadoutUi.death_rects(_screen_size(), ui.death_options())
 
 
 ## I1 (T-080): a troca de mapa (porta/trilha) recarrega a cena com o dedo no joystick. As ações
@@ -104,6 +117,8 @@ func release_all() -> void:
 	left.vec = Vector2.ZERO
 	right.vec = Vector2.ZERO
 	pressed.clear()
+	tap.index = -1
+	_swallowed.clear()
 	_release_move()
 
 
@@ -138,7 +153,10 @@ func _on_touch(ev: InputEventScreenTouch) -> void:
 		if ui.item_choice_open:
 			ui.close_item_choice()  # tocar fora do escolhedor fecha
 			return
-		if ui.press_menu_button(pos):
+		if ui.press_menu_button(pos, true):
+			return
+		if near_button(pos):
+			_swallowed[ev.index] = true
 			return
 		if ui.input_locked():
 			return
@@ -147,21 +165,21 @@ func _on_touch(ev: InputEventScreenTouch) -> void:
 			if e and ui.turn.is_participant(e):
 				ui.select(e)
 				return
-		elif ui.tap_explore(pos):
+		elif tap.index < 0 and has_tap_target(pos):
+			tap.index = ev.index
+			tap.pos = pos
 			return
-		elif tap_interactable(pos):
-			return
-		var half := get_viewport_rect().size.x / 2.0
-		var stick := left if pos.x < half else right
-		if not stick.active:
-			stick.active = true
-			stick.index = ev.index
-			stick.origin = pos
-			stick.vec = Vector2.ZERO
-			stick.turn = ui.players_turn()
-			stick.fired = false
+		_start_stick(ev.index, pos)
 		return
 	# Soltou.
+	if _swallowed.has(ev.index):
+		_swallowed.erase(ev.index)
+		return
+	if tap.index == ev.index:
+		tap.index = -1
+		if not ui.in_turn() and not ui.input_locked() and not ui.tap_explore(tap.pos):
+			tap_interactable(tap.pos)
+		return
 	if pressed.has(ev.index):
 		var id: StringName = pressed[ev.index]
 		pressed.erase(ev.index)
@@ -182,7 +200,47 @@ func _on_touch(ev: InputEventScreenTouch) -> void:
 		right.vec = Vector2.ZERO
 
 
+func _start_stick(index: int, pos: Vector2) -> void:
+	var half := _screen_size().x / 2.0
+	var stick := left if pos.x < half else right
+	if not stick.active:
+		stick.active = true
+		stick.index = index
+		stick.origin = pos
+		stick.vec = Vector2.ZERO
+		stick.turn = ui.players_turn()
+		stick.fired = false
+
+
+## T-114: há algo para tocar no mundo aqui (infectado mirável ou objeto de interação)?
+func has_tap_target(pos: Vector2) -> bool:
+	if not ui.is_bound() or ui.in_turn() or ui.player.hp <= 0:
+		return false
+	var p := ui.screen_to_world(pos)
+	# T-122: só pergunta (sem efeito); a luta abre ao soltar um toque curto (tap_explore).
+	if ui.room.has_method(&"aim_target_at") and ui.room.aim_target_at(p, ui.PICK_TOUCH_PX) != null:
+		return true
+	return ui.room.has_method(&"interactable_at") and ui.room.interactable_at(p, ui.PICK_TOUCH_PX) != null
+
+
+## T-114: o ponto está na margem de um botão (sem acertá-lo): botões, MENU e AGACHAR.
+func near_button(pos: Vector2) -> bool:
+	var size_v := _screen_size()
+	var rects: Array = visible_buttons().values()
+	if ui.is_bound() and not ui.is_dead():
+		rects.append(SimpleCombat.menu_button_rect(size_v, ui.safe))
+		if not ui.in_turn():
+			rects.append(CrouchButton.button_rect(size_v, ui.safe))
+	for r: Rect2 in rects:
+		if r.grow(BUTTON_DEADZONE).has_point(pos):
+			return true
+	return false
+
+
 func _on_drag(ev: InputEventScreenDrag) -> void:
+	if tap.index == ev.index and ev.position.distance_to(tap.pos) > TAP_SLOP:
+		tap.index = -1  # arrastou: era o joystick
+		_start_stick(ev.index, tap.pos)
 	for stick in [left, right]:
 		if stick.active and stick.index == ev.index:
 			var d: Vector2 = ev.position - stick.origin

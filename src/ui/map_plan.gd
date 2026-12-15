@@ -108,7 +108,7 @@ func build(d: Dictionary) -> void:
 static func _signs(texts: String) -> Dictionary:
 	if texts == "":
 		return {}
-	var path := Interactions.SIGN_TEXTS_FMT % texts
+	var path := UiText.localized_path(Interactions.SIGN_TEXTS_FMT % texts)  # T-113
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
 	var placas: Variant = parsed.get("placas", {}) if parsed is Dictionary else {}
 	return placas if placas is Dictionary else {}

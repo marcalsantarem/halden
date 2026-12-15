@@ -1,6 +1,6 @@
 extends "res://tests/test_case.gd"
 ## Igreja da Colina por dentro (T-098; decisões 44, 56, 58; roteiro 7.5): dados, falas ao entrar
-## (igreja_porta + igreja_dentro), peças (nave, altar, velas, cobertores, água lacrada, sacristia), o baú
+## (igreja_ver + igreja_porta + igreja_dentro), peças (nave, altar, velas, cobertores, água lacrada, sacristia), o baú
 ## (peça bau_igreja + interação "bau" da T-101) e o fim do Ato I (colchonete = trilha com destino "fim":
 ## primeira_noite_1..3, escurece, CONTINUA..., apaga o save). Percurso ruas → igreja → fim.
 
@@ -171,8 +171,8 @@ func test_igreja_map_data() -> void:
 		decal_cob = decal_cob or d["peca"] == "decal_cobertores"
 	assert_true(decal_cob, "cobertores no chão")
 	# Chegada: falas da igreja; porta para as ruas e de volta.
-	assert_eq(m.entry_line("porta"), "igreja_porta+igreja_dentro")
-	assert_eq(inter.lines(m.entry_line("porta")), inter.lines("igreja_porta") + inter.lines("igreja_dentro"))
+	assert_eq(m.entry_line("porta"), "igreja_ver+igreja_porta+igreja_dentro")
+	assert_eq(inter.lines(m.entry_line("porta")), inter.lines("igreja_ver") + inter.lines("igreja_porta") + inter.lines("igreja_dentro"))
 	var out := {}
 	for d: Dictionary in m.doors:
 		if d["destino"] == "ruas":
@@ -238,7 +238,7 @@ func test_igreja_map_data() -> void:
 
 
 ## Ruas → porta da igreja → chega com as falas → baú na sacristia → colchonete: primeira noite,
-## escurece, tela de fim (CONTINUA...), apaga o save. O fim do Ato I.
+## escurece, tela "FIM DO ATO I" e o save fica (marcado, T-112). O fim do Ato I.
 func test_walk_to_end_of_act1() -> void:
 	SaveState.delete_file(TEST_SAVE)
 	SaveState.write_file(TEST_SAVE, {"version": SaveState.VERSION, "mapa": "ruas", "entrada": "posto",
@@ -255,7 +255,7 @@ func test_walk_to_end_of_act1() -> void:
 	assert_true(world.map.interior)
 	assert_eq(world.phase, CampaignWorld.PHASE_DAY)
 	assert_true(world.is_reading(), "fala ao entrar")
-	assert_eq(world.ui.reading.lines, world.interactions.lines("igreja_porta+igreja_dentro"))
+	assert_eq(world.ui.reading.lines, world.interactions.lines("igreja_ver+igreja_porta+igreja_dentro"))
 	_close(world)
 	assert_eq(SaveState.read_file(TEST_SAVE).get("mapa"), "igreja", "save já na igreja")
 	var nav := _nav_of(world.map)
@@ -281,10 +281,11 @@ func test_walk_to_end_of_act1() -> void:
 	assert_eq(world.flow.step, PrologueFlow.Step.END_WAIT, "espera as falas fecharem")
 	_close(world)
 	_run_for(world.flow, PrologueFlow.FADE_S + 0.2)
-	assert_eq(world.flow.step, PrologueFlow.Step.END_SCREEN, "tela de fim (CONTINUA...)")
+	assert_eq(world.flow.step, PrologueFlow.Step.END_SCREEN, "tela FIM DO ATO I")
 	assert_eq(ended[0], 0)
 	_run_for(world.flow, PrologueFlow.END_AUTO_S + 0.2)
 	assert_eq(ended[0], 1, "fim do Ato I")
-	assert_false(FileAccess.file_exists(TEST_SAVE), "save apagado no fim")
+	assert_true(ActEnd.is_done(TEST_SAVE), "T-112: Ato I marcado no save")
+	assert_eq(SaveState.read_file(TEST_SAVE).get("mapa"), "igreja", "save mantido para o Ato II")
 	_free(main)
 	SaveState.delete_file(TEST_SAVE)

@@ -30,6 +30,8 @@ const ECONOMY_EVERY := 6  # quadros de física por atualização no modo econôm
 const LOSE_AFTER_S := 4.0  # sem ver o jogador por isso: desiste
 const INVESTIGATE_WAIT_S := 3.0
 const SCREAM_S := 0.7
+## T-110: alcance do som do gemido (px do mundo).
+const MOAN_AUDIBLE_PX := 220.0
 const MOAN_MIN_S := 4.0
 const MOAN_MAX_S := 9.0
 const MOAN_SHOW_S := 1.3
@@ -198,6 +200,7 @@ func reset_state() -> void:
 func start_talk() -> void:
 	if is_calm_wounded():
 		state = State.TALK
+		Audio.play("ferido_fala", MatchAudio.pos_of(self))  # T-110
 
 
 ## Ferido: levanta (anima "levantar") e acorda. Retorna a duração (s).
@@ -644,6 +647,14 @@ func moan() -> void:
 	_reveal.modulate.a = 1.0
 	if is_inside_tree():
 		NoiseEmitter.spawn_ring(self, global_position, MOAN_RING_PX, Color(0.85, 0.85, 0.85, 0.5))
+		if moan_audible():
+			Audio.play("infectado_gemido", global_position)  # T-110: só perto do jogador
+
+
+## T-110: o gemido toca só a até MOAN_AUDIBLE_PX do jogador.
+func moan_audible() -> bool:
+	var p: Variant = room.get(&"player") if room else null
+	return p is Node2D and is_instance_valid(p) and global_position.distance_to(p.global_position) <= MOAN_AUDIBLE_PX
 
 
 ## Silhueta do gemido: o quadro atual do sprite escurecido e os olhos acesos, sem luz

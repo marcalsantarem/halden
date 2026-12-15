@@ -346,10 +346,17 @@ func _draw_result(size_v: Vector2) -> void:
 		return
 	var a := clampf(ui.result_t / 0.3, 0.0, 1.0)
 	var text: String = ui.result.text
-	var w := PixelFont.measure(text)
-	var y := size_v.y - ui.safe.w - SimpleCombat.BTN_ATTACK_H - 14
-	draw_rect(Rect2(size_v.x / 2.0 - w / 2.0 - 3, y, w + 6, 9), Color(0, 0, 0, 0.55 * a))
-	PixelFont.draw_centered(self, size_v.x / 2.0, y, text, Color(ui.result.color, a))
+	var k := msg_scale(text, size_v)
+	var w := PixelFont.measure(text, k)
+	var y := size_v.y - ui.safe.w - SimpleCombat.BTN_ATTACK_H - 14 - (PixelFont.LINE_H * (k - 1))
+	draw_rect(Rect2(size_v.x / 2.0 - w / 2.0 - 3, y, w + 6, 9 * k), Color(0, 0, 0, 0.55 * a))
+	PixelFont.draw_centered(self, size_v.x / 2.0, y, text, Color(ui.result.color, a), k)
+
+
+## T-111: texto GRANDE nas mensagens e na linha de resultado, se couber na largura.
+static func msg_scale(text: String, size_v: Vector2) -> int:
+	var k := UiSettings.text_scale()
+	return k if PixelFont.measure(text, k) <= size_v.x - 16 else 1
 
 
 ## Botão MENU no canto (T-041/T-047; toque ou clique, dentro e fora da luta).
@@ -367,10 +374,11 @@ func _draw_message(size_v: Vector2) -> void:
 		return
 	var a := ui.messages.alpha()
 	var col: Color = ui.messages.current.get("color", TEXT)
-	var w := PixelFont.measure(text)
+	var k := msg_scale(text, size_v)
+	var w := PixelFont.measure(text, k)
 	var y := MSG_Y + ui.safe.y
-	draw_rect(Rect2(size_v.x / 2.0 - w / 2.0 - 3, y, w + 6, 9), Color(0, 0, 0, 0.5 * a))
-	PixelFont.draw_centered(self, size_v.x / 2.0, y, text, Color(col, a))
+	draw_rect(Rect2(size_v.x / 2.0 - w / 2.0 - 3, y, w + 6, 9 * k), Color(0, 0, 0, 0.5 * a))
+	PixelFont.draw_centered(self, size_v.x / 2.0, y, text, Color(col, a), k)
 
 
 ## Tela de morte: VOCÊ CAIU, botões CONTINUAR (com checkpoint) e RECOMEÇAR; no PC, o escolhido

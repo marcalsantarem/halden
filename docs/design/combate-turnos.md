@@ -7,7 +7,7 @@
 
 - O jogo explora em tempo real. Quando um infectado alerta chega perto, ou quando o jogador atira, o tempo "trava" no mesmo cenário: mesma câmera, mesma luz, mesmos sons.
 - Cada rodada: o jogador faz **1 ação**, depois todos os infectados agem juntos (em até 0,6 s). Sem grade: posições reais em pixels, lidas em 3 faixas de distância.
-- Poucos números: o jogador tem **Vida, Fôlego e Mira**; o infectado tem **Vida, Passo, Dano e um padrão**.
+- Poucos números: o jogador tem **Vida e Mira** (sem fôlego, decisão 39); o infectado tem **Vida, Passo, Dano e um padrão**.
 - A melhor jogada muitas vezes é sair da luta. Matar não dá recompensa.
 
 ## 1. Como o encontro começa
@@ -44,21 +44,21 @@ Dilema central: apagar a lanterna ajuda a passar despercebido (GDD 4.4), mas, se
 | **Atirar** | Tiro no alvo escolhido. Se acerta, empurra o alvo 16 px (exceto colapsado) | 1 bala | 200 px |
 | **Mirar** | Respira e firma a mão: +20 de acerto no próximo tiro (perde-se se levar dano) | — | 0 |
 | **Recarregar** | Revólver: põe até 3 balas no tambor | — | 0 |
-| **Empurrar** | Só em alvo a Perto. Afasta até 56 px e atordoa 1 rodada. Não atordoa quem estava atordoado na rodada anterior (decisão 55). Sem dano. Solta um agarrão | 1 fôlego | 40 px |
-| **Recuar** | Anda até 48 px (o jogador arrasta um "fantasma" do destino; paredes e móveis contam) | 1 fôlego | 0 |
+| **Empurrar** | Só em alvo a Perto. Afasta até 56 px e atordoa 1 rodada (comum: 2, T-115; `push_stun`). Não atordoa quem estava atordoado na rodada anterior (decisão 55). Sem dano. Solta um agarrão | — | 40 px |
+| **Recuar** | Anda até 48 px (o jogador arrasta um "fantasma" do destino; paredes e móveis contam) | — | 0 |
 | **Item** | Curativo (+35), kit médico (+75), sinalizador (Ato II) | o item | 0 |
 | **Lanterna** | Liga/desliga, ou aponta para um alvo (ilumina, mas irrita: estágio 1 +1 agitação; agachado acorda) | — | 0 |
 | **Ficar quieto** | Só no escuro e sem ninguém a Perto. Cada infectado testa se perde o rastro: 50% a Médio, 80% a Longe. Quem perde vai ao último barulho | — | 0 |
 | **Falar** | Só com estágio 1 e sem ter atirado nele: agitação −1 (ver 6) | — | 30 px |
-| **Fugir** | Sai do modo turno correndo. Exige ninguém a Perto e fôlego ≥ 1; vale também logo após um recuo que andou ou um empurrão que atordoou, e com o alvo atordoado; agarrado nunca foge (decisão 55). Os alertas seguem perseguindo | todo o fôlego | 85 px |
+| **Fugir** | Sai do modo turno correndo. Exige ninguém a Perto (atordoados não contam); vale também logo após um recuo que andou (≥ 12 px) ou um empurrão que atordoou; agarrado nunca foge (decisão 55). Quem estava na luta perde o rastro por 3 s (`flee_grace_s`); os demais alertas seguem perseguindo | — | 85 px |
 
 **Agarrão:** infectado comum que ataca a Perto agarra. Enquanto agarrado, o jogador só pode **Empurrar** ou **Atirar à queima-roupa** nele; qualquer outra escolha leva +10 de dano automático.
 
-**Fôlego** (os 4 tracinhos do GDD 4.1): recupera 1 por rodada em que o jogador não gasta fôlego. Liga o combate à exploração: quem chega cansado de correr luta pior.
+**Sem fôlego (decisão 39):** empurrar, recuar e fugir não custam nada; o que limita é a vez gasta e o barulho. Fora da luta, correr não cansa, só faz barulho.
 
 ## 3. Atributos e fórmulas
 
-**Protagonista:** Vida (100), Fôlego (4), Mira (nível 0 a 3, ver 8).
+**Protagonista:** Vida (100), Mira (nível 0 a 3, ver 8).
 **Infectado:** Vida, Passo (px por rodada), Dano, Padrão (comportamento).
 **Arma:** Dano, Tambor/pente, Recarga por rodada.
 
@@ -80,9 +80,9 @@ base: Perto 85 · Médio 65 · Longe 40
 
 - **Munição:** cada bala conta. Recarga em rodadas (revólver: 3 por rodada) faz "recarregar com um infectado a Médio" ser uma decisão. Clique seco ao atirar sem bala gasta a rodada.
 - **Cura:** curar gasta a rodada inteira. Curar a Perto de um comum = ser agarrado. Cura é para depois ou entre rodadas seguras.
-- **Sem fome e sem sede** (roteiro e pesquisa): os únicos recursos são munição, cura e fôlego.
+- **Sem fome e sem sede** (roteiro e pesquisa): os únicos recursos são munição e cura.
 - **Barulho chama a luta:** cada ação gera a onda de som do GDD 4.3 no mundo. Infectados fora da luta dentro do raio ficam alertas e caminham até a origem no ritmo deles (o comum leva ~4 rodadas para cruzar 200 px). Na borda da tela aparece a onda branca do gemido de quem vem, com um tracinho por rodada estimada até chegar.
-- Consequência: 3 tiros num posto silencioso podem transformar 1 inimigo em 3. Empurrar e recuar são silenciosos.
+- Consequência: 3 tiros num posto silencioso podem transformar 1 inimigo em 3. Recuar é silencioso; empurrar faz pouco barulho (40 px).
 
 ## 5. Inimigos
 
@@ -109,8 +109,8 @@ Vida em pontos equivale ao GDD 5 em tiros de revólver (10 por tiro): 2, 3, 3, 2
 
 ## 7. Sarah no grupo (Ato II+, esboço)
 
-- Age depois do jogador e antes dos infectados. Vida 60, Fôlego 4. **Não atira** no início (roteiro: "ela conhece a cidade, ele tem as armas").
-- Ações: **Iluminar** (lanterna dela num alvo: anula o −25 do escuro e mostra a intenção), **Distrair** (joga um objeto: onda de 120 px num ponto; 1 comum ou corredor vai até lá; 1 vez por encontro), **Puxar** (solta o jogador de um agarrão sem gastar fôlego), **Guiar** (em área que ela conhece, Fugir não gera emboscada no reencontro).
+- Age depois do jogador e antes dos infectados. Vida 60. **Não atira** no início (roteiro: "ela conhece a cidade, ele tem as armas").
+- Ações: **Iluminar** (lanterna dela num alvo: anula o −25 do escuro e mostra a intenção), **Distrair** (joga um objeto: onda de 120 px num ponto; 1 comum ou corredor vai até lá; 1 vez por encontro), **Puxar** (solta o jogador de um agarrão sem gastar a vez dele), **Guiar** (em área que ela conhece, Fugir não gera emboscada no reencontro).
 - Infectados atacam quem está mais perto. Proteger Sarah vira parte da decisão (empurrar quem vai nela, recuar junto).
 - Se a vida dela zerar: ver pergunta 4. O destino dela no roteiro não é afetado por este sistema.
 
@@ -123,7 +123,7 @@ Vida em pontos equivale ao GDD 5 em tiros de revólver (10 por tiro): 2, 3, 3, 2
 |---|---|---|---|
 | 1 | Mão mais firme | Mira 1 (+5) | Fim do Ato I |
 | 2 | Recarga sem olhar | Revólver: 4 balas por rodada; outras armas: −1 rodada quando a recarga leva 2 | Ato II |
-| 3 | Empurrão com o ombro | Empurrão atordoa 2 rodadas | Ato III |
+| 3 | Empurrão com o ombro | Empurrão atordoa +1 rodada (T-115: o comum já fica 2) | Ato III |
 | 4 | Mão mais firme II | Mira 2 (+10) | Ato IV |
 
 - Teto baixo: Mira máxima 3 (+15) no fim do jogo; nenhum tiro múltiplo, nenhum ataque especial. Medo continua: "mãos tremendo" (−15) vale até o fim.
@@ -160,7 +160,7 @@ Botões indisponíveis somem em vez de ficar cinza (menos poluição no celular)
 
 **Seções do GDD a alterar** (pelo líder, após aprovação):
 - 1.3 (pilar 3: citar empurrão, fuga e calma como ferramentas); 2 (loop: "enfrentar" = combate por turnos).
-- 3 Controles (tabela do modo turno); 4.1 (fôlego em combate); 4.3 (barulho por ação e reforços); 4.4 (gatilho do combate, emboscada, Ficar quieto).
+- 3 Controles (tabela do modo turno); 4.1 (fôlego: removido pela decisão 39); 4.3 (barulho por ação e reforços); 4.4 (gatilho do combate, emboscada, Ficar quieto).
 - 4.5 Combate (reescrever: turnos, faixas, fórmulas, agarrão; "dispersão" vira chance de acerto; empurrão em rodadas).
 - 4.6 Vida e cura (cura gasta a rodada; remover invencibilidade breve).
 - 5 Inimigos (colunas Passo, Dano, Padrão; vida em pontos); 6 Armas (dano e recarga por rodada).
@@ -169,12 +169,12 @@ Botões indisponíveis somem em vez de ficar cinza (menos poluição no celular)
 
 ## 11. Números iniciais do Ato I e validação
 
-**Protagonista:** Vida 100 · Fôlego 4 · Mira 0 · Recuar 48 px.
+**Protagonista:** Vida 100 · Mira 0 · Recuar 48 px.
 
 | Arma/item | Dano | Capacidade | Recarga | Alcance | Barulho |
 |---|---|---|---|---|---|
 | Revólver | 10 (15 a Perto) | 6 | 3 balas/rodada | 200 px | 200 px |
-| Empurrão | 0 | — | 1 fôlego | 40 px | 40 px |
+| Empurrão | 0 | — | — | 40 px | 40 px |
 | Curativo / Kit médico | +35 / +75 | — | 1 rodada | — | 0 |
 
 Esboço fora do Ato I (para coerência, sem validar): pistola 8 de dano, pente 12, recarga completa em 1 rodada; escopeta 25 a Perto / 12 a Médio / 0 a Longe, empurra 32 px, recarga 2 por rodada; rifle 30, atravessa alvos; sinalizador: infectados a até 110 px recuam por 2 rodadas.
@@ -237,13 +237,13 @@ Código: `src/systems/combat_rules.gd` (regras), `src/systems/combat_data.gd` + 
 
 **Corpo a corpo (decisão 23; o GDD 4.5/4.7 "sem corpo a corpo / pé de cabra não é arma" muda no M2). Números da T-042 (decisão 29; relatório em `equilibrio-m2.md`):**
 
-| Arma | Dano | Alcance | Barulho | Fôlego | Munição | Empurra | Especial |
-|---|---|---|---|---|---|---|---|
-| Pé de cabra (Ato I, Floresta; segue ferramenta) | 10 | Perto (40 px) | 40 px | 0 | — | 56 px | acerto solta o agarrão |
-| Faca (Ato II) | 15 | Perto (40 px) | 20 px | 0 | — | 0 | 25% de contra-ataque |
-| Pistola (Ato I, Posto; arma de fogo) | 15 (23 a Perto) | 200 px | 200 px | 0 | 1 | 16 px | — |
+| Arma | Dano | Alcance | Barulho | Munição | Empurra | Especial |
+|---|---|---|---|---|---|---|
+| Pé de cabra (Ato I, Floresta; segue ferramenta) | 10 | Perto (40 px) | 40 px | — | 56 px | acerto solta o agarrão |
+| Faca (Ato II) | 15 | Perto (40 px) | 20 px | — | 0 | 25% de contra-ataque |
+| Pistola (Ato I, Posto; arma de fogo) | 15 (23 a Perto) | 200 px | 200 px | 1 | 16 px | — |
 
-- **Pé de cabra (decisão 29):** a arma mais fraca (3 golpes no comum), mas o acerto empurra 56 px, como o empurrão, sem atordoar: do contato (24 px) vai a 80 px, fora do Perto, e o comum gasta a vez dele voltando. Se quem levou o golpe estava agarrando, solta (`CombatRules.releases_grab`; `info.released`). Não gasta fôlego: o fôlego fica para empurrar e fugir. Contra 1 comum só se apanha quando erra; contra 2, o outro chega.
+- **Pé de cabra (decisão 29):** a arma mais fraca (3 golpes no comum), mas o acerto empurra 56 px, como o empurrão, sem atordoar: do contato (24 px) vai a 80 px, fora do Perto, e o comum gasta a vez dele voltando. Se quem levou o golpe estava agarrando, solta (`CombatRules.releases_grab`; `info.released`). Contra 1 comum só se apanha quando erra; contra 2, o outro chega.
 - **Faca (decisão 29):** bate mais (2 golpes no comum), não empurra e **expõe**: a cada golpe (acertando ou não) em quem sobrevive e não está atordoado, 25% (`counter_pct`) de contra-ataque na hora — o jogador leva o dano do infectado e, se ele agarra, fica agarrado (`CombatRules.roll_counter`; `info.counter` = dano). Depois o infectado ainda age na vez dele. Quase silenciosa.
 - **Pistola:** 2 tiros por comum a qualquer distância (T-042: era 10; com 10, luta contra 2 comuns levava ~15 rodadas). Munição do Ato I baixa de 36 para 24 (mesmo dano total; pergunta ao dono).
 - **Acerto:** mesma tabela do tiro a Perto (85%, escuro −25, tremendo −15, Mirar +20 no clássico).

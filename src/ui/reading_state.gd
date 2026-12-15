@@ -27,13 +27,15 @@ static var _extra_paths: Array[String] = []
 
 
 ## Documentos de todos os mapas da campanha + fontes extras, num só dicionário (id -> dados).
-static func load_docs(locale := UiText.DEFAULT_LOCALE) -> Dictionary:
+static func load_docs(locale := "") -> Dictionary:
+	if locale == "":
+		locale = UiText.current_locale()  # T-113: idioma atual
 	if _docs_locale == locale:
 		return _docs
 	_docs_locale = locale
 	_docs = {}
 	for m in campaign_texts():
-		_merge_file(DOCS_PATH % [m, locale])
+		_merge_file(_doc_path(m, locale))
 	for p in _extra_paths:
 		_merge_file(p)
 	return _docs
@@ -64,6 +66,12 @@ static func add_source(path: String) -> void:
 ## Total de documentos conhecidos (campanha inteira), para o contador.
 static func docs_known() -> int:
 	return load_docs().size()
+
+
+## T-113: arquivo do idioma; sem ele, o pt_BR.
+static func _doc_path(m: String, locale: String) -> String:
+	var p := DOCS_PATH % [m, locale]
+	return p if FileAccess.file_exists(p) else DOCS_PATH % [m, UiText.DEFAULT_LOCALE]
 
 
 static func _merge_file(path: String) -> void:

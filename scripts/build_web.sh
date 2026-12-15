@@ -14,6 +14,22 @@ for f in index.html index.manifest.json index.service.worker.js index.offline.ht
   [[ -f "build/web/$f" ]] || { echo "Falhou: build/web/$f não gerado." >&2; exit 1; }
 done
 
+# T-114: manifesto completo para instalar (Chrome pede ícone de 192 px; id/escopo fixos para o
+# app instalado continuar o mesmo entre versões). A Godot não expõe esses campos no preset.
+cp assets/icones/icone_192.png build/web/index.192x192.png
+python3 - build/web/index.manifest.json <<'PY'
+import json, sys
+p = sys.argv[1]
+m = json.load(open(p, encoding="utf-8"))
+m.update({"id": "./index.html", "short_name": "Ashford", "scope": "./", "lang": "pt-BR"})
+icons = [i for i in m.get("icons", []) if i.get("sizes") != "192x192"]
+icons.append({"sizes": "192x192", "src": "index.192x192.png", "type": "image/png"})
+for i in icons:
+    i["purpose"] = "any"
+m["icons"] = sorted(icons, key=lambda i: int(i["sizes"].split("x")[0]))
+json.dump(m, open(p, "w", encoding="utf-8"), ensure_ascii=False)
+PY
+
 # Netlify: cabeçalhos extras do PWA (somam aos do netlify.toml, que já cobre index.html e "/").
 # Sem cache longo no service worker, no manifest e nos arquivos do jogo: o navegador sempre
 # revalida (ETag, 304 barato) e o service worker novo de cada deploy é detectado.

@@ -1,0 +1,55 @@
+{
+  "falas": {
+    "entrada_ashford": ["Ashford. Finally.", "No cars moving. No lights."],
+    "carros_abandonados": ["Doors open. Keys in the ignition.", "Nobody leaves a car like this."],
+    "malas": ["Suitcases on the road. Clothes everywhere.", "Dropped halfway."],
+    "barreira_tombada": ["Police barrier. Knocked over.", "Someone drove right through it."],
+    "cidade_vazia": ["Where is everyone?"],
+    "posto_avistar": ["A gas station. The store door's open."],
+    "loja_aberta": ["Nobody at the counter.", "Shelves still full."],
+    "sinais_recentes": ["Coffee's still warm.", "Someone was here just now."],
+    "ferido_ver": ["Someone's in the back.", "Hurt. Blood all over the floor."],
+    "ferido_1": ["\"Who's there? ...Help me. I can't feel my hand.\""],
+    "ferido_2": ["\"Stop looking at me like that. Stop. STOP!\""],
+    "ferido_ataque": ["Hey... easy. Easy!"],
+    "luta_vitoria": ["He's down. He's not getting up.", "He was asking for help a minute ago."],
+    "luta_fuga": ["Away from him. Now.", "He didn't follow. Not yet."],
+    "gaveta_caixa": ["A bandage. Better than nothing."],
+    "gaveta_vazia": ["Nothing else in the drawer."],
+    "sala_gerente": ["Manager's office. The radio's on."],
+    "radio_oficial": [
+      "\"...to all units. Emergency operation...\"",
+      "\"...roadblock holds across the Ashford area...\"",
+      "\"...residents must head to the—\"",
+      "Static."
+    ],
+    "radio_depois": ["Head to what?", "Nobody's coming soon."],
+    "porta_fundos": ["Back exit."],
+    "fim_trecho": ["The streets start over there.", "I need somewhere to spend the night."]
+  },
+  "documentos": {
+    "aviso_evacuacao": {
+      "titulo": "EVACUATION NOTICE",
+      "local": "Barrier at the town entrance",
+      "texto": "Town of Ashford — Civil Defense.\n\nResidents of the north side must leave their homes by 6 PM.\n\nBring only documents, medicine and sealed water. Do not use tap water.\n\nFollow the highway to the screening point. Do not return without authorization."
+    },
+    "bilhete_funcionario": {
+      "titulo": "NOTE",
+      "local": "Store counter",
+      "texto": "Ivo,\n\nMr. Pell left yesterday with his family. Said to close up.\n\nI stayed. I don't have a car.\n\nBefore dawn a man knocked on the door, scratched up, shaking. Said he fell on the road. I let him rest in the back.\n\nHe won't stop scratching his arm. Doesn't answer right.\n\nWent to get someone at the police station. Back soon.\n\n— Cal"
+    },
+    "registro_entregas": {
+      "titulo": "DELIVERY LOG",
+      "local": "Manager's office",
+      "texto": "North Ridge Station — this week\n\nMon — fuel, tank 2 — ok\nTue — Halden Biotechnologies: 60 jugs of bottled water. Pickup at the station. Company account.\nWed — Halden: 80 more jugs. Driver in a hurry, no receipt.\nThu — ice and soda — didn't come. Road closed.\n\nPell: bill Halden at the end of the month."
+    }
+  },
+  "placas": {
+    "entrada": "Ashford — Welcome",
+    "barreira": "Police — Roadblock",
+    "posto": "North Ridge Station — 24 hours",
+    "loja": "Convenience store",
+    "gerente": "Office — Staff only",
+    "fundos": "Exit"
+  }
+}

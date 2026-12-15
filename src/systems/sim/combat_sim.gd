@@ -47,11 +47,11 @@ func run_encounter(player: Dictionary, enemy_ids: Array, opts := {}) -> Dictiona
 	var melee_first := bool(opts.get("melee_first", false))
 	var enemies: Array = []
 	for i in enemy_ids.size():
-		var e: Dictionary = data["enemies"][enemy_ids[i]]
+		var e := _stats(String(enemy_ids[i]))
 		enemies.append({
 			uid = i, id = enemy_ids[i], stats = e, hp = int(e["hp"]),
 			dist = minf(float(enc["trigger_px"]) + i * float(enc["spacing_px"]), float(enc["join_px"])),
-			stunned = 0, turn_round = 0, last_action = &"", shot = false, first_done = false,
+			stunned = 0, stun_round = -100, turn_round = 0, last_action = &"", shot = false, first_done = false,
 			agitation = int(opts.get("agitation", e.get("agitation_start", 2))),
 		})
 	var out := {result = &"timeout", rounds = 0, hp_lost = 0, shots = 0, heals = 0, swings = 0, counters = 0}
@@ -66,7 +66,11 @@ func run_encounter(player: Dictionary, enemy_ids: Array, opts := {}) -> Dictiona
 			&"push":
 				var t: Dictionary = act.target
 				t.dist += float(data["weapons"]["push"].get("push_px", 56))
-				t.stunned = int(t.stats.get("push_stun", 1))
+				# Decisão 55: atordoado na rodada anterior não é atordoado de novo (como TurnController).
+				var stun := int(t.stats.get("push_stun", 1))
+				if stun > 0 and t.stun_round < r - 1:
+					t.stunned = maxi(t.stunned, stun)
+					t.stun_round = r
 				hostile[t.uid] = true
 				if grabber == t.uid:
 					grabber = -1
@@ -236,8 +240,10 @@ func batch(n: int, enemy_ids: Array, loadout: Dictionary, opts := {}) -> Diction
 
 ## Ato I inteiro em sequência: vida, balas e curas passam de um encontro ao outro. Entre encontros
 ## cura fora da luta (grátis) se vida < heal_between; recarrega o tambor fora da luta.
-## plan: Array de {enemies, opts?, pistol?}. Encontros antes de "pistol": true são só com a arma
-## branca (pé de cabra se supply.weapons tem "crowbar"; senão faca).
+## plan: Array de {enemies, opts?, pistol?, gain?}. Encontros antes de "pistol": true são só com a
+## arma branca (pé de cabra se supply.weapons tem "crowbar"; senão faca). gain (T-115): itens
+## achados antes do encontro ({ammo, bandage, medkit}; balas vão para a reserva). enemies vazio:
+## só coleta (sem luta).
 func run_act(plan: Array, supply: Dictionary, heal_between := 65, extra := {}) -> Dictionary:
 	var melee := "crowbar" if (supply.get("weapons", {}) as Dictionary).has("crowbar") else "knife"
 	var p := new_player(0, 0, int(supply.get("bandage", 0)), int(supply.get("medkit", 0)), -1,
@@ -252,6 +258,13 @@ func run_act(plan: Array, supply: Dictionary, heal_between := 65, extra := {}) -
 			p.mag = mini(cap, ammo)
 			p.reserve = ammo - p.mag
 			ammo = 0
+		var gain: Dictionary = step.get("gain", {})
+		p.reserve += int(gain.get("ammo", 0))
+		p.bandage += int(gain.get("bandage", 0))
+		p.medkit += int(gain.get("medkit", 0))
+		res.encounters = i + 1
+		if (step["enemies"] as Array).is_empty():
+			continue
 		# Fora da luta: recarrega e cura.
 		var fill := mini(int(data["weapons"]["pistol"]["capacity"]) - p.mag, p.reserve)
 		p.mag += fill
@@ -280,6 +293,18 @@ func run_act(plan: Array, supply: Dictionary, heal_between := 65, extra := {}) -
 	res.medkit_left = p.medkit
 	res.hp_end = maxi(p.hp, 0)
 	return res
+
+
+## Números do inimigo; com "base" (ex.: ferido), o base sobrescrito pelo próprio (como Infected).
+func _stats(id: String) -> Dictionary:
+	var all: Dictionary = data["enemies"]
+	var own: Dictionary = all[id]
+	if not own.has("base"):
+		return own
+	var out: Dictionary = (all.get(String(own["base"]), {}) as Dictionary).duplicate(true)
+	out.merge(own, true)
+	out.erase("base")
+	return out
 
 
 func _find(enemies: Array, uid: int) -> Dictionary:

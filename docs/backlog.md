@@ -113,6 +113,22 @@
 | T-108 | Correção do qa-M6 (K4): chegada no andar de cima longe do topo da escada nos sobrados (tam. P) | M6 | AG07 | feita |
 | T-103 | Validação enxuta do M6 (decisão 54) (tam. P; última) | M6 | AG03 | feita |
 
+## M7 — Polimento (v0.7.0)
+| T-109 | Áudio por script: passos, tiros, recarga, golpes, infectados (gemido, alerta, ataque, morte), portas, itens, UI, ambiente (vento, chuva, noite) e trilha simples (tam. G) | M7 | AG08 | feita |
+| T-110 | Sistema de áudio: autoload com barramentos (Master, Efeitos, Ambiente, Música), sons ligados aos eventos do jogo, volume salvo (tam. M) | M7 | AG01 | feita |
+| T-111 | Menus: título, opções (volume, tamanho do texto, idioma), pausa e créditos (tam. M) | M7 | AG02 | feita |
+| T-112 | Tela "FIM DO ATO I" mantendo o save para o Ato II (decisão 62) (tam. P) | M7 | AG02 | feita |
+| T-113 | Tradução para inglês de textos e UI (tam. M) | M7 | AG06 | feita |
+| T-114 | Celular: desempenho no mapa das ruas, PWA, revisão do toque (tam. M) | M7 | AG07 | feita (conferir no celular) |
+| T-115 | Equilíbrio: dano, vida, munição e dificuldade com a simulação (tam. M) | M7 | AG04 | feita |
+| T-116 | Animação de agachar (tam. P) | M7 | AG08 | feita |
+| T-117 | Limpeza: fala `igreja_ver` e "fôlego" no doc de combate (tam. P) | M7 | AG06 + AG04 | feita |
+| T-118 | GDD do M7 (tam. P) | M7 | AG04 | feita |
+| T-119 | Validação enxuta do M7 (decisão 54) (tam. P; última) | M7 | AG03 | feita |
+| T-120 | Brilho em itens e pontos de interesse (estilo clássico) (tam. P) | M7 | AG01 | feita |
+| T-121 | Corrigir L1: música do título cortada ao sair da partida (tam. P) | M7 | AG01 | feita |
+| T-122 | Corrigir L2: arrasto sobre infectado abre a luta no toque (tam. P) | M7 | AG07 | feita |
+
 ## Fora de marco
 | T-037 | Tela deslocada no iPhone com o app instalado (PWA): faixa em cima e botões cortados (tam. P) | Fora de marco | AG07 | feita (confirmar no iPhone) |
 | T-031 | Jogo instalável como PWA no celular: tela cheia, paisagem, offline, ícones (pedido do dono) (tam. P) | Fora de marco | AG07 | feita |

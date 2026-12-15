@@ -138,7 +138,7 @@ func test_crouch_slow_silent_and_key() -> void:
 	assert_true(p.set_crouch(true))
 	assert_true(p.move_speed() < Player.WALK_SPEED, "agachado anda devagar")
 	assert_eq(p.footstep_noise(), 0.0, "agachado: sem barulho")
-	assert_eq(p.sprite.scale, Player.CROUCH_SCALE)
+	assert_eq(p.sprite.scale, Vector2.ONE, "T-116: com animação de agachar, sem achatar")
 	assert_false(p.toggle_crouch(), "alterna")
 	assert_eq(p.sprite.scale, Vector2.ONE)
 	assert_eq(p.footstep_noise(), 0.0, "andar: sem barulho")

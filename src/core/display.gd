@@ -14,6 +14,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().root.size_changed.connect(_apply)
 	_apply()
+	Bench.maybe_attach(self)  # T-114: só com ?bench=<mapa> (web) ou --bench=<mapa>
 
 
 ## Retorna {"scale": float, "size": Vector2i} para o tamanho de janela dado.

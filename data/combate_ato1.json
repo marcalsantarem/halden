@@ -95,7 +95,7 @@
       "step_px": 40,
       "damage": 15,
       "grabs": true,
-      "push_stun": 1,
+      "push_stun": 2,
       "shot_knockback": true,
       "shows_intent": true
     },

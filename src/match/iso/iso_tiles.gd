@@ -26,6 +26,9 @@ const TALL := 28.0  # altura mínima (px) para esmaecer na frente do foco
 const ROOF_ALPHA := 0.0  # telhado some (translúcido, as lajes sobrepostas fazem listras)
 const INSIDE_ALPHA := 0.12  # fachada do prédio onde o foco está (vidros pontilhados a 0,3 confundem)
 const CHUNK := 512  # lado do bloco do chão assado (px de tela)
+const ATLAS := 2048  # T-114: lado da página do atlas das peças (cabe em qualquer celular)
+const BLOCK := 512  # T-114: lado do bloco de peças que some inteiro fora da tela (px de tela)
+const GRID := 256  # T-114: lado da célula do índice de peças por área da tela (px)
 
 var focus: Node2D = null
 var map: WorldMap = null
@@ -33,6 +36,12 @@ var pieces: Array[Piece] = []
 var floor_layer: FloorLayer = null
 ## T-079: fase atual ("noite"/"dia"; vazio vale noite) para as peças com "fase".
 var phase := ""
+## T-114: índices para o quadro só olhar as peças perto do foco (o mapa das ruas tem milhares).
+var _grid: Dictionary = {}  # Vector2i (célula de GRID px da tela) -> Array[Piece]
+var _by_building: Dictionary = {}  # prédio -> Array[Piece]
+var _gated: Array[Piece] = []  # peças com cômodo/fase
+var _changed: Dictionary = {}  # Piece -> true: alfa fora de 1 (ou em transição)
+var _blocks: Array = []  # T-114: [Node2D, Rect2 das imagens] — pais das peças por área da tela
 
 
 func setup(p_map: WorldMap, kit: IsoKit, p_focus: Node2D = null) -> void:
@@ -42,6 +51,11 @@ func setup(p_map: WorldMap, kit: IsoKit, p_focus: Node2D = null) -> void:
 	for c in get_children():
 		c.queue_free()
 	pieces.clear()
+	_grid.clear()
+	_by_building.clear()
+	_gated.clear()
+	_changed.clear()
+	_blocks.clear()
 	floor_layer = FloorLayer.new()
 	floor_layer.name = "Floor"
 	for list in [map.floor_cells, map.decals]:
@@ -52,14 +66,112 @@ func setup(p_map: WorldMap, kit: IsoKit, p_focus: Node2D = null) -> void:
 				floor_layer.items.append([tex, (IsoMath.to_screen(f["pos"]) - kit.anchor(n)).round()])
 	add_child(floor_layer)
 	floor_layer.bake()
+	var blocks := {}  # Vector2i -> índice em _blocks
 	for info in map.pieces:
 		if info.get("hidden", false):
 			continue  # só colisão
 		var p := make_piece(info, kit)
 		if p:
 			pieces.append(p)
-			add_child(p)
+			var k := Vector2i((p.screen_rect.get_center() / BLOCK).floor())
+			if not blocks.has(k):
+				var b := Node2D.new()
+				b.name = "Bloco_%d_%d" % [k.x, k.y]
+				add_child(b)
+				blocks[k] = _blocks.size()
+				_blocks.append([b, p.screen_rect])
+			var entry: Array = _blocks[blocks[k]]
+			entry[0].add_child(p)
+			entry[1] = (entry[1] as Rect2).merge(p.screen_rect)
+			_index(p)
+	pack_atlas()
 	apply_gates()
+
+
+## T-114: junta as texturas das peças em páginas de ATLAS px e troca as faixas para AtlasTexture.
+## Faixas vizinhas no desenho passam a usar a mesma textura e a Godot desenha em lote (no mapa
+## das ruas, centenas de chamadas de desenho a menos). Sem imagem (sem tela), fica como está.
+func pack_atlas() -> void:
+	var texs := {}
+	for p in pieces:
+		for s: Sprite2D in p.get_children():
+			texs[s.texture] = true
+	var imgs := []
+	for tex: Texture2D in texs:
+		var img := tex.get_image()
+		if img == null or img.is_empty() or img.get_width() > ATLAS or img.get_height() > ATLAS:
+			if img == null or img.is_empty():
+				return
+			continue
+		if img.is_compressed():
+			img.decompress()
+		img.convert(Image.FORMAT_RGBA8)
+		imgs.append([tex, img])
+	imgs.sort_custom(func(a, b): return a[1].get_height() > b[1].get_height())
+	var swap := {}  # textura original -> AtlasTexture
+	var page: Image = null
+	var page_tex: ImageTexture = null
+	var pending := []  # [textura, Rect2] da página atual
+	var x := 0
+	var y := 0
+	var shelf := 0
+	for it in imgs + [null]:
+		var img: Image = it[1] if it != null else null
+		if it != null and page != null and x + img.get_width() > ATLAS:
+			x = 0
+			y += shelf
+			shelf = 0
+		if page != null and (it == null or y + img.get_height() > ATLAS):
+			page_tex = ImageTexture.create_from_image(page)
+			for pr in pending:
+				var at := AtlasTexture.new()
+				at.atlas = page_tex
+				at.region = pr[1]
+				swap[pr[0]] = at
+			page = null
+			pending.clear()
+		if it == null:
+			break
+		if page == null:
+			page = Image.create_empty(ATLAS, ATLAS, false, Image.FORMAT_RGBA8)
+			x = 0
+			y = 0
+			shelf = 0
+		page.blit_rect(img, Rect2i(Vector2i.ZERO, img.get_size()), Vector2i(x, y))
+		pending.append([it[0], Rect2(x, y, img.get_width(), img.get_height())])
+		x += img.get_width()
+		shelf = maxi(shelf, img.get_height())
+	for p in pieces:
+		for s: Sprite2D in p.get_children():
+			if swap.has(s.texture):
+				s.texture = swap[s.texture]
+
+
+## T-114: põe a peça nos índices (área da tela, prédio, cômodo/fase).
+func _index(p: Piece) -> void:
+	var r := p.screen_rect
+	for gy in range(floori(r.position.y / GRID), floori(r.end.y / GRID) + 1):
+		for gx in range(floori(r.position.x / GRID), floori(r.end.x / GRID) + 1):
+			var k := Vector2i(gx, gy)
+			if not _grid.has(k):
+				_grid[k] = []
+			_grid[k].append(p)
+	if p.building != "":
+		if not _by_building.has(p.building):
+			_by_building[p.building] = []
+		_by_building[p.building].append(p)
+	if p.gated():
+		_gated.append(p)
+
+
+## T-114: peças cuja imagem pode cruzar rect (pelo índice; sem repetição).
+func pieces_near(rect: Rect2) -> Array:
+	var seen := {}
+	for gy in range(floori(rect.position.y / GRID), floori(rect.end.y / GRID) + 1):
+		for gx in range(floori(rect.position.x / GRID), floori(rect.end.x / GRID) + 1):
+			for p in _grid.get(Vector2i(gx, gy), []):
+				seen[p] = true
+	return seen.keys()
 
 
 ## Peças por cômodo/fase já no estado certo, sem transição (montagem e troca de fase).
@@ -71,6 +183,8 @@ func apply_gates() -> void:
 		if p.gated():
 			p.modulate.a = 1.0 if p.shown(room, phase) else 0.0
 			p.visible = p.modulate.a > 0.0
+			if p.modulate.a != 1.0:
+				_changed[p] = true
 
 
 func set_phase(p: String) -> void:
@@ -144,6 +258,7 @@ static func column_front(box: Rect2, sc: float) -> float:
 
 
 func _process(delta: float) -> void:
+	cull()
 	if not is_instance_valid(focus) or map == null:
 		return
 	var foot := focus.global_position
@@ -151,9 +266,26 @@ func _process(delta: float) -> void:
 	var rect := IsoWalls.focus_rect(foot)
 	var inside := map.building_at(foot) if map.roof_hides else ""
 	var step := IsoWalls.FADE_PER_S * delta
-	var roofs := roofs_over(pieces, d, rect, inside, map.roof_hides)
+	# T-114: só as peças que podem querer alfa diferente de 1 (perto do foco, do prédio do foco
+	# ou com telhado sumindo, com cômodo/fase) e as que ainda não voltaram a 1. As demais querem 1
+	# e já estão em 1: o resultado é o mesmo de varrer todas, sem o custo.
+	var near := pieces_near(rect)
+	var roofs := roofs_over(near, d, rect, inside, map.roof_hides)
 	var room := map.room_at(foot)
-	for p in pieces:
+	var todo := {}
+	for p in near:
+		todo[p] = true
+	for b in roofs:
+		for p in _by_building.get(b, []):
+			todo[p] = true
+	if inside != "":
+		for p in _by_building.get(inside, []):
+			todo[p] = true
+	for p in _gated:
+		todo[p] = true
+	for p in _changed:
+		todo[p] = true
+	for p: Piece in todo:
 		var want := 1.0
 		if p.gated() and not p.shown(room, phase):
 			want = 0.0
@@ -166,6 +298,29 @@ func _process(delta: float) -> void:
 		if p.modulate.a != want:
 			p.modulate.a = move_toward(p.modulate.a, want, step)
 			p.visible = p.modulate.a > 0.0
+		if p.modulate.a != 1.0:
+			_changed[p] = true
+		else:
+			_changed.erase(p)
+
+
+## T-114: esconde os blocos de peças fora da tela (a Godot nem percorre os sprites deles).
+func cull() -> void:
+	if not is_inside_tree() or _blocks.is_empty():
+		return
+	var view := get_global_transform_with_canvas().affine_inverse() * get_viewport_rect()
+	view = view.grow(STRIP * 2)
+	for b in _blocks:
+		(b[0] as Node2D).visible = view.intersects(b[1])
+
+
+## Blocos de peças à mostra agora (testes e medição).
+func visible_blocks() -> int:
+	var n := 0
+	for b in _blocks:
+		if (b[0] as Node2D).visible:
+			n += 1
+	return n
 
 
 ## A peça fica semitransparente com o foco na profundidade d, sprite em rect, dentro de inside.

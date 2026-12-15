@@ -192,17 +192,25 @@ func test_starts_simple_with_banner_and_queue() -> void:
 	_teardown()
 
 
-## T-041/T-047: o botão MENU (canto) funciona fora e dentro da luta; volta ao menu, não reinicia.
+## T-041/T-047: o botão MENU (canto) funciona fora e dentro da luta; não reinicia.
+## T-111: abre a PAUSA; o menu inicial só com MENU INICIAL + SIM.
 func test_menu_button_in_and_out_of_fight() -> void:
 	_setup()
 	var r := SimpleCombat.menu_button_rect(Vector2(384, 216), ui.safe)
 	assert_false(ui.press_menu_button(Vector2(5, 200)), "fora do botão")
 	assert_false(ui.menu_requested)
 	assert_true(ui.press_menu_button(r.get_center()), "fora da luta")
+	assert_true(ui.pause.is_open(), "abre a pausa")
+	assert_false(ui.menu_requested, "ainda não sai")
+	ui.pause.choose(&"menu")
+	ui.pause.answer(true)
 	assert_true(ui.menu_requested, "pede o menu")
+	ui.menu_requested = false
 	var e := _enemy(&"common", Vector2(80, 0))
 	room.turn.start(&"contact", [e])
 	assert_true(ui.press_menu_button(r.get_center()), "na luta (mesmo no banner)")
+	assert_true(ui.pause.is_open())
+	ui.resume()
 	assert_eq(room.restarts, 0, "não reinicia a sala")
 	assert_true(ui.is_simple(), "o modo não troca pelo botão")
 	room.turn.abort()
@@ -258,3 +266,36 @@ func test_flee_shows_exit_banner() -> void:
 	assert_eq(ui.exit_banner.text, "ESCAPOU")
 	_teardown()
 
+
+
+## T-111: Esc abre a PAUSA (fora e dentro da luta); na luta, Esc cancela antes o escolhedor de item.
+func test_esc_opens_pause() -> void:
+	_setup()
+	var esc := InputEventAction.new()
+	esc.action = &"ui_cancel"
+	esc.pressed = true
+	assert_true(ui._pause_key(esc), "exploração: Esc pausa")
+	assert_true(ui.pause.is_open())
+	assert_true(ui.is_reading(), "pausa bloqueia o jogo")
+	assert_false(ui.open_pause(), "já aberta")
+	ui.resume()
+	assert_false(ui.pause.is_open())
+	var e := _enemy(&"common", Vector2(80, 0))
+	room.turn.start(&"contact", [e])
+	ui.item_choice_open = true
+	assert_false(ui._pause_key(esc), "escolhedor aberto: Esc fecha ele antes")
+	ui.item_choice_open = false
+	assert_true(ui._pause_key(esc), "luta: Esc pausa")
+	ui.resume()
+	room.turn.abort()
+	_teardown()
+
+
+func test_pause_not_when_dead_or_reading() -> void:
+	_setup()
+	ui.show_dialogue(["OI"] as Array[String])
+	assert_false(ui.open_pause(), "lendo: não pausa")
+	ui.reading.close()
+	room.player.hp = 0
+	assert_false(ui.open_pause(), "morto: tela de morte segue")
+	_teardown()

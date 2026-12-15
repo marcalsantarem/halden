@@ -62,13 +62,16 @@ func test_campaign_present_goes_there() -> void:
 
 func test_keyboard_selection_wraps() -> void:
 	var m := _menu()
+	m.has_save = false
+	var n := m.options().size()  # SALA, CAMPANHA, OPÇÕES, CRÉDITOS (T-111)
+	assert_eq(n, 4)
 	assert_eq(m.selected, 0)
 	m.move_selection(1)
 	assert_eq(m.selected, 1)
-	m.move_selection(1)
-	assert_eq(m.selected, 0)
+	m.move_selection(n - 1)
+	assert_eq(m.selected, 0, "dá a volta")
 	m.move_selection(-1)
-	assert_eq(m.selected, 1)
+	assert_eq(m.selected, n - 1)
 	m.free()
 
 
@@ -130,7 +133,7 @@ func test_reset_hidden_without_save() -> void:
 	m.save_path = TEST_SAVE
 	m.refresh_save()
 	assert_false(m.has_save)
-	assert_eq(m.options(), MainMenu.OPTIONS, "sem save: só os dois botões")
+	assert_false(m.options().has(MainMenu.RESET), "sem save: sem REINICIAR")
 	var r := MainMenu.button_rects(Vector2(384, 216))
 	assert_eq(m.option_at((r[MainMenu.RESET] as Rect2).get_center()), &"", "botão some")
 	assert_false(m.choose(MainMenu.RESET))
@@ -141,8 +144,8 @@ func test_reset_hidden_without_save() -> void:
 func test_reset_shown_with_save() -> void:
 	var m := _menu_with_save()
 	assert_true(m.has_save)
-	assert_eq(m.options().size(), 3)
-	assert_eq(m.options()[2], MainMenu.RESET)
+	assert_eq(m.options().size(), 5)
+	assert_eq(m.options()[4], MainMenu.RESET)
 	m.move_selection(-1)
 	assert_eq(m.options()[m.selected], MainMenu.RESET, "teclado chega nele")
 	m.free()
@@ -164,20 +167,20 @@ func test_reset_no_keeps_save() -> void:
 
 func test_reset_yes_deletes_and_refreshes() -> void:
 	var m := _menu_with_save()
-	m.selected = 2
+	m.selected = 4
 	m.choose(MainMenu.RESET)
 	assert_true(m.answer_reset(true))
 	assert_false(FileAccess.file_exists(TEST_SAVE), "save (com o baú) apagado")
 	assert_false(CampaignWorld.has_save(TEST_SAVE))
 	assert_false(m.has_save)
-	assert_eq(m.options(), MainMenu.OPTIONS, "o botão some")
+	assert_false(m.options().has(MainMenu.RESET), "o botão some")
 	assert_true(m.selected < m.options().size(), "foco válido")
 	m.free()
 
 
 func test_reset_keyboard_flow() -> void:
 	var m := _menu_with_save()
-	m.selected = 2
+	m.selected = 4
 	m.choose(m.options()[m.selected])
 	assert_true(m.confirming)
 	var right := InputEventAction.new()

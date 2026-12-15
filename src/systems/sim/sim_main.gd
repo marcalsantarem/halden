@@ -15,6 +15,37 @@ const ACT1_PLAN := [
 	{enemies = ["common"]},
 ]
 
+## Ato I como está no jogo (M6, T-115): floresta sem luta (pé de cabra); posto: o ferido (agitação 3,
+## só pé de cabra) e o curativo do caixa; ruas: pistola com 7 balas (decisão 57), grupo de 3 comuns
+## no marco "grupo", depois as casas e os pátios (gain) e os outros 7 comuns na ordem do mapa
+## (oeste → leste; comum_7 e comum_8 juntos); igreja: 4 balas e o kit, sem luta. 36 balas, 3
+## curativos e 1 kit (decisão 61). Suprimento inicial: só as 7 balas da pistola.
+const ACT1_M6_PLAN := [
+	{enemies = ["ferido"], opts = {no_calm = true}},  # posto
+	{enemies = ["common", "common", "common"], pistol = true, gain = {bandage = 1}},  # grupo
+	{enemies = ["common"], gain = {ammo = 3}},  # Aldin → comum_6
+	{enemies = ["common"], gain = {ammo = 3}},  # Varga → comum_5
+	{enemies = ["common"], gain = {ammo = 6, bandage = 2}},  # Holm, Strand → comum_4
+	{enemies = ["common", "common"], gain = {ammo = 6}},  # Fenwick → comum_7 + comum_8
+	{enemies = ["common"], gain = {ammo = 7}},  # Quill, Dunn → comum_9
+	{enemies = ["common"]},  # comum_10, perto da igreja
+	{enemies = [], gain = {ammo = 4, medkit = 1}},  # sacristia
+]
+## Quem contorna (GDD: "ainda não dá para matar todos"): passa agachado pelo grupo e por metade
+## das ruas; luta só com comum_6, comum_4, comum_7 + comum_8 e comum_10.
+const ACT1_M6_SNEAK := [
+	{enemies = ["ferido"], opts = {no_calm = true}},
+	{enemies = [], pistol = true, gain = {bandage = 1}},
+	{enemies = ["common"], gain = {ammo = 3}},
+	{enemies = [], gain = {ammo = 3}},
+	{enemies = ["common"], gain = {ammo = 6, bandage = 2}},
+	{enemies = ["common", "common"], gain = {ammo = 6}},
+	{enemies = [], gain = {ammo = 7}},
+	{enemies = ["common"]},
+	{enemies = [], gain = {ammo = 4, medkit = 1}},
+]
+const M6_SUPPLY := {ammo = 7, weapons = {crowbar = "forest"}}
+
 ## Armas de atos futuros (decisão 28): só números propostos (T-042), fora do JSON do jogo.
 ## burst: balas por ataque (cada uma sorteia o acerto).
 const PROPOSED := {
@@ -72,8 +103,19 @@ func _initialize() -> void:
 		["pistola 6 balas × 2 comuns", ["common", "common"], {loaded = 6, melee = ""}, {}],
 	]:
 		_row(row[0], sim.batch(n, row[1], row[2], row[3]))
-	_act(sim, n, data_supply(sim), "Ato I, pé de cabra primeiro", {melee_first = true})
-	_act(sim, n, data_supply(sim), "Ato I, atira em tudo (golpe/empurrão se agarrado)", {})
+	print("\n## Grupo das ruas (M6): 3 comuns com a pistola da viatura (7 balas) e o pé de cabra\n")
+	_header()
+	var car := {loaded = 6, reserve = 1, bandage = 1, melee = "crowbar"}
+	_row("3 comuns, pé de cabra primeiro", sim.batch(n, ["common", "common", "common"], car, mf))
+	_row("3 comuns, atira primeiro", sim.batch(n, ["common", "common", "common"], car, {}))
+	_act(sim, n, data_supply(sim), "Ato I (plano T-042), pé de cabra primeiro", {melee_first = true})
+	_act(sim, n, data_supply(sim), "Ato I (plano T-042), atira em tudo (golpe/empurrão se agarrado)", {})
+	_act(sim, n, M6_SUPPLY, "Ato I do jogo (M6), luta com todos, pé de cabra primeiro", {melee_first = true},
+			ACT1_M6_PLAN)
+	_act(sim, n, M6_SUPPLY, "Ato I do jogo (M6), luta com todos, atira em tudo", {}, ACT1_M6_PLAN)
+	_act(sim, n, M6_SUPPLY, "Ato I do jogo (M6), contorna o grupo e metade, pé de cabra primeiro",
+			{melee_first = true}, ACT1_M6_SNEAK)
+	_act(sim, n, M6_SUPPLY, "Ato I do jogo (M6), contorna o grupo e metade, atira em tudo", {}, ACT1_M6_SNEAK)
 	quit(0)
 
 
@@ -91,7 +133,7 @@ func data_supply(sim) -> Dictionary:
 	return sim.data["supply_act1"]
 
 
-func _act(sim, n: int, supply: Dictionary, label: String, extra: Dictionary) -> void:
+func _act(sim, n: int, supply: Dictionary, label: String, extra: Dictionary, plan: Array = ACT1_PLAN) -> void:
 	var win := 0
 	var dead_at := {}
 	var dry := 0
@@ -104,7 +146,7 @@ func _act(sim, n: int, supply: Dictionary, label: String, extra: Dictionary) -> 
 	var swings := 0.0
 	var finished := 0
 	for i in n:
-		var r: Dictionary = sim.run_act(ACT1_PLAN, supply, 65, extra)
+		var r: Dictionary = sim.run_act(plan, supply, 65, extra)
 		if r.result == &"win":
 			win += 1
 			finished += 1
@@ -121,7 +163,12 @@ func _act(sim, n: int, supply: Dictionary, label: String, extra: Dictionary) -> 
 		swings += r.swings
 	var f := float(n)
 	var fin := float(maxi(finished, 1))
-	print("\n## %s (%d encontros, %d inimigos; suprimento %s)\n" % [label, ACT1_PLAN.size(), 9, str(supply)])
+	var foes := 0
+	var fights := 0
+	for step in plan:
+		foes += (step["enemies"] as Array).size()
+		fights += 1 if not (step["enemies"] as Array).is_empty() else 0
+	print("\n## %s (%d encontros, %d inimigos; suprimento %s)\n" % [label, fights, foes, str(supply)])
 	print("- Chega ao fim: %.1f%% · morte por encontro: %s" % [100.0 * win / f, str(dead_at)])
 	print("- Munição acaba em algum encontro: %.1f%%" % [100.0 * dry / f])
 	print("- Média por execução: balas %.1f · golpes %.1f · curas usadas %.2f · vida perdida %.1f" % [shots / f,
