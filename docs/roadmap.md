@@ -9,4 +9,4 @@
 | M5 | v0.5.0 | Posto | Entrada de Ashford, infectado em incubação, curativo no caixa, rádio oficial (decisão 50) |
 | M6 | v0.6.0 | Primeiras ruas | Furtividade, mapa, inventário, igreja-abrigo e baú; 5 quadras residenciais, ~10 infectados (decisão 56) |
 | M7 | v0.7.0 | Polimento | Áudio por script, menus, FIM DO ATO I, PT e EN, celular, equilíbrio, brilho dos itens; sem playtest guiado (decisões 62–66) |
-| M8 | v1.0.0 | Demo do Ato I | Ato I gratuito publicado |
+| M8 | v1.0.0 | Demo do Ato I | Publicada no Netlify: página PT/EN, trailer, capturas, jogo em /jogar/ (decisões 67–70) |
