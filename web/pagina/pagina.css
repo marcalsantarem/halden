@@ -1,0 +1,108 @@
+/* T-128: página de apresentação. Cores do jogo (src/ui: TEXT, DIM, ACCENT). */
+:root {
+	--fundo: #0b0b0e;
+	--painel: #141418;
+	--texto: #ebe6d1;
+	--fraco: #8c8c91;
+	--acento: #c72924;
+	--acento-claro: #e0524c;
+	--px: 3px;
+	color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { background: var(--fundo); }
+body {
+	margin: 0;
+	background: var(--fundo);
+	color: var(--texto);
+	font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	-webkit-text-size-adjust: 100%;
+	padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+img, video { image-rendering: pixelated; image-rendering: crisp-edges; display: block; max-width: 100%; height: auto; }
+a { color: var(--acento-claro); }
+
+/* Fonte pixel (SVG por palavra) */
+.leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.pxl svg { display: inline-block; height: calc(var(--px) * 10); vertical-align: middle; overflow: visible; shape-rendering: crispEdges; }
+.pxl { display: inline; word-spacing: calc(var(--px) * 1); line-height: calc(var(--px) * 11); }
+.pxl path { fill: currentColor; }
+.pxl .sombra path { fill: #000; fill-opacity: 0.85; }
+html:not(.pronto) .px { font-family: ui-monospace, monospace; text-transform: uppercase; letter-spacing: 0.1em; }
+
+.topo { position: absolute; top: env(safe-area-inset-top); right: env(safe-area-inset-right); padding: 12px 16px; z-index: 2; }
+.idioma {
+	background: rgba(0, 0, 0, 0.55); color: var(--texto); border: 1px solid var(--fraco);
+	font: 14px/1 system-ui, sans-serif; padding: 8px 12px; cursor: pointer;
+}
+.idioma:hover, .idioma:focus-visible { border-color: var(--acento); color: #fff; }
+
+/* Capa */
+.capa { position: relative; min-height: 88vh; min-height: 88svh; display: flex; align-items: center; justify-content: center; text-align: center; overflow: hidden; }
+.capa-fundo {
+	position: absolute; inset: 0;
+	background: url("midia/capturas/01_lanchonete_noite.png") center / cover no-repeat;
+	image-rendering: pixelated;
+	filter: brightness(0.55);
+}
+.capa-fundo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(11,11,14,0.2), rgba(11,11,14,0.5) 60%, var(--fundo)); }
+.capa-conteudo { position: relative; padding: 64px 20px 40px; max-width: 900px; }
+.titulo { --px: clamp(7px, 3.2vw, 16px); margin: 0; color: var(--acento); font-weight: normal; }
+.frase { font-size: clamp(18px, 2.6vw, 24px); font-style: italic; margin: 14px 0 18px; text-shadow: 0 2px 6px #000; }
+.selo { --px: 2px; display: table; margin: 0 auto 26px; padding: 6px 12px; border: 2px solid var(--acento); background: rgba(0, 0, 0, 0.6); color: var(--texto); }
+.jogar {
+	--px: 5px;
+	display: inline-block; padding: 14px 34px 12px; background: var(--acento); color: #fff; text-decoration: none;
+	border: 3px solid #000; box-shadow: 0 0 0 2px var(--acento), 0 6px 18px rgba(0, 0, 0, 0.6);
+}
+.jogar:hover, .jogar:focus-visible { background: var(--acento-claro); outline: none; box-shadow: 0 0 0 2px #fff, 0 6px 18px rgba(0, 0, 0, 0.6); }
+.som { color: var(--fraco); font-size: 14px; margin: 16px 0 0; }
+
+/* Blocos */
+.bloco { max-width: 980px; margin: 0 auto; padding: 28px 20px; }
+h2.px { --px: 3px; color: var(--acento); margin: 0 0 14px; font-weight: normal; font-size: 20px; }
+h3.px { --px: 2px; color: var(--texto); margin: 0 0 8px; font-weight: normal; font-size: 16px; }
+.curta { font-size: clamp(18px, 2.2vw, 22px); text-align: center; margin: 0 auto 24px; max-width: 760px; }
+.gif, .trailer video { margin: 0 auto; border: 2px solid #222; background: #000; }
+.gif { max-width: 768px; }
+.gif img { width: 100%; }
+.trailer video { width: 100%; aspect-ratio: 16 / 9; }
+.texto p { margin: 0 0 14px; max-width: 760px; }
+.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.miniatura { padding: 0; border: 2px solid #222; background: #000; cursor: zoom-in; }
+.miniatura:hover, .miniatura:focus-visible { border-color: var(--acento); outline: none; }
+.miniatura img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+ul { margin: 0; padding-left: 1.2em; }
+li { margin: 0 0 6px; }
+li::marker { color: var(--acento); }
+.colunas { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.nota { color: var(--fraco); margin: 16px 0 0; }
+.aviso p { display: flex; align-items: center; gap: 14px; margin: 0; padding: 14px; border: 2px solid var(--acento); background: var(--painel); }
+.idade { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; background: var(--acento); color: #fff; font-weight: bold; font-size: 22px; }
+.fim { text-align: center; padding: 36px 20px; }
+.creditos { color: var(--fraco); text-align: center; padding-bottom: 48px; }
+.creditos h2.px { color: var(--fraco); }
+.creditos ul { list-style: none; padding: 0; }
+
+.zoom { position: fixed; inset: 0; z-index: 9; background: rgba(0, 0, 0, 0.92); display: flex; align-items: center; justify-content: center; padding: 12px; cursor: zoom-out; }
+.zoom[hidden] { display: none; }
+.zoom img { max-height: 100%; width: auto; }
+
+/* Celular em retrato */
+@media (max-width: 640px) {
+	body { font-size: 16px; }
+	.colunas { grid-template-columns: 1fr; }
+	.grade { grid-template-columns: 1fr 1fr; gap: 6px; }
+	.jogar { --px: 4px; padding: 12px 26px 10px; }
+	.capa { min-height: 80vh; min-height: 80svh; }
+}
+/* Celular em paisagem (pouca altura) */
+@media (max-height: 500px) and (orientation: landscape) {
+	.capa { min-height: 100vh; min-height: 100svh; }
+	.capa-conteudo { padding: 20px 20px 16px; }
+	.titulo { --px: clamp(6px, 2.4vw, 10px); }
+	.frase { margin: 6px 0 10px; font-size: 17px; }
+	.selo { margin-bottom: 12px; }
+	.som { margin-top: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }

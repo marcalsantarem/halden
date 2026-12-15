@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ashford — Demo do Ato I</title>
+<meta name="description" content="Ashford: survival horror isométrico em pixel art. Demo gratuita do Ato I, no navegador e no celular.">
+<meta name="theme-color" content="#0b0b0e">
+<meta name="color-scheme" content="dark">
+<meta property="og:title" content="Ashford — Demo do Ato I">
+<meta property="og:description" content="A estrada acabou. A cidade ainda está acordada.">
+<meta property="og:image" content="midia/capturas/01_lanchonete_noite.png">
+<!-- T-128: o app instalado (PWA do jogo, mesmo manifest) abre direto o jogo, mesmo quem instalou quando ele ficava na raiz. -->
+<script>
+(function () {
+	var app = window.navigator.standalone === true;
+	try { app = app || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches; } catch (e) {}
+	if (app && !/[?&]pagina\b/.test(location.search)) { location.replace('jogar/index.html'); }
+})();
+</script>
+<link rel="manifest" href="jogar/index.manifest.json">
+<link rel="icon" type="image/png" href="jogar/index.icon.png">
+<link rel="apple-touch-icon" href="jogar/index.apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ashford">
+<link rel="stylesheet" href="pagina.css">
+</head>
+<body>
+<header class="topo">
+	<button type="button" id="idioma" class="idioma" data-t="idioma_alternar">English</button>
+</header>
+
+<main>
+	<section class="capa">
+		<div class="capa-fundo" aria-hidden="true"></div>
+		<div class="capa-conteudo">
+			<h1 class="px titulo" data-t="titulo" data-escala="1">ASHFORD</h1>
+			<p class="frase" data-t="frase_efeito"></p>
+			<p class="selo px" data-t="selo_demo"></p>
+			<a class="jogar px" id="jogar" href="jogar/" data-t="botao_jogar">JOGAR</a>
+			<p class="som" data-t="aviso_som"></p>
+			<noscript><p class="som"><a href="jogar/">JOGAR / PLAY</a></p></noscript>
+		</div>
+	</section>
+
+	<section class="bloco intro">
+		<p class="curta" data-t="descricao_curta"></p>
+		<figure class="gif">
+			<img src="midia/gif/ashford_lanterna.gif" width="768" height="432" loading="lazy" decoding="async" alt="">
+		</figure>
+	</section>
+
+	<section class="bloco trailer" id="trailer" hidden>
+		<video id="video" controls playsinline preload="none" width="1920" height="1080"></video>
+	</section>
+
+	<section class="bloco texto">
+		<div data-l="descricao_longa"></div>
+	</section>
+
+	<section class="bloco galeria" aria-label="Capturas">
+		<div class="grade" id="capturas"></div>
+	</section>
+
+	<section class="bloco">
+		<h2 class="px" data-t="destaques_titulo"></h2>
+		<ul class="destaques" data-l="destaques"></ul>
+	</section>
+
+	<section class="bloco controles">
+		<h2 class="px" data-t="controles_titulo"></h2>
+		<div class="colunas">
+			<div>
+				<h3 class="px" data-t="controles_pc_titulo"></h3>
+				<ul data-l="controles_pc"></ul>
+			</div>
+			<div>
+				<h3 class="px" data-t="controles_toque_titulo"></h3>
+				<ul data-l="controles_toque"></ul>
+			</div>
+		</div>
+		<p class="nota" data-t="controles_combate"></p>
+	</section>
+
+	<section class="bloco aviso" role="note">
+		<h2 class="px" data-t="aviso_titulo"></h2>
+		<p><span class="idade">16</span> <span data-t="aviso_conteudo"></span></p>
+	</section>
+
+	<section class="bloco fim">
+		<a class="jogar px" href="jogar/" data-t="botao_jogar">JOGAR</a>
+	</section>
+</main>
+
+<footer class="bloco creditos">
+	<h2 class="px" data-t="creditos_titulo"></h2>
+	<ul data-l="creditos"></ul>
+</footer>
+
+<div class="zoom" id="zoom" hidden><img alt=""></div>
+
+<script src="dados.js"></script>
+<script src="pagina.js"></script>
+</body>
+</html>

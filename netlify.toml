@@ -23,6 +23,17 @@
   [headers.values]
     Cache-Control = "no-cache"
 
+# T-128: o jogo fica em /jogar/ (a raiz é a página de apresentação).
+[[headers]]
+  for = "/jogar/"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/jogar/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+
 [[headers]]
   for = "/*.wasm"
   [headers.values]
