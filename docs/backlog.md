@@ -127,7 +127,7 @@
 | T-119 | Validação enxuta do M7 (decisão 54) (tam. P; última) | M7 | AG03 | feita |
 | T-120 | Brilho em itens e pontos de interesse (estilo clássico) (tam. P) | M7 | AG01 | feita |
 | T-121 | Corrigir L1: música do título cortada ao sair da partida (tam. P) | M7 | AG01 | feita |
-| T-122 | Corrigir L2: arrasto sobre infectado abre a luta no toque (tam. P) | M7 | AG07 | em andamento |
+| T-122 | Corrigir L2: arrasto sobre infectado abre a luta no toque (tam. P) | M7 | AG07 | feita |
 
 ## Fora de marco
 | T-037 | Tela deslocada no iPhone com o app instalado (PWA): faixa em cima e botões cortados (tam. P) | Fora de marco | AG07 | feita (confirmar no iPhone) |

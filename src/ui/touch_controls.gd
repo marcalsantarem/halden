@@ -52,7 +52,7 @@ func visible_buttons() -> Dictionary:
 	var out := {}
 	if ui == null or not ui.is_bound() or not ui.touch_mode or ui.is_dead():
 		return out
-	var size_v := get_viewport_rect().size
+	var size_v := _screen_size()
 	if ui.in_turn():
 		if not ui.players_turn() or ui.input_locked():
 			return out
@@ -92,11 +92,16 @@ static func screen_button_rects(size_v: Vector2, safe := Vector4.ZERO) -> Dictio
 	return {&"map": Rect2(x, y, w, h), &"inventory": Rect2(x - w - CombatUiLogic.BTN_GAP, y, w, h)}
 
 
+## Tamanho da tela; fora da árvore (testes), o da resolução base.
+func _screen_size() -> Vector2:
+	return get_viewport_rect().size if is_inside_tree() else Vector2(384, 216)
+
+
 ## Botões da tela de morte (CONTINUAR/RECOMEÇAR) -> Rect2.
 func death_buttons() -> Dictionary:
 	if ui == null or not ui.is_dead():
 		return {}
-	return LoadoutUi.death_rects(get_viewport_rect().size, ui.death_options())
+	return LoadoutUi.death_rects(_screen_size(), ui.death_options())
 
 
 ## I1 (T-080): a troca de mapa (porta/trilha) recarrega a cena com o dedo no joystick. As ações
@@ -196,7 +201,7 @@ func _on_touch(ev: InputEventScreenTouch) -> void:
 
 
 func _start_stick(index: int, pos: Vector2) -> void:
-	var half := get_viewport_rect().size.x / 2.0
+	var half := _screen_size().x / 2.0
 	var stick := left if pos.x < half else right
 	if not stick.active:
 		stick.active = true
@@ -212,14 +217,15 @@ func has_tap_target(pos: Vector2) -> bool:
 	if not ui.is_bound() or ui.in_turn() or ui.player.hp <= 0:
 		return false
 	var p := ui.screen_to_world(pos)
-	if ui.room.infected_at(p, ui.PICK_TOUCH_PX) != null and ui.room.explore_aim(p, ui.PICK_TOUCH_PX):
+	# T-122: só pergunta (sem efeito); a luta abre ao soltar um toque curto (tap_explore).
+	if ui.room.has_method(&"aim_target_at") and ui.room.aim_target_at(p, ui.PICK_TOUCH_PX) != null:
 		return true
 	return ui.room.has_method(&"interactable_at") and ui.room.interactable_at(p, ui.PICK_TOUCH_PX) != null
 
 
 ## T-114: o ponto está na margem de um botão (sem acertá-lo): botões, MENU e AGACHAR.
 func near_button(pos: Vector2) -> bool:
-	var size_v := get_viewport_rect().size
+	var size_v := _screen_size()
 	var rects: Array = visible_buttons().values()
 	if ui.is_bound() and not ui.is_dead():
 		rects.append(SimpleCombat.menu_button_rect(size_v, ui.safe))

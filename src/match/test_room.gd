@@ -280,13 +280,21 @@ func _explore_shoot_result(t: Infected) -> StringName:
 ## Mirar um infectado na exploração (botão direito; toque no infectado): abre o encontro
 ## (ataque surpresa se não alerta). Só dentro das faixas (até 200 px).
 func explore_aim(point: Vector2, pick_px := 12.0) -> bool:
-	if turn.active or player.hp <= 0:
-		return false
-	var t := infected_at(point, pick_px)
-	if t and player.global_position.distance_to(t.global_position) <= Perception.join_px:
+	var t := aim_target_at(point, pick_px)
+	if t:
 		begin_encounter(t, &"aim")
 		return true
 	return false
+
+
+## T-122: o infectado que explore_aim miraria aqui, sem abrir o encontro (nulo se nenhum).
+func aim_target_at(point: Vector2, pick_px := 12.0) -> Infected:
+	if turn.active or player.hp <= 0:
+		return null
+	var t := infected_at(point, pick_px)
+	if t and player.global_position.distance_to(t.global_position) <= Perception.join_px:
+		return t
+	return null
 
 
 ## Infectado mais perto da direção dada (cone de AIM_ASSIST_DEG, até 200 px, com linha de visão).
